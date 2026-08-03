@@ -1,0 +1,425 @@
+{
+  "opacity-0": {
+    "$type": "number",
+    "$value": 0,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7839",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:12a87b0e95876edfc5738d5292ec08fa1f33466b/-1:-1",
+        "targetVariableName": "0",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-5": {
+    "$type": "number",
+    "$value": 5,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7838",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.05"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:d24de499759d397e9a7dc5beffb79fb607112e6f/-1:-1",
+        "targetVariableName": "5",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-10": {
+    "$type": "number",
+    "$value": 10,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7823",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.1"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:03563c15af6728b3891cde6a74e1f393991759f2/-1:-1",
+        "targetVariableName": "10",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-15": {
+    "$type": "number",
+    "$value": 15,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7822",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.15"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:7e9645f65e6bcc6721dd5bc7ba11c8d295714d06/-1:-1",
+        "targetVariableName": "15",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-20": {
+    "$type": "number",
+    "$value": 20,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7821",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.2"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:ff73b8a3ab754563c20a8fe10e6d67fce6e03963/-1:-1",
+        "targetVariableName": "20",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-25": {
+    "$type": "number",
+    "$value": 25,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7833",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.25"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0afb74a24b811e70fc6fceac98bc9c4c38f1df46/-1:-1",
+        "targetVariableName": "25",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-30": {
+    "$type": "number",
+    "$value": 30,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7827",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.3"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:fd38c45ddca974574d59f9bd25694915bdbed91a/-1:-1",
+        "targetVariableName": "30",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-35": {
+    "$type": "number",
+    "$value": 35,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7820",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.35"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:3f52ea7051361178b48f5708d56355b0bf256d2b/-1:-1",
+        "targetVariableName": "35",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-40": {
+    "$type": "number",
+    "$value": 40,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7819",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.4"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:23beff46cf4f99bba80705c3409eca3e0aa26b12/-1:-1",
+        "targetVariableName": "40",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-45": {
+    "$type": "number",
+    "$value": 45,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7831",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.45"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:a9653363be60e253cc23372fb927a077d0198210/-1:-1",
+        "targetVariableName": "45",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-50": {
+    "$type": "number",
+    "$value": 50,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7825",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.5"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:3c644e696b32f771b1839fd3f80e4e4d999a2d1e/-1:-1",
+        "targetVariableName": "50",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-55": {
+    "$type": "number",
+    "$value": 55,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7832",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.55"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f0f8e2746495c7e954e257418cb75879ea46c19a/-1:-1",
+        "targetVariableName": "55",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-60": {
+    "$type": "number",
+    "$value": 60,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7836",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.6"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:a0bb6fa451a1fe98f32d169b4b14db2c365f083f/-1:-1",
+        "targetVariableName": "60",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-65": {
+    "$type": "number",
+    "$value": 65,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7830",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.65"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:18d9648b951c30ad70340658ddb6d9e5c65f7ea8/-1:-1",
+        "targetVariableName": "65",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-70": {
+    "$type": "number",
+    "$value": 70,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7837",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity-70"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e62a5bffb79751a02ec8deca624260ecd938ce87/-1:-1",
+        "targetVariableName": "70",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-75": {
+    "$type": "number",
+    "$value": 75,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7834",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.75"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:334c8154a39db7d8593322eaea8829918c7c3581/-1:-1",
+        "targetVariableName": "75",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-80": {
+    "$type": "number",
+    "$value": 80,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7829",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity-80"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:ecb8702b1fd7fea4f774704684718c68028c3623/-1:-1",
+        "targetVariableName": "80",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-85": {
+    "$type": "number",
+    "$value": 85,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7828",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.85"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:cb7f08d99a772a708ab176cbeb35a93c1d85889f/-1:-1",
+        "targetVariableName": "85",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-90": {
+    "$type": "number",
+    "$value": 90,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7826",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.9"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0b89bc0d62ba78eb71b72c82ee9ca7df991658d4/-1:-1",
+        "targetVariableName": "90",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-95": {
+    "$type": "number",
+    "$value": 95,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7824",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 0.95"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:fa0cb5ac57d74371caec44abd1bd0f3ea09091b4/-1:-1",
+        "targetVariableName": "95",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "opacity-100": {
+    "$type": "number",
+    "$value": 100,
+    "$description": "Controlling element opacity",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1046:7835",
+      "com.figma.scopes": [
+        "OPACITY"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "opacity: 1"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:91cbf75cf402961e5ea4da1c7867ed3be376eb6b/-1:-1",
+        "targetVariableName": "100",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Mode 1"
+  }
+}

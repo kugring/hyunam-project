@@ -1,0 +1,866 @@
+{
+  "max-w-0": {
+    "$type": "number",
+    "$value": 0,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:499",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:12a87b0e95876edfc5738d5292ec08fa1f33466b/-1:-1",
+        "targetVariableName": "0",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-px": {
+    "$type": "number",
+    "$value": 1,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:486",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:4866551366ff4c5acc515824f9578a310d1aa71a/-1:-1",
+        "targetVariableName": "1",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-0,5": {
+    "$type": "number",
+    "$value": 2,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:496",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:69dc91c1d137c741345be7e2d3e40ba5be5ec94c/-1:-1",
+        "targetVariableName": "2",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-1": {
+    "$type": "number",
+    "$value": 4,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:487",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6312043e09151396e316bfe7290e607318c514b5/-1:-1",
+        "targetVariableName": "4",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-1,5": {
+    "$type": "number",
+    "$value": 6,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:478",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:5418dd65ae9a53cc060bdaf052537dc8ba1dde92/-1:-1",
+        "targetVariableName": "6",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-2": {
+    "$type": "number",
+    "$value": 8,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:471",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:c4c7c68d6234cb78140002331000d34f1ee0126d/-1:-1",
+        "targetVariableName": "8",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-2,5": {
+    "$type": "number",
+    "$value": 10,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:480",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:03563c15af6728b3891cde6a74e1f393991759f2/-1:-1",
+        "targetVariableName": "10",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-3": {
+    "$type": "number",
+    "$value": 12,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:465",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e33b542b3b2bac5a0eba3ac165dcdf5855f9935a/-1:-1",
+        "targetVariableName": "12",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-4": {
+    "$type": "number",
+    "$value": 16,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:464",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:d7c958d2397c8959437dee4cc5308c5339e5c1ed/-1:-1",
+        "targetVariableName": "16",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-5": {
+    "$type": "number",
+    "$value": 20,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:463",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:ff73b8a3ab754563c20a8fe10e6d67fce6e03963/-1:-1",
+        "targetVariableName": "20",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-6": {
+    "$type": "number",
+    "$value": 24,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:491",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0ce5328b6c15a4d8ebcacc7865fbf6c4d2051b98/-1:-1",
+        "targetVariableName": "24",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-7": {
+    "$type": "number",
+    "$value": 28,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:507",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:45b0582ae229def3c846a8c7087b42cca82d61d4/-1:-1",
+        "targetVariableName": "28",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-8": {
+    "$type": "number",
+    "$value": 32,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:511",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:1d069e331ae4a2ba0ef228e4cd3ae4b1a168ec3e/-1:-1",
+        "targetVariableName": "32",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-9": {
+    "$type": "number",
+    "$value": 36,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:509",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:481b1df380735f9ed3b0b398e1161561fdbe0a8c/-1:-1",
+        "targetVariableName": "36",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-10": {
+    "$type": "number",
+    "$value": 40,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:510",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:23beff46cf4f99bba80705c3409eca3e0aa26b12/-1:-1",
+        "targetVariableName": "40",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-11": {
+    "$type": "number",
+    "$value": 44,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:504",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:b907f3fd0f3bdec3efd088e132245cf15f861026/-1:-1",
+        "targetVariableName": "44",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-12": {
+    "$type": "number",
+    "$value": 48,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:494",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:53872a70e0c2b12810ea9cefdd3520b9e77a482e/-1:-1",
+        "targetVariableName": "48",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-14": {
+    "$type": "number",
+    "$value": 56,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:501",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:c0e57b26e0fcc72319acee9ca53321ee25b9d71c/-1:-1",
+        "targetVariableName": "56",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-16": {
+    "$type": "number",
+    "$value": 64,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:508",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6cbcba64477dc9869068d29645b3aeec6208c779/-1:-1",
+        "targetVariableName": "64",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-20": {
+    "$type": "number",
+    "$value": 80,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:502",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:ecb8702b1fd7fea4f774704684718c68028c3623/-1:-1",
+        "targetVariableName": "80",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-24": {
+    "$type": "number",
+    "$value": 96,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:498",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:8951bfd62b1fa7304a111c8de437c811788e27c5/-1:-1",
+        "targetVariableName": "96",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-28": {
+    "$type": "number",
+    "$value": 112,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:497",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:d9ad598d15be637501b195b460ee8b6c3b6feb65/-1:-1",
+        "targetVariableName": "112",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-32": {
+    "$type": "number",
+    "$value": 128,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:489",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:2081d89dee796f6164d02f1b65ff3e4ab317c90a/-1:-1",
+        "targetVariableName": "128",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-36": {
+    "$type": "number",
+    "$value": 144,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:513",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:33e75935efa099edcf18d88b86e218132640ae81/-1:-1",
+        "targetVariableName": "144",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-40": {
+    "$type": "number",
+    "$value": 160,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:503",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:276fc28445b8660c55a7d2a1f7af21739f36bd03/-1:-1",
+        "targetVariableName": "160",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-44": {
+    "$type": "number",
+    "$value": 176,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:493",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6de0ba59fe62b261cdffe02145f2a384a62f8341/-1:-1",
+        "targetVariableName": "176",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-48": {
+    "$type": "number",
+    "$value": 192,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:495",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:4cf38e21326206726bacd7a0b253dc53a8c8fa08/-1:-1",
+        "targetVariableName": "192",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-52": {
+    "$type": "number",
+    "$value": 208,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:492",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:8a1db7aa91dbddc5a51850c8aa08c0847814b71d/-1:-1",
+        "targetVariableName": "208",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-56": {
+    "$type": "number",
+    "$value": 224,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:476",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:44e5bcb94203055e21f4bd1c0ec658ec73650ad0/-1:-1",
+        "targetVariableName": "224",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-60": {
+    "$type": "number",
+    "$value": 240,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:490",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:54967e017f0c170c24f19e5d3407caff148aadc7/-1:-1",
+        "targetVariableName": "240",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-64": {
+    "$type": "number",
+    "$value": 256,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:485",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6d9302fb0b0cca149b29ab0c61c60b148412c7dd/-1:-1",
+        "targetVariableName": "256",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-72": {
+    "$type": "number",
+    "$value": 288,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:484",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:2918de79623a7ca7f308bf5939762fa0c2059b0c/-1:-1",
+        "targetVariableName": "288",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-80": {
+    "$type": "number",
+    "$value": 320,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:483",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f5031aeb265ae113d56cbbd8fa5633e62d019135/-1:-1",
+        "targetVariableName": "320",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-96": {
+    "$type": "number",
+    "$value": 384,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:466",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0961ad623e0c930c8bfc9e38ac24870e74499395/-1:-1",
+        "targetVariableName": "384",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-xs": {
+    "$type": "number",
+    "$value": 320,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:500",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f5031aeb265ae113d56cbbd8fa5633e62d019135/-1:-1",
+        "targetVariableName": "320",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-sm": {
+    "$type": "number",
+    "$value": 384,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:505",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.codeSyntax": {
+        "WEB": "max-w-sm"
+      },
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0961ad623e0c930c8bfc9e38ac24870e74499395/-1:-1",
+        "targetVariableName": "384",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-md": {
+    "$type": "number",
+    "$value": 448,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:481",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:3521a0b18c76ae4f2f332adcb84991a22bf6f5a6/-1:-1",
+        "targetVariableName": "448",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-lg": {
+    "$type": "number",
+    "$value": 512,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:488",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:283bdc316dba70642d7839a0cf516e3f61ce7220/-1:-1",
+        "targetVariableName": "512",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-xl": {
+    "$type": "number",
+    "$value": 576,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:467",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:67538f1e4ab51fcbe4a56c35db42c41d137c9c5a/-1:-1",
+        "targetVariableName": "576",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-2xl": {
+    "$type": "number",
+    "$value": 672,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:479",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:759e3c914955d20b1968be087087d2aef21008bb/-1:-1",
+        "targetVariableName": "672",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-3xl": {
+    "$type": "number",
+    "$value": 768,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:475",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:37a75632b57e444dbb6b9e6e85453089f07f8f00/-1:-1",
+        "targetVariableName": "768",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-4xl": {
+    "$type": "number",
+    "$value": 896,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:477",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:8d98ddcb2e5f45083977b14995c2f4648a1923fd/-1:-1",
+        "targetVariableName": "896",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-5xl": {
+    "$type": "number",
+    "$value": 1024,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:512",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f49152d620f3f8278984ee8e5191bfd1d2bed19d/-1:-1",
+        "targetVariableName": "1024",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-6xl": {
+    "$type": "number",
+    "$value": 1152,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:506",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:93e3b42b9d1f83051c76f8480a1b51063447160d/-1:-1",
+        "targetVariableName": "1152",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-7xl": {
+    "$type": "number",
+    "$value": 1280,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:474",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e5a6f5d7b533089decc129017296695c61761c5a/-1:-1",
+        "targetVariableName": "1280",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-none": {
+    "$type": "number",
+    "$value": 0,
+    "$description": "Utilities for setting the maximum width of an element.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:473",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:12a87b0e95876edfc5738d5292ec08fa1f33466b/-1:-1",
+        "targetVariableName": "0",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-screen-sm": {
+    "$type": "number",
+    "$value": 640,
+    "$description": "The max-w-screen-{breakpoint} classes can be used to give an element a max-width matching a specific breakpoint. These values are automatically derived from the theme.screens section of your tailwind.config.js file.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:482",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:abde5f551f2093c3c1197432b8a60b3fbf99c356/-1:-1",
+        "targetVariableName": "640",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-screen-md": {
+    "$type": "number",
+    "$value": 768,
+    "$description": "The max-w-screen-{breakpoint} classes can be used to give an element a max-width matching a specific breakpoint. These values are automatically derived from the theme.screens section of your tailwind.config.js file.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:472",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:37a75632b57e444dbb6b9e6e85453089f07f8f00/-1:-1",
+        "targetVariableName": "768",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-screen-lg": {
+    "$type": "number",
+    "$value": 1024,
+    "$description": "The max-w-screen-{breakpoint} classes can be used to give an element a max-width matching a specific breakpoint. These values are automatically derived from the theme.screens section of your tailwind.config.js file.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:470",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f49152d620f3f8278984ee8e5191bfd1d2bed19d/-1:-1",
+        "targetVariableName": "1024",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-screen-xl": {
+    "$type": "number",
+    "$value": 1280,
+    "$description": "The max-w-screen-{breakpoint} classes can be used to give an element a max-width matching a specific breakpoint. These values are automatically derived from the theme.screens section of your tailwind.config.js file.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:469",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e5a6f5d7b533089decc129017296695c61761c5a/-1:-1",
+        "targetVariableName": "1280",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "max-w-screen-2xl": {
+    "$type": "number",
+    "$value": 1536,
+    "$description": "The max-w-screen-{breakpoint} classes can be used to give an element a max-width matching a specific breakpoint. These values are automatically derived from the theme.screens section of your tailwind.config.js file.",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:1044:468",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:373b4f9536cff1dc6b3a56b145ab462db73d0c08/-1:-1",
+        "targetVariableName": "1536",
+        "targetVariableSetId": "VariableCollectionId:4e3e5c93054e7626b7e98c94849eebc7cb572017/-1:-1",
+        "targetVariableSetName": "tokens"
+      }
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Mode 1"
+  }
+}

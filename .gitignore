@@ -1,0 +1,22 @@
+# 레거시 참고 클론 (분석 전용)
+_legacy-reference/
+
+# 로컬/에디터/임시
+.claude/
+.cursor/
+.codex-temp/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 환경변수·시크릿 (루트 포함)
+.env
+.env.*
+!.env.example
+
+# 의존성·빌드 산출물
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo

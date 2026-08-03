@@ -1,0 +1,523 @@
+// 현암교회 Prisma 스키마 — 카페(제이라움) + 교회 단일 스키마, 단일 MySQL DB.
+// 원본 설계: ../../현암교회-데이터모델.md (검토 완료본 전사).
+// 테이블/컬럼은 snake_case. Order·User 등 MySQL 예약어 충돌 회피용으로 @@map 사용.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ── enums ─────────────────────────────────────
+enum Role {
+  USER
+  CAFE_KEEPER
+}
+
+enum OrderStatus {
+  PENDING
+  APPROVED
+  REFUNDED
+  CANCELLED
+}
+
+enum PayMethod {
+  POINT
+  CASH
+}
+
+enum PointChargeStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum AuthProvider {
+  LOCAL
+  KAKAO
+  NAVER
+  GOOGLE
+}
+
+enum PricingSource {
+  NORMAL
+  EVENT_FREE
+  WEEKLY_FREE
+}
+
+enum PointDirection {
+  CREDIT
+  DEBIT
+}
+
+enum PointHistoryRefType {
+  ORDER
+  POINT_CHARGE
+}
+
+enum OptionSelectionMode {
+  SINGLE
+  MULTI
+}
+
+enum PromotionType {
+  FREE
+  AMOUNT_OFF
+}
+
+enum PromotionScope {
+  ALL_MENUS
+  MENU
+}
+
+enum WorshipMaterialSourceType {
+  YOUTUBE_LINK
+  FILE
+}
+
+enum WorshipServiceCategory {
+  SUNDAY_MORNING
+  SUNDAY_EVENING
+  WEDNESDAY
+  DAWN_PRAYER
+  SPECIAL
+  OTHER
+}
+
+enum TeamMemberPart {
+  VOCAL
+  GUITAR
+  BASS
+  DRUM
+  KEYBOARD
+  OTHER
+}
+
+// ── 카페 (제이라움) ────────────────────────────
+model User {
+  id               String   @id @default(cuid())
+  email            String?  @unique
+  nickname         String?  @unique
+  name             String
+  phone_number     String?
+  department_id    String?
+  position         String?
+  pin_hash         String?
+  pin_lookup       String?  @unique
+  password_hash    String?
+  role             Role     @default(USER)
+  point            Int      @default(0)
+  profile_image    String?
+  is_active        Boolean  @default(true)
+  is_staff         Boolean  @default(false)
+  is_team          Boolean  @default(false) // 용도·판별 기준 미정, 1차는 필드만 존재
+  is_guest         Boolean  @default(false)
+  is_media_staff   Boolean  @default(false) // 교회: 예배자료·공지 관리
+  is_clergy        Boolean  @default(false) // 교역자: is_media_staff와 별개 축
+  is_group_account Boolean  @default(false) // 부서 공용 카페 주문 계정(password 없음)
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  department        Department?            @relation(fields: [department_id], references: [id])
+  accounts          Account[]
+  orders            Order[]                @relation("OrderUser")
+  processed_orders  Order[]                @relation("OrderProcessor")
+  point_charges     PointCharge[]          @relation("ChargeUser")
+  approved_charges  PointCharge[]          @relation("ChargeKeeper")
+  free_usages       WeeklyFreeDrinkUsage[]
+  point_histories   PointHistory[]
+  worship_materials WorshipMaterial[]
+  notices           Notice[]
+  team_memberships  TeamMember[]
+  praise_setlists   PraiseSetlist[]
+
+  @@index([is_guest])
+  @@index([department_id])
+  @@map("users")
+}
+
+model Account {
+  id                  String       @id @default(cuid())
+  user_id             String
+  provider            AuthProvider
+  provider_account_id String
+  user                User         @relation(fields: [user_id], references: [id])
+
+  @@unique([provider, provider_account_id])
+  @@index([user_id])
+  @@map("accounts")
+}
+
+/// 부서/단체(여전도회·남전도회 등). 생성·구성원 배정은 is_media_staff.
+model Department {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+
+  members User[]
+
+  @@map("departments")
+}
+
+/// 싱글톤 1행
+model CafeSetting {
+  id            String   @id @default(cuid())
+  is_all_free   Boolean  @default(false)
+  updated_at    DateTime @updatedAt
+  updated_by_id String?
+
+  @@map("cafe_settings")
+}
+
+model Menu {
+  id            String   @id @default(cuid())
+  name          String
+  image_url     String? // FileObject 미참조, URL 문자열 (결정 21A)
+  category      String?
+  price         Int
+  is_active     Boolean  @default(true)
+  is_sold_out   Boolean  @default(false)
+  is_season     Boolean?
+  is_free       Boolean  @default(false)
+  display_order Int      @default(0)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  menu_options MenuOption[]
+  order_items  OrderItem[]
+  promotions   Promotion[]
+
+  @@index([is_active, is_sold_out, display_order])
+  @@map("menus")
+}
+
+model OptionGroup {
+  id             String              @id @default(cuid())
+  name           String              @unique
+  selection_mode OptionSelectionMode @default(SINGLE)
+  is_required    Boolean             @default(false)
+  display_order  Int                 @default(0)
+  options        Option[]
+
+  @@map("option_groups")
+}
+
+model Option {
+  id            String      @id @default(cuid())
+  group_id      String
+  name          String
+  price         Int         @default(0)
+  is_active     Boolean     @default(true)
+  is_sold_out   Boolean     @default(false)
+  display_order Int         @default(0)
+  group         OptionGroup @relation(fields: [group_id], references: [id])
+
+  menu_options       MenuOption[]
+  order_item_options OrderItemOption[]
+
+  @@index([group_id, is_active, display_order])
+  @@map("options")
+}
+
+/// 메뉴–옵션 연결 + 메뉴별 기본 선택
+model MenuOption {
+  menu_id    String
+  option_id  String
+  is_default Boolean @default(false)
+
+  menu   Menu   @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+  option Option @relation(fields: [option_id], references: [id], onDelete: Cascade)
+
+  @@id([menu_id, option_id])
+  @@index([menu_id, is_default])
+  @@map("menu_options")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  user_id         String
+  status          OrderStatus @default(PENDING)
+  pay_method      PayMethod
+  total_price     Int
+  call_name       String?
+  reason          String?
+  processed_by_id String?
+  created_at      DateTime    @default(now())
+  updated_at      DateTime    @updatedAt
+  processed_at    DateTime?
+
+  user            User                  @relation("OrderUser", fields: [user_id], references: [id])
+  processed_by    User?                 @relation("OrderProcessor", fields: [processed_by_id], references: [id])
+  items           OrderItem[]
+  free_usage      WeeklyFreeDrinkUsage?
+  point_histories PointHistory[]
+
+  @@index([created_at])
+  @@index([status, created_at])
+  @@index([status, pay_method, created_at]) // queue_ahead 핫 쿼리 (PENDING+POINT)
+  @@index([user_id, status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String        @id @default(cuid())
+  order_id       String
+  menu_id        String
+  quantity       Int
+  unit_price     Int
+  free_quantity  Int           @default(0)
+  item_total     Int
+  pricing_source PricingSource @default(NORMAL)
+
+  order   Order             @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  menu    Menu              @relation(fields: [menu_id], references: [id], onDelete: Restrict)
+  options OrderItemOption[]
+
+  @@index([menu_id])
+  @@index([order_id])
+  @@index([pricing_source])
+  @@map("order_items")
+}
+
+model OrderItemOption {
+  id            String @id @default(cuid())
+  order_item_id String
+  option_id     String
+  quantity      Int    @default(1)
+  unit_price    Int
+
+  order_item OrderItem @relation(fields: [order_item_id], references: [id], onDelete: Cascade)
+  option     Option    @relation(fields: [option_id], references: [id], onDelete: Restrict)
+
+  @@index([option_id])
+  @@index([order_item_id])
+  @@map("order_item_options")
+}
+
+model PointCharge {
+  id           String            @id @default(cuid())
+  user_id      String
+  keeper_id    String?
+  amount       Int
+  status       PointChargeStatus @default(PENDING)
+  reason       String?
+  created_at   DateTime          @default(now())
+  processed_at DateTime?
+
+  user            User           @relation("ChargeUser", fields: [user_id], references: [id])
+  keeper          User?          @relation("ChargeKeeper", fields: [keeper_id], references: [id])
+  point_histories PointHistory[]
+
+  @@index([status])
+  @@index([user_id, status])
+  @@map("point_charges")
+}
+
+// 이중 FK: ref_type=ORDER면 order_id만, POINT_CHARGE면 point_charge_id만 채운다(정확히 하나).
+// user.point 불변식은 유저 행 잠금(SELECT … FOR UPDATE)+단일 트랜잭션으로 보장.
+model PointHistory {
+  id              String              @id @default(cuid())
+  user_id         String
+  direction       PointDirection
+  amount          Int
+  balance_after   Int
+  ref_type        PointHistoryRefType
+  order_id        String?
+  point_charge_id String?
+  note            String?
+  created_at      DateTime            @default(now())
+
+  user         User         @relation(fields: [user_id], references: [id])
+  order        Order?       @relation(fields: [order_id], references: [id])
+  point_charge PointCharge? @relation(fields: [point_charge_id], references: [id])
+
+  @@index([user_id, created_at])
+  @@index([direction, created_at])
+  @@index([order_id])
+  @@index([point_charge_id])
+  @@map("point_histories")
+}
+
+model WeeklyFreeDrinkUsage {
+  id         String   @id @default(cuid())
+  user_id    String
+  week_start DateTime
+  order_id   String   @unique
+  created_at DateTime @default(now())
+
+  user  User  @relation(fields: [user_id], references: [id])
+  order Order @relation(fields: [order_id], references: [id])
+
+  @@unique([user_id, week_start])
+  @@map("weekly_free_drink_usages")
+}
+
+model Promotion {
+  id         String         @id @default(cuid())
+  name       String
+  type       PromotionType
+  scope      PromotionScope
+  menu_id    String?
+  amount_off Int?
+  is_enabled Boolean        @default(true)
+  starts_at  DateTime?
+  ends_at    DateTime?
+  created_at DateTime       @default(now())
+  updated_at DateTime       @updatedAt
+
+  menu Menu? @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@index([is_enabled, starts_at, ends_at])
+  @@index([scope, menu_id])
+  @@map("promotions")
+}
+
+// ── 교회 ───────────────────────────────────────
+model WorshipMaterial {
+  id               String                    @id @default(cuid())
+  title            String
+  service_category WorshipServiceCategory
+  service_date     DateTime
+  preacher_name    String?
+  series_name      String?
+  source_type      WorshipMaterialSourceType
+  youtube_url      String?
+  file_id          String?
+  is_active        Boolean                   @default(true)
+  display_order    Int                       @default(0)
+  created_by_id    String
+  created_at       DateTime                  @default(now())
+  updated_at       DateTime                  @updatedAt
+
+  file       FileObject? @relation(fields: [file_id], references: [id])
+  created_by User        @relation(fields: [created_by_id], references: [id])
+
+  @@index([service_category, service_date])
+  @@index([is_active, service_date])
+  @@map("worship_materials")
+}
+
+model Notice {
+  id            String   @id @default(cuid())
+  title         String
+  content       String   @db.Text
+  is_pinned     Boolean  @default(false)
+  is_active     Boolean  @default(true)
+  created_by_id String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  created_by User @relation(fields: [created_by_id], references: [id])
+
+  @@index([is_active, is_pinned, created_at])
+  @@map("notices")
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+
+  members  TeamMember[]
+  setlists PraiseSetlist[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String         @id @default(cuid())
+  team_id   String
+  user_id   String
+  part      TeamMemberPart @default(OTHER)
+  is_leader Boolean        @default(false)
+  is_active Boolean        @default(true)
+  joined_at DateTime       @default(now())
+
+  team Team @relation(fields: [team_id], references: [id], onDelete: Cascade)
+  user User @relation(fields: [user_id], references: [id])
+
+  @@unique([team_id, user_id])
+  @@index([team_id, is_active])
+  @@map("team_members")
+}
+
+model Song {
+  id                    String   @id @default(cuid())
+  title                 String
+  original_key          String?
+  artist                String?
+  bpm                   Int?
+  reference_youtube_url String?
+  is_active             Boolean  @default(true)
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  setlist_entries PraiseSetlistSong[]
+
+  @@index([title])
+  @@index([is_active])
+  @@map("songs")
+}
+
+model PraiseSetlist {
+  id                  String   @id @default(cuid())
+  team_id             String
+  title               String
+  service_date        DateTime
+  scripture_reference String?
+  theme               String?
+  leader_note         String?  @db.Text
+  is_active           Boolean  @default(true)
+  created_by_id       String
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  team       Team                @relation(fields: [team_id], references: [id])
+  created_by User                @relation(fields: [created_by_id], references: [id])
+  songs      PraiseSetlistSong[]
+
+  @@index([team_id, service_date])
+  @@map("praise_setlists")
+}
+
+// order 유니크는 앱 레벨 검증(재정렬 시 제약 충돌 회피). DB @@unique 미적용(결정 23A).
+model PraiseSetlistSong {
+  id                  String  @id @default(cuid())
+  setlist_id          String
+  song_id             String
+  order               Int
+  performance_key     String?
+  tempo_note          String?
+  repeat_note         String?
+  chord_chart_file_id String?
+
+  setlist          PraiseSetlist @relation(fields: [setlist_id], references: [id], onDelete: Cascade)
+  song             Song          @relation(fields: [song_id], references: [id])
+  chord_chart_file FileObject?   @relation(fields: [chord_chart_file_id], references: [id])
+
+  @@index([setlist_id, order])
+  @@index([song_id])
+  @@map("praise_setlist_songs")
+}
+
+// ── 카페·교회 공통 ─────────────────────────────
+model FileObject {
+  id            String   @id @default(cuid())
+  stored_name   String   @unique
+  original_name String
+  mime_type     String?
+  size          Int?
+  created_at    DateTime @default(now())
+
+  worship_materials    WorshipMaterial[]
+  praise_setlist_songs PraiseSetlistSong[]
+
+  @@map("file_objects")
+}

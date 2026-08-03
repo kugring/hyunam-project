@@ -1,0 +1,32 @@
+/**
+ * 공통 에러 코드 — 기술스펙 §2 + 정책 §에러코드.
+ * 응답 엔벨로프의 error.code로 나간다. 프론트는 이 코드로 분기.
+ */
+export const ResponseCode = {
+  SUCCESS: 'SUCCESS',
+
+  // 공통
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  VALIDATION: 'VALIDATION',
+  INTERNAL: 'INTERNAL',
+
+  // 인증
+  PIN_LOCKED: 'PIN_LOCKED',
+  ONBOARDING_REQUIRED: 'ONBOARDING_REQUIRED',
+
+  // 카페 — 포인트/주문
+  POINT_NOT_ENOUGH: 'POINT_NOT_ENOUGH',
+  CHARGE_PENDING_EXISTS: 'CHARGE_PENDING_EXISTS',
+  ORDER_STATE_INVALID: 'ORDER_STATE_INVALID',
+  FREE_DRINK_UNAVAILABLE: 'FREE_DRINK_UNAVAILABLE',
+  CASH_SESSION_INVALID: 'CASH_SESSION_INVALID',
+
+  // 교회 — 찬양팀
+  TEAM_MEMBER_ONLY: 'TEAM_MEMBER_ONLY',
+  TEAM_LEADER_ONLY: 'TEAM_LEADER_ONLY',
+} as const;
+
+export type ResponseCodeValue = (typeof ResponseCode)[keyof typeof ResponseCode];
