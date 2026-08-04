@@ -1,13 +1,16 @@
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
+import type { AppEnvironment } from './common/config';
+import { configureHttpApp } from './common/http';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  const port = Number.parseInt(process.env.PORT ?? '4000', 10);
+  configureHttpApp(app);
 
-  app.setGlobalPrefix('api');
-  await app.listen(port);
+  const config = app.get<ConfigService<AppEnvironment, true>>(ConfigService);
+  await app.listen(config.get('PORT', { infer: true }));
 }
 
 void bootstrap();
