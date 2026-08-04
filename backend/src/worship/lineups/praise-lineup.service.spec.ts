@@ -3,11 +3,11 @@ import { LineupStatus } from '@prisma/client';
 import type { PrismaService } from '@/common/database';
 
 import {
-  WorshipSetlistConflictError,
-  WorshipSetlistForbiddenError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from '../setlists';
+  WorshipConflictError,
+  WorshipForbiddenError,
+  WorshipInputError,
+  WorshipNotFoundError,
+} from '../shared';
 import { PraiseLineupService } from './praise-lineup.service';
 
 const ACTOR_ID = 7n;
@@ -107,7 +107,7 @@ describe('PraiseLineupService.create', () => {
         serviceDate: SERVICE_DATE,
         status: 'PUBLISHED' as LineupStatus,
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('삭제된 찬양팀·ServiceOccurrence를 거절한다', async () => {
@@ -119,7 +119,7 @@ describe('PraiseLineupService.create', () => {
         praiseId: PRAISE_ID,
         serviceDate: SERVICE_DATE,
       }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
 
     const noOccurrence = transactionHarness();
     noOccurrence.serviceOccurrence.findFirst.mockResolvedValue(null);
@@ -130,7 +130,7 @@ describe('PraiseLineupService.create', () => {
         serviceDate: SERVICE_DATE,
         serviceOccurrenceId: OCCURRENCE_ID,
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('ORG_MANAGE 권한이 없으면 거절한다', async () => {
@@ -143,7 +143,7 @@ describe('PraiseLineupService.create', () => {
         praiseId: PRAISE_ID,
         serviceDate: SERVICE_DATE,
       }),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 });
 
@@ -200,7 +200,7 @@ describe('PraiseLineupService.update', () => {
 
     await expect(
       service(transaction).update({ actorUserId: ACTOR_ID, praiseLineupId: LINEUP_ID }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('활성 편성이 없으면 거절한다', async () => {
@@ -213,7 +213,7 @@ describe('PraiseLineupService.update', () => {
         praiseLineupId: LINEUP_ID,
         status: LineupStatus.CONFIRMED,
       }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
   });
 });
 
@@ -247,7 +247,7 @@ describe('PraiseLineupService.archive와 restore', () => {
 
     await expect(
       service(transaction).archive({ actorUserId: ACTOR_ID, praiseLineupId: LINEUP_ID }, NOW),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('복원도 같은 ORG_MANAGE scope를 쓴다', async () => {
@@ -269,6 +269,6 @@ describe('PraiseLineupService.archive와 restore', () => {
 
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, praiseLineupId: LINEUP_ID }),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 });

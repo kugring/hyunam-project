@@ -1,24 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import { PermissionScopeType, type Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 
 import {
+  WorshipConflictError,
+  WorshipInputError,
+  WorshipNotFoundError,
   isUniqueViolation,
   normalizeNullableText,
   requireActiveScoreFile,
   requireActiveSong,
-  requirePraiseManageGrant,
+  requireOrganizationManageGrant,
   validateSortOrder,
   validateWorshipId,
   validateWorshipNow,
-} from './praise-scope.authorization';
+} from '../shared';
 import { requirePraiseSetlist } from './praise-setlist.service';
-import {
-  WorshipSetlistConflictError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from './worship-setlist.errors';
 
 const MAX_PERFORMANCE_KEY_LENGTH = 20;
 const MAX_TEMPO_NOTE_LENGTH = 100;
@@ -102,7 +100,12 @@ export class PraiseSetlistItemService {
     return this.prisma.$transaction(async (transaction) => {
       // 보관된 콘티에는 곡을 추가할 수 없다.
       const setlist = await requirePraiseSetlist(transaction, input.praiseSetlistId, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       await requireActiveSong(transaction, input.songId);
       await requireActiveScoreFile(transaction, sourceScoreFileId);
       const created = await this.withSortOrderConflict(() =>
@@ -131,11 +134,7 @@ export class PraiseSetlistItemService {
     const performanceKey =
       input.performanceKey === undefined
         ? undefined
-        : normalizeNullableText(
-            input.performanceKey,
-            'performanceKey',
-            MAX_PERFORMANCE_KEY_LENGTH,
-          );
+        : normalizeNullableText(input.performanceKey, 'performanceKey', MAX_PERFORMANCE_KEY_LENGTH);
     const tempoNote =
       input.tempoNote === undefined
         ? undefined
@@ -152,13 +151,18 @@ export class PraiseSetlistItemService {
       input.songId === undefined &&
       input.sourceScoreFileId === undefined
     ) {
-      throw new WorshipSetlistInputError('수정할 내용이 없습니다.');
+      throw new WorshipInputError('수정할 내용이 없습니다.');
     }
 
     return this.prisma.$transaction(async (transaction) => {
       const item = await this.requireItem(transaction, input.praiseSetlistItemId, true);
       const setlist = await requirePraiseSetlist(transaction, item.praise_setlist_id, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       if (input.songId !== undefined) await requireActiveSong(transaction, input.songId);
       if (input.sourceScoreFileId !== undefined) {
         await requireActiveScoreFile(transaction, input.sourceScoreFileId);
@@ -194,13 +198,18 @@ export class PraiseSetlistItemService {
     return this.prisma.$transaction(async (transaction) => {
       const item = await this.requireItem(transaction, input.praiseSetlistItemId, true);
       const setlist = await requirePraiseSetlist(transaction, item.praise_setlist_id, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       const archived = await transaction.praiseSetlistItem.updateMany({
         where: { id: item.id, deleted_at: null },
         data: { deleted_at: now },
       });
       if (archived.count !== 1) {
-        throw new WorshipSetlistConflictError('곡이 이미 보관됐습니다.');
+        throw new WorshipConflictError('곡이 이미 보관됐습니다.');
       }
       return { ...this.toRecord(item), deletedAt: now };
     });
@@ -213,7 +222,12 @@ export class PraiseSetlistItemService {
     return this.prisma.$transaction(async (transaction) => {
       const item = await this.requireItem(transaction, input.praiseSetlistItemId, false);
       const setlist = await requirePraiseSetlist(transaction, item.praise_setlist_id, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       // 보관 사이에 같은 sort_order가 쓰였으면 복원이 유일 제약에 걸린다.
       const restored = await this.withSortOrderConflict(() =>
         transaction.praiseSetlistItem.updateMany({
@@ -222,7 +236,7 @@ export class PraiseSetlistItemService {
         }),
       );
       if (restored.count !== 1) {
-        throw new WorshipSetlistConflictError('곡이 이미 활성입니다.');
+        throw new WorshipConflictError('곡이 이미 활성입니다.');
       }
       return { ...this.toRecord(item), deletedAt: null };
     });
@@ -238,7 +252,7 @@ export class PraiseSetlistItemService {
       select: ITEM_SELECTION,
     });
     if (item === null) {
-      throw new WorshipSetlistNotFoundError(
+      throw new WorshipNotFoundError(
         active ? '활성 콘티 곡을 찾을 수 없습니다.' : '보관된 콘티 곡을 찾을 수 없습니다.',
       );
     }
@@ -250,7 +264,7 @@ export class PraiseSetlistItemService {
       return await run();
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new WorshipSetlistConflictError('같은 콘티에 이미 쓰인 sort_order입니다.');
+        throw new WorshipConflictError('같은 콘티에 이미 쓰인 sort_order입니다.');
       }
       throw error;
     }
@@ -263,11 +277,7 @@ export class PraiseSetlistItemService {
         'performanceKey',
         MAX_PERFORMANCE_KEY_LENGTH,
       ),
-      tempoNote: normalizeNullableText(
-        input.tempoNote ?? null,
-        'tempoNote',
-        MAX_TEMPO_NOTE_LENGTH,
-      ),
+      tempoNote: normalizeNullableText(input.tempoNote ?? null, 'tempoNote', MAX_TEMPO_NOTE_LENGTH),
       repeatNote: normalizeNullableText(
         input.repeatNote ?? null,
         'repeatNote',

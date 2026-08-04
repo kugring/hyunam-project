@@ -4,40 +4,45 @@ import {
   isUniqueViolation,
   normalizeNullableText,
   normalizeRequiredText,
+  requireActiveChoir,
   requireActivePraise,
   requireActiveScoreFile,
   requireActiveServiceOccurrence,
   requireActiveSong,
-  requirePraiseManageGrant,
+  requireActiveWorshipUser,
+  requireOrganizationManageGrant,
   validateSortOrder,
   validateWorshipId,
-} from './praise-scope.authorization';
-import {
-  WorshipSetlistForbiddenError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from './worship-setlist.errors';
+} from './worship-authorization';
+import { WorshipForbiddenError, WorshipInputError, WorshipNotFoundError } from './worship.errors';
 
 const ACTOR_ID = 7n;
 const PRAISE_ID = 21n;
+const CHOIR_ID = 22n;
 
 function transactionHarness(grant: object | null = { id: 91n }) {
   return {
     user: { findFirst: jest.fn().mockResolvedValue({ id: ACTOR_ID }) },
     userPermissionGrant: { findFirst: jest.fn().mockResolvedValue(grant) },
     praise: { findFirst: jest.fn().mockResolvedValue({ id: PRAISE_ID }) },
+    choir: { findFirst: jest.fn().mockResolvedValue({ id: CHOIR_ID }) },
     serviceOccurrence: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
     song: { findFirst: jest.fn().mockResolvedValue({ id: 41n }) },
     fileObject: { findFirst: jest.fn().mockResolvedValue({ id: 51n }) },
   };
 }
 
-describe('requirePraiseManageGrant', () => {
-  it('GLOBAL 또는 해당 PRAISE scope grant를 함께 조회한다', async () => {
+describe('requireOrganizationManageGrant', () => {
+  it('PRAISE scope는 GLOBAL 또는 해당 찬양팀 grant를 함께 조회한다', async () => {
     const transaction = transactionHarness();
 
     await expect(
-      requirePraiseManageGrant(transaction as never, ACTOR_ID, PRAISE_ID),
+      requireOrganizationManageGrant(
+        transaction as never,
+        ACTOR_ID,
+        PermissionScopeType.PRAISE,
+        PRAISE_ID,
+      ),
     ).resolves.toBeUndefined();
     expect(transaction.userPermissionGrant.findFirst).toHaveBeenCalledWith({
       where: {
@@ -53,12 +58,39 @@ describe('requirePraiseManageGrant', () => {
     });
   });
 
+  it('CHOIR scope도 같은 방식으로 판정한다', async () => {
+    const transaction = transactionHarness();
+
+    await requireOrganizationManageGrant(
+      transaction as never,
+      ACTOR_ID,
+      PermissionScopeType.CHOIR,
+      CHOIR_ID,
+    );
+
+    expect(transaction.userPermissionGrant.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          OR: [
+            { scope_type: PermissionScopeType.GLOBAL, scope_id: null },
+            { scope_type: PermissionScopeType.CHOIR, scope_id: CHOIR_ID },
+          ],
+        }),
+      }),
+    );
+  });
+
   it('grant가 없으면 거절한다', async () => {
     const transaction = transactionHarness(null);
 
     await expect(
-      requirePraiseManageGrant(transaction as never, ACTOR_ID, PRAISE_ID),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+      requireOrganizationManageGrant(
+        transaction as never,
+        ACTOR_ID,
+        PermissionScopeType.PRAISE,
+        PRAISE_ID,
+      ),
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 
   it('삭제된 User는 grant가 있어도 거절한다', async () => {
@@ -66,18 +98,27 @@ describe('requirePraiseManageGrant', () => {
     transaction.user.findFirst.mockResolvedValue(null);
 
     await expect(
-      requirePraiseManageGrant(transaction as never, ACTOR_ID, PRAISE_ID),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+      requireOrganizationManageGrant(
+        transaction as never,
+        ACTOR_ID,
+        PermissionScopeType.CHOIR,
+        CHOIR_ID,
+      ),
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 });
 
 describe('활성 참조 검증', () => {
-  it('삭제된 찬양팀은 거절한다', async () => {
+  it('삭제된 찬양팀·성가대를 거절한다', async () => {
     const transaction = transactionHarness();
     transaction.praise.findFirst.mockResolvedValue(null);
+    transaction.choir.findFirst.mockResolvedValue(null);
 
     await expect(requireActivePraise(transaction as never, PRAISE_ID)).rejects.toThrow(
-      WorshipSetlistNotFoundError,
+      WorshipNotFoundError,
+    );
+    await expect(requireActiveChoir(transaction as never, CHOIR_ID)).rejects.toThrow(
+      WorshipNotFoundError,
     );
   });
 
@@ -92,20 +133,22 @@ describe('활성 참조 검증', () => {
     expect(transaction.fileObject.findFirst).not.toHaveBeenCalled();
   });
 
-  it('삭제된 ServiceOccurrence·Song·FileObject를 거절한다', async () => {
+  it('삭제된 ServiceOccurrence·Song·FileObject·User를 거절한다', async () => {
     const transaction = transactionHarness();
     transaction.serviceOccurrence.findFirst.mockResolvedValue(null);
     transaction.song.findFirst.mockResolvedValue(null);
     transaction.fileObject.findFirst.mockResolvedValue(null);
+    transaction.user.findFirst.mockResolvedValue(null);
 
     await expect(requireActiveServiceOccurrence(transaction as never, 31n)).rejects.toThrow(
-      WorshipSetlistInputError,
+      WorshipInputError,
     );
-    await expect(requireActiveSong(transaction as never, 41n)).rejects.toThrow(
-      WorshipSetlistInputError,
-    );
+    await expect(requireActiveSong(transaction as never, 41n)).rejects.toThrow(WorshipInputError);
     await expect(requireActiveScoreFile(transaction as never, 51n)).rejects.toThrow(
-      WorshipSetlistInputError,
+      WorshipInputError,
+    );
+    await expect(requireActiveWorshipUser(transaction as never, 9n)).rejects.toThrow(
+      WorshipInputError,
     );
   });
 });
@@ -113,26 +156,24 @@ describe('활성 참조 검증', () => {
 describe('입력 검증', () => {
   it('필수 문자열을 trim하고 길이를 검사한다', () => {
     expect(normalizeRequiredText('  제목  ', 'title', 200)).toBe('제목');
-    expect(() => normalizeRequiredText('   ', 'title', 200)).toThrow(WorshipSetlistInputError);
-    expect(() => normalizeRequiredText('가'.repeat(201), 'title', 200)).toThrow(
-      WorshipSetlistInputError,
-    );
+    expect(() => normalizeRequiredText('   ', 'title', 200)).toThrow(WorshipInputError);
+    expect(() => normalizeRequiredText('가'.repeat(201), 'title', 200)).toThrow(WorshipInputError);
   });
 
   it('선택 문자열은 null을 허용하되 빈 문자열은 거절한다', () => {
-    expect(normalizeNullableText(null, 'theme')).toBeNull();
-    expect(normalizeNullableText('  주제  ', 'theme')).toBe('주제');
-    expect(() => normalizeNullableText('  ', 'theme')).toThrow(WorshipSetlistInputError);
+    expect(normalizeNullableText(null, 'note')).toBeNull();
+    expect(normalizeNullableText('  메모  ', 'note')).toBe('메모');
+    expect(() => normalizeNullableText('  ', 'note')).toThrow(WorshipInputError);
     expect(() => normalizeNullableText('가'.repeat(21), 'performanceKey', 20)).toThrow(
-      WorshipSetlistInputError,
+      WorshipInputError,
     );
   });
 
   it('sortOrder와 ID를 검증한다', () => {
     expect(validateSortOrder(-5)).toBe(-5);
-    expect(() => validateSortOrder(1.5)).toThrow(WorshipSetlistInputError);
-    expect(() => validateSortOrder(2_147_483_648)).toThrow(WorshipSetlistInputError);
-    expect(() => validateWorshipId(0n, 'praiseId')).toThrow(WorshipSetlistInputError);
+    expect(() => validateSortOrder(1.5)).toThrow(WorshipInputError);
+    expect(() => validateSortOrder(2_147_483_648)).toThrow(WorshipInputError);
+    expect(() => validateWorshipId(0n, 'praiseId')).toThrow(WorshipInputError);
   });
 });
 

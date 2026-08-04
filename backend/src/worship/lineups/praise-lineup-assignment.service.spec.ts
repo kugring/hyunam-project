@@ -3,11 +3,11 @@ import { LineupStatus } from '@prisma/client';
 import type { PrismaService } from '@/common/database';
 
 import {
-  WorshipSetlistConflictError,
-  WorshipSetlistForbiddenError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from '../setlists';
+  WorshipConflictError,
+  WorshipForbiddenError,
+  WorshipInputError,
+  WorshipNotFoundError,
+} from '../shared';
 import { PraiseLineupAssignmentService } from './praise-lineup-assignment.service';
 
 const ACTOR_ID = 7n;
@@ -128,15 +128,13 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
     expect(transaction.praiseLineupAssignment.create).not.toHaveBeenCalled();
   });
 
   it('삭제된 User는 배정하지 못한다', async () => {
     const transaction = transactionHarness();
-    transaction.user.findFirst
-      .mockResolvedValueOnce({ id: ACTOR_ID })
-      .mockResolvedValueOnce(null);
+    transaction.user.findFirst.mockResolvedValueOnce({ id: ACTOR_ID }).mockResolvedValueOnce(null);
 
     await expect(
       service(transaction).add({
@@ -145,7 +143,7 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('같은 사람·파트 중복 배정은 충돌로 처리한다', async () => {
@@ -159,7 +157,7 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('유일 제약이 아닌 오류는 그대로 올린다', async () => {
@@ -186,7 +184,7 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '   ',
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
     await expect(
       service(transaction).add({
         actorUserId: ACTOR_ID,
@@ -194,7 +192,7 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '가'.repeat(81),
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('ORG_MANAGE 권한이 없으면 거절한다', async () => {
@@ -208,7 +206,7 @@ describe('PraiseLineupAssignmentService.add', () => {
         userId: MEMBER_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 });
 
@@ -237,7 +235,7 @@ describe('PraiseLineupAssignmentService.update', () => {
         assignmentId: ASSIGNMENT_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('바꿀 내용이 없으면 거절한다', async () => {
@@ -245,7 +243,7 @@ describe('PraiseLineupAssignmentService.update', () => {
 
     await expect(
       service(transaction).update({ actorUserId: ACTOR_ID, assignmentId: ASSIGNMENT_ID }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('활성 배정이 없으면 거절한다', async () => {
@@ -258,7 +256,7 @@ describe('PraiseLineupAssignmentService.update', () => {
         assignmentId: ASSIGNMENT_ID,
         part: '건반',
       }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
   });
 });
 
@@ -280,7 +278,7 @@ describe('PraiseLineupAssignmentService.archive와 restore', () => {
 
     await expect(
       service(transaction).archive({ actorUserId: ACTOR_ID, assignmentId: ASSIGNMENT_ID }, NOW),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('보관된 배정을 복원한다', async () => {
@@ -306,7 +304,7 @@ describe('PraiseLineupAssignmentService.archive와 restore', () => {
 
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, assignmentId: ASSIGNMENT_ID }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('보관된 편성의 배정은 복원하지 못한다', async () => {
@@ -318,6 +316,6 @@ describe('PraiseLineupAssignmentService.archive와 restore', () => {
 
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, assignmentId: ASSIGNMENT_ID }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
   });
 });

@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { LineupStatus, type Prisma } from '@prisma/client';
+import { LineupStatus, PermissionScopeType, type Prisma } from '@prisma/client';
 
 import { normalizeServiceDate } from '@/church/content';
 import { PrismaService } from '@/common/database';
 
 import {
+  WorshipConflictError,
+  WorshipInputError,
+  WorshipNotFoundError,
   normalizeNullableText,
   requireActivePraise,
   requireActiveServiceOccurrence,
-  requirePraiseManageGrant,
+  requireOrganizationManageGrant,
   validateWorshipId,
   validateWorshipNow,
-  WorshipSetlistConflictError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from '../setlists';
+} from '../shared';
 
 const LINEUP_STATUSES = new Set<LineupStatus>(Object.values(LineupStatus));
 
@@ -97,7 +97,7 @@ export async function requirePraiseLineup(
     select: PRAISE_LINEUP_SELECTION,
   });
   if (lineup === null) {
-    throw new WorshipSetlistNotFoundError(
+    throw new WorshipNotFoundError(
       active ? '활성 편성을 찾을 수 없습니다.' : '보관된 편성을 찾을 수 없습니다.',
     );
   }
@@ -106,7 +106,7 @@ export async function requirePraiseLineup(
 
 export function validateLineupStatus(status: LineupStatus): LineupStatus {
   if (!LINEUP_STATUSES.has(status)) {
-    throw new WorshipSetlistInputError('status는 DRAFT 또는 CONFIRMED여야 합니다.');
+    throw new WorshipInputError('status는 DRAFT 또는 CONFIRMED여야 합니다.');
   }
   return status;
 }
@@ -130,7 +130,12 @@ export class PraiseLineupService {
 
     return this.prisma.$transaction(async (transaction) => {
       await requireActivePraise(transaction, input.praiseId);
-      await requirePraiseManageGrant(transaction, input.actorUserId, input.praiseId);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        input.praiseId,
+      );
       await requireActiveServiceOccurrence(transaction, serviceOccurrenceId);
       const created = await transaction.praiseLineup.create({
         data: {
@@ -162,12 +167,17 @@ export class PraiseLineupService {
       note === undefined &&
       input.serviceOccurrenceId === undefined
     ) {
-      throw new WorshipSetlistInputError('수정할 내용이 없습니다.');
+      throw new WorshipInputError('수정할 내용이 없습니다.');
     }
 
     return this.prisma.$transaction(async (transaction) => {
       const lineup = await requirePraiseLineup(transaction, input.praiseLineupId, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, lineup.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        lineup.praise_id,
+      );
       if (input.serviceOccurrenceId !== undefined) {
         await requireActiveServiceOccurrence(transaction, input.serviceOccurrenceId);
       }
@@ -194,14 +204,19 @@ export class PraiseLineupService {
 
     return this.prisma.$transaction(async (transaction) => {
       const lineup = await requirePraiseLineup(transaction, input.praiseLineupId, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, lineup.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        lineup.praise_id,
+      );
       // 배정은 건드리지 않는다. 편성을 복원하면 개별 보관하지 않은 배정이 그대로 돌아온다.
       const archived = await transaction.praiseLineup.updateMany({
         where: { id: lineup.id, deleted_at: null },
         data: { deleted_at: now },
       });
       if (archived.count !== 1) {
-        throw new WorshipSetlistConflictError('편성이 이미 보관됐습니다.');
+        throw new WorshipConflictError('편성이 이미 보관됐습니다.');
       }
       return { ...toPraiseLineupRecord(lineup), deletedAt: now };
     });
@@ -213,13 +228,18 @@ export class PraiseLineupService {
 
     return this.prisma.$transaction(async (transaction) => {
       const lineup = await requirePraiseLineup(transaction, input.praiseLineupId, false);
-      await requirePraiseManageGrant(transaction, input.actorUserId, lineup.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        lineup.praise_id,
+      );
       const restored = await transaction.praiseLineup.updateMany({
         where: { id: lineup.id, deleted_at: { not: null } },
         data: { deleted_at: null },
       });
       if (restored.count !== 1) {
-        throw new WorshipSetlistConflictError('편성이 이미 활성입니다.');
+        throw new WorshipConflictError('편성이 이미 활성입니다.');
       }
       return { ...toPraiseLineupRecord(lineup), deletedAt: null };
     });

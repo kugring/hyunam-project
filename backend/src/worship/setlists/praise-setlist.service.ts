@@ -1,23 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import { PermissionScopeType, type Prisma } from '@prisma/client';
 
 import { normalizeServiceDate } from '@/church/content';
 import { PrismaService } from '@/common/database';
 
 import {
+  WorshipConflictError,
+  WorshipInputError,
+  WorshipNotFoundError,
   normalizeNullableText,
   normalizeRequiredText,
   requireActivePraise,
   requireActiveServiceOccurrence,
-  requirePraiseManageGrant,
+  requireOrganizationManageGrant,
   validateWorshipId,
   validateWorshipNow,
-} from './praise-scope.authorization';
-import {
-  WorshipSetlistConflictError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from './worship-setlist.errors';
+} from '../shared';
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_SCRIPTURE_LENGTH = 150;
@@ -114,7 +112,7 @@ export async function requirePraiseSetlist(
     select: PRAISE_SETLIST_SELECTION,
   });
   if (setlist === null) {
-    throw new WorshipSetlistNotFoundError(
+    throw new WorshipNotFoundError(
       active ? '활성 콘티를 찾을 수 없습니다.' : '보관된 콘티를 찾을 수 없습니다.',
     );
   }
@@ -142,7 +140,12 @@ export class PraiseSetlistService {
 
     return this.prisma.$transaction(async (transaction) => {
       await requireActivePraise(transaction, input.praiseId);
-      await requirePraiseManageGrant(transaction, input.actorUserId, input.praiseId);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        input.praiseId,
+      );
       await requireActiveServiceOccurrence(transaction, serviceOccurrenceId);
       const created = await transaction.praiseSetlist.create({
         data: {
@@ -196,12 +199,17 @@ export class PraiseSetlistService {
       leaderNote === undefined &&
       input.serviceOccurrenceId === undefined
     ) {
-      throw new WorshipSetlistInputError('수정할 내용이 없습니다.');
+      throw new WorshipInputError('수정할 내용이 없습니다.');
     }
 
     return this.prisma.$transaction(async (transaction) => {
       const setlist = await requirePraiseSetlist(transaction, input.praiseSetlistId, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       if (input.serviceOccurrenceId !== undefined) {
         await requireActiveServiceOccurrence(transaction, input.serviceOccurrenceId);
       }
@@ -210,9 +218,7 @@ export class PraiseSetlistService {
         data: {
           ...(title === undefined ? {} : { title }),
           ...(serviceDate === undefined ? {} : { service_date: serviceDate }),
-          ...(scriptureReference === undefined
-            ? {}
-            : { scripture_reference: scriptureReference }),
+          ...(scriptureReference === undefined ? {} : { scripture_reference: scriptureReference }),
           ...(theme === undefined ? {} : { theme }),
           ...(leaderNote === undefined ? {} : { leader_note: leaderNote }),
           ...(input.serviceOccurrenceId === undefined
@@ -225,24 +231,26 @@ export class PraiseSetlistService {
     });
   }
 
-  async archive(
-    input: PraiseSetlistIdentityInput,
-    now = new Date(),
-  ): Promise<PraiseSetlistRecord> {
+  async archive(input: PraiseSetlistIdentityInput, now = new Date()): Promise<PraiseSetlistRecord> {
     validateWorshipId(input.actorUserId, 'actorUserId');
     validateWorshipId(input.praiseSetlistId, 'praiseSetlistId');
     validateWorshipNow(now);
 
     return this.prisma.$transaction(async (transaction) => {
       const setlist = await requirePraiseSetlist(transaction, input.praiseSetlistId, true);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       // 곡은 건드리지 않는다. 콘티를 복원하면 개별 보관하지 않은 곡이 그대로 돌아온다.
       const archived = await transaction.praiseSetlist.updateMany({
         where: { id: setlist.id, deleted_at: null },
         data: { deleted_at: now },
       });
       if (archived.count !== 1) {
-        throw new WorshipSetlistConflictError('콘티가 이미 보관됐습니다.');
+        throw new WorshipConflictError('콘티가 이미 보관됐습니다.');
       }
       return { ...toPraiseSetlistRecord(setlist), deletedAt: now };
     });
@@ -254,13 +262,18 @@ export class PraiseSetlistService {
 
     return this.prisma.$transaction(async (transaction) => {
       const setlist = await requirePraiseSetlist(transaction, input.praiseSetlistId, false);
-      await requirePraiseManageGrant(transaction, input.actorUserId, setlist.praise_id);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
       const restored = await transaction.praiseSetlist.updateMany({
         where: { id: setlist.id, deleted_at: { not: null } },
         data: { deleted_at: null },
       });
       if (restored.count !== 1) {
-        throw new WorshipSetlistConflictError('콘티가 이미 활성입니다.');
+        throw new WorshipConflictError('콘티가 이미 활성입니다.');
       }
       return { ...toPraiseSetlistRecord(setlist), deletedAt: null };
     });

@@ -2,11 +2,11 @@ import type { PrismaService } from '@/common/database';
 
 import { PraiseSetlistItemService } from './praise-setlist-item.service';
 import {
-  WorshipSetlistConflictError,
-  WorshipSetlistForbiddenError,
-  WorshipSetlistInputError,
-  WorshipSetlistNotFoundError,
-} from './worship-setlist.errors';
+  WorshipConflictError,
+  WorshipForbiddenError,
+  WorshipInputError,
+  WorshipNotFoundError,
+} from '../shared';
 
 const ACTOR_ID = 7n;
 const PRAISE_ID = 21n;
@@ -114,7 +114,7 @@ describe('PraiseSetlistItemService.add', () => {
         songId: SONG_ID,
         sortOrder: 1,
       }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
     expect(transaction.praiseSetlistItem.create).not.toHaveBeenCalled();
   });
 
@@ -129,7 +129,7 @@ describe('PraiseSetlistItemService.add', () => {
         songId: SONG_ID,
         sortOrder: 1,
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('sort_order가 겹치면 유일 제약 위반을 충돌로 옮긴다', async () => {
@@ -143,7 +143,7 @@ describe('PraiseSetlistItemService.add', () => {
         songId: SONG_ID,
         sortOrder: 1,
       }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('유일 제약이 아닌 오류는 그대로 올린다', async () => {
@@ -171,7 +171,7 @@ describe('PraiseSetlistItemService.add', () => {
         songId: SONG_ID,
         sortOrder: 1,
       }),
-    ).rejects.toThrow(WorshipSetlistForbiddenError);
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 
   it('sortOrder와 연주 정보를 검증한다', async () => {
@@ -184,7 +184,7 @@ describe('PraiseSetlistItemService.add', () => {
         songId: SONG_ID,
         sortOrder: 1.5,
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
     await expect(
       service(transaction).add({
         actorUserId: ACTOR_ID,
@@ -193,7 +193,7 @@ describe('PraiseSetlistItemService.add', () => {
         sortOrder: 1,
         performanceKey: '가'.repeat(21),
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 });
 
@@ -222,7 +222,7 @@ describe('PraiseSetlistItemService.update', () => {
         praiseSetlistItemId: ITEM_ID,
         sortOrder: 2,
       }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('악보 파일을 바꿀 때 활성 FileObject를 요구한다', async () => {
@@ -235,7 +235,7 @@ describe('PraiseSetlistItemService.update', () => {
         praiseSetlistItemId: ITEM_ID,
         sourceScoreFileId: FILE_ID,
       }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 
   it('악보 파일을 null로 지울 때는 조회하지 않는다', async () => {
@@ -255,7 +255,7 @@ describe('PraiseSetlistItemService.update', () => {
 
     await expect(
       service(transaction).update({ actorUserId: ACTOR_ID, praiseSetlistItemId: ITEM_ID }),
-    ).rejects.toThrow(WorshipSetlistInputError);
+    ).rejects.toThrow(WorshipInputError);
   });
 });
 
@@ -277,7 +277,7 @@ describe('PraiseSetlistItemService.archive와 restore', () => {
 
     await expect(
       service(transaction).archive({ actorUserId: ACTOR_ID, praiseSetlistItemId: ITEM_ID }, NOW),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('보관 사이에 sort_order가 쓰였으면 복원이 충돌한다', async () => {
@@ -287,7 +287,7 @@ describe('PraiseSetlistItemService.archive와 restore', () => {
 
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, praiseSetlistItemId: ITEM_ID }),
-    ).rejects.toThrow(WorshipSetlistConflictError);
+    ).rejects.toThrow(WorshipConflictError);
   });
 
   it('보관된 곡을 복원한다', async () => {
@@ -309,6 +309,6 @@ describe('PraiseSetlistItemService.archive와 restore', () => {
 
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, praiseSetlistItemId: ITEM_ID }),
-    ).rejects.toThrow(WorshipSetlistNotFoundError);
+    ).rejects.toThrow(WorshipNotFoundError);
   });
 });
