@@ -65,9 +65,9 @@
 
 ## 현재 백엔드 상태 (중요)
 
-`backend/src/`·`backend/prisma/`·`backend/test/`는 아키텍처 결정 **이전 세대**의 구현이다. `deleted_at` 0회, `is_*` 플래그 24개, `User`가 PIN·포인트·역할을 소유, 주문에 `APPROVED` 상태, `CashOrderRequest`·Choir·연습방·Outbox 부재. 패키지·빌드 툴체인은 P0에서 검증해 재사용할 수 있다.
+P0-04에서 아키텍처 결정 이전 세대의 `backend/src/`·`backend/test/`를 각각 `backend/src-legacy/`·`backend/test-legacy/`로 격리했다. 신규 `backend/src/`는 최소 Nest 셸, 신규 `backend/test/`는 DB 비의존 스모크 테스트만 가진다. `backend/prisma/`는 P1-01 전까지 이전 세대 상태다.
 
-**기존 백엔드 코드를 참고해 새 코드를 쓰지 않는다.** 폐기·보존 목록과 교체 순서는 [현암교회-구현계획.md](docs/현암교회-구현계획.md)를 따른다.
+**legacy 경로와 기존 Prisma를 참고해 새 코드를 쓰지 않는다.** 폐기·보존 목록과 교체 순서는 [현암교회-구현계획.md](docs/현암교회-구현계획.md)를 따른다.
 
 ## 작업 담당
 
