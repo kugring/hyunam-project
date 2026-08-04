@@ -29,6 +29,19 @@ export {
   type OAuthProviderSlug,
 } from './oauth-provider';
 export { OAuthProviderAdapterService } from './oauth-provider-adapter.service';
+export { PermissionGrantService } from './permission-grant.service';
+export {
+  globalPermissionScope,
+  ORGANIZATION_SCOPE_TYPES,
+  PERMISSION_CODES,
+  type GlobalPermissionScope,
+  type OrganizationScopeType,
+  type PermissionCode,
+  type PermissionScope,
+  type ScopedPermissionScope,
+  type ScopedPermissionType,
+  scopedPermissionScope,
+} from './permission.types';
 export { createOAuthState, isOAuthState, matchesOAuthState } from './oauth-state';
 export { RefreshTokenHasher } from './refresh-token-hasher';
 export {
