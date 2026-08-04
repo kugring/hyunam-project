@@ -1,5 +1,5 @@
 // 현암교회 Prisma 스키마 — 카페(제이라움) + 교회 단일 스키마, 단일 MySQL DB.
-// 원본 설계: ../../현암교회-데이터모델.md (검토 완료본 전사).
+// 원본 설계: ../../docs/현암교회-데이터모델.md (검토 완료본 전사).
 // 테이블/컬럼은 snake_case. Order·User 등 MySQL 예약어 충돌 회피용으로 @@map 사용.
 
 generator client {

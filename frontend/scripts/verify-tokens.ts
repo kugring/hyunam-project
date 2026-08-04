@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const REPO = join(ROOT, '..');
-const DOC = join(REPO, '현암교회-디자인토큰.md');
+const DOC = join(REPO, 'docs', '현암교회-디자인토큰.md');
 const SEMANTIC_CSS = join(ROOT, 'src/styles/tokens/semantic.css');
 const DOMAIN_CSS = join(ROOT, 'src/styles/tokens/domain.css');
 const THEME_CSS = join(ROOT, 'src/styles/tokens/theme.css');
