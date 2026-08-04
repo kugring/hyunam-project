@@ -1,4 +1,29 @@
 export {
+  InvalidPinError,
+  PinAuthenticationConfigurationError,
+  PinAuthenticationUnavailableError,
+} from './pin-authentication.errors';
+export {
+  type AuthenticatePinInput,
+  type AuthenticatedCafeAccount,
+  PinAuthenticationService,
+  type PinSecurityPolicy,
+} from './pin-authentication.service';
+export {
+  InMemoryPinAttemptStore,
+  PIN_ATTEMPT_STORE,
+  type PinAttemptState,
+  type PinAttemptStore,
+  RedisPinAttemptStore,
+} from './pin-attempt.store';
+export {
+  type IssuedPinSession,
+  type PinSessionClaims,
+  type PinSessionType,
+  PinSessionTokenError,
+  PinSessionTokenService,
+} from './pin-session-token.service';
+export {
   CafeAccountConflictError,
   CafeAccountError,
   CafeAccountInputError,
