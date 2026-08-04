@@ -7,26 +7,23 @@ import {
   NoticeService,
   ResourceFileService,
 } from './content';
+import { GalleryPhotoService, GalleryService } from './gallery';
 import { OrganizationMembershipService, TeamOrganizationService } from './teams';
 
+const CHURCH_SERVICES = [
+  OrganizationMembershipService,
+  TeamOrganizationService,
+  NoticeService,
+  CommunityPostService,
+  BulletinService,
+  ResourceFileService,
+  ChurchMediaService,
+  GalleryService,
+  GalleryPhotoService,
+];
+
 @Module({
-  providers: [
-    OrganizationMembershipService,
-    TeamOrganizationService,
-    NoticeService,
-    CommunityPostService,
-    BulletinService,
-    ResourceFileService,
-    ChurchMediaService,
-  ],
-  exports: [
-    OrganizationMembershipService,
-    TeamOrganizationService,
-    NoticeService,
-    CommunityPostService,
-    BulletinService,
-    ResourceFileService,
-    ChurchMediaService,
-  ],
+  providers: CHURCH_SERVICES,
+  exports: CHURCH_SERVICES,
 })
 export class ChurchModule {}
