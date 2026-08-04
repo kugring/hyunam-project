@@ -29,7 +29,19 @@ export {
   type OAuthProviderSlug,
 } from './oauth-provider';
 export { OAuthProviderAdapterService } from './oauth-provider-adapter.service';
+export { OrganizationScopeGuard } from './organization-scope.guard';
+export { PermissionGrantGuard } from './permission-grant.guard';
 export { PermissionGrantService } from './permission-grant.service';
+export {
+  ORGANIZATION_REQUIREMENT_METADATA,
+  PERMISSION_REQUIREMENT_METADATA,
+  RequireGlobalPermission,
+  RequireOrganizationCreation,
+  RequireOrganizationManagement,
+  RequireScopedPermission,
+  type OrganizationRequirement,
+  type PermissionRequirement,
+} from './permission.metadata';
 export {
   globalPermissionScope,
   ORGANIZATION_SCOPE_TYPES,
