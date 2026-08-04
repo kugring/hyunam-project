@@ -60,7 +60,7 @@ export function CafePage() {
         </div>
       </Section>
 
-      <Section title="MenuAvailabilityAction" note="시안의 '비활성화' 체크박스를 대체한다. is_active가 아니라 deleted_at 기반이다.">
+      <Section title="MenuAvailabilityAction" note="시안의 활성 체크박스를 삭제·복원 기반 판매 상태 제어로 바꾼다.">
         <MenuAvailabilityAction
           menuName="따뜻한 아메리카노"
           stopped={stopped}

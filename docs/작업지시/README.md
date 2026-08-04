@@ -59,22 +59,23 @@ Codex는 산출물 전체와 diff를 모두 확인한다. 자체 검토에서 BL
 
 ## 4. 게이트
 
-P0 게이트 구축 뒤 단일 진입점은 다음이다.
+P0-05부터 단일 routine 진입점은 다음이다.
 
 ```bash
 npm run gate
 ```
 
-| 검사 | 대조 대상 | 구축 스텝 |
+| 검사 | 대조 대상 | 상태 |
 |---|---|---|
-| `verify:schema` | 데이터모델 ↔ Prisma schema | P0-05 |
-| `verify:guards` | 기술스펙 Guard 표 ↔ 라우트 | P0-05 |
-| `verify:forbidden` | 신규 코드의 폐기 식별자 | P0-05 |
-| `verify:tokens` | 디자인 토큰 ↔ 프론트 코드 | 구축됨 |
-| `verify:a11y` | 접근성 규칙 | 구축됨 |
-| `prisma:validate`·build·test | 문법·빌드·동작 | 기존 명령 사용 |
+| `verify:schema` | 데이터모델 ↔ Prisma schema | 검증기 구축 · P1-01 live 활성 |
+| `verify:guards` | 기술스펙 Guard 표 ↔ 라우트 | 검증기 구축 · Guard/라우트 스텝 live 활성 |
+| `verify:forbidden` | 신규 코드의 폐기 식별자 | 활성 |
+| `verify:docs` | 상대 링크·code fence | 활성 |
+| `verify:tokens` | 디자인 토큰 ↔ 프론트 코드 | 활성 |
+| `verify:a11y` | 접근성 규칙 | 활성 |
+| build·DB 비의존 test | 문법·빌드·동작 | 활성 |
 
-게이트 구축 전 P0 스텝은 각 지시서의 제한 검증을 사용한다. DB를 호출하는 테스트는 별도 승인이 없으면 실행하지 않는다.
+routine gate는 DB 명령을 포함하지 않는다. 단계별 활성화와 테스트 DB 승인·allowlist 절차는 [검증 게이트](../검증게이트.md)를 따른다.
 
 ---
 

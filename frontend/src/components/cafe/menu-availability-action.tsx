@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 /*
  * MenuAvailabilityAction — 시안 ⑥의 "비활성화" 자리를 대체한다
  *
- * ⚠️ 시안에는 `비활성화` 체크박스가 있지만 이 프로젝트에는 `is_active`가 없다.
+ * ⚠️ 시안에는 `비활성화` 체크박스가 있지만 이 프로젝트는 별도 활성 플래그를 두지 않는다.
  *    사용 여부는 오직 `deleted_at`으로 판단한다 (CLAUDE.md 핵심 규칙).
  *    그래서 토글이 아니라 소프트 삭제/복원 동작으로 만들었고,
  *    사용자 문구는 "판매 중지 / 다시 판매"를 쓴다.

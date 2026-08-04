@@ -29,20 +29,19 @@
 
 ## 2. 빌드·테스트 명령
 
-P0 게이트 구축이 끝난 뒤 완료 판정의 단일 진입점은 다음과 같다.
+P0-05에서 구축한 완료 판정의 단일 진입점은 다음과 같다.
 
 ```bash
 npm run gate
 ```
 
-개별 실행:
+routine gate는 DB·Prisma·migration·seed 명령을 호출하지 않는다. 현재 활성 검증은 다음과 같다.
 
 ```bash
 # backend/
-npm run prisma:validate
-npm run verify:schema
-npm run verify:guards
+npm run verify
 npm run verify:forbidden
+npm run lint
 npm run build
 npm test
 
@@ -52,7 +51,7 @@ npm run verify:a11y
 npm run build
 ```
 
-게이트 구축 전 스텝은 작업지시서에 적은 안전한 검증만 실행한다. DB 명령은 사용자가 승인하고 지시서에 명시된 경우에만 실행한다.
+`verify:schema`·`prisma:validate`는 P1-01 새 schema 작성 뒤, `verify:guards`는 Guard·라우트 구현 뒤 routine gate에 활성화한다. DB 명령은 [검증 게이트](docs/검증게이트.md)의 allowlist를 통과하더라도 사용자 승인과 지시서가 모두 있을 때만 별도로 실행한다.
 
 ## 3. 현재 백엔드는 전환 중이다
 
