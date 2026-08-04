@@ -1,0 +1,109 @@
+/**
+ * 접근성 정적 검사
+ *
+ * 현암교회-컴포넌트.md §10과 현암교회-디자인UX검토.md §2·§8의 규칙 중
+ * 소스에서 기계적으로 확인할 수 있는 것만 검사한다.
+ * 실제 대비 계산은 verify-tokens.ts가 담당한다.
+ *
+ * 실행: npm run verify:a11y
+ */
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const SRC = join(ROOT, 'src');
+
+type Finding = { file: string; line: number; rule: string; detail: string };
+const findings: Finding[] = [];
+
+function walk(dir: string, acc: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const p = join(dir, entry);
+    if (statSync(p).isDirectory()) walk(p, acc);
+    else if (/\.tsx$/.test(entry)) acc.push(p);
+  }
+  return acc;
+}
+
+/**
+ * 전경 대비가 4.5:1에 못 미쳐 대형 텍스트 기준으로만 성립하는 solid 배경.
+ * (실측: destructive 3.67 · info-solid 3.08 · success-solid 3.00)
+ *
+ * primary(6.61)와 warning-solid(12.54)는 어두운 전경으로 바꾼 뒤 AA를 넘겼으므로
+ * 여기 포함하지 않는다. 대비 수치가 바뀌면 이 목록도 함께 갱신한다.
+ *
+ * `(?![\w-])`가 필요한 이유: `bg-destructive-bg`는 solid가 아니라 옅은 배경이며
+ * `destructive-text`와 4.5:1을 넘긴다. 이걸 걸러내지 않으면 오탐이 난다.
+ *
+ * domain.css의 solid도 반드시 포함한다. `--temp-hot-bg`처럼 Semantic을 한 겹
+ * 감싼 이름은 원래 이름이 사라져 검사를 통과해 버린다. 실제로 온도 배지가
+ * 이 구멍으로 빠져나갔다(HOT 3.67 / COLD 3.08 @14px). 도메인 토큰을 추가할 때
+ * solid 배경이면 여기에도 같이 넣는다.
+ */
+const SOLID_BG = /\bbg-(destructive|success-solid|info-solid|temp-hot-bg|temp-cold-bg)(?![\w-])/;
+/** 대형 텍스트 기준을 충족하지 못하는 크기 */
+const SMALL_TEXT = /\btext-(xs|sm|base)\b/;
+
+for (const file of walk(SRC)) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/');
+  const source = readFileSync(file, 'utf8');
+  const lines = source.split(/\r?\n/);
+
+  lines.forEach((line, i) => {
+    const at = i + 1;
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) return;
+
+    // 1) solid 배경 위 작은 글씨 — 대비가 3.0~3.7이라 대형 텍스트에서만 성립한다
+    if (SOLID_BG.test(line) && SMALL_TEXT.test(line)) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'solid-label-size',
+        detail: `solid 배경 위 라벨이 ${line.match(SMALL_TEXT)?.[0]}입니다. text-md(18px) 이상이어야 합니다.`,
+      });
+    }
+
+    // 2) img에 alt 없음
+    if (/<img\b/.test(line) && !/\balt=/.test(line)) {
+      findings.push({ file: rel, line: at, rule: 'img-alt', detail: 'img에 alt가 없습니다. 장식이면 alt=""를 명시합니다.' });
+    }
+  });
+
+  // 3) 아이콘만 있는 button에 접근 가능한 이름이 없음
+  //    여는 태그부터 첫 자식까지를 보고, 텍스트 없이 아이콘 컴포넌트만 있으면 라벨을 요구한다.
+  for (const m of source.matchAll(/<button\b([^>]*)>\s*([\s\S]{0,120}?)<\/button>/g)) {
+    const attrs = m[1];
+    const body = m[2];
+    const hasName = /aria-label=|aria-labelledby=/.test(attrs);
+    const hasText = /[가-힣A-Za-z0-9]/.test(body.replace(/<[^>]*>/g, '').replace(/\{[^}]*\}/g, ''));
+    const iconOnly = /<[A-Z]\w*\b/.test(body) && !hasText;
+    if (iconOnly && !hasName) {
+      const line = source.slice(0, m.index).split(/\r?\n/).length;
+      findings.push({
+        file: rel,
+        line,
+        rule: 'icon-button-name',
+        detail: '아이콘만 있는 button에 aria-label이 없습니다.',
+      });
+    }
+  }
+}
+
+const byRule = findings.reduce<Record<string, number>>((acc, f) => {
+  acc[f.rule] = (acc[f.rule] ?? 0) + 1;
+  return acc;
+}, {});
+
+console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 3종`);
+
+if (findings.length === 0) {
+  console.log('접근성 검사 통과');
+  process.exit(0);
+}
+
+console.error(`\n접근성 검사 실패 — ${findings.length}건 ${JSON.stringify(byRule)}`);
+for (const f of findings) console.error(`  - [${f.rule}] ${f.file}:${f.line} ${f.detail}`);
+process.exit(1);

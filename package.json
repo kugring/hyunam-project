@@ -1,0 +1,10 @@
+{
+  "name": "hyunam",
+  "private": true,
+  "description": "현암교회 통합 온라인 서비스 — 게이트 러너. 실제 의존성은 backend/ frontend/ 각 패키지에 있다.",
+  "scripts": {
+    "gate": "npm run gate:backend && npm run gate:frontend",
+    "gate:backend": "npm --prefix backend run prisma:validate && npm --prefix backend run verify && npm --prefix backend run build && npm --prefix backend test",
+    "gate:frontend": "npm --prefix frontend run verify && npm --prefix frontend run build"
+  }
+}

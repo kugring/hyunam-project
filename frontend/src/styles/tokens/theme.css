@@ -1,0 +1,210 @@
+/*
+ * Tailwind v4 연결
+ * 기준 문서: 현암교회-디자인토큰.md §3.1, §4.1, §4.2, §7.3
+ *
+ * 각 네임스페이스를 `initial`로 먼저 비우고 우리 값만 다시 채운다.
+ * 그래야 `bg-orange-500`, `text-5xl`, `rounded-3xl`(Tailwind 기본값)처럼
+ * 우리 체계에 없는 유틸리티가 조용히 통과하지 않는다.
+ * 하드코딩을 막는 장치이므로 편의를 이유로 되돌리지 않는다.
+ */
+
+@theme inline {
+  /* ---- 색상: Semantic만 노출 (§2.2) ---- */
+  --color-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-inherit: inherit;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-second-foreground: var(--second-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-destructive-border: var(--destructive-border);
+  --color-destructive-text: var(--destructive-text);
+
+  --color-success-solid: var(--success-solid);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+
+  --color-warning-solid: var(--warning-solid);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
+
+  --color-info-solid: var(--info-solid);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-bg: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info-text: var(--info-text);
+
+  /* 도메인 (domain.css) — Semantic을 한 번 더 감싼 서비스 고유 의미 */
+  --color-temp-hot-bg: var(--temp-hot-bg);
+  --color-temp-hot-text: var(--temp-hot-text);
+  --color-temp-cold-bg: var(--temp-cold-bg);
+  --color-temp-cold-text: var(--temp-cold-text);
+  --color-temp-badge-border: var(--temp-badge-border);
+  --color-ledger-credit: var(--ledger-credit);
+  --color-ledger-debit: var(--ledger-debit);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@theme {
+  /* ---- 글꼴 (§4.2) ---- */
+  --font-*: initial;
+  --font-sans: "Pretendard", system-ui, sans-serif;
+  --font-kiosk: "ONE Mobile POP", "Pretendard", system-ui, sans-serif;
+
+  /*
+   * ---- 타이포그래피 (§4.1) ----
+   * 9단계 하나로 모든 화면이 공유한다. 키오스크용 크기 체계를 따로 만들지 않는다.
+   * 글꼴만 셸 루트에서 바꾸고 크기·줄높이는 동일하다.
+   */
+  --text-*: initial;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-md: 18px;
+  --text-md--line-height: 26px;
+  --text-lg: 20px;
+  --text-lg--line-height: 28px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --text-2xl: 28px;
+  --text-2xl--line-height: 36px;
+  --text-3xl: 34px;
+  --text-3xl--line-height: 42px;
+  --text-4xl: 44px;
+  --text-4xl--line-height: 52px;
+
+  /* ---- Radius (§3.1) ---- */
+  --radius-*: initial;
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
+  --radius-4xl: 26px;
+  --radius-full: 9999px;
+}
+
+/*
+ * 모션 (§5) — motion.ts와 같은 값의 CSS 짝.
+ * TS에서 쓰면 motion.ts, CSS에서 쓰면 여기를 참조한다. 숫자를 직접 쓰지 않는다.
+ * verify-tokens는 semantic.css만 대조하므로 색상 토큰과 섞이지 않게 여기 둔다.
+ */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes content-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes content-out {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+}
+
+@layer base {
+  /*
+   * 축소 모션에서는 장식 모션을 없애고 상태 변화만 즉시 반영한다 (§5).
+   * 완전히 0으로 두면 Radix가 애니메이션 종료를 기다리다 언마운트를 놓칠 수 있어
+   * 1ms를 남긴다.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+
+  html {
+    /* breakpoint나 서비스 종류에 따라 루트 글꼴 크기를 바꾸지 않는다 (§3.2) */
+    font-size: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  /* 기본 선 두께 (§3.1) */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+    border-width: 0;
+    border-style: solid;
+  }
+
+  :focus-visible {
+    outline: var(--stroke-width) solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /*
+   * ONE Mobile POP은 설치된 웨이트가 Regular 하나뿐인데 실제 획은 Pretendard
+   * ExtraBold~Black급이다. 굵기 유틸리티를 그대로 두면 브라우저가 가짜 볼드를
+   * 합성해 획이 뭉갠다. 서체가 이미 두껍게 설계돼 있으므로 굵기를 고정한다.
+   */
+  .font-kiosk,
+  .font-kiosk :is(*) {
+    font-weight: 400;
+  }
+}

@@ -1,577 +1,718 @@
 # 현암교회 — 데이터 관계 ERD
 
-컬럼 상세는 [데이터모델](./현암교회-데이터모델.md).
+> 기준일: 2026-08-03
+> 모든 엔티티는 `created_at`, `updated_at`, `deleted_at`을 가진다. 관계도에서는 가독성을 위해 공통 컬럼을 생략한다.
 
 ---
 
-## 1. 전체 관계 (카페 + 교회)
+## 1. 사용자·직책·OAuth·카페 계정
 
 ```mermaid
 erDiagram
-  User ||--o{ Account : has
-  User ||--o{ Order : places
-  User ||--o{ Order : processes
-  User ||--o{ PointCharge : requests
-  User ||--o{ PointCharge : approves
-  User ||--o{ PointHistory : has
-  User ||--o{ WeeklyFreeDrinkUsage : uses
-  User ||--o{ WorshipMaterial : uploads
-  User ||--o{ Notice : writes
-  User ||--o{ TeamMember : joins
-  User ||--o{ PraiseSetlist : creates
-  User ||--o{ PraiseBoardPost : writes
-  User ||--o{ ServiceLineup : creates
-  User ||--o{ ServiceLineupAssignment : assigned
-  User ||--o{ ChordChartAnnotation : draws
-  User ||--o{ Bulletin : uploads
-  User ||--o{ ResourceFile : uploads
-  User ||--o{ Gallery : creates
-  User ||--o{ ChoirMember : joins
-  User ||--o{ ChoirLineupAssignment : assigned
-  Department ||--o{ User : has
+  ChurchPosition ||--o{ User : assigns
+  User ||--o{ UserOAuthAccount : links
+  User ||--o{ UserSession : opens
+  User ||--o{ UserPermissionGrant : receives
+  User ||--o{ UserPermissionGrant : grants
+  User ||--o| CafeAccount : owns
+  Team ||--o| CafeAccount : owns
+  CafeAccount ||--|| CafeWallet : has
 
-  Order ||--|{ OrderItem : contains
-  Order ||--o| WeeklyFreeDrinkUsage : may_have
-  OrderItem ||--o{ OrderItemOption : has
-  OrderItem }o--|| Menu : refs
-  OrderItemOption }o--|| Option : refs
-
-  Menu ||--o{ MenuOption : links
-  Option ||--o{ MenuOption : links
-  OptionGroup ||--o{ Option : contains
-  Menu ||--o{ Promotion : scoped
-
-  Team ||--o{ TeamMember : has
-  Team ||--o{ PraiseSetlist : owns
-  Team ||--o{ ServiceLineup : owns
-  PraiseSetlist ||--|{ PraiseSetlistSong : lines
-  Song ||--o{ PraiseSetlistSong : used_in
-  ServiceLineup ||--|{ ServiceLineupAssignment : assigns
-
-  Choir ||--o{ ChoirMember : has
-  Choir ||--o{ ChoirSetlist : owns
-  Choir ||--o{ ChoirLineup : owns
-  ChoirSetlist ||--|{ ChoirSetlistPiece : lines
-  Song ||--o{ ChoirSetlistPiece : used_in
-  ChoirLineup ||--|{ ChoirLineupAssignment : assigns
-
-  Gallery ||--o{ Photo : contains
-
-  CafeSetting ||--|| CafeSetting : singleton
-  WorshipMaterial }o--o| FileObject : may_use
-  Bulletin }o--|| FileObject : file
-  ResourceFile }o--|| FileObject : file
-  Photo }o--|| FileObject : image
-  Department }o--o| FileObject : cover
-  PraiseSetlistSong }o--o| FileObject : chord_chart
-  ChoirSetlistPiece }o--o| FileObject : score
-  FileObject ||--o{ ChordChartAnnotation : annotated_by
-```
-
-> `Menu.default_option_id` 제거, 기본 선택은 `MenuOption.is_default`.  
-> `User`·`FileObject`·`Account`는 카페(제이라움)·교회 전 영역이 공유하는 모델.  
-> `Department`(부서/단체)는 성도 소속 표시와 단체 카페 주문 계정(`is_group_account=true`)을 겸함.  
-> `PraiseBoardPost`(칭찬 게시판)·`ServiceLineup`(예배 편성표)·`ChordChartAnnotation`(코드악보 실시간 주석)은 2차 확장 모델 — [정책 §교회 결정로그 C19·C21·C22](./현암교회-정책.md#17-결정-로그-교회) 참고. `ServiceLineup`은 `PraiseSetlist`와 `(team_id, service_date)`로만 느슨하게 연결되며 FK 관계는 아님.  
-> `Bulletin`(주보)·`ResourceFile`(전교인 자료실)·`Gallery`·`Photo`(사진 갤러리)·`Choir` 계열(성가대)은 3차 확장 모델(hyunam.org 벤치마킹 반영) — 결정로그 C23~C27. 성가대(`Choir`)는 찬양팀(`Team`)과 별도 모델이며 `Song` 라이브러리·`ChordChartAnnotation` 연습 주석은 양쪽 공유. `Department`에 소개 콘텐츠·카테고리 필드 추가(C26).
-
----
-
-## 카페 (제이라움)
-
-### 2. 회원·인증
-
-```mermaid
-erDiagram
-  User {
-    string id PK
-    string email UK
-    string nickname UK
+  ChurchPosition {
+    bigint id PK
+    string code UK
     string name
-    string pin_lookup UK
-    string department_id FK
-    enum role
-    int point
-    bool is_staff
-    bool is_media_staff
-    bool is_clergy
-    bool is_guest
-    bool is_team
-    bool is_group_account
-    bool is_active
-  }
-
-  Account {
-    string id PK
-    string user_id FK
-    enum provider
-    string provider_account_id
-  }
-
-  Department {
-    string id PK
-    string name UK
-    bool is_active
-  }
-
-  User ||--o{ Account : oauth
-  Department ||--o{ User : has
-```
-
-- 게스트: `is_guest=true` 공용 계정 (시드)
-- 주간 무료: `is_staff`
-- `is_media_staff`: 교회 영역(예배자료·공지) 관리 권한 — §교회 참고
-- `is_clergy`: 교역자 — `is_media_staff`와 별개 축. 예배자료·공지 관리권(동일 액션) + 소속 무관 찬양팀 콘티·곡 라이브러리·부서 전체 열람권
-- `is_group_account`: 개인이 아니라 부서 명의의 공용 카페 주문 계정. `department_id`로 대표 부서 표시, password 없이 PIN만 보유(카페지기 발급) → 교회 포털 로그인 불가
-
-### 3. 메뉴·옵션
-
-```mermaid
-erDiagram
-  OptionGroup ||--o{ Option : has
-  Menu ||--o{ MenuOption : has
-  Option ||--o{ MenuOption : has
-
-  Menu {
-    string id PK
-    int price
-    bool is_active
-    bool is_sold_out
-    bool is_season
-    bool is_free
+    int authority_level
     int display_order
   }
 
-  OptionGroup {
-    string id PK
-    string name UK
-    enum selection_mode
-    bool is_required
+  User {
+    bigint id PK
+    string name
+    string nickname
+    string email
+    string phone_number
+    bigint position_id FK
   }
 
-  Option {
-    string id PK
-    string group_id FK
-    int price
-    bool is_sold_out
+  UserOAuthAccount {
+    bigint id PK
+    bigint user_id FK
+    string provider
+    string provider_account_id
+    string provider_email
+    datetime last_login_at
   }
 
-  MenuOption {
-    string menu_id PK_FK
-    string option_id PK_FK
-    bool is_default
-  }
-```
-
-- `is_required=false` 그룹(시럽 등): 선택 안 해도 됨
-- `is_default`: 그 메뉴에서 해당 옵션 프리선택 (SINGLE 그룹당 메뉴별 최대 1)
-
-### 4. 주문·주간 무료
-
-```mermaid
-erDiagram
-  User ||--o{ Order : places
-  Order ||--|{ OrderItem : lines
-  OrderItem ||--o{ OrderItemOption : opts
-  Order ||--o| WeeklyFreeDrinkUsage : weekly
-
-  Order {
-    string id PK
-    string user_id FK
-    enum status
-    enum pay_method
-    int total_price
-    string call_name
-    string reason
+  UserSession {
+    bigint id PK
+    bigint user_id FK
+    string refresh_token_hash
+    datetime expires_at
+    datetime last_used_at
   }
 
-  OrderItem {
-    string id PK
-    string order_id FK
-    string menu_id FK
-    int quantity
-    int unit_price
-    int free_quantity
-    int item_total
-    enum pricing_source
+  UserPermissionGrant {
+    bigint id PK
+    bigint grantee_user_id FK
+    string permission_code
+    string scope_type
+    bigint scope_id
+    boolean can_delegate
+    bigint granted_by_user_id FK
+    bigint revoked_by_user_id FK
   }
 
-  WeeklyFreeDrinkUsage {
-    string id PK
-    string user_id FK
-    datetime week_start
-    string order_id UK
+  CafeAccount {
+    bigint id PK
+    string account_type
+    bigint user_id FK
+    bigint team_id FK
+    string display_name
+    string pin_hash
+    string pin_lookup
+    boolean is_keeper
+  }
+
+  CafeWallet {
+    bigint id PK
+    bigint cafe_account_id FK_UK
+    bigint customer_ledger_account_id FK_UK
+    bigint balance
+    bigint version
   }
 ```
 
-- 현금: DB Order는 **소켓 confirm 이후**에만 insert
-- 게스트 호출명: `Order.call_name`
+관계 규칙:
 
-### 5. 포인트
-
-```mermaid
-erDiagram
-  User ||--o{ PointCharge : charges
-  User ||--o{ PointHistory : ledger
-  Order ||--o{ PointHistory : ref
-  PointCharge ||--o{ PointHistory : ref
-
-  PointCharge {
-    string id PK
-    string user_id FK
-    string keeper_id FK
-    int amount
-    enum status
-    string reason
-  }
-
-  PointHistory {
-    string id PK
-    string user_id FK
-    enum direction
-    int amount
-    int balance_after
-    enum ref_type
-    string order_id FK
-    string point_charge_id FK
-  }
-```
-
-- `ref_type`: `ORDER` | `POINT_CHARGE` (판별자). 이중 FK `order_id?`·`point_charge_id?` 중 `ref_type`에 맞는 하나만 채움
-- 직접 충전 = `PointCharge`(APPROVED) + History(`POINT_CHARGE`, `point_charge_id` 연결)
-
-### 6. 설정·프로모션·파일
-
-```mermaid
-erDiagram
-  CafeSetting {
-    string id PK
-    bool is_all_free
-    string updated_by_id
-  }
-
-  Promotion {
-    string id PK
-    enum type
-    enum scope
-    string menu_id FK
-    int amount_off
-    bool is_enabled
-    datetime starts_at
-    datetime ends_at
-  }
-
-  Menu ||--o{ Promotion : optional
-
-  FileObject {
-    string id PK
-    string stored_name UK
-    string original_name
-    string mime_type
-    int size
-  }
-```
-
-- `CafeSetting` 애플리케이션 레벨 싱글톤 1행
-- Promotion 활성 여부는 주문 계산 시 기간·`is_enabled`로 평가 (동시 활성 `AMOUNT_OFF`는 합산)
-- `FileObject`는 **예배자료·찬양팀 코드악보**가 참조 (교회 영역). 카페 메뉴 이미지는 `Menu.image_url` 문자열이며 `FileObject` 미참조
+- OAuth 최초 로그인에 연결이 없으면 성도 레벨 User를 생성한다.
+- User 또는 Team 하나당 활성 CafeAccount는 최대 하나다.
+- CafeAccount의 `user_id`, `team_id` 중 정확히 하나만 존재한다.
+- 활성 CafeAccount의 pin_lookup은 전역 유일하며 PIN만으로 개인·단체 계정을 식별한다.
+- User 삭제·복원 시 개인 CafeAccount도 같은 트랜잭션에서 삭제·복원한다.
+- User에 포인트·PIN·카페지기·조직 역할 컬럼을 두지 않는다.
 
 ---
 
-## 교회
-
-### 7. 예배자료 · 공지사항
+## 2. Team과 특화 조직
 
 ```mermaid
 erDiagram
-  User ||--o{ WorshipMaterial : uploads
-  User ||--o{ Notice : writes
-  WorshipMaterial }o--o| FileObject : file
+  Team ||--o| Praise : specializes
+  Team ||--o| Choir : specializes
+  Team ||--o| Department : specializes
+  Team ||--o| Other : specializes
 
-  WorshipMaterial {
-    string id PK
-    enum service_category
-    datetime service_date
-    enum source_type
-    string youtube_url
-    string file_id FK
-    bool is_active
-  }
+  Praise ||--o{ PraiseMember : has
+  User ||--o{ PraiseMember : joins
+  Praise ||--o{ PraiseSetlist : owns
+  PraiseSetlist ||--|{ PraiseSetlistItem : contains
+  Song ||--o{ PraiseSetlistItem : selected
+  Praise ||--o{ PraiseLineup : owns
+  PraiseLineup ||--o{ PraiseLineupAssignment : assigns
+  User ||--o{ PraiseLineupAssignment : participates
 
-  Notice {
-    string id PK
-    string title
-    string content
-    bool is_pinned
-    bool is_active
-  }
-```
+  Choir ||--o{ ChoirMember : has
+  User ||--o{ ChoirMember : joins
+  Choir ||--o{ ChoirSetlist : owns
+  ChoirSetlist ||--|{ ChoirSetlistPiece : contains
+  Choir ||--o{ ChoirLineup : owns
+  ChoirLineup ||--o{ ChoirLineupAssignment : assigns
+  User ||--o{ ChoirLineupAssignment : participates
 
-- 열람: 둘 다 전체 공개
-- 관리: `is_media_staff` (공지사항은 `CAFE_KEEPER`도 가능)
-
-### 8. 찬양팀 · 콘티
-
-```mermaid
-erDiagram
-  Team ||--o{ TeamMember : has
-  User ||--o{ TeamMember : is
-  Team ||--o{ PraiseSetlist : owns
-  PraiseSetlist ||--|{ PraiseSetlistSong : lines
-  Song ||--o{ PraiseSetlistSong : used_in
-  PraiseSetlistSong }o--o| FileObject : chord_chart
+  Department ||--o{ DepartmentMember : has
+  User ||--o{ DepartmentMember : joins
+  Other ||--o{ OtherMember : has
+  User ||--o{ OtherMember : joins
 
   Team {
-    string id PK
+    bigint id PK
+    string team_type
+  }
+
+  Praise {
+    bigint id PK
+    bigint team_id FK_UK
     string name
-    bool is_active
+    string description
   }
 
-  TeamMember {
-    string id PK
-    string team_id FK
-    string user_id FK
-    enum part
-    bool is_leader
-    bool is_active
-  }
-
-  Song {
-    string id PK
-    string title
-    string original_key
-    string artist
-    int bpm
-    bool is_active
+  PraiseMember {
+    bigint id PK
+    bigint praise_id FK
+    bigint user_id FK
+    string part
+    boolean is_leader
+    datetime joined_at
   }
 
   PraiseSetlist {
-    string id PK
-    string team_id FK
+    bigint id PK
+    bigint praise_id FK
+    bigint service_occurrence_id FK
     string title
-    datetime service_date
+    date service_date
     string scripture_reference
     string theme
     string leader_note
+    bigint created_by_id FK
   }
 
-  PraiseSetlistSong {
-    string id PK
-    string setlist_id FK
-    string song_id FK
-    int order
+  PraiseSetlistItem {
+    bigint id PK
+    bigint praise_setlist_id FK
+    bigint song_id FK
+    int sort_order
     string performance_key
     string tempo_note
     string repeat_note
-    string chord_chart_file_id FK
+    bigint source_score_file_id FK
   }
-```
 
-- `Song`은 전역 라이브러리 — 특정 `Team`에 종속되지 않고 여러 팀·여러 콘티에서 재사용
-- 열람: `PraiseSetlist`·`PraiseSetlistSong`은 `team_id` 소속 `TeamMember`만. `Song`은 아무 팀 소속이면 열람 가능
-- 관리: `TeamMember.is_leader`인 사용자만 (해당 `team_id` 범위)
-
-### 9. 칭찬 게시판 (2차 확장)
-
-```mermaid
-erDiagram
-  User ||--o{ PraiseBoardPost : writes
-
-  PraiseBoardPost {
-    string id PK
-    string title
-    string content
-    string author_id FK
-    bool is_pinned
-    bool is_active
-  }
-```
-
-- 작성: 로그인한 성도 누구나(교회 계정 보유자). 열람도 로그인 필요(비로그인 비공개)
-- 수정·삭제: 작성자 본인, 또는 모더레이션 목적으로 `is_media_staff`\|`is_clergy`
-- 하드 삭제 없음. `is_active = false`로 숨김
-- 댓글·좋아요는 1차 범위 밖(정책 §교회 결정로그 C19)
-
-### 10. 예배 편성표 (2차 확장)
-
-```mermaid
-erDiagram
-  Team ||--o{ ServiceLineup : owns
-  User ||--o{ ServiceLineup : creates
-  ServiceLineup ||--|{ ServiceLineupAssignment : assigns
-  User ||--o{ ServiceLineupAssignment : assigned
-
-  ServiceLineup {
-    string id PK
-    string team_id FK
-    datetime service_date
-    enum status
+  PraiseLineup {
+    bigint id PK
+    bigint praise_id FK
+    bigint service_occurrence_id FK
+    date service_date
+    string status
     string note
-    string created_by_id FK
+    bigint created_by_id FK
   }
 
-  ServiceLineupAssignment {
-    string id PK
-    string lineup_id FK
-    string user_id FK
-    enum part
-  }
-```
-
-- `PraiseSetlist`(콘티: 곡·순서·키)와 별개 모델. `(team_id, service_date)`로만 느슨하게 연결(FK 아님) — 콘티 없이 편성만 먼저 짤 수 있음
-- `@@unique([team_id, service_date])`: 팀당 하루 1개 편성표
-- 관리: 해당 팀 팀장만 CRUD. 열람: 해당 팀원만(콘티와 동일한 `TeamMemberGuard`/`TeamLeaderGuard` 패턴)
-- `ServiceLineupAssignment.part`는 그날 한정 배정 — 팀원 고정 파트(`TeamMember.part`)와 다를 수 있음
-
-### 11. 코드악보 실시간 주석 — 연습 모드 (2차 확장)
-
-```mermaid
-erDiagram
-  FileObject ||--o{ ChordChartAnnotation : annotated_by
-  User ||--o{ ChordChartAnnotation : draws
-
-  ChordChartAnnotation {
-    string id PK
-    string file_id FK
-    int page_number
-    enum type
-    string author_id FK
-    string color
-    json path
-    float x
-    float y
-    string text
-    bool is_active
-  }
-```
-
-- `file_id`(코드악보 `FileObject`) 기준으로 영속 저장 — 콘티(`PraiseSetlist`)나 특정 `PraiseSetlistSong`이 아니라 **파일 자체**에 묶인다. 같은 파일을 다음 주 연습에서 다시 열어도 주석이 그대로 남는 이유
-- `type=STROKE`(자유 드로잉)와 `type=NOTE`(텍스트 핀) 두 종류를 한 테이블에서 판별자로 구분
-- 그리는 도중의 실시간 스트로크·커서 공유는 **DB에 저장하지 않고 Socket.IO로만 브로드캐스트** — 완성된 스트로크·메모만 여기에 insert됨(기술스펙 §5.4)
-- 열람·작성: 해당 콘티가 속한 팀의 `TeamMember(is_active=true)`만(콘티 열람과 동일 권한). 삭제: 작성자 본인 또는 해당 팀 팀장
-- 3차 확장에서 성가대 합창악보(`ChoirSetlistPiece.score_file_id`)에도 동일하게 재사용 — `file_id` 기준이라 팀 유형과 무관
-
-### 12. 예배자료 분리 · 주보 (3차 확장)
-
-```mermaid
-erDiagram
-  User ||--o{ WorshipMaterial : uploads
-  User ||--o{ Bulletin : uploads
-  WorshipMaterial }o--o| FileObject : may_use
-  Bulletin }o--|| FileObject : file
-
-  WorshipMaterial {
-    string id PK
-    enum material_type
-    enum service_category
-    datetime service_date
-    enum source_type
-    string youtube_url
-    string file_id FK
+  PraiseLineupAssignment {
+    bigint id PK
+    bigint praise_lineup_id FK
+    bigint user_id FK
+    string part
   }
 
-  Bulletin {
-    string id PK
+  Song {
+    bigint id PK
     string title
-    datetime service_date
-    string file_id FK
-    bool is_active
+    string artist
+    string default_key
+    string tags
   }
-```
-
-- `WorshipMaterial.material_type`(SERMON/SPECIAL)으로 설교영상·특별집회영상 화면 계열 분리 — 모델은 하나(둘 다 유튜브/파일 영상)
-- `Bulletin`(주보)은 별도 모델 — 주간 발행 이미지/PDF, 설교자·시리즈 개념 없음. 열람 전체공개(C23)
-
-### 13. 전교인 자료실 (3차 확장)
-
-```mermaid
-erDiagram
-  User ||--o{ ResourceFile : uploads
-  ResourceFile }o--|| FileObject : file
-
-  ResourceFile {
-    string id PK
-    string title
-    string description
-    string category
-    string file_id FK
-    int download_count
-    bool is_active
-  }
-```
-
-- 찬양팀 코드악보·성가대 악보와 **완전 별개** — 전교인 공개 다운로드 자료(C24). 열람 공개, 등록 `is_media_staff`
-
-### 14. 사진 갤러리 (3차 확장)
-
-```mermaid
-erDiagram
-  User ||--o{ Gallery : creates
-  Gallery ||--o{ Photo : contains
-  Photo }o--|| FileObject : image
-
-  Gallery {
-    string id PK
-    string name
-    string cover_photo_id
-    bool is_active
-  }
-
-  Photo {
-    string id PK
-    string gallery_id FK
-    string file_id FK
-    string caption
-    int display_order
-  }
-```
-
-- 앨범(`Gallery`)은 관리자가 자유 생성(C25) — 현행 교회앨범·새가족앨범이 각각 `Gallery` 인스턴스. 열람 공개, 생성·업로드 `is_media_staff`
-
-### 15. 찬양사역 — 성가대 (3차 확장)
-
-```mermaid
-erDiagram
-  Choir ||--o{ ChoirMember : has
-  User ||--o{ ChoirMember : is
-  Choir ||--o{ ChoirSetlist : owns
-  ChoirSetlist ||--|{ ChoirSetlistPiece : lines
-  Song ||--o{ ChoirSetlistPiece : used_in
-  ChoirSetlistPiece }o--o| FileObject : score
-  Choir ||--o{ ChoirLineup : owns
-  ChoirLineup ||--|{ ChoirLineupAssignment : assigns
-  User ||--o{ ChoirLineupAssignment : assigned
 
   Choir {
-    string id PK
+    bigint id PK
+    bigint team_id FK_UK
     string name
-    bool is_active
+    string description
   }
 
   ChoirMember {
-    string id PK
-    string choir_id FK
-    string user_id FK
-    enum voice_part
-    bool is_leader
-    bool is_active
+    bigint id PK
+    bigint choir_id FK
+    bigint user_id FK
+    string voice_part
+    boolean is_conductor
+    boolean is_accompanist
+    boolean is_leader
   }
 
   ChoirSetlist {
-    string id PK
-    string choir_id FK
+    bigint id PK
+    bigint choir_id FK
+    bigint service_occurrence_id FK
     string title
-    datetime service_date
-    string created_by_id FK
+    date service_date
+    bigint created_by_id FK
+  }
+
+  ChoirSetlistPiece {
+    bigint id PK
+    bigint choir_setlist_id FK
+    string title
+    int sort_order
+    bigint score_file_id FK
+    string note
   }
 
   ChoirLineup {
-    string id PK
-    string choir_id FK
-    datetime service_date
-    enum status
+    bigint id PK
+    bigint choir_id FK
+    bigint service_occurrence_id FK
+    date service_date
+    string status
+    bigint created_by_id FK
+  }
+
+  ChoirLineupAssignment {
+    bigint id PK
+    bigint choir_lineup_id FK
+    bigint user_id FK
+    string voice_part
+  }
+
+  Department {
+    bigint id PK
+    bigint team_id FK_UK
+    string name
+    string category
+    string description
+    string contact
+  }
+
+  DepartmentMember {
+    bigint id PK
+    bigint department_id FK
+    bigint user_id FK
+    string role
+    boolean is_leader
+  }
+
+  Other {
+    bigint id PK
+    bigint team_id FK_UK
+    string name
+    string description
+  }
+
+  OtherMember {
+    bigint id PK
+    bigint other_id FK
+    bigint user_id FK
+    string role
+    boolean is_leader
   }
 ```
 
-- 찬양팀(`Team`)과 **별도 모델**(C27) — 성부(SATB)·합창 악보·지휘/반주로 필드가 달라 분리. 구조 패턴(콘티·편성)은 찬양팀과 대칭
-- `Song` 전역 라이브러리와 연습 모드 악보 주석(`ChordChartAnnotation`)은 찬양팀과 공유
-- 관리: 성가대 팀장(`ChoirMember.is_leader`)만 CRUD. 열람: 해당 `ChoirMember`만(찬양팀과 동일 패턴)
+- Team 하나에는 `team_type`과 일치하는 Praise·Choir·Department·Other 활성 특화 행이 정확히 하나만 존재한다.
+- Worship은 ERD 엔티티가 아니라 Praise와 Choir를 묶는 상위 도메인이다.
+- 같은 User는 여러 조직에 속할 수 있다.
+- 공통 TeamMember와 ServiceLineup은 사용하지 않는다.
+
+---
+
+## 3. 카페 메뉴·주문·현금 요청
+
+```mermaid
+erDiagram
+  MenuCategory ||--o{ CafeMenu : contains
+  CafeMenu ||--o{ CafeMenuOptionGroup : configures
+  OptionGroup ||--o{ CafeMenuOptionGroup : assigned
+  OptionGroup ||--o{ CafeOption : contains
+  CafeAccount ||--o{ CafeOrder : places
+  CashOrderRequest ||--o| CafeOrder : creates
+  CafeOrder ||--|{ CafeOrderItem : contains
+  CafeOrderItem ||--o{ CafeOrderItemOption : selects
+  CafeOrder ||--o{ CafeOrderAdjustment : discounts
+  CafeOrder ||--o{ CafeOrderStatusHistory : transitions
+  CafeOrder ||--o{ WeeklyFreeUsage : consumes
+  Promotion ||--o{ CafeOrderAdjustment : applied
+
+  MenuCategory {
+    bigint id PK
+    string name
+    int sort_order
+  }
+
+  CafeMenu {
+    bigint id PK
+    bigint category_id FK
+    string name
+    bigint base_price
+    string description
+    bigint image_file_id FK
+    int sort_order
+  }
+
+  OptionGroup {
+    bigint id PK
+    string name
+    boolean required
+    int min_select
+    int max_select
+  }
+
+  CafeOption {
+    bigint id PK
+    bigint option_group_id FK
+    string name
+    bigint additional_price
+    int sort_order
+  }
+
+  CafeMenuOptionGroup {
+    bigint id PK
+    bigint menu_id FK
+    bigint option_group_id FK
+    int sort_order
+  }
+
+  CashOrderRequest {
+    bigint id PK
+    string request_number UK
+    string call_name
+    string status
+    json cart_snapshot
+    bigint subtotal_amount
+    bigint discount_amount
+    bigint total_amount
+    string idempotency_key UK
+    datetime expires_at
+    bigint confirmed_by_user_id FK
+    datetime confirmed_at
+    bigint cafe_order_id FK_UK
+  }
+
+  CafeOrder {
+    bigint id PK
+    string order_number UK
+    bigint cafe_account_id FK
+    string call_name
+    string payment_method
+    string status
+    bigint subtotal_amount
+    bigint discount_amount
+    bigint total_amount
+    bigint reordered_from_order_id FK
+    datetime completed_at
+    datetime cancelled_at
+    datetime refunded_at
+  }
+
+  CafeOrderItem {
+    bigint id PK
+    bigint order_id FK
+    bigint menu_id FK
+    string menu_name_snapshot
+    string menu_category_snapshot
+    bigint base_unit_price_snapshot
+    int quantity
+    bigint gross_amount
+    bigint discount_amount
+    bigint net_amount
+  }
+
+  CafeOrderItemOption {
+    bigint id PK
+    bigint order_item_id FK
+    bigint option_id FK
+    string option_group_name_snapshot
+    string option_name_snapshot
+    bigint option_unit_price_snapshot
+    int quantity
+  }
+
+  CafeOrderAdjustment {
+    bigint id PK
+    bigint order_id FK
+    bigint promotion_id FK
+    string adjustment_type
+    string promotion_name_snapshot
+    bigint amount
+    json metadata
+  }
+
+  CafeOrderStatusHistory {
+    bigint id PK
+    bigint order_id FK
+    string from_status
+    string to_status
+    bigint changed_by_user_id FK
+    string reason
+  }
+
+  WeeklyFreeUsage {
+    bigint id PK
+    bigint cafe_account_id FK
+    bigint order_id FK
+    date week_start
+    bigint amount
+    string usage_type
+  }
+
+  Promotion {
+    bigint id PK
+    string name
+    string promotion_type
+    json conditions
+    json benefit
+    datetime starts_at
+    datetime ends_at
+    int priority
+  }
+```
+
+- 현금 확인 전 CashOrderRequest만 존재하고 확인 후 CafeOrder가 생성된다.
+- CashOrderRequest 가격은 5분 동안 보장한다.
+- 메뉴 품절·판매 중지는 CafeMenu.deleted_at을 설정하고 재판매 시 복원한다.
+- 주문은 스냅샷으로 과거 영수증을 보존한다.
+
+---
+
+## 4. 포인트 충전·복식 원장
+
+```mermaid
+erDiagram
+  CafeAccount ||--|| CafeWallet : owns
+  CafeWallet ||--|| CafeLedgerAccount : projects
+  CafeLedgerTransaction ||--|{ CafeLedgerEntry : posts
+  CafeLedgerAccount ||--o{ CafeLedgerEntry : receives
+  CafeAccount ||--o{ PointChargeRequest : requests
+  PointChargeRequest ||--o| CafeLedgerTransaction : resolves
+  CafeOrder ||--o{ CafeLedgerTransaction : sources
+  CafeAccount ||--o{ CafeLedgerTransaction : acts
+  User ||--o{ CafeLedgerTransaction : operates
+
+  PointChargeRequest {
+    bigint id PK
+    bigint cafe_account_id FK
+    bigint amount
+    string status
+    bigint requested_by_user_id FK
+    bigint resolved_by_user_id FK
+    datetime resolved_at
+    string idempotency_key UK
+  }
+
+  CafeLedgerAccount {
+    bigint id PK
+    string account_type
+    bigint cafe_wallet_id FK
+    string name
+  }
+
+  CafeLedgerTransaction {
+    bigint id PK
+    string transaction_type
+    string source_type
+    bigint source_id
+    string idempotency_key UK
+    bigint reversal_of_transaction_id FK
+    bigint actor_user_id FK
+    bigint actor_cafe_account_id FK
+    json metadata
+    datetime occurred_at
+  }
+
+  CafeLedgerEntry {
+    bigint id PK
+    bigint ledger_transaction_id FK
+    bigint ledger_account_id FK
+    string direction
+    bigint amount
+    bigint balance_after
+  }
+```
+
+- 각 거래의 차변 합계와 대변 합계는 동일하다.
+- Wallet.balance는 원장의 투영값이며 정기 대사한다.
+- 업무상 환불 취소 거래는 없다.
+- 포인트 충전 원장은 포인트 발행만 기록하며 실제 현금 수납 회계는 포함하지 않는다.
+
+---
+
+## 5. 교회 콘텐츠·파일
+
+```mermaid
+erDiagram
+  User ||--o{ Notice : creates
+  User ||--o{ CommunityPost : writes
+  User ||--o{ Bulletin : uploads
+  User ||--o{ ChurchMedia : uploads
+  User ||--o{ ResourceFile : uploads
+  User ||--o{ Gallery : creates
+  Gallery ||--o{ Photo : contains
+  FileObject ||--o{ Bulletin : stores
+  FileObject ||--o{ ChurchMedia : stores
+  FileObject ||--o{ ResourceFile : stores
+  FileObject ||--o{ Photo : stores
+
+  FileObject {
+    bigint id PK
+    string storage_key UK
+    string original_name
+    string mime_type
+    bigint size
+    string checksum
+    string access_scope
+    int minimum_authority_level
+    bigint uploaded_by_user_id FK
+  }
+
+  Notice {
+    bigint id PK
+    string title
+    text content
+    boolean is_pinned
+    bigint created_by_user_id FK
+  }
+
+  CommunityPost {
+    bigint id PK
+    string title
+    text content
+    bigint author_user_id FK
+  }
+
+  Bulletin {
+    bigint id PK
+    string title
+    date service_date
+    bigint file_id FK
+    bigint created_by_user_id FK
+  }
+
+  ChurchMedia {
+    bigint id PK
+    string media_type
+    string title
+    string description
+    date service_date
+    string source_type
+    string external_url
+    bigint file_id FK
+    bigint created_by_user_id FK
+  }
+
+  ResourceFile {
+    bigint id PK
+    string title
+    string description
+    string category
+    bigint file_id FK
+    bigint created_by_user_id FK
+  }
+
+  Gallery {
+    bigint id PK
+    string title
+    string description
+    bigint cover_photo_id FK
+    bigint created_by_user_id FK
+  }
+
+  Photo {
+    bigint id PK
+    bigint gallery_id FK
+    bigint file_id FK
+    string caption
+    int sort_order
+  }
+```
+
+`ChurchMedia`는 설교·특별집회 영상을 담당하고 Worship은 Praise·Choir 통합 영역으로만 사용한다.
+
+---
+
+## 6. 연습방·콘티 곡 버전
+
+```mermaid
+erDiagram
+  Team ||--o{ PracticeRoom : opens
+  PraiseSetlist ||--o{ PracticeRoom : practices
+  ChoirSetlist ||--o{ PracticeRoom : practices
+  PracticeRoom ||--|{ PracticeRoomItem : snapshots
+  PraiseSetlistItem ||--o{ PracticeRoomItem : originates
+  ChoirSetlistPiece ||--o{ PracticeRoomItem : originates
+  PracticeRoomItem ||--|{ PracticeItemVersion : versions
+  PracticeRoomItem o|--|| PracticeItemVersion : current
+  PracticeItemVersion o|--o{ PracticeItemVersion : precedes
+  PracticeItemVersion ||--o{ PracticeAnnotation : annotates
+  PracticeItemVersion ||--o{ PracticeRender : renders
+  FileObject ||--o{ PracticeItemVersion : sources
+  FileObject ||--o{ PracticeRender : stores
+  User ||--o{ PracticeRoom : opens
+  User ||--o{ PracticeItemVersion : creates
+  User ||--o{ PracticeAnnotation : authors
+  User ||--o{ PracticeRender : requests
+
+  PracticeRoom {
+    bigint id PK
+    bigint team_id FK
+    bigint praise_setlist_id FK
+    bigint choir_setlist_id FK
+    string status
+    bigint opened_by_user_id FK
+    datetime opened_at
+    datetime closed_at
+  }
+
+  PracticeRoomItem {
+    bigint id PK
+    bigint practice_room_id FK
+    bigint praise_setlist_item_id FK
+    bigint choir_setlist_piece_id FK
+    bigint current_version_id FK
+  }
+
+  PracticeItemVersion {
+    bigint id PK
+    bigint practice_room_item_id FK
+    bigint previous_version_id FK
+    string version_source
+    int version_number
+    string source_fingerprint
+    bigint source_file_id FK
+    string title_snapshot
+    string artist_snapshot
+    int sort_order
+    string performance_key
+    string tempo_note
+    string repeat_note
+    text item_note
+    bigint created_by_user_id FK
+  }
+
+  PracticeAnnotation {
+    bigint id PK
+    bigint practice_item_version_id FK
+    int page_number
+    string annotation_type
+    bigint author_user_id FK
+    string color
+    json path
+    decimal x
+    decimal y
+    text text
+  }
+
+  PracticeRender {
+    bigint id PK
+    bigint practice_item_version_id FK
+    bigint file_id FK
+    string render_type
+    bigint requested_by_user_id FK
+  }
+```
+
+- PracticeRoom은 PraiseSetlist 또는 ChoirSetlist 중 정확히 하나를 참조한다.
+- 방 생성 시 콘티 전체를 곡별 스냅샷으로 고정하며 원본 콘티 변경은 자동 반영하지 않는다.
+- source_fingerprint로 원본 변경과 연습방 내부 MANUAL_EDIT를 구분한다.
+- 명시적 가져오기만 추가·제외·변경을 반영하고 변경된 곡에 새 PracticeItemVersion을 만든다.
+- PracticeRoomItem.current_version_id는 같은 항목의 최신 버전을 가리키며 버전 생성과 함께 원자적으로 교체한다.
+- 연습 중 INTERMEDIATE는 선택 곡별로 요청하고 방 종료 시 활성 곡별 FINAL을 자동 생성한다.
+- WebSocket room은 `practice:{practiceRoomId}`다.
+
+---
+
+## 7. Outbox·감사
+
+```mermaid
+erDiagram
+  User ||--o{ AuditLog : acts
+  OutboxEvent {
+    bigint id PK
+    string aggregate_type
+    bigint aggregate_id
+    string event_type
+    json payload
+    datetime published_at
+    int retry_count
+  }
+  AuditLog {
+    bigint id PK
+    bigint actor_user_id FK
+    string action
+    string target_type
+    bigint target_id
+    json metadata
+    datetime occurred_at
+  }
+```
+
+- 업무 변경과 OutboxEvent는 같은 트랜잭션에서 저장한다.
+- 원장, 권한, User/CafeAccount 삭제·복원, 고직책 팀 파일 열람은 감사 대상이다.
