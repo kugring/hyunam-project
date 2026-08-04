@@ -502,6 +502,10 @@ erDiagram
     datetime expires_at
     datetime resolved_at
     string idempotency_key UK
+    string idempotency_fingerprint
+    string resolution_idempotency_key UK
+    string resolution_idempotency_fingerprint
+    bigint ledger_transaction_id FK_UK
   }
 
   CafeLedgerAccount {
@@ -541,6 +545,8 @@ erDiagram
 - Wallet.balance는 원장의 투영값이며 정기 대사한다.
 - 업무상 환불 취소 거래는 없다.
 - PointChargeRequest는 WAITING·COMPLETED·CANCELLED·EXPIRED 상태와 생성 후 5분 expires_at을 가진다.
+- 생성과 complete·cancel은 생성·해결 멱등 필드를 분리하고 COMPLETED만 POINT_CHARGE 원장과 연결한다.
+- 직접 충전은 DIRECT_POINT_CHARGE source로 동일 원장 규칙을 사용한다.
 - 포인트 충전 원장은 포인트 발행만 기록하며 실제 현금 수납 회계는 포함하지 않는다.
 
 ---

@@ -15,6 +15,7 @@ import {
   RedisPinAttemptStore,
 } from './accounts';
 import { MenuCatalogLifecycleService, PricingQuoteService } from './catalog';
+import { PointChargeService } from './charges';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
 import { CashOrderRequestService, OrderLifecycleService, PointOrderService } from './orders';
 
@@ -35,6 +36,7 @@ import { CashOrderRequestService, OrderLifecycleService, PointOrderService } fro
     PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
+    PointChargeService,
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,
@@ -45,6 +47,7 @@ import { CashOrderRequestService, OrderLifecycleService, PointOrderService } fro
     PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
+    PointChargeService,
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,

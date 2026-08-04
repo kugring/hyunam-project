@@ -529,12 +529,18 @@ CREATE TABLE `point_charge_requests` (
     `expires_at` DATETIME(3) NOT NULL,
     `resolved_at` DATETIME(3) NULL,
     `idempotency_key` VARCHAR(120) NOT NULL,
+    `idempotency_fingerprint` CHAR(64) NOT NULL,
+    `resolution_idempotency_key` VARCHAR(120) NULL,
+    `resolution_idempotency_fingerprint` CHAR(64) NULL,
+    `ledger_transaction_id` BIGINT NULL,
     `note` VARCHAR(500) NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
     UNIQUE INDEX `point_charge_requests_idempotency_key_key`(`idempotency_key`),
+    UNIQUE INDEX `point_charge_requests_resolution_idempotency_key_key`(`resolution_idempotency_key`),
+    UNIQUE INDEX `point_charge_requests_ledger_transaction_id_key`(`ledger_transaction_id`),
     INDEX `point_charge_requests_cafe_account_id_status_expires_at_idx`(`cafe_account_id`, `status`, `expires_at`),
     INDEX `point_charge_requests_requested_by_user_id_idx`(`requested_by_user_id`),
     INDEX `point_charge_requests_resolved_by_user_id_idx`(`resolved_by_user_id`),
@@ -1230,6 +1236,9 @@ ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_reques
 ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_resolved_by_user_id_fkey` FOREIGN KEY (`resolved_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_ledger_transaction_id_fkey` FOREIGN KEY (`ledger_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `cafe_menus` ADD CONSTRAINT `cafe_menus_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `menu_categories`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -1393,6 +1402,9 @@ ALTER TABLE `cafe_accounts`
 
 ALTER TABLE `cafe_ledger_entries`
     ADD CONSTRAINT `chk_cafe_ledger_entries_amount_positive` CHECK (`amount` > 0);
+
+ALTER TABLE `point_charge_requests`
+    ADD CONSTRAINT `chk_point_charge_requests_amount` CHECK (`amount` BETWEEN 1000 AND 1000000 AND MOD(`amount`, 100) = 0);
 
 ALTER TABLE `cafe_orders`
     ADD CONSTRAINT `chk_cafe_orders_payment_owner` CHECK ((`payment_method` = 'POINT' AND `cafe_account_id` IS NOT NULL AND `call_name` IS NULL) OR (`payment_method` = 'CASH' AND `cafe_account_id` IS NULL AND `call_name` IS NOT NULL));

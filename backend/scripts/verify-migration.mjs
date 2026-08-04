@@ -24,6 +24,7 @@ export const REQUIRED_CHECKS = [
   'chk_cafe_accounts_owner',
   'chk_cafe_accounts_keeper',
   'chk_cafe_ledger_entries_amount_positive',
+  'chk_point_charge_requests_amount',
   'chk_cafe_orders_payment_owner',
   'chk_church_media_source',
   'chk_practice_rooms_setlist_owner',
@@ -38,7 +39,12 @@ export const REQUIRED_LEDGER_UNIQUES = [
 export const REQUIRED_ORDER_UNIQUES = [
   'cafe_orders_idempotency_key_key',
   'cafe_order_status_histories_idempotency_key_key',
+];
+
+export const REQUIRED_REQUEST_UNIQUES = [
   'cash_order_requests_resolution_idempotency_key_key',
+  'point_charge_requests_resolution_idempotency_key_key',
+  'point_charge_requests_ledger_transaction_id_key',
 ];
 
 export const REQUIRED_ACTIVE_UNIQUES = [
@@ -186,7 +192,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 576) {
+  if (physicalColumnCount !== 580) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 
@@ -245,6 +251,12 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
   for (const index of REQUIRED_ORDER_UNIQUES) {
     if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
       errors.push(`주문 unique 누락: ${index}`);
+    }
+  }
+
+  for (const index of REQUIRED_REQUEST_UNIQUES) {
+    if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
+      errors.push(`요청 unique 누락: ${index}`);
     }
   }
 
@@ -377,6 +389,7 @@ export async function verifyCurrentMigration() {
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
     orderUniques: REQUIRED_ORDER_UNIQUES.length,
+    requestUniques: REQUIRED_REQUEST_UNIQUES.length,
   };
 }
 
@@ -386,9 +399,9 @@ const isMain =
 
 if (isMain) {
   verifyCurrentMigration()
-    .then(({ tables, columns, checks, activeUniques, ledgerUniques, orderUniques }) => {
+    .then(({ tables, columns, checks, activeUniques, ledgerUniques, orderUniques, requestUniques }) => {
       console.log(
-        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개, 주문 unique ${orderUniques}개`,
+        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개, 주문 unique ${orderUniques}개, 요청 unique ${requestUniques}개`,
       );
     })
     .catch((error) => {

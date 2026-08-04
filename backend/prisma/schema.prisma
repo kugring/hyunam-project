@@ -727,7 +727,7 @@ model CafeWallet {
 model CafeLedgerAccount {
   id             BigInt                @id @default(autoincrement())
   account_type   CafeLedgerAccountType
-  cafe_wallet_id BigInt?                @unique
+  cafe_wallet_id BigInt?               @unique
   name           String                @db.VarChar(150)
   created_at     DateTime              @default(now()) @db.DateTime(3)
   updated_at     DateTime              @updatedAt @db.DateTime(3)
@@ -748,7 +748,7 @@ model CafeLedgerTransaction {
   source_type                String                    @db.VarChar(80)
   source_id                  BigInt
   idempotency_key            String                    @unique @db.VarChar(120)
-  reversal_of_transaction_id BigInt?                    @unique
+  reversal_of_transaction_id BigInt?                   @unique
   actor_user_id              BigInt?
   actor_cafe_account_id      BigInt?
   metadata                   Json?
@@ -761,6 +761,7 @@ model CafeLedgerTransaction {
   reversals        CafeLedgerTransaction[] @relation("LedgerReversal")
   actorUser        User?                   @relation(fields: [actor_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   actorCafeAccount CafeAccount?            @relation(fields: [actor_cafe_account_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  chargeRequest    PointChargeRequest?
   entries          CafeLedgerEntry[]
 
   @@index([source_type, source_id])
@@ -791,23 +792,28 @@ model CafeLedgerEntry {
 }
 
 model PointChargeRequest {
-  id                   BigInt                   @id @default(autoincrement())
-  cafe_account_id      BigInt
-  amount               BigInt
-  status               PointChargeRequestStatus
-  requested_by_user_id BigInt?
-  resolved_by_user_id  BigInt?
-  expires_at           DateTime                 @db.DateTime(3)
-  resolved_at          DateTime?                @db.DateTime(3)
-  idempotency_key      String                   @unique @db.VarChar(120)
-  note                 String?                  @db.VarChar(500)
-  created_at           DateTime                 @default(now()) @db.DateTime(3)
-  updated_at           DateTime                 @updatedAt @db.DateTime(3)
-  deleted_at           DateTime?                @db.DateTime(3)
+  id                                 BigInt                   @id @default(autoincrement())
+  cafe_account_id                    BigInt
+  amount                             BigInt
+  status                             PointChargeRequestStatus
+  requested_by_user_id               BigInt?
+  resolved_by_user_id                BigInt?
+  expires_at                         DateTime                 @db.DateTime(3)
+  resolved_at                        DateTime?                @db.DateTime(3)
+  idempotency_key                    String                   @unique @db.VarChar(120)
+  idempotency_fingerprint            String                   @db.Char(64)
+  resolution_idempotency_key         String?                  @unique @db.VarChar(120)
+  resolution_idempotency_fingerprint String?                  @db.Char(64)
+  ledger_transaction_id              BigInt?                  @unique
+  note                               String?                  @db.VarChar(500)
+  created_at                         DateTime                 @default(now()) @db.DateTime(3)
+  updated_at                         DateTime                 @updatedAt @db.DateTime(3)
+  deleted_at                         DateTime?                @db.DateTime(3)
 
-  cafeAccount CafeAccount @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  requestedBy User?       @relation("PointChargeRequester", fields: [requested_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  resolvedBy  User?       @relation("PointChargeResolver", fields: [resolved_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cafeAccount       CafeAccount            @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  requestedBy       User?                  @relation("PointChargeRequester", fields: [requested_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  resolvedBy        User?                  @relation("PointChargeResolver", fields: [resolved_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  ledgerTransaction CafeLedgerTransaction? @relation(fields: [ledger_transaction_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([cafe_account_id, status, expires_at])
   @@index([requested_by_user_id])
@@ -934,25 +940,25 @@ model CafeSetting {
 }
 
 model CashOrderRequest {
-  id                   BigInt                 @id @default(autoincrement())
-  request_number       String                 @unique @db.VarChar(40)
-  call_name            String                 @db.VarChar(100)
-  status               CashOrderRequestStatus
-  cart_snapshot        Json
-  subtotal_amount      BigInt
-  discount_amount      BigInt
-  total_amount         BigInt
+  id                                 BigInt                 @id @default(autoincrement())
+  request_number                     String                 @unique @db.VarChar(40)
+  call_name                          String                 @db.VarChar(100)
+  status                             CashOrderRequestStatus
+  cart_snapshot                      Json
+  subtotal_amount                    BigInt
+  discount_amount                    BigInt
+  total_amount                       BigInt
   idempotency_key                    String                 @unique @db.VarChar(120)
   idempotency_fingerprint            String                 @db.Char(64)
   resolution_idempotency_key         String?                @unique @db.VarChar(120)
   resolution_idempotency_fingerprint String?                @db.Char(64)
-  expires_at           DateTime               @db.DateTime(3)
-  confirmed_by_user_id BigInt?
-  confirmed_at         DateTime?              @db.DateTime(3)
-  cafe_order_id        BigInt?                @unique
-  created_at           DateTime               @default(now()) @db.DateTime(3)
-  updated_at           DateTime               @updatedAt @db.DateTime(3)
-  deleted_at           DateTime?              @db.DateTime(3)
+  expires_at                         DateTime               @db.DateTime(3)
+  confirmed_by_user_id               BigInt?
+  confirmed_at                       DateTime?              @db.DateTime(3)
+  cafe_order_id                      BigInt?                @unique
+  created_at                         DateTime               @default(now()) @db.DateTime(3)
+  updated_at                         DateTime               @updatedAt @db.DateTime(3)
+  deleted_at                         DateTime?              @db.DateTime(3)
 
   confirmedBy User?      @relation(fields: [confirmed_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   cafeOrder   CafeOrder? @relation(fields: [cafe_order_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -1065,18 +1071,18 @@ model CafeOrderAdjustment {
 }
 
 model CafeOrderStatusHistory {
-  id                 BigInt    @id @default(autoincrement())
-  order_id           BigInt
+  id                      BigInt    @id @default(autoincrement())
+  order_id                BigInt
   from_status             String?   @db.VarChar(40)
   to_status               String    @db.VarChar(40)
   idempotency_key         String?   @unique @db.VarChar(120)
   idempotency_fingerprint String?   @db.Char(64)
-  changed_by_user_id BigInt?
-  reason             String?   @db.VarChar(500)
-  occurred_at        DateTime  @db.DateTime(3)
-  created_at         DateTime  @default(now()) @db.DateTime(3)
-  updated_at         DateTime  @updatedAt @db.DateTime(3)
-  deleted_at         DateTime? @db.DateTime(3)
+  changed_by_user_id      BigInt?
+  reason                  String?   @db.VarChar(500)
+  occurred_at             DateTime  @db.DateTime(3)
+  created_at              DateTime  @default(now()) @db.DateTime(3)
+  updated_at              DateTime  @updatedAt @db.DateTime(3)
+  deleted_at              DateTime? @db.DateTime(3)
 
   order     CafeOrder @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   changedBy User?     @relation(fields: [changed_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)

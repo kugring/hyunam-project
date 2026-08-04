@@ -8,6 +8,7 @@ import {
   REQUIRED_CHECKS,
   REQUIRED_LEDGER_UNIQUES,
   REQUIRED_ORDER_UNIQUES,
+  REQUIRED_REQUEST_UNIQUES,
   validateMigrationArtifacts,
   verifyCurrentMigration,
 } from './verify-migration.mjs';
@@ -17,11 +18,12 @@ test('현재 init migration과 seed 정적 계약을 검증한다', async () => 
 
   assert.deepEqual(result, {
     tables: 59,
-    columns: 576,
+    columns: 580,
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
     orderUniques: REQUIRED_ORDER_UNIQUES.length,
+    requestUniques: REQUIRED_REQUEST_UNIQUES.length,
   });
 });
 
