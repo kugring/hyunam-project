@@ -6,6 +6,7 @@ import { PrismaModule } from '@/common/database';
 import { FilesModule } from '@/common/files';
 import { IdentityModule } from '@/identity';
 import { JraumModule } from '@/jraum';
+import { WorshipModule } from '@/worship';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { JraumModule } from '@/jraum';
     IdentityModule,
     ChurchModule,
     JraumModule,
+    WorshipModule,
   ],
 })
 export class AppModule {}
