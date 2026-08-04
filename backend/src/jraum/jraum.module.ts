@@ -14,6 +14,7 @@ import {
   PinSessionTokenService,
   RedisPinAttemptStore,
 } from './accounts';
+import { MenuCatalogLifecycleService, PricingQuoteService } from './catalog';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
 
 @Module({
@@ -29,11 +30,15 @@ import { LedgerPostingService, LedgerReconciliationService } from './ledger';
     PinSessionTokenService,
     PinAuthenticationService,
     CafeAccountLifecycleService,
+    MenuCatalogLifecycleService,
+    PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
   ],
   exports: [
     CafeAccountLifecycleService,
+    MenuCatalogLifecycleService,
+    PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
     PinAuthenticationService,

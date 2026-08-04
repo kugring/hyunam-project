@@ -348,6 +348,7 @@ erDiagram
     bigint option_group_id FK
     string name
     bigint additional_price
+    boolean is_default
     int sort_order
   }
 
@@ -464,6 +465,7 @@ erDiagram
 - 메뉴 품절·판매 중지는 CafeMenu.deleted_at을 설정하고 재판매 시 복원한다.
 - 주문은 스냅샷으로 과거 영수증을 보존한다.
 - CafeSetting은 TTS·PIN 제한·충전 범위·주간 경계의 허용된 운영 키만 저장한다.
+- Promotion은 schema_version 1의 FIXED_AMOUNT·PERCENTAGE·WEEKLY_FREE JSON 계약을 사용한다.
 
 ---
 

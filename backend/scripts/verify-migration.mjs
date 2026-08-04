@@ -180,7 +180,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 568) {
+  if (physicalColumnCount !== 569) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 

@@ -593,6 +593,7 @@ CREATE TABLE `cafe_options` (
     `option_group_id` BIGINT NOT NULL,
     `name` VARCHAR(100) NOT NULL,
     `additional_price` BIGINT NOT NULL,
+    `is_default` BOOLEAN NOT NULL DEFAULT false,
     `sort_order` INTEGER NOT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
