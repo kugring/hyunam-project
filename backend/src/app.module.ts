@@ -3,9 +3,9 @@ import { Module } from '@nestjs/common';
 import { AppConfigModule } from '@/common/config';
 import { PrismaModule } from '@/common/database';
 import { FilesModule } from '@/common/files';
-import { AuthModule } from '@/identity/auth';
+import { IdentityModule } from '@/identity';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, FilesModule, AuthModule],
+  imports: [AppConfigModule, PrismaModule, FilesModule, IdentityModule],
 })
 export class AppModule {}
