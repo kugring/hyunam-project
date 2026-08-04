@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 
-import { CommunityPostService, NoticeService } from './content';
+import {
+  BulletinService,
+  CommunityPostService,
+  NoticeService,
+  ResourceFileService,
+} from './content';
 import { OrganizationMembershipService, TeamOrganizationService } from './teams';
 
 @Module({
@@ -9,12 +14,16 @@ import { OrganizationMembershipService, TeamOrganizationService } from './teams'
     TeamOrganizationService,
     NoticeService,
     CommunityPostService,
+    BulletinService,
+    ResourceFileService,
   ],
   exports: [
     OrganizationMembershipService,
     TeamOrganizationService,
     NoticeService,
     CommunityPostService,
+    BulletinService,
+    ResourceFileService,
   ],
 })
 export class ChurchModule {}
