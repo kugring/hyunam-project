@@ -1,6 +1,11 @@
 import { Module } from '@nestjs/common';
 
-import { PraiseLineupAssignmentService, PraiseLineupService } from './lineups';
+import {
+  ChoirLineupAssignmentService,
+  ChoirLineupService,
+  PraiseLineupAssignmentService,
+  PraiseLineupService,
+} from './lineups';
 import {
   ChoirSetlistPieceService,
   ChoirSetlistService,
@@ -15,6 +20,8 @@ const WORSHIP_SERVICES = [
   PraiseLineupAssignmentService,
   ChoirSetlistService,
   ChoirSetlistPieceService,
+  ChoirLineupService,
+  ChoirLineupAssignmentService,
 ];
 
 @Module({
