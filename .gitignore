@@ -20,3 +20,7 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+
+# 로컬 파일 저장소 blob
+storage/
+.test-storage/
