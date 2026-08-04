@@ -1064,8 +1064,10 @@ model CafeOrderAdjustment {
 model CafeOrderStatusHistory {
   id                 BigInt    @id @default(autoincrement())
   order_id           BigInt
-  from_status        String?   @db.VarChar(40)
-  to_status          String    @db.VarChar(40)
+  from_status             String?   @db.VarChar(40)
+  to_status               String    @db.VarChar(40)
+  idempotency_key         String?   @unique @db.VarChar(120)
+  idempotency_fingerprint String?   @db.Char(64)
   changed_by_user_id BigInt?
   reason             String?   @db.VarChar(500)
   occurred_at        DateTime  @db.DateTime(3)

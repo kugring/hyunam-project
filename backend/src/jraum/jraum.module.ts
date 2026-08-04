@@ -16,7 +16,7 @@ import {
 } from './accounts';
 import { MenuCatalogLifecycleService, PricingQuoteService } from './catalog';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
-import { PointOrderService } from './orders';
+import { OrderLifecycleService, PointOrderService } from './orders';
 
 @Module({
   imports: [JwtModule.register({})],
@@ -36,6 +36,7 @@ import { PointOrderService } from './orders';
     LedgerPostingService,
     LedgerReconciliationService,
     PointOrderService,
+    OrderLifecycleService,
   ],
   exports: [
     CafeAccountLifecycleService,
@@ -44,6 +45,7 @@ import { PointOrderService } from './orders';
     LedgerPostingService,
     LedgerReconciliationService,
     PointOrderService,
+    OrderLifecycleService,
     PinAuthenticationService,
     PinCredentialService,
     PinSessionTokenService,

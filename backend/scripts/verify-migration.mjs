@@ -37,6 +37,7 @@ export const REQUIRED_LEDGER_UNIQUES = [
 
 export const REQUIRED_ORDER_UNIQUES = [
   'cafe_orders_idempotency_key_key',
+  'cafe_order_status_histories_idempotency_key_key',
 ];
 
 export const REQUIRED_ACTIVE_UNIQUES = [
@@ -184,7 +185,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 571) {
+  if (physicalColumnCount !== 573) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 

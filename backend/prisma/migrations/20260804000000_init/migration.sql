@@ -770,6 +770,8 @@ CREATE TABLE `cafe_order_status_histories` (
     `order_id` BIGINT NOT NULL,
     `from_status` VARCHAR(40) NULL,
     `to_status` VARCHAR(40) NOT NULL,
+    `idempotency_key` VARCHAR(120) NULL,
+    `idempotency_fingerprint` CHAR(64) NULL,
     `changed_by_user_id` BIGINT NULL,
     `reason` VARCHAR(500) NULL,
     `occurred_at` DATETIME(3) NOT NULL,
@@ -777,6 +779,7 @@ CREATE TABLE `cafe_order_status_histories` (
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
+    UNIQUE INDEX `cafe_order_status_histories_idempotency_key_key`(`idempotency_key`),
     INDEX `cafe_order_status_histories_order_id_occurred_at_idx`(`order_id`, `occurred_at`),
     INDEX `cafe_order_status_histories_changed_by_user_id_idx`(`changed_by_user_id`),
     PRIMARY KEY (`id`)
