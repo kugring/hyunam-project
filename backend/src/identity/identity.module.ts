@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { AuthModule } from './auth';
 import { PermissionGrantLifecycleService } from './permission-grants';
 import { PositionLevelGuard, PositionLevelService } from './positions';
-import { UserOAuthAccountService } from './users';
+import { UserAccountLifecycleService, UserOAuthAccountService } from './users';
 
 @Module({
   imports: [AuthModule],
@@ -11,6 +11,7 @@ import { UserOAuthAccountService } from './users';
     PermissionGrantLifecycleService,
     PositionLevelGuard,
     PositionLevelService,
+    UserAccountLifecycleService,
     UserOAuthAccountService,
   ],
   exports: [
@@ -18,6 +19,7 @@ import { UserOAuthAccountService } from './users';
     PermissionGrantLifecycleService,
     PositionLevelGuard,
     PositionLevelService,
+    UserAccountLifecycleService,
     UserOAuthAccountService,
   ],
 })
