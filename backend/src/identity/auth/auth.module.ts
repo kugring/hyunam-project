@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { JwtTokenService } from './jwt-token.service';
 import { OAuthHttpClient } from './oauth-http-client';
 import { OAuthProviderAdapterService } from './oauth-provider-adapter.service';
@@ -10,6 +11,7 @@ import { UserSessionService } from './user-session.service';
 @Module({
   imports: [JwtModule.register({})],
   providers: [
+    JwtAuthGuard,
     JwtTokenService,
     OAuthHttpClient,
     OAuthProviderAdapterService,
@@ -17,6 +19,7 @@ import { UserSessionService } from './user-session.service';
     UserSessionService,
   ],
   exports: [
+    JwtAuthGuard,
     JwtTokenService,
     OAuthProviderAdapterService,
     RefreshTokenHasher,

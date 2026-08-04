@@ -1,5 +1,12 @@
 export { AuthModule } from './auth.module';
 export {
+  attachAuthPrincipal,
+  type AuthPrincipal,
+  CurrentPrincipal,
+  getAuthPrincipal,
+  requireAuthPrincipal,
+} from './auth-principal';
+export {
   type JwtClaims,
   type JwtTokenPair,
   type JwtTokenSubject,
@@ -7,6 +14,7 @@ export {
   JWT_TOKEN_TYPES,
   parseJwtClaims,
 } from './auth.types';
+export { JwtAuthGuard } from './jwt-auth.guard';
 export { JwtTokenService } from './jwt-token.service';
 export type {
   OAuthAuthorizationCallback,
