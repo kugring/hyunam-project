@@ -496,7 +496,7 @@ erDiagram
   CafeLedgerAccount {
     bigint id PK
     string account_type
-    bigint cafe_wallet_id FK
+    bigint cafe_wallet_id FK_UK
     string name
   }
 
@@ -524,6 +524,9 @@ erDiagram
 ```
 
 - 각 거래의 차변 합계와 대변 합계는 동일하다.
+- CUSTOMER_WALLET은 credit-normal이며 Wallet.balance는 credit-debit 투영값이다.
+- POINT_ISSUANCE·SALES_CLEARING·ADJUSTMENT는 유형별 활성 시스템 계정 하나를 seed한다.
+- REVERSAL은 원거래당 최대 하나이며 원분개 방향을 반대로 추가한다.
 - Wallet.balance는 원장의 투영값이며 정기 대사한다.
 - 업무상 환불 취소 거래는 없다.
 - PointChargeRequest는 WAITING·COMPLETED·CANCELLED·EXPIRED 상태와 생성 후 5분 expires_at을 가진다.

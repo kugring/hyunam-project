@@ -30,6 +30,11 @@ export const REQUIRED_CHECKS = [
   'chk_practice_room_items_source',
 ];
 
+export const REQUIRED_LEDGER_UNIQUES = [
+  'cafe_ledger_accounts_cafe_wallet_id_key',
+  'cafe_ledger_transactions_reversal_of_transaction_id_key',
+];
+
 export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_user_oauth_accounts_active_provider_account',
   'uq_user_permission_grants_active_grant',
@@ -46,6 +51,7 @@ export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_cafe_accounts_active_user',
   'uq_cafe_accounts_active_team',
   'uq_cafe_accounts_active_pin',
+  'uq_cafe_ledger_accounts_active_system_type',
   'uq_cafe_menu_option_groups_active_pair',
   'uq_practice_room_items_active_praise_source',
   'uq_practice_room_items_active_choir_source',
@@ -60,6 +66,12 @@ const EXPECTED_POSITIONS = new Map([
   ['ORDAINED_DEACON', 55],
   ['DEACON', 50],
   ['MEMBER', 10],
+]);
+
+const EXPECTED_LEDGER_ACCOUNTS = new Map([
+  ['POINT_ISSUANCE', '포인트 발행'],
+  ['SALES_CLEARING', '매출 정산'],
+  ['ADJUSTMENT', '수동 조정'],
 ]);
 
 const EXPECTED_SETTINGS = new Map([
@@ -218,6 +230,12 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     }
   }
 
+  for (const index of REQUIRED_LEDGER_UNIQUES) {
+    if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
+      errors.push(`원장 unique 누락: ${index}`);
+    }
+  }
+
   if (
     !sql.includes(
       'GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED',
@@ -228,6 +246,14 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
 
   if (!sql.includes('GENERATED ALWAYS AS (COALESCE(`scope_id`, 0)) STORED')) {
     errors.push('permission scope_id 정규화 generated column 누락');
+  }
+
+  if (
+    !sql.includes(
+      "ADD COLUMN `active_system_account_type` VARCHAR(32) GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL AND `account_type` <> 'CUSTOMER_WALLET' THEN `account_type` ELSE NULL END) STORED",
+    )
+  ) {
+    errors.push('활성 시스템 원장 계정 유형 generated column 누락');
   }
 
   const forbiddenSql = [
@@ -253,6 +279,16 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     : [];
   compareExactKeys(positions, EXPECTED_POSITIONS, 'ChurchPosition seed', errors);
 
+  const ledgerAccounts = Array.isArray(seedData.cafe_ledger_accounts)
+    ? seedData.cafe_ledger_accounts.map((item) => [item.account_type, item.name])
+    : [];
+  compareExactKeys(
+    ledgerAccounts,
+    EXPECTED_LEDGER_ACCOUNTS,
+    'CafeLedgerAccount seed',
+    errors,
+  );
+
   const settings = Array.isArray(seedData.cafe_settings)
     ? seedData.cafe_settings.map((item) => [item.key, item.value])
     : [];
@@ -275,6 +311,9 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
   for (const marker of [
     'churchPosition.upsert',
     'cafeSetting.upsert',
+    'cafeLedgerAccount.findFirst',
+    'cafeLedgerAccount.create',
+    'cafeLedgerAccount.update',
     'deleted_at: null',
     'prisma.$transaction',
   ]) {
@@ -324,6 +363,7 @@ export async function verifyCurrentMigration() {
     ),
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
+    ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
   };
 }
 
@@ -333,9 +373,9 @@ const isMain =
 
 if (isMain) {
   verifyCurrentMigration()
-    .then(({ tables, columns, checks, activeUniques }) => {
+    .then(({ tables, columns, checks, activeUniques, ledgerUniques }) => {
       console.log(
-        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개`,
+        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개`,
       );
     })
     .catch((error) => {

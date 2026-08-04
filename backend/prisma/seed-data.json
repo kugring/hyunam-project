@@ -49,6 +49,11 @@
       "display_order": 80
     }
   ],
+  "cafe_ledger_accounts": [
+    { "account_type": "POINT_ISSUANCE", "name": "포인트 발행" },
+    { "account_type": "SALES_CLEARING", "name": "매출 정산" },
+    { "account_type": "ADJUSTMENT", "name": "수동 조정" }
+  ],
   "cafe_settings": [
     { "key": "pin_account_max_attempts", "value": 5 },
     { "key": "pin_account_lock_seconds", "value": 300 },

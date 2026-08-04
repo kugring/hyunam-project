@@ -46,6 +46,13 @@ function transactionHarness() {
       create: jest.fn().mockResolvedValue({ id: 31n }),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
+    cafeLedgerAccount: {
+      create: jest.fn().mockResolvedValue({ id: 61n }),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
+    cafeWallet: {
+      create: jest.fn().mockResolvedValue({ id: 71n }),
+    },
     auditLog: { create: jest.fn().mockResolvedValue({ id: 41n }) },
     outboxEvent: { create: jest.fn().mockResolvedValue({ id: 51n }) },
   };
@@ -84,6 +91,7 @@ describe('CafeAccountLifecycleService', () => {
       }),
     ).resolves.toEqual({
       cafeAccountId: 31n,
+      walletId: 71n,
       accountType: CafeAccountType.USER,
       ownerId: 22n,
       displayName: '길동',
@@ -110,6 +118,32 @@ describe('CafeAccountLifecycleService', () => {
     expect(transaction.cafeAccount.create.mock.calls[0][0].data).not.toHaveProperty(
       'temporaryPin',
     );
+    expect(transaction.cafeLedgerAccount.create).toHaveBeenCalledWith({
+      data: {
+        account_type: 'CUSTOMER_WALLET',
+        cafe_wallet_id: null,
+        name: '길동',
+      },
+      select: { id: true },
+    });
+    expect(transaction.cafeWallet.create).toHaveBeenCalledWith({
+      data: {
+        cafe_account_id: 31n,
+        customer_ledger_account_id: 61n,
+        balance: 0n,
+        version: 0n,
+      },
+      select: { id: true },
+    });
+    expect(transaction.cafeLedgerAccount.updateMany).toHaveBeenCalledWith({
+      where: {
+        id: 61n,
+        account_type: 'CUSTOMER_WALLET',
+        cafe_wallet_id: null,
+        deleted_at: null,
+      },
+      data: { cafe_wallet_id: 71n },
+    });
   });
 
   it('초기 PIN lookup 충돌 시 CSPRNG 후보로 전환한다', async () => {

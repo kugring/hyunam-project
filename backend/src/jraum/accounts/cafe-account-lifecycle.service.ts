@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CafeAccountType, Prisma, TeamType } from '@prisma/client';
+import { CafeAccountType, CafeLedgerAccountType, Prisma, TeamType } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 
@@ -43,6 +43,10 @@ export interface CreatedCafeAccount {
   usedCollisionFallback: boolean;
 }
 
+export interface ProvisionedCafeAccount extends CreatedCafeAccount {
+  walletId: bigint;
+}
+
 export interface ChangedCafeAccountPin {
   cafeAccountId: bigint;
   pinChangeRequired: boolean;
@@ -75,7 +79,7 @@ export class CafeAccountLifecycleService {
 
   async createUserAccount(
     input: CreateUserCafeAccountInput,
-  ): Promise<CreatedCafeAccount> {
+  ): Promise<ProvisionedCafeAccount> {
     this.validateId(input.actorUserId, 'actorUserId');
     this.validateId(input.userId, 'userId');
     try {
@@ -115,8 +119,14 @@ export class CafeAccountLifecycleService {
             },
             select: { id: true },
           });
+          const walletId = await this.provisionWallet(
+            transaction,
+            account.id,
+            displayName,
+          );
           return {
             cafeAccountId: account.id,
+            walletId,
             accountType: CafeAccountType.USER,
             ownerId: user.id,
             displayName,
@@ -133,7 +143,7 @@ export class CafeAccountLifecycleService {
 
   async createTeamAccount(
     input: CreateTeamCafeAccountInput,
-  ): Promise<CreatedCafeAccount> {
+  ): Promise<ProvisionedCafeAccount> {
     this.validateId(input.actorUserId, 'actorUserId');
     this.validateId(input.teamId, 'teamId');
     const displayName = this.normalizeDisplayName(input.displayName);
@@ -167,8 +177,14 @@ export class CafeAccountLifecycleService {
             },
             select: { id: true },
           });
+          const walletId = await this.provisionWallet(
+            transaction,
+            account.id,
+            displayName,
+          );
           return {
             cafeAccountId: account.id,
+            walletId,
             accountType: CafeAccountType.TEAM,
             ownerId: team.id,
             displayName,
@@ -334,6 +350,43 @@ export class CafeAccountLifecycleService {
     } catch (error) {
       this.rethrowMutationError(error);
     }
+  }
+
+  private async provisionWallet(
+    transaction: Prisma.TransactionClient,
+    cafeAccountId: bigint,
+    displayName: string,
+  ): Promise<bigint> {
+    const customerLedgerAccount = await transaction.cafeLedgerAccount.create({
+      data: {
+        account_type: CafeLedgerAccountType.CUSTOMER_WALLET,
+        cafe_wallet_id: null,
+        name: displayName,
+      },
+      select: { id: true },
+    });
+    const wallet = await transaction.cafeWallet.create({
+      data: {
+        cafe_account_id: cafeAccountId,
+        customer_ledger_account_id: customerLedgerAccount.id,
+        balance: 0n,
+        version: 0n,
+      },
+      select: { id: true },
+    });
+    const linked = await transaction.cafeLedgerAccount.updateMany({
+      where: {
+        id: customerLedgerAccount.id,
+        account_type: CafeLedgerAccountType.CUSTOMER_WALLET,
+        cafe_wallet_id: null,
+        deleted_at: null,
+      },
+      data: { cafe_wallet_id: wallet.id },
+    });
+    if (linked.count !== 1) {
+      throw new CafeAccountConflictError('고객 지갑 원장 계정 연결 경쟁이 발생했습니다.');
+    }
+    return wallet.id;
   }
 
   private async findAvailablePin(

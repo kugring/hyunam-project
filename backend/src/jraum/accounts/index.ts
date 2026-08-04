@@ -36,6 +36,7 @@ export {
   type CafeAccountIdentityInput,
   type ChangedCafeAccountPin,
   type CreatedCafeAccount,
+  type ProvisionedCafeAccount,
   type CreateTeamCafeAccountInput,
   type CreateUserCafeAccountInput,
 } from './cafe-account-lifecycle.service';

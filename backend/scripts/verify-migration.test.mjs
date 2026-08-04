@@ -6,6 +6,7 @@ import {
   parseSchemaTables,
   REQUIRED_ACTIVE_UNIQUES,
   REQUIRED_CHECKS,
+  REQUIRED_LEDGER_UNIQUES,
   validateMigrationArtifacts,
   verifyCurrentMigration,
 } from './verify-migration.mjs';
@@ -18,6 +19,7 @@ test('현재 init migration과 seed 정적 계약을 검증한다', async () => 
     columns: 568,
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
+    ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
   });
 });
 
@@ -40,6 +42,7 @@ test('위험 DDL과 허용 목록 밖 seed를 거부한다', () => {
 
   assert.ok(errors.some((error) => error.includes('금지 SQL')));
   assert.ok(errors.some((error) => error.includes('허용 목록 밖')));
+  assert.ok(errors.some((error) => error.includes('CafeLedgerAccount seed')));
   assert.ok(errors.some((error) => error.includes('미확정 TTS')));
   assert.ok(errors.some((error) => error.includes('provider')));
 });

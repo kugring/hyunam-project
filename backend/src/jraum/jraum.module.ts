@@ -14,6 +14,7 @@ import {
   PinSessionTokenService,
   RedisPinAttemptStore,
 } from './accounts';
+import { LedgerPostingService, LedgerReconciliationService } from './ledger';
 
 @Module({
   imports: [JwtModule.register({})],
@@ -28,9 +29,13 @@ import {
     PinSessionTokenService,
     PinAuthenticationService,
     CafeAccountLifecycleService,
+    LedgerPostingService,
+    LedgerReconciliationService,
   ],
   exports: [
     CafeAccountLifecycleService,
+    LedgerPostingService,
+    LedgerReconciliationService,
     PinAuthenticationService,
     PinCredentialService,
     PinSessionTokenService,

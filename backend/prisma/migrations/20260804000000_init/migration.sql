@@ -470,6 +470,7 @@ CREATE TABLE `cafe_ledger_accounts` (
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
+    UNIQUE INDEX `cafe_ledger_accounts_cafe_wallet_id_key`(`cafe_wallet_id`),
     INDEX `cafe_ledger_accounts_cafe_wallet_id_deleted_at_idx`(`cafe_wallet_id`, `deleted_at`),
     INDEX `cafe_ledger_accounts_account_type_deleted_at_idx`(`account_type`, `deleted_at`),
     PRIMARY KEY (`id`)
@@ -493,7 +494,7 @@ CREATE TABLE `cafe_ledger_transactions` (
 
     UNIQUE INDEX `cafe_ledger_transactions_idempotency_key_key`(`idempotency_key`),
     INDEX `cafe_ledger_transactions_source_type_source_id_idx`(`source_type`, `source_id`),
-    INDEX `cafe_ledger_transactions_reversal_of_transaction_id_idx`(`reversal_of_transaction_id`),
+    UNIQUE INDEX `cafe_ledger_transactions_reversal_of_transaction_id_key`(`reversal_of_transaction_id`),
     INDEX `cafe_ledger_transactions_actor_user_id_idx`(`actor_user_id`),
     INDEX `cafe_ledger_transactions_actor_cafe_account_id_idx`(`actor_cafe_account_id`),
     INDEX `cafe_ledger_transactions_occurred_at_idx`(`occurred_at`),
@@ -1449,6 +1450,10 @@ ALTER TABLE `cafe_accounts`
     ADD UNIQUE INDEX `uq_cafe_accounts_active_user` (`user_id`, `active_unique_key`),
     ADD UNIQUE INDEX `uq_cafe_accounts_active_team` (`team_id`, `active_unique_key`),
     ADD UNIQUE INDEX `uq_cafe_accounts_active_pin` (`pin_lookup`, `active_unique_key`);
+
+ALTER TABLE `cafe_ledger_accounts`
+    ADD COLUMN `active_system_account_type` VARCHAR(32) GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL AND `account_type` <> 'CUSTOMER_WALLET' THEN `account_type` ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_cafe_ledger_accounts_active_system_type` (`active_system_account_type`);
 
 ALTER TABLE `cafe_menu_option_groups`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
