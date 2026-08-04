@@ -16,4 +16,10 @@ export {
   type OAuthProviderSlug,
 } from './oauth-provider';
 export { RefreshTokenHasher } from './refresh-token-hasher';
+export {
+  normalizeSessionMetadata,
+  type SessionMetadata,
+  type SessionMetadataInput,
+} from './session-metadata';
 export { parseTokenDuration } from './token-duration';
+export { UserSessionService } from './user-session.service';
