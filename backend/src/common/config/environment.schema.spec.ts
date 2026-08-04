@@ -35,6 +35,8 @@ describe('validateEnvironment', () => {
       JWT_REFRESH_TTL: '30d',
       FILE_STORAGE_DRIVER: 'local',
       FILE_MAX_BYTES: 20 * 1024 * 1024,
+      OUTBOX_POLL_INTERVAL_MS: 1_000,
+      OUTBOX_MAX_RETRIES: 10,
     });
   });
 
@@ -54,6 +56,8 @@ describe('validateEnvironment', () => {
     ['잘못된 timezone', { APP_TIMEZONE: 'UTC' }],
     ['범위 밖 port', { PORT: '70000' }],
     ['짧은 secret', { JWT_ACCESS_SECRET: 'short' }],
+    ['너무 짧은 outbox poll', { OUTBOX_POLL_INTERVAL_MS: '99' }],
+    ['범위 밖 outbox retry', { OUTBOX_MAX_RETRIES: '101' }],
   ])('%s을 거부한다', (_label, invalid) => {
     expect(() => validateEnvironment({ NODE_ENV: 'test', ...invalid })).toThrow();
   });

@@ -93,6 +93,14 @@ export const environmentSchema = z
     TTS_API_KEY: optionalSecret,
     SOCKET_CORS_ORIGIN: optionalUrl,
     REDIS_URL: redisUrl,
+    OUTBOX_POLL_INTERVAL_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(100).max(60_000).default(1_000),
+    ),
+    OUTBOX_MAX_RETRIES: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(100).default(10),
+    ),
   })
   .superRefine((environment, context) => {
     if (environment.NODE_ENV === 'test') return;
