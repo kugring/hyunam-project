@@ -18,6 +18,7 @@ import { MenuCatalogLifecycleService, PricingQuoteService } from './catalog';
 import { PointChargeService } from './charges';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
 import { CashOrderRequestService, OrderLifecycleService, PointOrderService } from './orders';
+import { TtsCallService } from './tts';
 
 @Module({
   imports: [JwtModule.register({})],
@@ -40,6 +41,7 @@ import { CashOrderRequestService, OrderLifecycleService, PointOrderService } fro
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,
+    TtsCallService,
   ],
   exports: [
     CafeAccountLifecycleService,
@@ -51,6 +53,7 @@ import { CashOrderRequestService, OrderLifecycleService, PointOrderService } fro
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,
+    TtsCallService,
     PinAuthenticationService,
     PinCredentialService,
     PinSessionTokenService,
