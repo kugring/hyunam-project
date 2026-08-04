@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 
-import { TeamOrganizationService } from './teams';
+import { OrganizationMembershipService, TeamOrganizationService } from './teams';
 
 @Module({
-  providers: [TeamOrganizationService],
-  exports: [TeamOrganizationService],
+  providers: [OrganizationMembershipService, TeamOrganizationService],
+  exports: [OrganizationMembershipService, TeamOrganizationService],
 })
 export class ChurchModule {}
