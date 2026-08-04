@@ -31,12 +31,14 @@
 ## 현재 핵심 규칙
 
 - `User`에는 이름·닉네임·이메일·전화번호·직책만 두고 별도 상태 enum을 두지 않는다.
-- OAuth 최초 로그인은 성도 레벨 User를 자동 생성한다.
+- OAuth 공급자는 카카오·네이버·구글 3사이며 최초 로그인은 성도 레벨 User를 자동 생성한다.
 - User 사용 여부는 `deleted_at`으로 판단한다.
 - User 삭제·복원 시 개인 CafeAccount도 함께 삭제·복원한다.
-- `CafeAccount`가 PIN·카페지기 여부·포인트 지갑을 소유한다.
+- `CafeAccount`가 숫자 6자리 PIN·카페지기 여부·포인트 지갑을 소유한다.
+- 개인 초기 PIN은 출생연도 뒤 2자리 + 휴대전화번호 뒤 4자리이며 임시값이라 최초 거래 전 변경한다.
 - 포인트는 불변 복식 원장을 단일 진실 원천으로 사용한다.
 - Team 하나는 Praise·Choir·Department·Other 중 정확히 하나만 가진다.
+- 조직 생성·관리는 `UserPermissionGrant`의 `ORG_MANAGE` GLOBAL 또는 해당 조직 scope로 판정한다.
 - Worship은 테이블이 아니라 Praise와 Choir를 묶는 상위 서비스 영역이다.
 - 기타 조직은 Other·OtherMember로 관리한다.
 - 모든 테이블은 `created_at`, `updated_at`, `deleted_at`을 가진다.
@@ -46,6 +48,9 @@
 - 키오스크는 포인트·현금 결제수단을 먼저 선택한다.
 - 포인트는 PIN 단독 인증으로 CafeAccount를 찾고, 현금은 계정 없이 주문 후 카페지기 수납 확인으로 확정한다.
 - 현금 요청은 CashOrderRequest에 저장하고 5분 동안 가격을 보장한다.
+- 포인트 충전 요청도 5분 뒤 `EXPIRED`가 되며 5분 안의 `WAITING` 요청만 완료할 수 있다.
+- 파일은 교체 가능한 로컬 어댑터가 기본이며 권한 확인 API가 스트리밍한다.
+- DB `BIGINT` 식별자·금액은 API와 Socket.IO JSON에서 10진 문자열이다.
 - PracticeRoom은 콘티 전체를 스냅샷하며 곡별 PracticeItemVersion에 수정·주석을 저장하고 원본 변경은 명시적으로만 가져온다.
 
 ## 신규 스택

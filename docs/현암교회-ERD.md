@@ -1,6 +1,6 @@
 # 현암교회 — 데이터 관계 ERD
 
-> 기준일: 2026-08-03
+> 기준일: 2026-08-04
 > 모든 엔티티는 `created_at`, `updated_at`, `deleted_at`을 가진다. 관계도에서는 가독성을 위해 공통 컬럼을 생략한다.
 
 ---
@@ -59,6 +59,7 @@ erDiagram
     string scope_type
     bigint scope_id
     boolean can_delegate
+    string grant_source
     bigint granted_by_user_id FK
     bigint revoked_by_user_id FK
   }
@@ -71,6 +72,7 @@ erDiagram
     string display_name
     string pin_hash
     string pin_lookup
+    boolean pin_change_required
     boolean is_keeper
   }
 
@@ -88,7 +90,9 @@ erDiagram
 - OAuth 최초 로그인에 연결이 없으면 성도 레벨 User를 생성한다.
 - User 또는 Team 하나당 활성 CafeAccount는 최대 하나다.
 - CafeAccount의 `user_id`, `team_id` 중 정확히 하나만 존재한다.
-- 활성 CafeAccount의 pin_lookup은 전역 유일하며 PIN만으로 개인·단체 계정을 식별한다.
+- 활성 CafeAccount의 pin_lookup은 전역 유일하며 숫자 6자리 PIN만으로 개인·단체 계정을 식별한다.
+- 초기·재발급 PIN은 pin_change_required=true이고 최초 거래 전 변경한다.
+- 조직 관리 API는 UserPermissionGrant의 ORG_MANAGE GLOBAL 또는 해당 조직 scope를 요구한다.
 - User 삭제·복원 시 개인 CafeAccount도 같은 트랜잭션에서 삭제·복원한다.
 - User에 포인트·PIN·카페지기·조직 역할 컬럼을 두지 않는다.
 
@@ -111,6 +115,8 @@ erDiagram
   Praise ||--o{ PraiseLineup : owns
   PraiseLineup ||--o{ PraiseLineupAssignment : assigns
   User ||--o{ PraiseLineupAssignment : participates
+  ServiceOccurrence ||--o{ PraiseSetlist : schedules
+  ServiceOccurrence ||--o{ PraiseLineup : schedules
 
   Choir ||--o{ ChoirMember : has
   User ||--o{ ChoirMember : joins
@@ -119,6 +125,8 @@ erDiagram
   Choir ||--o{ ChoirLineup : owns
   ChoirLineup ||--o{ ChoirLineupAssignment : assigns
   User ||--o{ ChoirLineupAssignment : participates
+  ServiceOccurrence ||--o{ ChoirSetlist : schedules
+  ServiceOccurrence ||--o{ ChoirLineup : schedules
 
   Department ||--o{ DepartmentMember : has
   User ||--o{ DepartmentMember : joins
@@ -144,6 +152,14 @@ erDiagram
     string part
     boolean is_leader
     datetime joined_at
+  }
+
+  ServiceOccurrence {
+    bigint id PK
+    string title
+    string service_type
+    datetime starts_at
+    string location
   }
 
   PraiseSetlist {
@@ -282,6 +298,7 @@ erDiagram
 - Worship은 ERD 엔티티가 아니라 Praise와 Choir를 묶는 상위 도메인이다.
 - 같은 User는 여러 조직에 속할 수 있다.
 - 공통 TeamMember와 ServiceLineup은 사용하지 않는다.
+- ServiceOccurrence는 Praise·Choir 콘티와 편성이 공유하는 예배 날짜·회차 기준 엔티티다.
 
 ---
 
@@ -434,12 +451,19 @@ erDiagram
     datetime ends_at
     int priority
   }
+
+  CafeSetting {
+    bigint id PK
+    string key UK
+    json value
+  }
 ```
 
 - 현금 확인 전 CashOrderRequest만 존재하고 확인 후 CafeOrder가 생성된다.
 - CashOrderRequest 가격은 5분 동안 보장한다.
 - 메뉴 품절·판매 중지는 CafeMenu.deleted_at을 설정하고 재판매 시 복원한다.
 - 주문은 스냅샷으로 과거 영수증을 보존한다.
+- CafeSetting은 TTS·PIN 제한·충전 범위·주간 경계의 허용된 운영 키만 저장한다.
 
 ---
 
@@ -464,6 +488,7 @@ erDiagram
     string status
     bigint requested_by_user_id FK
     bigint resolved_by_user_id FK
+    datetime expires_at
     datetime resolved_at
     string idempotency_key UK
   }
@@ -501,6 +526,7 @@ erDiagram
 - 각 거래의 차변 합계와 대변 합계는 동일하다.
 - Wallet.balance는 원장의 투영값이며 정기 대사한다.
 - 업무상 환불 취소 거래는 없다.
+- PointChargeRequest는 WAITING·COMPLETED·CANCELLED·EXPIRED 상태와 생성 후 5분 expires_at을 가진다.
 - 포인트 충전 원장은 포인트 발행만 기록하며 실제 현금 수납 회계는 포함하지 않는다.
 
 ---
