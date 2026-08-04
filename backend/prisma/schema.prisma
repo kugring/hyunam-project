@@ -942,7 +942,10 @@ model CashOrderRequest {
   subtotal_amount      BigInt
   discount_amount      BigInt
   total_amount         BigInt
-  idempotency_key      String                 @unique @db.VarChar(120)
+  idempotency_key                    String                 @unique @db.VarChar(120)
+  idempotency_fingerprint            String                 @db.Char(64)
+  resolution_idempotency_key         String?                @unique @db.VarChar(120)
+  resolution_idempotency_fingerprint String?                @db.Char(64)
   expires_at           DateTime               @db.DateTime(3)
   confirmed_by_user_id BigInt?
   confirmed_at         DateTime?              @db.DateTime(3)

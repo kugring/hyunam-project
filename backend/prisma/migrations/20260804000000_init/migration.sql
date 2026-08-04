@@ -660,6 +660,9 @@ CREATE TABLE `cash_order_requests` (
     `discount_amount` BIGINT NOT NULL,
     `total_amount` BIGINT NOT NULL,
     `idempotency_key` VARCHAR(120) NOT NULL,
+    `idempotency_fingerprint` CHAR(64) NOT NULL,
+    `resolution_idempotency_key` VARCHAR(120) NULL,
+    `resolution_idempotency_fingerprint` CHAR(64) NULL,
     `expires_at` DATETIME(3) NOT NULL,
     `confirmed_by_user_id` BIGINT NULL,
     `confirmed_at` DATETIME(3) NULL,
@@ -670,6 +673,7 @@ CREATE TABLE `cash_order_requests` (
 
     UNIQUE INDEX `cash_order_requests_request_number_key`(`request_number`),
     UNIQUE INDEX `cash_order_requests_idempotency_key_key`(`idempotency_key`),
+    UNIQUE INDEX `cash_order_requests_resolution_idempotency_key_key`(`resolution_idempotency_key`),
     UNIQUE INDEX `cash_order_requests_cafe_order_id_key`(`cafe_order_id`),
     INDEX `cash_order_requests_status_expires_at_idx`(`status`, `expires_at`),
     INDEX `cash_order_requests_confirmed_by_user_id_idx`(`confirmed_by_user_id`),

@@ -369,6 +369,9 @@ erDiagram
     bigint discount_amount
     bigint total_amount
     string idempotency_key UK
+    string idempotency_fingerprint
+    string resolution_idempotency_key UK
+    string resolution_idempotency_fingerprint
     datetime expires_at
     bigint confirmed_by_user_id FK
     datetime confirmed_at
