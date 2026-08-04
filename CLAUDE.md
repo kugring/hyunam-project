@@ -65,9 +65,9 @@
 
 ## 현재 백엔드 상태 (중요)
 
-P0-04에서 아키텍처 결정 이전 세대의 `backend/src/`·`backend/test/`를 각각 `backend/src-legacy/`·`backend/test-legacy/`로 격리했다. 신규 `backend/src/`는 최소 Nest 셸, 신규 `backend/test/`는 DB 비의존 스모크 테스트만 가진다. `backend/prisma/`는 P1-01 전까지 이전 세대 상태다.
+P0-04에서 이전 세대 소스·테스트를 `backend/src-legacy/`·`backend/test-legacy/`로 격리했다. P1-01에서 새 `backend/prisma/schema.prisma`를 59개 모델 계약으로 작성했고 이전 schema는 `backend/prisma-legacy/`에 보존했다. 기존 migration·seed는 P1-03 전까지 legacy 상태다.
 
-**legacy 경로와 기존 Prisma를 참고해 새 코드를 쓰지 않는다.** 폐기·보존 목록과 교체 순서는 [현암교회-구현계획.md](docs/현암교회-구현계획.md)를 따른다.
+**legacy 경로와 기존 migration·seed를 참고해 새 코드를 쓰지 않는다.** 폐기·보존 목록과 교체 순서는 [현암교회-구현계획.md](docs/현암교회-구현계획.md)를 따른다.
 
 ## 작업 담당
 

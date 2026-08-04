@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs']);
+const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.prisma']);
 
 export const FORBIDDEN_PATTERNS = [
   ['is_active', /\bis_active\b/],
@@ -20,6 +20,9 @@ export const FORBIDDEN_PATTERNS = [
 
 function collectSourceFiles(target) {
   if (!existsSync(target)) return [];
+  if (statSync(target).isFile()) {
+    return SOURCE_EXTENSIONS.has(extname(target)) ? [target] : [];
+  }
 
   return readdirSync(target, { withFileTypes: true }).flatMap((entry) => {
     const entryPath = join(target, entry.name);
@@ -33,6 +36,7 @@ export function findForbiddenIdentifiers(roots, repositoryRoot = process.cwd()) 
 
   for (const file of roots.flatMap(collectSourceFiles)) {
     const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+    let insideUserModel = false;
     lines.forEach((line, index) => {
       for (const [identifier, pattern] of FORBIDDEN_PATTERNS) {
         if (pattern.test(line)) {
@@ -41,6 +45,23 @@ export function findForbiddenIdentifiers(roots, repositoryRoot = process.cwd()) 
             line: index + 1,
             identifier,
           });
+        }
+      }
+
+      if (extname(file) === '.prisma') {
+        if (/^model\s+User\s+\{/.test(line.trim())) {
+          insideUserModel = true;
+        } else if (insideUserModel && line.trim() === '}') {
+          insideUserModel = false;
+        } else if (insideUserModel) {
+          const field = line.match(/^\s*(point|pin_hash|role|position)\s+/)?.[1];
+          if (field) {
+            findings.push({
+              file: relative(repositoryRoot, file).replaceAll('\\', '/'),
+              line: index + 1,
+              identifier: `User.${field}`,
+            });
+          }
         }
       }
     });
@@ -59,6 +80,7 @@ if (isMain()) {
   const roots = [
     resolve(backendRoot, 'src'),
     resolve(backendRoot, 'test'),
+    resolve(backendRoot, 'prisma', 'schema.prisma'),
     resolve(repositoryRoot, 'frontend', 'src'),
     resolve(repositoryRoot, 'frontend', 'scripts'),
   ];

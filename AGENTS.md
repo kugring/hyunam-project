@@ -51,13 +51,13 @@ npm run verify:a11y
 npm run build
 ```
 
-`verify:schema`·`prisma:validate`는 P1-01 새 schema 작성 뒤, `verify:guards`는 Guard·라우트 구현 뒤 routine gate에 활성화한다. DB 명령은 [검증 게이트](docs/검증게이트.md)의 allowlist를 통과하더라도 사용자 승인과 지시서가 모두 있을 때만 별도로 실행한다.
+`verify:schema`·`prisma:validate`는 P1-01에서 routine gate에 활성화됐다. `verify:guards`는 Guard·라우트 구현 뒤 활성화한다. `prisma validate`는 DB에 연결하지 않는 정적 검사다. DB 명령은 [검증 게이트](docs/검증게이트.md)의 allowlist를 통과하더라도 사용자 승인과 지시서가 모두 있을 때만 별도로 실행한다.
 
 ## 3. 현재 백엔드는 전환 중이다
 
 P0-04에서 아키텍처 결정 이전 세대의 코드는 `backend/src-legacy/`, DB 결합 테스트는 `backend/test-legacy/`로 이동해 보존했다. 두 경로는 신규 구현의 참고 자료로 읽거나 import하지 않는다.
 
-`backend/src/`와 `backend/test/`는 현재 세대의 빈 출발점이다. P1 이후 지시서에 명시된 코드만 단계적으로 추가한다. `backend/prisma/`는 P1-01 전까지 이전 세대 상태이므로 읽거나 수정하지 않는다.
+`backend/src/`와 `backend/test/`는 현재 세대의 빈 출발점이다. P1 이후 지시서에 명시된 코드만 단계적으로 추가한다. P1-01의 새 `backend/prisma/schema.prisma`만 현재 계약이며 `backend/prisma-legacy/`와 기존 migration·seed는 읽거나 참고하지 않는다.
 
 | 항목 | 폐기된 구조 | 현재 문서 |
 |---|---|---|

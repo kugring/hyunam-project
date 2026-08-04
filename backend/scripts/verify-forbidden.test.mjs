@@ -43,3 +43,20 @@ test('검사 대상으로 전달하지 않은 legacy 경로는 읽지 않는다'
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('Prisma User 모델의 폐기 필드를 찾는다', () => {
+  const root = mkdtempSync(join(tmpdir(), 'hyunam-forbidden-prisma-'));
+  const schema = join(root, 'schema.prisma');
+
+  try {
+    writeFileSync(
+      schema,
+      'model User {\n  id BigInt @id\n  position String\n}\nmodel Team {\n  id BigInt @id\n}\n',
+    );
+    const findings = findForbiddenIdentifiers([schema], root);
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0].identifier, 'User.position');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
