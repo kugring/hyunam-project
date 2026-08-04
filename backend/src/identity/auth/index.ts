@@ -8,6 +8,11 @@ export {
   parseJwtClaims,
 } from './auth.types';
 export { JwtTokenService } from './jwt-token.service';
+export type {
+  OAuthAuthorizationCallback,
+  OAuthProviderProfile,
+} from './oauth-adapter.types';
+export { OAuthHttpClient } from './oauth-http-client';
 export {
   isOAuthProviderSlug,
   OAUTH_PROVIDER_SLUGS,
@@ -15,6 +20,8 @@ export {
   toOAuthProviderSlug,
   type OAuthProviderSlug,
 } from './oauth-provider';
+export { OAuthProviderAdapterService } from './oauth-provider-adapter.service';
+export { createOAuthState, isOAuthState, matchesOAuthState } from './oauth-state';
 export { RefreshTokenHasher } from './refresh-token-hasher';
 export {
   normalizeSessionMetadata,
