@@ -111,6 +111,27 @@ function originalTransaction() {
 }
 
 describe('LedgerPostingService', () => {
+  it('외부 transaction client에서는 nested transaction 없이 같은 분개 경계를 사용한다', async () => {
+    const transaction = transactionHarness();
+    const prisma = prismaWithTransaction(transaction);
+    const service = new LedgerPostingService(prisma);
+
+    await expect(
+      service.postInTransaction(
+        chargeInput(),
+        transaction as unknown as Prisma.TransactionClient,
+      ),
+    ).resolves.toEqual({
+      ledgerTransactionId: 101n,
+      walletId: 71n,
+      balance: 1_500n,
+      version: 3n,
+      replayed: false,
+    });
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(transaction.cafeLedgerEntry.createMany).toHaveBeenCalledTimes(1);
+  });
+
   it('충전을 credit-normal 복식 분개와 Wallet version CAS·Outbox로 원자 기록한다', async () => {
     const transaction = transactionHarness();
     const prisma = prismaWithTransaction(transaction);

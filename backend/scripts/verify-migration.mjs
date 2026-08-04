@@ -35,6 +35,10 @@ export const REQUIRED_LEDGER_UNIQUES = [
   'cafe_ledger_transactions_reversal_of_transaction_id_key',
 ];
 
+export const REQUIRED_ORDER_UNIQUES = [
+  'cafe_orders_idempotency_key_key',
+];
+
 export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_user_oauth_accounts_active_provider_account',
   'uq_user_permission_grants_active_grant',
@@ -180,7 +184,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 569) {
+  if (physicalColumnCount !== 571) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 
@@ -233,6 +237,12 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
   for (const index of REQUIRED_LEDGER_UNIQUES) {
     if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
       errors.push(`원장 unique 누락: ${index}`);
+    }
+  }
+
+  for (const index of REQUIRED_ORDER_UNIQUES) {
+    if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
+      errors.push(`주문 unique 누락: ${index}`);
     }
   }
 
@@ -364,6 +374,7 @@ export async function verifyCurrentMigration() {
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
+    orderUniques: REQUIRED_ORDER_UNIQUES.length,
   };
 }
 
@@ -373,9 +384,9 @@ const isMain =
 
 if (isMain) {
   verifyCurrentMigration()
-    .then(({ tables, columns, checks, activeUniques, ledgerUniques }) => {
+    .then(({ tables, columns, checks, activeUniques, ledgerUniques, orderUniques }) => {
       console.log(
-        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개`,
+        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개, 주문 unique ${orderUniques}개`,
       );
     })
     .catch((error) => {

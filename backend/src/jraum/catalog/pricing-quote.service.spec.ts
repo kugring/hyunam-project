@@ -1,4 +1,4 @@
-import { CafeAccountType, PaymentMethod } from '@prisma/client';
+import { CafeAccountType, PaymentMethod, Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 
@@ -79,6 +79,25 @@ function harness() {
 }
 
 describe('PricingQuoteService', () => {
+  it('외부 transaction client의 카탈로그·Promotion·주간 이력만 조회한다', async () => {
+    const original = harness();
+    const transactional = harness();
+
+    await expect(
+      original.service.quoteInTransaction(
+        {
+          paymentMethod: PaymentMethod.CASH,
+          items: [{ clientLineId: 'line', menuId: 31n, quantity: 1, optionIds: [] }],
+        },
+        transactional.prisma as unknown as Prisma.TransactionClient,
+        QUOTED_AT,
+      ),
+    ).resolves.toEqual(expect.objectContaining({ subtotalAmount: 4_000n }));
+    expect(original.prisma.cafeMenu.findMany).not.toHaveBeenCalled();
+    expect(transactional.prisma.cafeMenu.findMany).toHaveBeenCalledTimes(1);
+    expect(transactional.prisma.promotion.findMany).toHaveBeenCalledTimes(1);
+  });
+
   it('서버 메뉴·옵션 가격만으로 line과 cart 합계를 계산한다', async () => {
     const { service, prisma } = harness();
 

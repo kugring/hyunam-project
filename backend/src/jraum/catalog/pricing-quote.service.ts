@@ -62,6 +62,8 @@ const activeMenuSelect = {
 
 type ActiveMenu = Prisma.CafeMenuGetPayload<{ select: typeof activeMenuSelect }>;
 
+type PricingClient = PrismaService | Prisma.TransactionClient;
+
 export interface PricingQuoteItemInput {
   clientLineId: string;
   menuId: bigint;
@@ -131,13 +133,29 @@ export class PricingQuoteService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async quote(input: PricingQuoteInput, quotedAt = new Date()): Promise<PricingQuote> {
+  quote(input: PricingQuoteInput, quotedAt = new Date()): Promise<PricingQuote> {
+    return this.quoteWithClient(input, this.prisma, quotedAt);
+  }
+
+  quoteInTransaction(
+    input: PricingQuoteInput,
+    transaction: Prisma.TransactionClient,
+    quotedAt = new Date(),
+  ): Promise<PricingQuote> {
+    return this.quoteWithClient(input, transaction, quotedAt);
+  }
+
+  private async quoteWithClient(
+    input: PricingQuoteInput,
+    client: PricingClient,
+    quotedAt: Date,
+  ): Promise<PricingQuote> {
     const items = this.validateInput(input);
     const businessTime = seoulBusinessTime(quotedAt);
-    const accountType = await this.resolveAccount(input.paymentMethod, input.cafeAccountId);
-    const menus = await this.loadMenus(items.map((item) => item.menuId));
+    const accountType = await this.resolveAccount(client, input.paymentMethod, input.cafeAccountId);
+    const menus = await this.loadMenus(client, items.map((item) => item.menuId));
     const lines = items.map((item) => this.priceLine(item, menus.get(item.menuId)));
-    const promotions = await this.prisma.promotion.findMany({
+    const promotions = await client.promotion.findMany({
       where: {
         deleted_at: null,
         starts_at: { lte: quotedAt },
@@ -154,6 +172,7 @@ export class PricingQuoteService {
       },
     });
     const weeklyFreeAvailable = await this.weeklyFreeAvailable(
+      client,
       input.paymentMethod,
       input.cafeAccountId,
       businessTime.weekStart,
@@ -226,6 +245,7 @@ export class PricingQuoteService {
   }
 
   private async resolveAccount(
+    client: PricingClient,
     paymentMethod: PaymentMethod,
     cafeAccountId: bigint | undefined,
   ): Promise<CafeAccountType | undefined> {
@@ -239,7 +259,7 @@ export class PricingQuoteService {
       throw new CatalogInputError('POINT 견적에는 CafeAccount ID가 필요합니다.');
     }
     this.id(cafeAccountId, 'cafeAccountId');
-    const account = await this.prisma.cafeAccount.findFirst({
+    const account = await client.cafeAccount.findFirst({
       where: { id: cafeAccountId, deleted_at: null },
       select: { account_type: true },
     });
@@ -247,9 +267,12 @@ export class PricingQuoteService {
     return account.account_type;
   }
 
-  private async loadMenus(menuIds: bigint[]): Promise<Map<bigint, ActiveMenu>> {
+  private async loadMenus(
+    client: PricingClient,
+    menuIds: bigint[],
+  ): Promise<Map<bigint, ActiveMenu>> {
     const uniqueIds = [...new Map(menuIds.map((id) => [id.toString(10), id])).values()];
-    const records = await this.prisma.cafeMenu.findMany({
+    const records = await client.cafeMenu.findMany({
       where: { id: { in: uniqueIds }, deleted_at: null, category: { deleted_at: null } },
       select: activeMenuSelect,
     });
@@ -312,11 +335,12 @@ export class PricingQuoteService {
   }
 
   private async weeklyFreeAvailable(
+    client: PricingClient,
     paymentMethod: PaymentMethod,
     cafeAccountId: bigint | undefined,
     weekStart: Date,
   ): Promise<boolean> {
-    const setting = await this.prisma.cafeSetting.findFirst({
+    const setting = await client.cafeSetting.findFirst({
       where: { key: 'weekly_free_week_start', deleted_at: null },
       select: { value: true },
     });
@@ -324,7 +348,7 @@ export class PricingQuoteService {
       throw new PricingUnavailableError('weekly_free_week_start 설정은 SUNDAY여야 합니다.');
     }
     if (paymentMethod !== PaymentMethod.POINT || cafeAccountId === undefined) return false;
-    const applied = await this.prisma.weeklyFreeUsage.findFirst({
+    const applied = await client.weeklyFreeUsage.findFirst({
       where: {
         cafe_account_id: cafeAccountId,
         week_start: weekStart,

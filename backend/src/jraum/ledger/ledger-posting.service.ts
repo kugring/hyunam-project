@@ -123,105 +123,119 @@ export class LedgerPostingService {
 
     try {
       return await this.prisma.$transaction(
-        async (transaction) => {
-          const transactionReplay = await this.findReplay(
-            command.idempotencyKey,
-            command.fingerprint,
-            transaction,
-          );
-          if (transactionReplay !== null) return transactionReplay;
-
-          await this.requireActiveActors(
-            transaction,
-            input.actorUserId,
-            input.actorCafeAccountId,
-          );
-          const wallet = await this.requireWallet(transaction, input.walletId);
-          const rule = TRANSACTION_RULES[input.transactionType];
-          const systemAccount = await transaction.cafeLedgerAccount.findFirst({
-            where: { account_type: rule.systemAccountType, deleted_at: null },
-            select: { id: true },
-          });
-          if (systemAccount === null) {
-            throw new LedgerUnavailableError(
-              `${rule.systemAccountType} 활성 시스템 원장 계정이 없습니다.`,
-            );
-          }
-
-          const nextBalance = wallet.balance + input.walletDelta;
-          if (nextBalance < 0n) {
-            throw new InsufficientWalletBalanceError('지갑 잔액이 부족합니다.');
-          }
-          this.validateNextWalletState(wallet, nextBalance);
-          const nextVersion = wallet.version + 1n;
-          const amount = input.walletDelta < 0n ? -input.walletDelta : input.walletDelta;
-          const customerDirection = input.walletDelta > 0n
-            ? LedgerEntryDirection.CREDIT
-            : LedgerEntryDirection.DEBIT;
-          const entries: LedgerEntryDraft[] = [
-            {
-              ledger_account_id: wallet.customer_ledger_account_id,
-              direction: customerDirection,
-              amount,
-              balance_after: nextBalance,
-            },
-            {
-              ledger_account_id: systemAccount.id,
-              direction: this.opposite(customerDirection),
-              amount,
-              balance_after: null,
-            },
-          ];
-          this.assertBalanced(entries);
-
-          const ledgerTransaction = await transaction.cafeLedgerTransaction.create({
-            data: {
-              transaction_type: input.transactionType,
-              source_type: input.sourceType.trim(),
-              source_id: input.sourceId,
-              idempotency_key: command.idempotencyKey,
-              reversal_of_transaction_id: null,
-              actor_user_id: input.actorUserId ?? null,
-              actor_cafe_account_id: input.actorCafeAccountId ?? null,
-              metadata: this.commandMetadata(
-                input.metadata,
-                command.fingerprint,
-                wallet.id,
-                nextBalance,
-                nextVersion,
-              ),
-              occurred_at: command.occurredAt,
-            },
-            select: { id: true },
-          });
-          await transaction.cafeLedgerEntry.createMany({
-            data: entries.map((entry) => ({
-              ledger_transaction_id: ledgerTransaction.id,
-              ...entry,
-            })),
-          });
-          await this.updateWallet(transaction, wallet, nextBalance);
-          await this.writeOutbox(
-            transaction,
-            ledgerTransaction.id,
-            wallet.id,
-            nextBalance,
-            input.transactionType,
-            command.occurredAt,
-          );
-          return {
-            ledgerTransactionId: ledgerTransaction.id,
-            walletId: wallet.id,
-            balance: nextBalance,
-            version: nextVersion,
-            replayed: false,
-          };
-        },
+        (transaction) => this.postNormalized(input, command, transaction),
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
     } catch (error) {
       return this.handleWriteError(error, command);
     }
+  }
+
+  postInTransaction(
+    input: PostWalletTransactionInput,
+    transaction: Prisma.TransactionClient,
+  ): Promise<PostedLedgerTransaction> {
+    const command = this.normalizePostCommand(input);
+    return this.postNormalized(input, command, transaction);
+  }
+
+  private async postNormalized(
+    input: PostWalletTransactionInput,
+    command: NormalizedCommand,
+    transaction: Prisma.TransactionClient,
+  ): Promise<PostedLedgerTransaction> {
+    const transactionReplay = await this.findReplay(
+      command.idempotencyKey,
+      command.fingerprint,
+      transaction,
+    );
+    if (transactionReplay !== null) return transactionReplay;
+
+    await this.requireActiveActors(
+      transaction,
+      input.actorUserId,
+      input.actorCafeAccountId,
+    );
+    const wallet = await this.requireWallet(transaction, input.walletId);
+    const rule = TRANSACTION_RULES[input.transactionType];
+    const systemAccount = await transaction.cafeLedgerAccount.findFirst({
+      where: { account_type: rule.systemAccountType, deleted_at: null },
+      select: { id: true },
+    });
+    if (systemAccount === null) {
+      throw new LedgerUnavailableError(
+        `${rule.systemAccountType} 활성 시스템 원장 계정이 없습니다.`,
+      );
+    }
+
+    const nextBalance = wallet.balance + input.walletDelta;
+    if (nextBalance < 0n) {
+      throw new InsufficientWalletBalanceError('지갑 잔액이 부족합니다.');
+    }
+    this.validateNextWalletState(wallet, nextBalance);
+    const nextVersion = wallet.version + 1n;
+    const amount = input.walletDelta < 0n ? -input.walletDelta : input.walletDelta;
+    const customerDirection = input.walletDelta > 0n
+      ? LedgerEntryDirection.CREDIT
+      : LedgerEntryDirection.DEBIT;
+    const entries: LedgerEntryDraft[] = [
+      {
+        ledger_account_id: wallet.customer_ledger_account_id,
+        direction: customerDirection,
+        amount,
+        balance_after: nextBalance,
+      },
+      {
+        ledger_account_id: systemAccount.id,
+        direction: this.opposite(customerDirection),
+        amount,
+        balance_after: null,
+      },
+    ];
+    this.assertBalanced(entries);
+
+    const ledgerTransaction = await transaction.cafeLedgerTransaction.create({
+      data: {
+        transaction_type: input.transactionType,
+        source_type: input.sourceType.trim(),
+        source_id: input.sourceId,
+        idempotency_key: command.idempotencyKey,
+        reversal_of_transaction_id: null,
+        actor_user_id: input.actorUserId ?? null,
+        actor_cafe_account_id: input.actorCafeAccountId ?? null,
+        metadata: this.commandMetadata(
+          input.metadata,
+          command.fingerprint,
+          wallet.id,
+          nextBalance,
+          nextVersion,
+        ),
+        occurred_at: command.occurredAt,
+      },
+      select: { id: true },
+    });
+    await transaction.cafeLedgerEntry.createMany({
+      data: entries.map((entry) => ({
+        ledger_transaction_id: ledgerTransaction.id,
+        ...entry,
+      })),
+    });
+    await this.updateWallet(transaction, wallet, nextBalance);
+    await this.writeOutbox(
+      transaction,
+      ledgerTransaction.id,
+      wallet.id,
+      nextBalance,
+      input.transactionType,
+      command.occurredAt,
+    );
+    return {
+      ledgerTransactionId: ledgerTransaction.id,
+      walletId: wallet.id,
+      balance: nextBalance,
+      version: nextVersion,
+      replayed: false,
+    };
   }
 
   async reverse(

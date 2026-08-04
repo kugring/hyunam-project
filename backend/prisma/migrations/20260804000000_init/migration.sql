@@ -680,6 +680,8 @@ CREATE TABLE `cash_order_requests` (
 CREATE TABLE `cafe_orders` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `order_number` VARCHAR(40) NOT NULL,
+    `idempotency_key` VARCHAR(120) NOT NULL,
+    `idempotency_fingerprint` CHAR(64) NOT NULL,
     `cafe_account_id` BIGINT NULL,
     `call_name` VARCHAR(100) NULL,
     `payment_method` ENUM('POINT', 'CASH') NOT NULL,
@@ -697,6 +699,7 @@ CREATE TABLE `cafe_orders` (
     `deleted_at` DATETIME(3) NULL,
 
     UNIQUE INDEX `cafe_orders_order_number_key`(`order_number`),
+    UNIQUE INDEX `cafe_orders_idempotency_key_key`(`idempotency_key`),
     INDEX `cafe_orders_cafe_account_id_created_at_idx`(`cafe_account_id`, `created_at`),
     INDEX `cafe_orders_status_created_at_idx`(`status`, `created_at`),
     INDEX `cafe_orders_reordered_from_order_id_idx`(`reordered_from_order_id`),
