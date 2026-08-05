@@ -84,11 +84,7 @@ export class ServiceOccurrenceService {
       'serviceType',
       MAX_SERVICE_TYPE_LENGTH,
     );
-    const location = normalizeNullableText(
-      input.location ?? null,
-      'location',
-      MAX_LOCATION_LENGTH,
-    );
+    const location = normalizeNullableText(input.location ?? null, 'location', MAX_LOCATION_LENGTH);
 
     return this.prisma.$transaction(async (transaction) => {
       await requireChurchPositionLevel(
@@ -131,11 +127,7 @@ export class ServiceOccurrenceService {
     }
 
     return this.prisma.$transaction(async (transaction) => {
-      const occurrence = await this.requireOccurrence(
-        transaction,
-        input.serviceOccurrenceId,
-        true,
-      );
+      const occurrence = await this.requireOccurrence(transaction, input.serviceOccurrenceId, true);
       await requireChurchPositionLevel(
         transaction,
         input.actorUserId,
@@ -164,11 +156,7 @@ export class ServiceOccurrenceService {
     validateWorshipNow(now);
 
     return this.prisma.$transaction(async (transaction) => {
-      const occurrence = await this.requireOccurrence(
-        transaction,
-        input.serviceOccurrenceId,
-        true,
-      );
+      const occurrence = await this.requireOccurrence(transaction, input.serviceOccurrenceId, true);
       await requireChurchPositionLevel(
         transaction,
         input.actorUserId,

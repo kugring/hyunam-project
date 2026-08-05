@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import {
-  PracticeRoomStatus,
-  PracticeVersionSource,
-  type Prisma,
-} from '@prisma/client';
+import { PracticeRoomStatus, PracticeVersionSource, type Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 
 import {
+  isUniqueViolation,
   requireOrganizationManageGrant,
+  WorshipConflictError,
   validateWorshipId,
   validateWorshipNow,
 } from '../shared';
@@ -52,6 +50,18 @@ export interface PracticeRoomRecord {
   openedByUserId: bigint;
   openedAt: Date;
   items: PracticeRoomItemRecord[];
+}
+
+/** `(곡, 버전 번호)` 유일 위반을 도메인 충돌로 옮긴다. 그 밖의 오류는 그대로 올린다. */
+async function withVersionNumberConflict<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new WorshipConflictError('같은 곡에 이미 쓰인 버전 번호입니다.');
+    }
+    throw error;
+  }
 }
 
 /**
@@ -189,29 +199,31 @@ export class PracticeRoomService {
           }
         : previous.carryOver;
 
-    const version = await transaction.practiceItemVersion.create({
-      data: {
-        practice_room_item_id: item.id,
-        previous_version_id: previous === null ? null : previous.previousVersionId,
-        version_source:
-          previous === null
-            ? PracticeVersionSource.SETLIST_SNAPSHOT
-            : PracticeVersionSource.PREVIOUS_PRACTICE,
-        version_number: 1,
-        // fingerprint는 원본 콘티 상태를 가리킨다. 이전 버전 값을 계승하지 않는다.
-        source_fingerprint: computePracticeSourceFingerprint(entry.snapshot),
-        source_file_id: carried.sourceFileId,
-        title_snapshot: entry.snapshot.title,
-        artist_snapshot: entry.snapshot.artist,
-        sort_order: entry.snapshot.sortOrder,
-        performance_key: carried.performanceKey,
-        tempo_note: carried.tempoNote,
-        repeat_note: carried.repeatNote,
-        item_note: carried.itemNote,
-        created_by_user_id: actorUserId,
-      },
-      select: { id: true },
-    });
+    const version = await withVersionNumberConflict(() =>
+      transaction.practiceItemVersion.create({
+        data: {
+          practice_room_item_id: item.id,
+          previous_version_id: previous === null ? null : previous.previousVersionId,
+          version_source:
+            previous === null
+              ? PracticeVersionSource.SETLIST_SNAPSHOT
+              : PracticeVersionSource.PREVIOUS_PRACTICE,
+          version_number: 1,
+          // fingerprint는 원본 콘티 상태를 가리킨다. 이전 버전 값을 계승하지 않는다.
+          source_fingerprint: computePracticeSourceFingerprint(entry.snapshot),
+          source_file_id: carried.sourceFileId,
+          title_snapshot: entry.snapshot.title,
+          artist_snapshot: entry.snapshot.artist,
+          sort_order: entry.snapshot.sortOrder,
+          performance_key: carried.performanceKey,
+          tempo_note: carried.tempoNote,
+          repeat_note: carried.repeatNote,
+          item_note: carried.itemNote,
+          created_by_user_id: actorUserId,
+        },
+        select: { id: true },
+      }),
+    );
 
     await transaction.practiceRoomItem.update({
       where: { id: item.id },

@@ -4,6 +4,7 @@ import { ChoirVoicePart, PermissionScopeType, type Prisma } from '@prisma/client
 import { PrismaService } from '@/common/database';
 
 import {
+  isUniqueViolation,
   WorshipConflictError,
   WorshipInputError,
   WorshipNotFoundError,
@@ -61,7 +62,8 @@ const ASSIGNMENT_SELECTION = {
 
 /**
  * 성가대 성부 배정 lifecycle.
- * 데이터모델 §3.13에 활성 유일 서술이 없어 같은 사람과 성부 조합의 중복을 막지 않는다.
+ * 활성 (편성, 사람, 성부)는 유일하다. 같은 사람을 같은 성부에 두 번 넣을 수 없고
+ * 다른 성부로 겸하는 것은 허용한다. 2026-08-05 사용자 결정이다.
  * 배정 대상은 활성 User면 되고 ChoirMember 소속을 요구하지 않는다.
  */
 @Injectable()
@@ -84,14 +86,16 @@ export class ChoirLineupAssignmentService {
         lineup.choir_id,
       );
       await requireActiveWorshipUser(transaction, input.userId);
-      const created = await transaction.choirLineupAssignment.create({
-        data: {
-          choir_lineup_id: lineup.id,
-          user_id: input.userId,
-          voice_part: voicePart,
-        },
-        select: ASSIGNMENT_SELECTION,
-      });
+      const created = await this.withDuplicateConflict(() =>
+        transaction.choirLineupAssignment.create({
+          data: {
+            choir_lineup_id: lineup.id,
+            user_id: input.userId,
+            voice_part: voicePart,
+          },
+          select: ASSIGNMENT_SELECTION,
+        }),
+      );
       return this.toRecord(created);
     });
   }
@@ -118,14 +122,16 @@ export class ChoirLineupAssignmentService {
       if (input.userId !== undefined) {
         await requireActiveWorshipUser(transaction, input.userId);
       }
-      const updated = await transaction.choirLineupAssignment.update({
-        where: { id: assignment.id },
-        data: {
-          ...(voicePart === undefined ? {} : { voice_part: voicePart }),
-          ...(input.userId === undefined ? {} : { user_id: input.userId }),
-        },
-        select: ASSIGNMENT_SELECTION,
-      });
+      const updated = await this.withDuplicateConflict(() =>
+        transaction.choirLineupAssignment.update({
+          where: { id: assignment.id },
+          data: {
+            ...(voicePart === undefined ? {} : { voice_part: voicePart }),
+            ...(input.userId === undefined ? {} : { user_id: input.userId }),
+          },
+          select: ASSIGNMENT_SELECTION,
+        }),
+      );
       return this.toRecord(updated);
     });
   }
@@ -158,9 +164,7 @@ export class ChoirLineupAssignmentService {
     });
   }
 
-  async restore(
-    input: ChoirLineupAssignmentIdentityInput,
-  ): Promise<ChoirLineupAssignmentRecord> {
+  async restore(input: ChoirLineupAssignmentIdentityInput): Promise<ChoirLineupAssignmentRecord> {
     validateWorshipId(input.actorUserId, 'actorUserId');
     validateWorshipId(input.assignmentId, 'assignmentId');
 
@@ -173,11 +177,13 @@ export class ChoirLineupAssignmentService {
         PermissionScopeType.CHOIR,
         lineup.choir_id,
       );
-      // 활성 유일 제약이 없어 복원이 중복 때문에 실패하지 않는다.
-      const restored = await transaction.choirLineupAssignment.updateMany({
-        where: { id: assignment.id, deleted_at: { not: null } },
-        data: { deleted_at: null },
-      });
+      // 보관 사이에 같은 사람이 같은 성부로 다시 배정됐으면 복원이 유일 제약에 걸린다.
+      const restored = await this.withDuplicateConflict(() =>
+        transaction.choirLineupAssignment.updateMany({
+          where: { id: assignment.id, deleted_at: { not: null } },
+          data: { deleted_at: null },
+        }),
+      );
       if (restored.count !== 1) {
         throw new WorshipConflictError('배정이 이미 활성입니다.');
       }
@@ -200,6 +206,18 @@ export class ChoirLineupAssignmentService {
       );
     }
     return assignment;
+  }
+
+  /** 활성 (편성, 사람, 성부) 유일 위반을 도메인 충돌로 옮긴다. */
+  private async withDuplicateConflict<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new WorshipConflictError('같은 편성에 이미 있는 사람과 성부 조합입니다.');
+      }
+      throw error;
+    }
   }
 
   private validateVoicePart(voicePart: ChoirVoicePart): ChoirVoicePart {

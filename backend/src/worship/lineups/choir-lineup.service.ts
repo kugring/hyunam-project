@@ -155,8 +155,7 @@ export class ChoirLineupService {
       input.serviceDate === undefined
         ? undefined
         : normalizeServiceDate(input.serviceDate, 'serviceDate');
-    const status =
-      input.status === undefined ? undefined : validateChoirLineupStatus(input.status);
+    const status = input.status === undefined ? undefined : validateChoirLineupStatus(input.status);
     const note = input.note === undefined ? undefined : normalizeNullableText(input.note, 'note');
     if (
       serviceDate === undefined &&

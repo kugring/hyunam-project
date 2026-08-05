@@ -56,6 +56,10 @@ function transactionHarness() {
   };
 }
 
+function uniqueViolation() {
+  return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+}
+
 function service(transaction: object): ChoirLineupAssignmentService {
   const prisma = {
     $transaction: jest
@@ -118,7 +122,21 @@ describe('ChoirLineupAssignmentService.add', () => {
     expect(transaction.choirLineupAssignment.create).not.toHaveBeenCalled();
   });
 
-  it('같은 사람과 성부의 중복 배정을 막지 않는다', async () => {
+  it('같은 사람과 성부의 중복 배정은 충돌로 처리한다', async () => {
+    const transaction = transactionHarness();
+    transaction.choirLineupAssignment.create.mockRejectedValue(uniqueViolation());
+
+    await expect(
+      service(transaction).add({
+        actorUserId: ACTOR_ID,
+        choirLineupId: LINEUP_ID,
+        userId: MEMBER_ID,
+        voicePart: ChoirVoicePart.SOPRANO,
+      }),
+    ).rejects.toThrow(WorshipConflictError);
+  });
+
+  it('사전 조회 없이 DB 제약에 맡긴다', async () => {
     const transaction = transactionHarness();
 
     await service(transaction).add({
@@ -128,9 +146,23 @@ describe('ChoirLineupAssignmentService.add', () => {
       voicePart: ChoirVoicePart.SOPRANO,
     });
 
-    // 데이터모델 §3.13에 활성 유일 서술이 없어 사전 조회도 하지 않는다.
+    // 사전 조회는 경쟁 구간을 남긴다. DB가 유일한 진실이다.
     expect(transaction.choirLineupAssignment.findFirst).not.toHaveBeenCalled();
     expect(transaction.choirLineupAssignment.create).toHaveBeenCalled();
+  });
+
+  it('유일 제약이 아닌 오류는 그대로 올린다', async () => {
+    const transaction = transactionHarness();
+    transaction.choirLineupAssignment.create.mockRejectedValue(new Error('connection lost'));
+
+    await expect(
+      service(transaction).add({
+        actorUserId: ACTOR_ID,
+        choirLineupId: LINEUP_ID,
+        userId: MEMBER_ID,
+        voicePart: ChoirVoicePart.SOPRANO,
+      }),
+    ).rejects.toThrow('connection lost');
   });
 
   it('CONFIRMED 편성에도 배정할 수 있다', async () => {
@@ -165,9 +197,7 @@ describe('ChoirLineupAssignmentService.add', () => {
 
   it('삭제된 User는 배정하지 못한다', async () => {
     const transaction = transactionHarness();
-    transaction.user.findFirst
-      .mockResolvedValueOnce({ id: ACTOR_ID })
-      .mockResolvedValueOnce(null);
+    transaction.user.findFirst.mockResolvedValueOnce({ id: ACTOR_ID }).mockResolvedValueOnce(null);
 
     await expect(
       service(transaction).add({

@@ -34,7 +34,7 @@ function transactionHarness(options: { isMember?: boolean; existingFinal?: boole
     user: { findFirst: jest.fn().mockResolvedValue({ id: MEMBER_ID }) },
     userPermissionGrant: { findFirst: jest.fn().mockResolvedValue(null) },
     praiseMember: {
-      findFirst: jest.fn().mockResolvedValue(options.isMember ?? true ? { id: 71n } : null),
+      findFirst: jest.fn().mockResolvedValue((options.isMember ?? true) ? { id: 71n } : null),
     },
     choirMember: { findFirst: jest.fn().mockResolvedValue(null) },
     fileObject: { findFirst: jest.fn().mockResolvedValue({ id: FILE_ID }) },
@@ -49,7 +49,9 @@ function transactionHarness(options: { isMember?: boolean; existingFinal?: boole
     },
     practiceItemVersion: { findFirst: jest.fn().mockResolvedValue(annotatableVersion()) },
     practiceRender: {
-      findFirst: jest.fn().mockResolvedValue(options.existingFinal ?? false ? { id: 401n } : null),
+      findFirst: jest
+        .fn()
+        .mockResolvedValue((options.existingFinal ?? false) ? { id: 401n } : null),
       create: jest.fn().mockResolvedValue({
         id: 402n,
         practice_item_version_id: VERSION_ID,

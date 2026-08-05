@@ -5,10 +5,7 @@ import { PrismaService } from '@/common/database';
 
 import { WorshipConflictError, validateWorshipId, validateWorshipNow } from '../shared';
 import { writeRenderRequest } from './practice-render.service';
-import {
-  requireOpenPracticeRoom,
-  requirePracticeRoomManageGrant,
-} from './practice-room-access';
+import { requireOpenPracticeRoom, requirePracticeRoomManageGrant } from './practice-room-access';
 
 export interface ClosePracticeRoomInput {
   actorUserId: bigint;
@@ -34,10 +31,7 @@ export interface ClosePracticeRoomResult {
 export class PracticeRoomCloseService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async close(
-    input: ClosePracticeRoomInput,
-    now = new Date(),
-  ): Promise<ClosePracticeRoomResult> {
+  async close(input: ClosePracticeRoomInput, now = new Date()): Promise<ClosePracticeRoomResult> {
     validateWorshipId(input.actorUserId, 'actorUserId');
     validateWorshipId(input.practiceRoomId, 'practiceRoomId');
     validateWorshipNow(now);

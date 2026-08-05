@@ -23,11 +23,13 @@ function storedOccurrence(overrides: Record<string, unknown> = {}) {
 function transactionHarness(authorityLevel: number | null = 80) {
   return {
     user: {
-      findFirst: jest.fn().mockResolvedValue(
-        authorityLevel === null
-          ? null
-          : { churchPosition: { authority_level: authorityLevel, deleted_at: null } },
-      ),
+      findFirst: jest
+        .fn()
+        .mockResolvedValue(
+          authorityLevel === null
+            ? null
+            : { churchPosition: { authority_level: authorityLevel, deleted_at: null } },
+        ),
     },
     serviceOccurrence: {
       findFirst: jest.fn().mockResolvedValue(storedOccurrence()),

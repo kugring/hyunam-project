@@ -90,6 +90,10 @@ function service(transaction: object): PracticeItemVersionService {
   return new PracticeItemVersionService(prisma);
 }
 
+function uniqueViolationError() {
+  return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+}
+
 function baseInput(overrides: Record<string, unknown> = {}) {
   return {
     actorUserId: ACTOR_ID,
@@ -209,7 +213,9 @@ describe('PracticeItemVersionService.createManualEdit 버전 생성', () => {
     const transaction = transactionHarness();
 
     await expect(
-      service(transaction).createManualEdit(baseInput({ sortOrder: 1.5, performanceKey: undefined })),
+      service(transaction).createManualEdit(
+        baseInput({ sortOrder: 1.5, performanceKey: undefined }),
+      ),
     ).rejects.toThrow(WorshipInputError);
     await expect(
       service(transaction).createManualEdit(baseInput({ performanceKey: '가'.repeat(21) })),
@@ -310,6 +316,26 @@ describe('PracticeItemVersionService.createManualEdit 접근 제어', () => {
           ],
         }),
       }),
+    );
+  });
+});
+
+describe('PracticeItemVersionService.createManualEdit 버전 번호 유일', () => {
+  it('같은 번호가 이미 있으면 충돌로 처리한다', async () => {
+    const transaction = transactionHarness();
+    transaction.practiceItemVersion.create.mockRejectedValue(uniqueViolationError());
+
+    await expect(service(transaction).createManualEdit(baseInput())).rejects.toThrow(
+      WorshipConflictError,
+    );
+  });
+
+  it('유일 제약이 아닌 오류는 그대로 올린다', async () => {
+    const transaction = transactionHarness();
+    transaction.practiceItemVersion.create.mockRejectedValue(new Error('connection lost'));
+
+    await expect(service(transaction).createManualEdit(baseInput())).rejects.toThrow(
+      'connection lost',
     );
   });
 });

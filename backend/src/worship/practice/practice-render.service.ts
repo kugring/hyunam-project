@@ -9,10 +9,7 @@ import {
   requireActiveScoreFile,
   validateWorshipId,
 } from '../shared';
-import {
-  requireOpenPracticeRoom,
-  requirePracticeRoomParticipant,
-} from './practice-room-access';
+import { requireOpenPracticeRoom, requirePracticeRoomParticipant } from './practice-room-access';
 import { PracticeInvariantError } from './practice.errors';
 
 export const PRACTICE_RENDER_AGGREGATE = 'PRACTICE_ITEM_VERSION';
@@ -63,10 +60,7 @@ export class PracticeRenderService {
     validateWorshipId(input.practiceItemVersionId, 'practiceItemVersionId');
 
     await this.prisma.$transaction(async (transaction) => {
-      const version = await this.requireRenderableVersion(
-        transaction,
-        input.practiceItemVersionId,
-      );
+      const version = await this.requireRenderableVersion(transaction, input.practiceItemVersionId);
       const owner = await requirePracticeRoomParticipant(
         transaction,
         input.actorUserId,

@@ -58,7 +58,10 @@ function roomItem(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function transactionHarness(items: unknown[] = [sourceItem()], roomItems: unknown[] = [roomItem()]) {
+function transactionHarness(
+  items: unknown[] = [sourceItem()],
+  roomItems: unknown[] = [roomItem()],
+) {
   return {
     user: { findFirst: jest.fn().mockResolvedValue({ id: ACTOR_ID }) },
     userPermissionGrant: { findFirst: jest.fn().mockResolvedValue({ id: 91n }) },
@@ -86,6 +89,10 @@ function transactionHarness(items: unknown[] = [sourceItem()], roomItems: unknow
     },
     practiceItemVersion: { create: jest.fn().mockResolvedValue({ id: 302n }) },
   };
+}
+
+function uniqueViolationError() {
+  return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
 }
 
 function service(transaction: object): PracticeSetlistSyncService {
@@ -191,18 +198,18 @@ describe('PracticeSetlistSyncService.import', () => {
   it('변경이 없으면 아무것도 하지 않는다', async () => {
     const transaction = transactionHarness();
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 0 }),
-    ).resolves.toEqual({ added: 0, removed: 0, restored: 0, changed: 0 });
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 0 })).resolves.toEqual(
+      { added: 0, removed: 0, restored: 0, changed: 0 },
+    );
     expect(transaction.practiceItemVersion.create).not.toHaveBeenCalled();
   });
 
   it('CHANGED는 SETLIST_SYNC 버전을 쌓고 번호를 올린다', async () => {
     const transaction = transactionHarness([sourceItem({ performance_key: 'A' })]);
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 1 }),
-    ).resolves.toEqual({ added: 0, removed: 0, restored: 0, changed: 1 });
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 1 })).resolves.toEqual(
+      { added: 0, removed: 0, restored: 0, changed: 1 },
+    );
     expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
@@ -218,9 +225,9 @@ describe('PracticeSetlistSyncService.import', () => {
   it('ADDED는 곡을 만들고 v1을 붙인다', async () => {
     const transaction = transactionHarness([sourceItem(), sourceItem({ id: 72n, sort_order: 2 })]);
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 1 }),
-    ).resolves.toEqual({ added: 1, removed: 0, restored: 0, changed: 0 });
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 1 })).resolves.toEqual(
+      { added: 1, removed: 0, restored: 0, changed: 0 },
+    );
     expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ version_number: 1, previous_version_id: null }),
@@ -231,9 +238,9 @@ describe('PracticeSetlistSyncService.import', () => {
   it('REMOVED는 곡만 보관하고 버전을 만들지 않는다', async () => {
     const transaction = transactionHarness([]);
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 1 }),
-    ).resolves.toEqual({ added: 0, removed: 1, restored: 0, changed: 0 });
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 1 })).resolves.toEqual(
+      { added: 0, removed: 1, restored: 0, changed: 0 },
+    );
     expect(transaction.practiceItemVersion.create).not.toHaveBeenCalled();
     expect(transaction.practiceRoomItem.update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -249,9 +256,9 @@ describe('PracticeSetlistSyncService.import', () => {
       [roomItem({ deleted_at: new Date('2026-08-05T00:00:00.000Z') })],
     );
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 1 }),
-    ).resolves.toEqual({ added: 0, removed: 0, restored: 1, changed: 0 });
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 1 })).resolves.toEqual(
+      { added: 0, removed: 0, restored: 1, changed: 0 },
+    );
     // 새로 만들지 않고 같은 행을 되살린다.
     expect(transaction.practiceRoomItem.create).not.toHaveBeenCalled();
     expect(transaction.practiceRoomItem.update).toHaveBeenCalledWith(
@@ -262,9 +269,9 @@ describe('PracticeSetlistSyncService.import', () => {
   it('미리보기 이후 원본이 또 바뀌면 충돌로 거절한다', async () => {
     const transaction = transactionHarness([sourceItem({ performance_key: 'A' })]);
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 0 }),
-    ).rejects.toThrow(WorshipConflictError);
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 0 })).rejects.toThrow(
+      WorshipConflictError,
+    );
     expect(transaction.practiceItemVersion.create).not.toHaveBeenCalled();
   });
 
@@ -278,19 +285,34 @@ describe('PracticeSetlistSyncService.import', () => {
       choirSetlist: null,
     });
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: 0 }),
-    ).rejects.toThrow(PracticeInvariantError);
+    await expect(service(transaction).import({ ...base, expectedChangeCount: 0 })).rejects.toThrow(
+      PracticeInvariantError,
+    );
   });
 
   it('expectedChangeCount를 검증한다', async () => {
     const transaction = transactionHarness();
 
-    await expect(
-      service(transaction).import({ ...base, expectedChangeCount: -1 }),
-    ).rejects.toThrow(PracticeInvariantError);
+    await expect(service(transaction).import({ ...base, expectedChangeCount: -1 })).rejects.toThrow(
+      PracticeInvariantError,
+    );
     await expect(
       service(transaction).import({ ...base, expectedChangeCount: 1.5 }),
     ).rejects.toThrow(PracticeInvariantError);
+  });
+});
+
+describe('PracticeSetlistSyncService.import 버전 번호 유일', () => {
+  it('같은 번호가 이미 있으면 충돌로 처리한다', async () => {
+    const transaction = transactionHarness([sourceItem({ performance_key: 'A' })]);
+    transaction.practiceItemVersion.create.mockRejectedValue(uniqueViolationError());
+
+    await expect(
+      service(transaction).import({
+        actorUserId: ACTOR_ID,
+        practiceRoomId: ROOM_ID,
+        expectedChangeCount: 1,
+      }),
+    ).rejects.toThrow(WorshipConflictError);
   });
 });

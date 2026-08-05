@@ -1013,7 +1013,7 @@ CREATE TABLE `practice_item_versions` (
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `practice_item_versions_practice_room_item_id_version_number_idx`(`practice_room_item_id`, `version_number`),
+    UNIQUE INDEX `uq_practice_item_versions_number`(`practice_room_item_id`, `version_number`),
     INDEX `practice_item_versions_previous_version_id_idx`(`previous_version_id`),
     INDEX `practice_item_versions_source_file_id_idx`(`source_file_id`),
     INDEX `practice_item_versions_created_by_user_id_idx`(`created_by_user_id`),
@@ -1455,6 +1455,10 @@ ALTER TABLE `praise_setlist_items`
 ALTER TABLE `praise_lineup_assignments`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
     ADD UNIQUE INDEX `uq_praise_lineup_assignments_active_user_part` (`praise_lineup_id`, `user_id`, `part`, `active_unique_key`);
+
+ALTER TABLE `choir_lineup_assignments`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_choir_lineup_assignments_active_user_voice_part` (`choir_lineup_id`, `user_id`, `voice_part`, `active_unique_key`);
 
 ALTER TABLE `choir_members`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,

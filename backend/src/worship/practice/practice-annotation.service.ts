@@ -138,10 +138,7 @@ export class PracticeAnnotationService {
 
     return this.prisma.$transaction(async (transaction) => {
       const annotation = await this.requireAnnotation(transaction, input.annotationId, true);
-      if (
-        input.shape !== undefined &&
-        input.shape.annotationType !== annotation.annotation_type
-      ) {
+      if (input.shape !== undefined && input.shape.annotationType !== annotation.annotation_type) {
         throw new PracticeInvariantError(
           '주석 타입은 바꿀 수 없습니다. 지우고 다시 그려야 합니다.',
         );

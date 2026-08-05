@@ -2,7 +2,12 @@ import { PermissionScopeType, PracticeRoomStatus, PracticeVersionSource } from '
 
 import type { PrismaService } from '@/common/database';
 
-import { WorshipForbiddenError, WorshipInputError, WorshipNotFoundError } from '../shared';
+import {
+  WorshipForbiddenError,
+  WorshipInputError,
+  WorshipNotFoundError,
+  WorshipConflictError,
+} from '../shared';
 import { PracticeRoomService } from './practice-room.service';
 import { PracticeInvariantError } from './practice.errors';
 
@@ -88,6 +93,10 @@ function transactionHarness() {
   };
 }
 
+function uniqueViolationError() {
+  return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+}
+
 function service(transaction: object): PracticeRoomService {
   const prisma = {
     $transaction: jest
@@ -117,9 +126,9 @@ describe('PracticeRoomService.open 원본 선택', () => {
   it('둘 다 없으면 거절한다', async () => {
     const transaction = transactionHarness();
 
-    await expect(
-      service(transaction).open({ actorUserId: ACTOR_ID }, NOW),
-    ).rejects.toThrow(PracticeInvariantError);
+    await expect(service(transaction).open({ actorUserId: ACTOR_ID }, NOW)).rejects.toThrow(
+      PracticeInvariantError,
+    );
   });
 
   it('활성 콘티가 없으면 거절한다', async () => {
@@ -127,10 +136,7 @@ describe('PracticeRoomService.open 원본 선택', () => {
     transaction.praiseSetlist.findFirst.mockResolvedValue(null);
 
     await expect(
-      service(transaction).open(
-        { actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID },
-        NOW,
-      ),
+      service(transaction).open({ actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID }, NOW),
     ).rejects.toThrow(WorshipNotFoundError);
   });
 
@@ -139,10 +145,7 @@ describe('PracticeRoomService.open 원본 선택', () => {
     transaction.praiseSetlist.findFirst.mockResolvedValue(praiseSetlist([]));
 
     await expect(
-      service(transaction).open(
-        { actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID },
-        NOW,
-      ),
+      service(transaction).open({ actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID }, NOW),
     ).rejects.toThrow(PracticeInvariantError);
     expect(transaction.practiceRoom.create).not.toHaveBeenCalled();
   });
@@ -202,10 +205,7 @@ describe('PracticeRoomService.open 권한', () => {
     transaction.userPermissionGrant.findFirst.mockResolvedValue(null);
 
     await expect(
-      service(transaction).open(
-        { actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID },
-        NOW,
-      ),
+      service(transaction).open({ actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID }, NOW),
     ).rejects.toThrow(WorshipForbiddenError);
     expect(transaction.practiceRoom.create).not.toHaveBeenCalled();
   });
@@ -548,5 +548,16 @@ describe('PracticeRoomService.open 이전 연습 복제', () => {
       }),
     );
     expect(transaction.practiceItemVersion.findFirst).not.toHaveBeenCalled();
+  });
+});
+
+describe('PracticeRoomService.open 버전 번호 유일', () => {
+  it('같은 번호가 이미 있으면 충돌로 처리한다', async () => {
+    const transaction = transactionHarness();
+    transaction.practiceItemVersion.create.mockRejectedValue(uniqueViolationError());
+
+    await expect(
+      service(transaction).open({ actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID }, NOW),
+    ).rejects.toThrow(WorshipConflictError);
   });
 });

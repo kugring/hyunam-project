@@ -4,6 +4,7 @@ import { PracticeVersionSource, type Prisma } from '@prisma/client';
 import { PrismaService } from '@/common/database';
 
 import {
+  isUniqueViolation,
   WorshipConflictError,
   WorshipInputError,
   WorshipNotFoundError,
@@ -12,10 +13,7 @@ import {
   validateSortOrder,
   validateWorshipId,
 } from '../shared';
-import {
-  requireOpenPracticeRoom,
-  requirePracticeRoomManageGrant,
-} from './practice-room-access';
+import { requireOpenPracticeRoom, requirePracticeRoomManageGrant } from './practice-room-access';
 
 const MAX_PERFORMANCE_KEY_LENGTH = 20;
 const MAX_TEMPO_NOTE_LENGTH = 100;
@@ -103,6 +101,18 @@ const CURRENT_VERSION_SELECTION = {
   item_note: true,
 } as const;
 
+/** `(곡, 버전 번호)` 유일 위반을 도메인 충돌로 옮긴다. 그 밖의 오류는 그대로 올린다. */
+async function withVersionNumberConflict<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new WorshipConflictError('같은 곡에 이미 쓰인 버전 번호입니다.');
+    }
+    throw error;
+  }
+}
+
 /**
  * 연습방 곡 수정.
  *
@@ -113,9 +123,7 @@ const CURRENT_VERSION_SELECTION = {
 export class PracticeItemVersionService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createManualEdit(
-    input: CreateManualEditVersionInput,
-  ): Promise<PracticeItemVersionRecord> {
+  async createManualEdit(input: CreateManualEditVersionInput): Promise<PracticeItemVersionRecord> {
     validateWorshipId(input.actorUserId, 'actorUserId');
     validateWorshipId(input.practiceRoomItemId, 'practiceRoomItemId');
     validateWorshipId(input.expectedCurrentVersionId, 'expectedCurrentVersionId');
@@ -139,26 +147,28 @@ export class PracticeItemVersionService {
         await requireActiveScoreFile(transaction, patch.sourceFileId);
       }
 
-      const created = await transaction.practiceItemVersion.create({
-        data: {
-          practice_room_item_id: item.id,
-          previous_version_id: current.id,
-          version_source: PracticeVersionSource.MANUAL_EDIT,
-          version_number: current.version_number + 1,
-          // fingerprint는 원본 콘티 상태를 가리킨다. 연습방 안의 수정으로는 바뀌지 않는다.
-          source_fingerprint: current.source_fingerprint,
-          source_file_id: this.carry(patch.sourceFileId, current.source_file_id),
-          title_snapshot: current.title_snapshot,
-          artist_snapshot: current.artist_snapshot,
-          sort_order: this.carry(patch.sortOrder, current.sort_order),
-          performance_key: this.carry(patch.performanceKey, current.performance_key),
-          tempo_note: this.carry(patch.tempoNote, current.tempo_note),
-          repeat_note: this.carry(patch.repeatNote, current.repeat_note),
-          item_note: this.carry(patch.itemNote, current.item_note),
-          created_by_user_id: input.actorUserId,
-        },
-        select: VERSION_SELECTION,
-      });
+      const created = await withVersionNumberConflict(() =>
+        transaction.practiceItemVersion.create({
+          data: {
+            practice_room_item_id: item.id,
+            previous_version_id: current.id,
+            version_source: PracticeVersionSource.MANUAL_EDIT,
+            version_number: current.version_number + 1,
+            // fingerprint는 원본 콘티 상태를 가리킨다. 연습방 안의 수정으로는 바뀌지 않는다.
+            source_fingerprint: current.source_fingerprint,
+            source_file_id: this.carry(patch.sourceFileId, current.source_file_id),
+            title_snapshot: current.title_snapshot,
+            artist_snapshot: current.artist_snapshot,
+            sort_order: this.carry(patch.sortOrder, current.sort_order),
+            performance_key: this.carry(patch.performanceKey, current.performance_key),
+            tempo_note: this.carry(patch.tempoNote, current.tempo_note),
+            repeat_note: this.carry(patch.repeatNote, current.repeat_note),
+            item_note: this.carry(patch.itemNote, current.item_note),
+            created_by_user_id: input.actorUserId,
+          },
+          select: VERSION_SELECTION,
+        }),
+      );
 
       // 기대 버전 비교. 그 사이 다른 요청이 버전을 올렸으면 0건이 되고 전체가 되돌아간다.
       const replaced = await transaction.practiceRoomItem.updateMany({
@@ -170,7 +180,9 @@ export class PracticeItemVersionService {
         data: { current_version_id: created.id },
       });
       if (replaced.count !== 1) {
-        throw new WorshipConflictError('다른 수정이 먼저 반영됐습니다. 최신 버전을 다시 확인하세요.');
+        throw new WorshipConflictError(
+          '다른 수정이 먼저 반영됐습니다. 최신 버전을 다시 확인하세요.',
+        );
       }
 
       return this.toRecord(created);

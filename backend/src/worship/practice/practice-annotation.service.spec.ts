@@ -212,9 +212,7 @@ describe('PracticeAnnotationService.create 참가 범위', () => {
   it('구성원도 관리자도 아니면 거절한다', async () => {
     const transaction = transactionHarness({ isMember: false, hasGrant: false });
 
-    await expect(service(transaction).create(createInput())).rejects.toThrow(
-      WorshipForbiddenError,
-    );
+    await expect(service(transaction).create(createInput())).rejects.toThrow(WorshipForbiddenError);
     expect(transaction.practiceAnnotation.create).not.toHaveBeenCalled();
   });
 
@@ -222,9 +220,7 @@ describe('PracticeAnnotationService.create 참가 범위', () => {
     const transaction = transactionHarness();
     transaction.user.findFirst.mockResolvedValue(null);
 
-    await expect(service(transaction).create(createInput())).rejects.toThrow(
-      WorshipForbiddenError,
-    );
+    await expect(service(transaction).create(createInput())).rejects.toThrow(WorshipForbiddenError);
   });
 });
 
@@ -242,9 +238,7 @@ describe('PracticeAnnotationService.create 대상 버전', () => {
       },
     });
 
-    await expect(service(transaction).create(createInput())).rejects.toThrow(
-      WorshipConflictError,
-    );
+    await expect(service(transaction).create(createInput())).rejects.toThrow(WorshipConflictError);
   });
 
   it('악보가 없는 버전에는 남길 수 없다', async () => {
@@ -293,9 +287,7 @@ describe('PracticeAnnotationService.create 대상 버전', () => {
       },
     });
 
-    await expect(service(transaction).create(createInput())).rejects.toThrow(
-      /활성 연습방 곡 버전/,
-    );
+    await expect(service(transaction).create(createInput())).rejects.toThrow(/활성 연습방 곡 버전/);
   });
 });
 
@@ -332,9 +324,9 @@ describe('PracticeAnnotationService.update', () => {
   it('주석 타입은 바꿀 수 없다', async () => {
     const transaction = transactionHarness();
 
-    await expect(
-      service(transaction).update({ ...base, shape: NOTE_SHAPE }),
-    ).rejects.toThrow(PracticeInvariantError);
+    await expect(service(transaction).update({ ...base, shape: NOTE_SHAPE })).rejects.toThrow(
+      PracticeInvariantError,
+    );
     expect(transaction.practiceAnnotation.update).not.toHaveBeenCalled();
   });
 

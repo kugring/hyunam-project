@@ -1355,7 +1355,7 @@ model PracticeItemVersion {
   annotations      PracticeAnnotation[]
   renders          PracticeRender[]
 
-  @@index([practice_room_item_id, version_number])
+  @@unique([practice_room_item_id, version_number], map: "uq_practice_item_versions_number")
   @@index([previous_version_id])
   @@index([source_file_id])
   @@index([created_by_user_id])

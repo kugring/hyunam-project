@@ -47,6 +47,9 @@ export const REQUIRED_REQUEST_UNIQUES = [
   'point_charge_requests_ledger_transaction_id_key',
 ];
 
+/** 활성 조건 없는 일반 unique. 해당 행은 소프트 삭제하지 않는다. */
+export const REQUIRED_PLAIN_UNIQUES = ['uq_practice_item_versions_number'];
+
 export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_user_oauth_accounts_active_provider_account',
   'uq_user_permission_grants_active_grant',
@@ -57,6 +60,7 @@ export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_praise_members_active_user',
   'uq_praise_setlist_items_active_sort',
   'uq_praise_lineup_assignments_active_user_part',
+  'uq_choir_lineup_assignments_active_user_voice_part',
   'uq_choir_members_active_user',
   'uq_department_members_active_user',
   'uq_other_members_active_user',
@@ -236,6 +240,11 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     }
   }
 
+  for (const index of REQUIRED_PLAIN_UNIQUES) {
+    if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
+      errors.push(`일반 unique 누락: ${index}`);
+    }
+  }
   for (const index of REQUIRED_ACTIVE_UNIQUES) {
     if (!sql.includes(`UNIQUE INDEX \`${index}\``)) {
       errors.push(`활성 unique 누락: ${index}`);
@@ -387,6 +396,7 @@ export async function verifyCurrentMigration() {
     ),
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
+    plainUniques: REQUIRED_PLAIN_UNIQUES.length,
     ledgerUniques: REQUIRED_LEDGER_UNIQUES.length,
     orderUniques: REQUIRED_ORDER_UNIQUES.length,
     requestUniques: REQUIRED_REQUEST_UNIQUES.length,
@@ -399,9 +409,9 @@ const isMain =
 
 if (isMain) {
   verifyCurrentMigration()
-    .then(({ tables, columns, checks, activeUniques, ledgerUniques, orderUniques, requestUniques }) => {
+    .then(({ tables, columns, checks, activeUniques, plainUniques, ledgerUniques, orderUniques, requestUniques }) => {
       console.log(
-        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 원장 unique ${ledgerUniques}개, 주문 unique ${orderUniques}개, 요청 unique ${requestUniques}개`,
+        `migration 정적 검증 통과: table ${tables}개, 컬럼 ${columns}개, CHECK ${checks}개, 활성 unique ${activeUniques}개, 일반 unique ${plainUniques}개, 원장 unique ${ledgerUniques}개, 주문 unique ${orderUniques}개, 요청 unique ${requestUniques}개`,
       );
     })
     .catch((error) => {

@@ -125,9 +125,9 @@ describe('loadPraiseSetlistSource', () => {
     const transaction = transactionHarness();
     transaction.praiseSetlist.findFirst.mockResolvedValue(null);
 
-    await expect(
-      loadPraiseSetlistSource(transaction as never, PRAISE_SETLIST_ID),
-    ).rejects.toThrow(WorshipNotFoundError);
+    await expect(loadPraiseSetlistSource(transaction as never, PRAISE_SETLIST_ID)).rejects.toThrow(
+      WorshipNotFoundError,
+    );
   });
 });
 
@@ -164,9 +164,7 @@ describe('loadChoirSetlistSource', () => {
 
 describe('sourceEntryKey', () => {
   it('Praise와 Choir의 ID 공간을 섞지 않는다', () => {
-    expect(sourceEntryKey({ praiseSetlistItemId: 1n, choirSetlistPieceId: null })).toBe(
-      'praise:1',
-    );
+    expect(sourceEntryKey({ praiseSetlistItemId: 1n, choirSetlistPieceId: null })).toBe('praise:1');
     expect(sourceEntryKey({ praiseSetlistItemId: null, choirSetlistPieceId: 1n })).toBe('choir:1');
     expect(sourceEntryKey({ praiseSetlistItemId: 1n, choirSetlistPieceId: null })).not.toBe(
       sourceEntryKey({ praiseSetlistItemId: null, choirSetlistPieceId: 1n }),

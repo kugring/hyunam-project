@@ -74,9 +74,7 @@ describe('loadPracticeRoomOwner', () => {
       PracticeInvariantError,
     );
 
-    const both = transactionHarness(
-      storedRoom({ choirSetlist: { choir: { id: CHOIR_ID } } }),
-    );
+    const both = transactionHarness(storedRoom({ choirSetlist: { choir: { id: CHOIR_ID } } }));
     await expect(loadPracticeRoomOwner(both as never, ROOM_ID)).rejects.toThrow(
       PracticeInvariantError,
     );
@@ -145,10 +143,10 @@ describe('requirePracticeRoomParticipant', () => {
     return {
       ...transaction,
       userPermissionGrant: {
-        findFirst: jest.fn().mockResolvedValue(options.hasGrant ?? false ? { id: 91n } : null),
+        findFirst: jest.fn().mockResolvedValue((options.hasGrant ?? false) ? { id: 91n } : null),
       },
       praiseMember: {
-        findFirst: jest.fn().mockResolvedValue(options.isMember ?? true ? { id: 61n } : null),
+        findFirst: jest.fn().mockResolvedValue((options.isMember ?? true) ? { id: 61n } : null),
       },
       choirMember: { findFirst: jest.fn().mockResolvedValue(null) },
     };

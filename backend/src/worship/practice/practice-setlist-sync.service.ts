@@ -3,12 +3,14 @@ import { PracticeVersionSource, type Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 
-import { WorshipConflictError, WorshipNotFoundError, validateWorshipId } from '../shared';
-import { computePracticeSourceFingerprint } from './practice-fingerprint';
 import {
-  requireOpenPracticeRoom,
-  requirePracticeRoomManageGrant,
-} from './practice-room-access';
+  isUniqueViolation,
+  WorshipConflictError,
+  WorshipNotFoundError,
+  validateWorshipId,
+} from '../shared';
+import { computePracticeSourceFingerprint } from './practice-fingerprint';
+import { requireOpenPracticeRoom, requirePracticeRoomManageGrant } from './practice-room-access';
 import {
   loadChoirSetlistSource,
   loadPraiseSetlistSource,
@@ -57,6 +59,18 @@ interface RoomItemRow {
   currentVersion: { id: bigint; version_number: number; source_fingerprint: string } | null;
 }
 
+/** `(곡, 버전 번호)` 유일 위반을 도메인 충돌로 옮긴다. 그 밖의 오류는 그대로 올린다. */
+async function withVersionNumberConflict<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new WorshipConflictError('같은 곡에 이미 쓰인 버전 번호입니다.');
+    }
+    throw error;
+  }
+}
+
 /**
  * 원본 콘티 변경 미리보기와 명시적 가져오기.
  *
@@ -103,7 +117,9 @@ export class PracticeSetlistSyncService {
       }
 
       const entryByKey = new Map(source.entries.map((entry) => [sourceEntryKey(entry), entry]));
-      const itemByKey = new Map(items.map((item) => [sourceEntryKey(this.itemKeyParts(item)), item]));
+      const itemByKey = new Map(
+        items.map((item) => [sourceEntryKey(this.itemKeyParts(item)), item]),
+      );
       const result: ImportSetlistChangesResult = { added: 0, removed: 0, restored: 0, changed: 0 };
 
       for (const change of changes) {
@@ -302,25 +318,27 @@ export class PracticeSetlistSyncService {
     actorUserId: bigint,
     chain: { versionNumber: number; previousVersionId: bigint | null },
   ): Promise<bigint> {
-    const created = await transaction.practiceItemVersion.create({
-      data: {
-        practice_room_item_id: practiceRoomItemId,
-        previous_version_id: chain.previousVersionId,
-        version_source: PracticeVersionSource.SETLIST_SYNC,
-        version_number: chain.versionNumber,
-        source_fingerprint: computePracticeSourceFingerprint(entry.snapshot),
-        source_file_id: entry.snapshot.fileId,
-        title_snapshot: entry.snapshot.title,
-        artist_snapshot: entry.snapshot.artist,
-        sort_order: entry.snapshot.sortOrder,
-        performance_key: entry.snapshot.performanceKey,
-        tempo_note: entry.snapshot.tempoNote,
-        repeat_note: entry.snapshot.repeatNote,
-        item_note: entry.snapshot.itemNote,
-        created_by_user_id: actorUserId,
-      },
-      select: { id: true },
-    });
+    const created = await withVersionNumberConflict(() =>
+      transaction.practiceItemVersion.create({
+        data: {
+          practice_room_item_id: practiceRoomItemId,
+          previous_version_id: chain.previousVersionId,
+          version_source: PracticeVersionSource.SETLIST_SYNC,
+          version_number: chain.versionNumber,
+          source_fingerprint: computePracticeSourceFingerprint(entry.snapshot),
+          source_file_id: entry.snapshot.fileId,
+          title_snapshot: entry.snapshot.title,
+          artist_snapshot: entry.snapshot.artist,
+          sort_order: entry.snapshot.sortOrder,
+          performance_key: entry.snapshot.performanceKey,
+          tempo_note: entry.snapshot.tempoNote,
+          repeat_note: entry.snapshot.repeatNote,
+          item_note: entry.snapshot.itemNote,
+          created_by_user_id: actorUserId,
+        },
+        select: { id: true },
+      }),
+    );
     return created.id;
   }
 

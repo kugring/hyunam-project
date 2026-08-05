@@ -207,15 +207,15 @@ describe('requireAnyOrganizationManageGrant', () => {
 
   it('grant가 없거나 User가 삭제됐으면 거절한다', async () => {
     const noGrant = transactionHarness(null);
-    await expect(
-      requireAnyOrganizationManageGrant(noGrant as never, ACTOR_ID),
-    ).rejects.toThrow(WorshipForbiddenError);
+    await expect(requireAnyOrganizationManageGrant(noGrant as never, ACTOR_ID)).rejects.toThrow(
+      WorshipForbiddenError,
+    );
 
     const noUser = transactionHarness();
     noUser.user.findFirst.mockResolvedValue(null);
-    await expect(
-      requireAnyOrganizationManageGrant(noUser as never, ACTOR_ID),
-    ).rejects.toThrow(WorshipForbiddenError);
+    await expect(requireAnyOrganizationManageGrant(noUser as never, ACTOR_ID)).rejects.toThrow(
+      WorshipForbiddenError,
+    );
   });
 });
 
@@ -251,8 +251,8 @@ describe('requireChurchPositionLevel', () => {
   it('삭제된 User는 거절한다', async () => {
     const transaction = { user: { findFirst: jest.fn().mockResolvedValue(null) } };
 
-    await expect(
-      requireChurchPositionLevel(transaction as never, ACTOR_ID, 80),
-    ).rejects.toThrow(WorshipForbiddenError);
+    await expect(requireChurchPositionLevel(transaction as never, ACTOR_ID, 80)).rejects.toThrow(
+      WorshipForbiddenError,
+    );
   });
 });

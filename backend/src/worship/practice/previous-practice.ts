@@ -114,9 +114,7 @@ export async function loadPreviousPracticeCarryOver(
     select: CANDIDATE_SELECTION,
   });
   if (version === null) {
-    throw new PracticeInvariantError(
-      '선택한 이전 연습 버전이 같은 팀의 같은 곡이 아닙니다.',
-    );
+    throw new PracticeInvariantError('선택한 이전 연습 버전이 같은 팀의 같은 곡이 아닙니다.');
   }
 
   return {
