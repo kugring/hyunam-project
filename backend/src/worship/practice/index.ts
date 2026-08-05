@@ -5,3 +5,4 @@ export * from './practice-room.service';
 export * from './practice-setlist-source';
 export * from './practice-setlist-sync.service';
 export * from './practice.errors';
+export * from './previous-practice';

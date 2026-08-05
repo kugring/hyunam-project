@@ -8,6 +8,11 @@ export interface PracticeSourceEntry {
   snapshot: PracticeSourceSnapshot;
   praiseSetlistItemId: bigint | null;
   choirSetlistPieceId: bigint | null;
+  /**
+   * 찬양팀 계열 판정에 쓴다. 성가대는 Song 참조가 없어 null이다.
+   * fingerprint 입력에는 넣지 않는다. 넣으면 기존 fingerprint가 전부 바뀐다.
+   */
+  songId: bigint | null;
 }
 
 export interface PracticeSetlistSource {
@@ -40,6 +45,7 @@ export async function loadPraiseSetlistSource(
           performance_key: true,
           tempo_note: true,
           repeat_note: true,
+          song_id: true,
           song: { select: { title: true, artist: true } },
           sourceScoreFile: { select: { id: true, checksum: true, deleted_at: true } },
         },
@@ -57,6 +63,7 @@ export async function loadPraiseSetlistSource(
     entries: setlist.items.map<PracticeSourceEntry>((item) => ({
       praiseSetlistItemId: item.id,
       choirSetlistPieceId: null,
+      songId: item.song_id,
       snapshot: {
         kind: 'PRAISE_SETLIST_ITEM',
         sourceId: item.id,
@@ -105,6 +112,7 @@ export async function loadChoirSetlistSource(
     entries: setlist.pieces.map<PracticeSourceEntry>((piece) => ({
       praiseSetlistItemId: null,
       choirSetlistPieceId: piece.id,
+      songId: null,
       snapshot: {
         kind: 'CHOIR_SETLIST_PIECE',
         sourceId: piece.id,

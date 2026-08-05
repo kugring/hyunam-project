@@ -22,6 +22,7 @@ function transactionHarness() {
             performance_key: 'G',
             tempo_note: null,
             repeat_note: null,
+            song_id: 41n,
             song: { title: '주 은혜임을', artist: '어노인팅' },
             sourceScoreFile: { id: 51n, checksum: 'a'.repeat(64), deleted_at: null },
           },
@@ -59,6 +60,7 @@ describe('loadPraiseSetlistSource', () => {
         {
           praiseSetlistItemId: 71n,
           choirSetlistPieceId: null,
+          songId: 41n,
           snapshot: {
             kind: 'PRAISE_SETLIST_ITEM',
             sourceId: 71n,
@@ -106,6 +108,7 @@ describe('loadPraiseSetlistSource', () => {
           performance_key: null,
           tempo_note: null,
           repeat_note: null,
+          song_id: 41n,
           song: { title: '곡', artist: null },
           sourceScoreFile: { id: 51n, checksum: 'a'.repeat(64), deleted_at: new Date() },
         },
@@ -135,6 +138,8 @@ describe('loadChoirSetlistSource', () => {
     const source = await loadChoirSetlistSource(transaction as never, CHOIR_SETLIST_ID);
 
     expect(source.scopeType).toBe(PermissionScopeType.CHOIR);
+    // 성가대는 Song 참조가 없어 계열 판정에 쓸 songId가 없다.
+    expect(source.entries[0].songId).toBeNull();
     expect(source.entries[0].snapshot).toEqual(
       expect.objectContaining({
         kind: 'CHOIR_SETLIST_PIECE',

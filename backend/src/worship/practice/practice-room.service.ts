@@ -16,15 +16,24 @@ import { computePracticeSourceFingerprint } from './practice-fingerprint';
 import {
   loadChoirSetlistSource,
   loadPraiseSetlistSource,
+  sourceEntryKey,
   type PracticeSourceEntry,
 } from './practice-setlist-source';
 import { PracticeInvariantError } from './practice.errors';
+import {
+  indexPreviousPracticeChoices,
+  loadPreviousPracticeCarryOver,
+  type PreviousPracticeCarryOver,
+  type PreviousPracticeChoice,
+} from './previous-practice';
 
 export interface OpenPracticeRoomInput {
   actorUserId: bigint;
   /** 정확히 하나만 준다. */
   praiseSetlistId?: bigint;
   choirSetlistId?: bigint;
+  /** 곡별로 지난 연습을 복제한다. 주지 않은 곡은 현재 콘티를 그대로 스냅샷한다. */
+  previousPracticeChoices?: readonly PreviousPracticeChoice[];
 }
 
 export interface PracticeRoomItemRecord {
@@ -59,6 +68,7 @@ export class PracticeRoomService {
     validateWorshipId(input.actorUserId, 'actorUserId');
     validateWorshipNow(now);
     const selection = this.resolveSetlistSelection(input);
+    const choices = indexPreviousPracticeChoices(input.previousPracticeChoices ?? []);
 
     return this.prisma.$transaction(async (transaction) => {
       const source =
@@ -96,10 +106,36 @@ export class PracticeRoomService {
         },
       });
 
+      // 콘티에 없는 곡을 고른 선택은 조용히 버리지 않는다.
+      const entryKeys = new Set(source.entries.map((entry) => sourceEntryKey(entry)));
+      for (const key of choices.keys()) {
+        if (!entryKeys.has(key)) {
+          throw new PracticeInvariantError('이번 콘티에 없는 곡에 이전 연습을 선택했습니다.');
+        }
+      }
+
       const items: PracticeRoomItemRecord[] = [];
       for (const entry of source.entries) {
+        const previousVersionId = choices.get(sourceEntryKey(entry)) ?? null;
         items.push(
-          await this.createItemWithFirstVersion(transaction, room.id, entry, input.actorUserId),
+          await this.createItemWithFirstVersion(
+            transaction,
+            room.id,
+            entry,
+            input.actorUserId,
+            previousVersionId === null
+              ? null
+              : {
+                  previousVersionId,
+                  carryOver: await loadPreviousPracticeCarryOver(
+                    transaction,
+                    source.teamId,
+                    entry,
+                    entry.songId,
+                    previousVersionId,
+                  ),
+                },
+          ),
         );
       }
 
@@ -121,12 +157,16 @@ export class PracticeRoomService {
    *
    * `current_version_id`는 버전이 생긴 뒤에만 채울 수 있어 두 단계로 나뉘지만
    * 같은 트랜잭션 안이라 커밋 시점에는 null인 행이 남지 않는다.
+   *
+   * `previous`가 있으면 `PREVIOUS_PRACTICE` v1이 된다. 제목·아티스트·순서·fingerprint는
+   * 콘티가 정하므로 현재 원본을 쓰고, 키·템포·반복·메모·악보는 이전 연습을 이어받는다.
    */
   private async createItemWithFirstVersion(
     transaction: Prisma.TransactionClient,
     roomId: bigint,
     entry: PracticeSourceEntry,
     actorUserId: bigint,
+    previous: { previousVersionId: bigint; carryOver: PreviousPracticeCarryOver } | null,
   ): Promise<PracticeRoomItemRecord> {
     const item = await transaction.practiceRoomItem.create({
       data: {
@@ -137,21 +177,37 @@ export class PracticeRoomService {
       select: { id: true },
     });
 
+    // 이전 버전 값이 null이어도 그 null을 이어받아야 하므로 ??가 아니라 분기로 고른다.
+    const carried: PreviousPracticeCarryOver =
+      previous === null
+        ? {
+            performanceKey: entry.snapshot.performanceKey,
+            tempoNote: entry.snapshot.tempoNote,
+            repeatNote: entry.snapshot.repeatNote,
+            itemNote: entry.snapshot.itemNote,
+            sourceFileId: entry.snapshot.fileId,
+          }
+        : previous.carryOver;
+
     const version = await transaction.practiceItemVersion.create({
       data: {
         practice_room_item_id: item.id,
-        previous_version_id: null,
-        version_source: PracticeVersionSource.SETLIST_SNAPSHOT,
+        previous_version_id: previous === null ? null : previous.previousVersionId,
+        version_source:
+          previous === null
+            ? PracticeVersionSource.SETLIST_SNAPSHOT
+            : PracticeVersionSource.PREVIOUS_PRACTICE,
         version_number: 1,
+        // fingerprint는 원본 콘티 상태를 가리킨다. 이전 버전 값을 계승하지 않는다.
         source_fingerprint: computePracticeSourceFingerprint(entry.snapshot),
-        source_file_id: entry.snapshot.fileId,
+        source_file_id: carried.sourceFileId,
         title_snapshot: entry.snapshot.title,
         artist_snapshot: entry.snapshot.artist,
         sort_order: entry.snapshot.sortOrder,
-        performance_key: entry.snapshot.performanceKey,
-        tempo_note: entry.snapshot.tempoNote,
-        repeat_note: entry.snapshot.repeatNote,
-        item_note: entry.snapshot.itemNote,
+        performance_key: carried.performanceKey,
+        tempo_note: carried.tempoNote,
+        repeat_note: carried.repeatNote,
+        item_note: carried.itemNote,
         created_by_user_id: actorUserId,
       },
       select: { id: true },

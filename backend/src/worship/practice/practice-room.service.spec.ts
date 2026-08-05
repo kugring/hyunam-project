@@ -26,6 +26,7 @@ function praiseItem(overrides: Record<string, unknown> = {}) {
     performance_key: 'G',
     tempo_note: null,
     repeat_note: null,
+    song_id: 41n,
     song: { title: '주 은혜임을', artist: '어노인팅' },
     sourceScoreFile: { id: 51n, checksum: 'a'.repeat(64), deleted_at: null },
     ...overrides,
@@ -72,6 +73,17 @@ function transactionHarness() {
     },
     practiceItemVersion: {
       create: jest.fn().mockImplementation(() => Promise.resolve({ id: (nextVersionId += 1n) })),
+      findFirst: jest.fn().mockResolvedValue({
+        id: 401n,
+        version_number: 3,
+        title_snapshot: '지난 연습 제목',
+        performance_key: 'A',
+        tempo_note: '♩=68',
+        repeat_note: null,
+        item_note: null,
+        source_file_id: 53n,
+        practiceRoomItem: { practice_room_id: 150n },
+      }),
     },
   };
 }
@@ -356,5 +368,185 @@ describe('PracticeRoomService.open 스냅샷', () => {
       data: { source_fingerprint: string };
     };
     expect(call.data.source_fingerprint).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('PracticeRoomService.open 이전 연습 복제', () => {
+  it('선택한 곡은 PREVIOUS_PRACTICE v1이 되고 이전 버전을 가리킨다', async () => {
+    const transaction = transactionHarness();
+
+    await service(transaction).open(
+      {
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: PRAISE_SETLIST_ID,
+        previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+      },
+      NOW,
+    );
+
+    expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          version_source: PracticeVersionSource.PREVIOUS_PRACTICE,
+          version_number: 1,
+          previous_version_id: 401n,
+        }),
+      }),
+    );
+  });
+
+  it('제목·순서는 현재 콘티, 키·템포·악보는 이전 연습에서 가져온다', async () => {
+    const transaction = transactionHarness();
+
+    await service(transaction).open(
+      {
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: PRAISE_SETLIST_ID,
+        previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+      },
+      NOW,
+    );
+
+    expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title_snapshot: '주 은혜임을',
+          artist_snapshot: '어노인팅',
+          sort_order: 1,
+          performance_key: 'A',
+          tempo_note: '♩=68',
+          source_file_id: 53n,
+        }),
+      }),
+    );
+  });
+
+  it('이전 버전의 null 값도 그대로 이어받는다', async () => {
+    const transaction = transactionHarness();
+    transaction.practiceItemVersion.findFirst.mockResolvedValue({
+      id: 401n,
+      version_number: 3,
+      title_snapshot: '지난 연습 제목',
+      performance_key: null,
+      tempo_note: null,
+      repeat_note: null,
+      item_note: null,
+      source_file_id: null,
+      practiceRoomItem: { practice_room_id: 150n },
+    });
+
+    await service(transaction).open(
+      {
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: PRAISE_SETLIST_ID,
+        previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+      },
+      NOW,
+    );
+
+    // 현재 콘티의 'G'로 새어 나가면 안 된다.
+    expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ performance_key: null, source_file_id: null }),
+      }),
+    );
+  });
+
+  it('fingerprint는 이전 버전이 아니라 현재 원본으로 계산한다', async () => {
+    const withChoice = transactionHarness();
+    await service(withChoice).open(
+      {
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: PRAISE_SETLIST_ID,
+        previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+      },
+      NOW,
+    );
+
+    const withoutChoice = transactionHarness();
+    await service(withoutChoice).open(
+      { actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID },
+      NOW,
+    );
+
+    const pick = (t: ReturnType<typeof transactionHarness>) =>
+      (t.practiceItemVersion.create.mock.calls[0][0] as { data: { source_fingerprint: string } })
+        .data.source_fingerprint;
+    expect(pick(withChoice)).toBe(pick(withoutChoice));
+  });
+
+  it('선택하지 않은 곡은 SETLIST_SNAPSHOT v1로 남아 한 방에 섞인다', async () => {
+    const transaction = transactionHarness();
+    transaction.praiseSetlist.findFirst.mockResolvedValue(
+      praiseSetlist([praiseItem(), praiseItem({ id: 72n, sort_order: 2 })]),
+    );
+
+    await service(transaction).open(
+      {
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: PRAISE_SETLIST_ID,
+        previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+      },
+      NOW,
+    );
+
+    const sources = transaction.practiceItemVersion.create.mock.calls.map(
+      (call) => (call[0] as { data: { version_source: string } }).data.version_source,
+    );
+    expect(sources).toEqual([
+      PracticeVersionSource.PREVIOUS_PRACTICE,
+      PracticeVersionSource.SETLIST_SNAPSHOT,
+    ]);
+  });
+
+  it('이번 콘티에 없는 곡을 고르면 거절한다', async () => {
+    const transaction = transactionHarness();
+
+    await expect(
+      service(transaction).open(
+        {
+          actorUserId: ACTOR_ID,
+          praiseSetlistId: PRAISE_SETLIST_ID,
+          previousPracticeChoices: [{ praiseSetlistItemId: 999n, previousVersionId: 401n }],
+        },
+        NOW,
+      ),
+    ).rejects.toThrow(PracticeInvariantError);
+    expect(transaction.practiceItemVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('계열이 다른 버전을 고르면 거절한다', async () => {
+    const transaction = transactionHarness();
+    transaction.practiceItemVersion.findFirst.mockResolvedValue(null);
+
+    await expect(
+      service(transaction).open(
+        {
+          actorUserId: ACTOR_ID,
+          praiseSetlistId: PRAISE_SETLIST_ID,
+          previousPracticeChoices: [{ praiseSetlistItemId: 71n, previousVersionId: 401n }],
+        },
+        NOW,
+      ),
+    ).rejects.toThrow(PracticeInvariantError);
+  });
+
+  it('선택이 없으면 P3-23과 동작이 같다', async () => {
+    const transaction = transactionHarness();
+
+    await service(transaction).open(
+      { actorUserId: ACTOR_ID, praiseSetlistId: PRAISE_SETLIST_ID, previousPracticeChoices: [] },
+      NOW,
+    );
+
+    expect(transaction.practiceItemVersion.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          version_source: PracticeVersionSource.SETLIST_SNAPSHOT,
+          previous_version_id: null,
+        }),
+      }),
+    );
+    expect(transaction.practiceItemVersion.findFirst).not.toHaveBeenCalled();
   });
 });
