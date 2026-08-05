@@ -6,7 +6,7 @@ import {
   PraiseLineupAssignmentService,
   PraiseLineupService,
 } from './lineups';
-import { PracticeRoomService } from './practice';
+import { PracticeItemVersionService, PracticeRoomService } from './practice';
 import {
   ChoirSetlistPieceService,
   ChoirSetlistService,
@@ -24,6 +24,7 @@ const WORSHIP_SERVICES = [
   ChoirLineupService,
   ChoirLineupAssignmentService,
   PracticeRoomService,
+  PracticeItemVersionService,
 ];
 
 @Module({
