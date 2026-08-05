@@ -1,6 +1,7 @@
 import { PermissionScopeType, PracticeRoomStatus, type Prisma } from '@prisma/client';
 
 import {
+  WorshipForbiddenError,
   WorshipNotFoundError,
   requireOrganizationManageGrant,
   type WorshipScopeType,
@@ -77,4 +78,55 @@ export function requireOpenPracticeRoom(owner: PracticeRoomOwner): void {
   if (owner.status !== PracticeRoomStatus.OPEN) {
     throw new PracticeInvariantError(`${owner.status} 연습방은 수정할 수 없습니다.`);
   }
+}
+
+/**
+ * 연습방 참가자 판정.
+ *
+ * 2026-08-05 결정: 해당 조직의 활성 구성원이면 참가하고 주석을 남길 수 있다.
+ * 관리자는 구성원 명단에 없어도 참가자로 본다. 조직을 관리하는 사람이
+ * 자기 팀 연습방에 못 들어가는 것이 더 이상하다.
+ */
+export async function requirePracticeRoomParticipant(
+  transaction: Prisma.TransactionClient,
+  actorUserId: bigint,
+  roomId: bigint,
+): Promise<PracticeRoomOwner> {
+  const owner = await loadPracticeRoomOwner(transaction, roomId);
+  if (await isActiveOrganizationMember(transaction, actorUserId, owner)) return owner;
+
+  // 구성원이 아니면 관리 권한으로 통과할 수 있다.
+  await requireOrganizationManageGrant(
+    transaction,
+    actorUserId,
+    owner.scopeType,
+    owner.organizationId,
+  );
+  return owner;
+}
+
+async function isActiveOrganizationMember(
+  transaction: Prisma.TransactionClient,
+  actorUserId: bigint,
+  owner: PracticeRoomOwner,
+): Promise<boolean> {
+  const actor = await transaction.user.findFirst({
+    where: { id: actorUserId, deleted_at: null },
+    select: { id: true },
+  });
+  if (actor === null) {
+    throw new WorshipForbiddenError('활성 User가 필요합니다.');
+  }
+
+  const membership =
+    owner.scopeType === PermissionScopeType.PRAISE
+      ? await transaction.praiseMember.findFirst({
+          where: { praise_id: owner.organizationId, user_id: actorUserId, deleted_at: null },
+          select: { id: true },
+        })
+      : await transaction.choirMember.findFirst({
+          where: { choir_id: owner.organizationId, user_id: actorUserId, deleted_at: null },
+          select: { id: true },
+        });
+  return membership !== null;
 }

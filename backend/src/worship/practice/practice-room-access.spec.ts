@@ -5,6 +5,7 @@ import {
   loadPracticeRoomOwner,
   requireOpenPracticeRoom,
   requirePracticeRoomManageGrant,
+  requirePracticeRoomParticipant,
 } from './practice-room-access';
 import { PracticeInvariantError } from './practice.errors';
 
@@ -135,5 +136,63 @@ describe('requireOpenPracticeRoom', () => {
         }),
       ).toThrow(PracticeInvariantError);
     }
+  });
+});
+
+describe('requirePracticeRoomParticipant', () => {
+  function participantHarness(options: { isMember?: boolean; hasGrant?: boolean } = {}) {
+    const transaction = transactionHarness();
+    return {
+      ...transaction,
+      userPermissionGrant: {
+        findFirst: jest.fn().mockResolvedValue(options.hasGrant ?? false ? { id: 91n } : null),
+      },
+      praiseMember: {
+        findFirst: jest.fn().mockResolvedValue(options.isMember ?? true ? { id: 61n } : null),
+      },
+      choirMember: { findFirst: jest.fn().mockResolvedValue(null) },
+    };
+  }
+
+  it('활성 구성원은 관리 권한 없이 통과한다', async () => {
+    const transaction = participantHarness({ isMember: true, hasGrant: false });
+
+    await expect(
+      requirePracticeRoomParticipant(transaction as never, ACTOR_ID, ROOM_ID),
+    ).resolves.toEqual(expect.objectContaining({ organizationId: PRAISE_ID }));
+    // 구성원이면 grant를 조회할 필요가 없다.
+    expect(transaction.userPermissionGrant.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('구성원이 아니어도 관리 권한이 있으면 통과한다', async () => {
+    const transaction = participantHarness({ isMember: false, hasGrant: true });
+
+    await expect(
+      requirePracticeRoomParticipant(transaction as never, ACTOR_ID, ROOM_ID),
+    ).resolves.toBeDefined();
+  });
+
+  it('구성원도 관리자도 아니면 거절한다', async () => {
+    const transaction = participantHarness({ isMember: false, hasGrant: false });
+
+    await expect(
+      requirePracticeRoomParticipant(transaction as never, ACTOR_ID, ROOM_ID),
+    ).rejects.toThrow(WorshipForbiddenError);
+  });
+
+  it('성가대 방은 ChoirMember로 판정한다', async () => {
+    const transaction = participantHarness({ isMember: false, hasGrant: false });
+    transaction.practiceRoom.findFirst.mockResolvedValue(
+      storedRoom({ praiseSetlist: null, choirSetlist: { choir: { id: CHOIR_ID } } }),
+    );
+    transaction.choirMember.findFirst.mockResolvedValue({ id: 62n });
+
+    await expect(
+      requirePracticeRoomParticipant(transaction as never, ACTOR_ID, ROOM_ID),
+    ).resolves.toBeDefined();
+    expect(transaction.choirMember.findFirst).toHaveBeenCalledWith({
+      where: { choir_id: CHOIR_ID, user_id: ACTOR_ID, deleted_at: null },
+      select: { id: true },
+    });
   });
 });

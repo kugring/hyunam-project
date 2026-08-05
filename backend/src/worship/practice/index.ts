@@ -1,3 +1,4 @@
+export * from './practice-annotation.service';
 export * from './practice-fingerprint';
 export * from './practice-item-version.service';
 export * from './practice-room-access';
