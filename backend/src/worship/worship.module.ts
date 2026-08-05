@@ -6,6 +6,7 @@ import {
   PraiseLineupAssignmentService,
   PraiseLineupService,
 } from './lineups';
+import { ServiceOccurrenceService, SongService } from './catalog';
 import {
   PracticeAnnotationService,
   PracticeItemVersionService,
@@ -36,6 +37,8 @@ const WORSHIP_SERVICES = [
   PracticeAnnotationService,
   PracticeRenderService,
   PracticeRoomCloseService,
+  SongService,
+  ServiceOccurrenceService,
 ];
 
 @Module({

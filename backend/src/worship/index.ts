@@ -1,3 +1,4 @@
+export * from './catalog';
 export * from './lineups';
 export * from './practice';
 export * from './setlists';

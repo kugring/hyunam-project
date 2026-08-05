@@ -180,3 +180,58 @@ export function validateWorshipNow(now: Date): void {
 export function isUniqueViolation(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
 }
+
+/**
+ * scope를 묻지 않는 `ORG_MANAGE` 판정.
+ *
+ * 곡 목록은 특정 조직 소유가 아니다. 어느 조직이든 관리 권한을 가진 사람이면
+ * 곡을 등록·수정할 수 있다는 2026-08-05 결정을 옮긴 것이다.
+ */
+export async function requireAnyOrganizationManageGrant(
+  transaction: Prisma.TransactionClient,
+  actorUserId: bigint,
+): Promise<void> {
+  const [actor, grant] = await Promise.all([
+    transaction.user.findFirst({
+      where: { id: actorUserId, deleted_at: null },
+      select: { id: true },
+    }),
+    transaction.userPermissionGrant.findFirst({
+      where: {
+        grantee_user_id: actorUserId,
+        permission_code: 'ORG_MANAGE',
+        deleted_at: null,
+      },
+      select: { id: true },
+    }),
+  ]);
+  if (actor === null || grant === null) {
+    throw new WorshipForbiddenError('조직 관리 권한이 필요합니다.');
+  }
+}
+
+/**
+ * 현재 직책 레벨 판정.
+ *
+ * `identity/positions`의 PositionLevelService는 Nest ForbiddenException을 던지고
+ * transaction client를 받지 않아 도메인 서비스에서 쓸 수 없다. 오류 타입이 API 계약이라
+ * worship 전용으로 둔다.
+ */
+export async function requireChurchPositionLevel(
+  transaction: Prisma.TransactionClient,
+  actorUserId: bigint,
+  minimumLevel: number,
+): Promise<void> {
+  const actor = await transaction.user.findFirst({
+    where: { id: actorUserId, deleted_at: null },
+    select: { churchPosition: { select: { authority_level: true, deleted_at: true } } },
+  });
+  // 삭제된 직책은 레벨로 인정하지 않는다. 소프트 삭제가 권한 회수로 이어져야 한다.
+  if (
+    actor === null ||
+    actor.churchPosition.deleted_at !== null ||
+    actor.churchPosition.authority_level < minimumLevel
+  ) {
+    throw new WorshipForbiddenError(`직책 레벨 ${minimumLevel} 이상이 필요합니다.`);
+  }
+}

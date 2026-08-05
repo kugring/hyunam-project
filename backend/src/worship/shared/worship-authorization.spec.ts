@@ -2,6 +2,8 @@ import { PermissionScopeType } from '@prisma/client';
 
 import {
   isUniqueViolation,
+  requireAnyOrganizationManageGrant,
+  requireChurchPositionLevel,
   normalizeNullableText,
   normalizeRequiredText,
   requireActiveChoir,
@@ -183,5 +185,74 @@ describe('isUniqueViolation', () => {
     expect(isUniqueViolation({ code: 'P2003' })).toBe(false);
     expect(isUniqueViolation(new Error('boom'))).toBe(false);
     expect(isUniqueViolation(null)).toBe(false);
+  });
+});
+
+describe('requireAnyOrganizationManageGrant', () => {
+  it('scope를 묻지 않고 ORG_MANAGE만 확인한다', async () => {
+    const transaction = transactionHarness();
+
+    await expect(
+      requireAnyOrganizationManageGrant(transaction as never, ACTOR_ID),
+    ).resolves.toBeUndefined();
+    expect(transaction.userPermissionGrant.findFirst).toHaveBeenCalledWith({
+      where: {
+        grantee_user_id: ACTOR_ID,
+        permission_code: 'ORG_MANAGE',
+        deleted_at: null,
+      },
+      select: { id: true },
+    });
+  });
+
+  it('grant가 없거나 User가 삭제됐으면 거절한다', async () => {
+    const noGrant = transactionHarness(null);
+    await expect(
+      requireAnyOrganizationManageGrant(noGrant as never, ACTOR_ID),
+    ).rejects.toThrow(WorshipForbiddenError);
+
+    const noUser = transactionHarness();
+    noUser.user.findFirst.mockResolvedValue(null);
+    await expect(
+      requireAnyOrganizationManageGrant(noUser as never, ACTOR_ID),
+    ).rejects.toThrow(WorshipForbiddenError);
+  });
+});
+
+describe('requireChurchPositionLevel', () => {
+  function levelHarness(authorityLevel: number, positionDeletedAt: Date | null = null) {
+    return {
+      user: {
+        findFirst: jest.fn().mockResolvedValue({
+          churchPosition: { authority_level: authorityLevel, deleted_at: positionDeletedAt },
+        }),
+      },
+    };
+  }
+
+  it('레벨이 충분하면 통과한다', async () => {
+    await expect(
+      requireChurchPositionLevel(levelHarness(90) as never, ACTOR_ID, 80),
+    ).resolves.toBeUndefined();
+  });
+
+  it('레벨이 모자라면 거절한다', async () => {
+    await expect(
+      requireChurchPositionLevel(levelHarness(70) as never, ACTOR_ID, 80),
+    ).rejects.toThrow(WorshipForbiddenError);
+  });
+
+  it('직책이 삭제됐으면 레벨을 인정하지 않는다', async () => {
+    await expect(
+      requireChurchPositionLevel(levelHarness(100, new Date()) as never, ACTOR_ID, 80),
+    ).rejects.toThrow(WorshipForbiddenError);
+  });
+
+  it('삭제된 User는 거절한다', async () => {
+    const transaction = { user: { findFirst: jest.fn().mockResolvedValue(null) } };
+
+    await expect(
+      requireChurchPositionLevel(transaction as never, ACTOR_ID, 80),
+    ).rejects.toThrow(WorshipForbiddenError);
   });
 });
