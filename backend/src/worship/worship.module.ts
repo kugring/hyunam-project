@@ -9,6 +9,8 @@ import {
 import {
   PracticeAnnotationService,
   PracticeItemVersionService,
+  PracticeRenderService,
+  PracticeRoomCloseService,
   PracticeRoomService,
   PracticeSetlistSyncService,
 } from './practice';
@@ -32,6 +34,8 @@ const WORSHIP_SERVICES = [
   PracticeItemVersionService,
   PracticeSetlistSyncService,
   PracticeAnnotationService,
+  PracticeRenderService,
+  PracticeRoomCloseService,
 ];
 
 @Module({
