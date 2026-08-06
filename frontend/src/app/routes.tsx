@@ -22,6 +22,12 @@ import { KeeperMenusPage } from '@/pages/jraum/keeper/menus-page';
 import { KeeperOptionsPage } from '@/pages/jraum/keeper/options-page';
 import { KeeperPromotionsPage } from '@/pages/jraum/keeper/promotions-page';
 import { KeeperSettingsPage } from '@/pages/jraum/keeper/settings-page';
+import { AccountDeletedPage } from '@/pages/auth/account-deleted-page';
+import { AuthCallbackPage } from '@/pages/auth/callback-page';
+import { ErrorPage } from '@/pages/auth/error-page';
+import { ForbiddenPage } from '@/pages/auth/forbidden-page';
+import { LoginPage } from '@/pages/auth/login-page';
+import { MePage } from '@/pages/auth/me-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -68,12 +74,12 @@ export const appRoutes: RouteObject[] = [
   { path: '/', element: <Navigate to="/church" replace /> },
   { path: '/dev', element: <DesignGalleryPage /> },
 
-  { path: '/login', element: page('OAuth 로그인', '공통') },
-  { path: '/auth/callback', element: page('OAuth callback', '공통') },
-  { path: '/403', element: page('접근 권한 없음', '공통') },
-  { path: '/account-deleted', element: page('삭제 사용자 안내', '공통') },
-  { path: '/error', element: page('오류', '공통') },
-  { path: '/me', element: page('내 프로필', '공통') },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/auth/callback', element: <AuthCallbackPage /> },
+  { path: '/403', element: <ForbiddenPage /> },
+  { path: '/account-deleted', element: <AccountDeletedPage /> },
+  { path: '/error', element: <ErrorPage /> },
+  { path: '/me', element: <MePage /> },
 
   {
     path: '/church/manage',
