@@ -199,6 +199,54 @@ export class CafeAccountLifecycleService {
     }
   }
 
+  async updateAccount(input: {
+    actorUserId: bigint;
+    cafeAccountId: bigint;
+    displayName?: string;
+    isKeeper?: boolean;
+  }): Promise<void> {
+    this.validateIdentity({
+      actorUserId: input.actorUserId,
+      cafeAccountId: input.cafeAccountId,
+    });
+    if (input.displayName === undefined && input.isKeeper === undefined) {
+      throw new CafeAccountInputError('수정할 내용이 없습니다.');
+    }
+    const displayName =
+      input.displayName === undefined
+        ? undefined
+        : this.normalizeDisplayName(input.displayName);
+
+    try {
+      await this.prisma.$transaction(
+        async (transaction) => {
+          const [actor, account] = await Promise.all([
+            this.findActiveUser(transaction, input.actorUserId),
+            this.findAccount(transaction, input.cafeAccountId, true),
+          ]);
+          if (actor === null) throw new CafeAccountOwnerUnavailableError('활성 actor가 필요합니다.');
+          if (account === null) throw new CafeAccountNotFoundError('활성 CafeAccount가 없습니다.');
+          if (input.isKeeper !== undefined && account.account_type !== CafeAccountType.USER) {
+            throw new CafeAccountInputError('Team 계정은 카페지기가 될 수 없습니다.');
+          }
+          const updated = await transaction.cafeAccount.updateMany({
+            where: { id: account.id, deleted_at: null },
+            data: {
+              ...(displayName === undefined ? {} : { display_name: displayName }),
+              ...(input.isKeeper === undefined ? {} : { is_keeper: input.isKeeper }),
+            },
+          });
+          if (updated.count !== 1) {
+            throw new CafeAccountConflictError('계정 수정 경쟁이 발생했습니다.');
+          }
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+    } catch (error) {
+      this.rethrowMutationError(error);
+    }
+  }
+
   async changePin(cafeAccountId: bigint, newPin: string): Promise<ChangedCafeAccountPin> {
     this.validateId(cafeAccountId, 'cafeAccountId');
     const lookup = this.pinCredential.lookup(newPin);

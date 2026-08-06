@@ -2639,6 +2639,345 @@
         ]
       }
     },
+    "/jraum/accounts": {
+      "get": {
+        "operationId": "CafeAccountsController_list",
+        "summary": "활성 CafeAccount 관리 검색",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeAccountListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "CafeAccountsController_create",
+        "summary": "사용자·Team 계정 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCafeAccountBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCafeAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/accounts/verify-pin": {
+      "post": {
+        "operationId": "CafeAccountsController_verifyPin",
+        "summary": "PIN 단독 계정 인증·세션 발급",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyPinResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ]
+      }
+    },
+    "/jraum/accounts/change-pin": {
+      "post": {
+        "operationId": "CafeAccountsController_changePin",
+        "summary": "초기·재발급 PIN 변경",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePinResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ]
+      }
+    },
+    "/jraum/accounts/{id}": {
+      "get": {
+        "operationId": "CafeAccountsController_getOne",
+        "summary": "계정 상세·잔액",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ]
+      },
+      "patch": {
+        "operationId": "CafeAccountsController_patch",
+        "summary": "표시명·PIN·카페지기 여부 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchCafeAccountBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "CafeAccountsController_remove",
+        "summary": "계정 사용 중지",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCafeAccountResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/accounts/{id}/restore": {
+      "post": {
+        "operationId": "CafeAccountsController_restore",
+        "summary": "계정 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeAccountDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/accounts/{id}/wallet": {
+      "get": {
+        "operationId": "CafeAccountsController_getWallet",
+        "summary": "지갑 잔액",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeWalletDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ]
+      }
+    },
     "/worship/praises": {
       "get": {
         "operationId": "PraisesController_list",
@@ -7878,6 +8217,356 @@
         },
         "required": [
           "deleted"
+        ]
+      },
+      "CafeAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "TEAM"
+            ]
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "pin_change_required": {
+            "type": "boolean"
+          },
+          "is_keeper": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "account_type",
+          "user_id",
+          "team_id",
+          "display_name",
+          "pin_change_required",
+          "is_keeper",
+          "balance"
+        ]
+      },
+      "CafeAccountPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "CafeAccountListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CafeAccountDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/CafeAccountPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateCafeAccountBodyDto": {
+        "type": "object",
+        "properties": {
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "TEAM"
+            ]
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "birth_year_suffix": {
+            "type": "string",
+            "description": "출생연도 뒤 2자리"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "is_keeper": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "account_type"
+        ]
+      },
+      "CreatedCafeAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "TEAM"
+            ]
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "pin_change_required": {
+            "type": "boolean"
+          },
+          "is_keeper": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "temporary_pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "id",
+          "account_type",
+          "user_id",
+          "team_id",
+          "display_name",
+          "pin_change_required",
+          "is_keeper",
+          "balance",
+          "temporary_pin"
+        ]
+      },
+      "VerifyPinBodyDto": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "client_key": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "키오스크 client 식별자(BIGINT 아님)"
+          }
+        },
+        "required": [
+          "pin",
+          "client_key"
+        ]
+      },
+      "PinSessionDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "type",
+          "expires_at"
+        ]
+      },
+      "VerifyPinResponseDto": {
+        "type": "object",
+        "properties": {
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "account_type": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "TEAM"
+            ]
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "pin_change_required": {
+            "type": "boolean"
+          },
+          "session": {
+            "$ref": "#/components/schemas/PinSessionDto"
+          }
+        },
+        "required": [
+          "cafe_account_id",
+          "account_type",
+          "display_name",
+          "balance",
+          "pin_change_required",
+          "session"
+        ]
+      },
+      "ChangePinBodyDto": {
+        "type": "object",
+        "properties": {
+          "new_pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        },
+        "required": [
+          "new_pin"
+        ]
+      },
+      "ChangePinResponseDto": {
+        "type": "object",
+        "properties": {
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "pin_change_required": {
+            "type": "boolean"
+          },
+          "session": {
+            "$ref": "#/components/schemas/PinSessionDto"
+          }
+        },
+        "required": [
+          "cafe_account_id",
+          "pin_change_required",
+          "session"
+        ]
+      },
+      "PatchCafeAccountBodyDto": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "is_keeper": {
+            "type": "boolean"
+          },
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "reissue_pin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DeleteCafeAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "CafeWalletDto": {
+        "type": "object",
+        "properties": {
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "wallet_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "cafe_account_id",
+          "wallet_id",
+          "balance"
         ]
       },
       "PraiseDto": {

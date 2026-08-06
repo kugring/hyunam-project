@@ -25,6 +25,10 @@ export {
 } from './pin-session-token.service';
 export { CafeKeeperGuard } from './cafe-keeper.guard';
 export { CafePinGuard } from './cafe-pin.guard';
+export { CafeAccountReadGuard } from './cafe-account-read.guard';
+export { CafeAccountsController } from './cafe-accounts.controller';
+export { CafeAccountQueryService } from './cafe-account-query.service';
+export { JraumAccountsDomainErrorRegistration } from './jraum-accounts-domain-errors';
 export {
   type CafeKeeperPrincipal,
   CurrentCafeKeeper,

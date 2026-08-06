@@ -3,12 +3,17 @@ import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 
 import type { AppEnvironment } from '@/common/config';
+import { IdentityModule } from '@/identity';
 
 import {
   CafeAccountLifecycleService,
+  CafeAccountQueryService,
+  CafeAccountReadGuard,
+  CafeAccountsController,
   CafeKeeperGuard,
   CafePinGuard,
   DEFAULT_PIN_CRYPTO_PROVIDER,
+  JraumAccountsDomainErrorRegistration,
   PIN_ATTEMPT_STORE,
   PIN_CRYPTO_PROVIDER,
   PinAuthenticationService,
@@ -23,7 +28,8 @@ import { CashOrderRequestService, OrderLifecycleService, PointOrderService } fro
 import { TtsCallService } from './tts';
 
 @Module({
-  imports: [JwtModule.register({})],
+  imports: [IdentityModule, JwtModule.register({})],
+  controllers: [CafeAccountsController],
   providers: [
     { provide: PIN_CRYPTO_PROVIDER, useValue: DEFAULT_PIN_CRYPTO_PROVIDER },
     {
@@ -35,8 +41,11 @@ import { TtsCallService } from './tts';
     PinSessionTokenService,
     PinAuthenticationService,
     CafeAccountLifecycleService,
+    CafeAccountQueryService,
     CafeKeeperGuard,
     CafePinGuard,
+    CafeAccountReadGuard,
+    JraumAccountsDomainErrorRegistration,
     MenuCatalogLifecycleService,
     PricingQuoteService,
     LedgerPostingService,
@@ -49,8 +58,10 @@ import { TtsCallService } from './tts';
   ],
   exports: [
     CafeAccountLifecycleService,
+    CafeAccountQueryService,
     CafeKeeperGuard,
     CafePinGuard,
+    CafeAccountReadGuard,
     MenuCatalogLifecycleService,
     PricingQuoteService,
     LedgerPostingService,
