@@ -97,6 +97,10 @@ import {
   PraiseSetlistsPage,
   PraiseSongsPage,
 } from '@/pages/worship/praise-pages';
+import {
+  ChoirPracticeRoomPage,
+  PraisePracticeRoomPage,
+} from '@/pages/worship/practice-room-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -226,7 +230,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'praises/:id/lineups/:lineupId', element: <PraiseLineupDetailPage /> },
       { path: 'praises/:id/members', element: <PraiseMembersPage /> },
       { path: 'praises/:id/songs', element: <PraiseSongsPage /> },
-      { path: 'praises/:id/practice/:practiceRoomId', element: page('연습방', 'Worship') },
+      { path: 'praises/:id/practice/:practiceRoomId', element: <PraisePracticeRoomPage /> },
       { path: 'choirs/:id', element: <ChoirDetailPage /> },
       { path: 'choirs/:id/setlists', element: <ChoirSetlistsPage /> },
       { path: 'choirs/:id/setlists/:setlistId/edit', element: <ChoirSetlistEditPage /> },
@@ -234,7 +238,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'choirs/:id/lineups', element: <ChoirLineupsPage /> },
       { path: 'choirs/:id/lineups/:lineupId', element: <ChoirLineupDetailPage /> },
       { path: 'choirs/:id/members', element: <ChoirMembersPage /> },
-      { path: 'choirs/:id/practice/:practiceRoomId', element: page('성가대 연습방', 'Worship') },
+      { path: 'choirs/:id/practice/:practiceRoomId', element: <ChoirPracticeRoomPage /> },
     ],
   },
 
