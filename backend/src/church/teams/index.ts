@@ -1,3 +1,6 @@
+export { ChurchOrganizationQueryService } from './church-organization-query.service';
+export { ChurchTeamsDomainErrorRegistration } from './church-teams-domain-errors';
+export { DepartmentsController } from './departments.controller';
 export {
   OrganizationMembershipConflictError,
   OrganizationMembershipError,
@@ -12,7 +15,9 @@ export {
   type OrganizationMembershipIdentity,
   OrganizationMembershipService,
   type SetOrganizationLeaderInput,
-} from './organization-membership.service';export {
+} from './organization-membership.service';
+export { OthersController } from './others.controller';
+export {
   TeamOrganizationConflictError,
   TeamOrganizationError,
   TeamOrganizationForbiddenError,

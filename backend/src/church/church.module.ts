@@ -26,11 +26,19 @@ import {
   GalleryQueryService,
   GalleryService,
 } from './gallery';
-import { OrganizationMembershipService, TeamOrganizationService } from './teams';
+import {
+  ChurchOrganizationQueryService,
+  ChurchTeamsDomainErrorRegistration,
+  DepartmentsController,
+  OrganizationMembershipService,
+  OthersController,
+  TeamOrganizationService,
+} from './teams';
 
 const CHURCH_SERVICES = [
   OrganizationMembershipService,
   TeamOrganizationService,
+  ChurchOrganizationQueryService,
   NoticeService,
   NoticeQueryService,
   CommunityPostService,
@@ -55,8 +63,14 @@ const CHURCH_SERVICES = [
     ChurchMediaController,
     ResourcesController,
     GalleriesController,
+    DepartmentsController,
+    OthersController,
   ],
-  providers: [...CHURCH_SERVICES, ChurchContentDomainErrorRegistration],
+  providers: [
+    ...CHURCH_SERVICES,
+    ChurchContentDomainErrorRegistration,
+    ChurchTeamsDomainErrorRegistration,
+  ],
   exports: CHURCH_SERVICES,
 })
 export class ChurchModule {}
