@@ -12,9 +12,14 @@ export {
 export {
   cafeAccountRoom,
   KEEPER_CAFE_ROOM,
+  KIOSK_BROADCAST_ROOM,
   kioskRoom,
   practiceRoom,
 } from './realtime-rooms';
+export { RealtimeEmitter } from './realtime-emitter';
+export { RealtimeEmitterModule } from './realtime-emitter.module';
+export { mapCafeOutboxEvent, type CafeSocketEmission } from './cafe-outbox-event-map';
+export { SocketIoOutboxPublisher } from './socket-io-outbox.publisher';
 export {
   RedisIoAdapter,
   type RedisIoAdapterDependencies,

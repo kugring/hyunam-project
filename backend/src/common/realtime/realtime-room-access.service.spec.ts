@@ -51,6 +51,19 @@ describe('RealtimeRoomAccessService', () => {
     ).resolves.toBe('cafeAccount:7');
   });
 
+  it('kiosk:broadcast는 kiosk principal만', async () => {
+    const service = new RealtimeRoomAccessService({} as never);
+    await expect(
+      service.authorizeJoin(
+        { kind: 'kiosk', clientKey: 'kiosk-client-01', tokenId: 't' },
+        'kiosk:broadcast',
+      ),
+    ).resolves.toBe('kiosk:broadcast');
+    await expect(
+      service.authorizeJoin({ kind: 'user', userId: 11n, sessionId: 22n }, 'kiosk:broadcast'),
+    ).rejects.toBeInstanceOf(RealtimeRoomAccessError);
+  });
+
   it('practice room은 deferred', async () => {
     const service = new RealtimeRoomAccessService({} as never);
     await expect(

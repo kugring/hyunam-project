@@ -2,6 +2,7 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -9,6 +10,7 @@ import {
 import { Server, Socket } from 'socket.io';
 
 import { RealtimeAuthError, RealtimeAuthService } from './realtime-auth.service';
+import { RealtimeEmitter } from './realtime-emitter';
 import {
   REALTIME_SOCKET_PRINCIPAL,
   type RealtimePrincipal,
@@ -27,14 +29,19 @@ type AuthedSocket = Socket & {
 @WebSocketGateway({
   cors: { origin: true, credentials: true },
 })
-export class RealtimeGateway implements OnGatewayConnection {
+export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection {
   @WebSocketServer()
   server!: Server;
 
   constructor(
     private readonly realtimeAuthService: RealtimeAuthService,
     private readonly realtimeRoomAccessService: RealtimeRoomAccessService,
+    private readonly realtimeEmitter: RealtimeEmitter,
   ) {}
+
+  afterInit(server: Server): void {
+    this.realtimeEmitter.setServer(server);
+  }
 
   async handleConnection(client: AuthedSocket): Promise<void> {
     try {

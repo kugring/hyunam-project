@@ -21,6 +21,7 @@ describe('RealtimeGateway', () => {
         }),
       } as unknown as RealtimeAuthService,
       {} as RealtimeRoomAccessService,
+      { setServer: jest.fn() } as never,
     );
     const client = { data: {} as Record<string | symbol, unknown> };
     const result = gateway.issueKiosk(client as never, { client_key: 'kiosk-client-01' });
@@ -46,6 +47,7 @@ describe('RealtimeGateway', () => {
       {
         authorizeJoin: jest.fn().mockResolvedValue('keeper:cafe'),
       } as unknown as RealtimeRoomAccessService,
+      { setServer: jest.fn() } as never,
     );
     const client = {
       data: {

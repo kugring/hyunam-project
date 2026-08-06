@@ -1,4 +1,10 @@
-import { type DynamicModule, Module, type Provider } from '@nestjs/common';
+import {
+  type DynamicModule,
+  type ForwardReference,
+  Module,
+  type Provider,
+  type Type,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 import type { AppEnvironment } from '@/common/config';
@@ -13,12 +19,17 @@ import {
 } from './outbox.types';
 import { PrismaOutboxStore } from './prisma-outbox.store';
 
+type OutboxImport = Type | DynamicModule | Promise<DynamicModule> | ForwardReference;
+
 @Module({})
 export class OutboxModule {
-  static register(publisherProvider: Provider): DynamicModule {
+  static register(
+    publisherProvider: Provider,
+    options: { imports?: OutboxImport[] } = {},
+  ): DynamicModule {
     return {
       module: OutboxModule,
-      imports: [PrismaModule],
+      imports: [PrismaModule, ...(options.imports ?? [])],
       providers: [
         publisherProvider,
         { provide: OUTBOX_STORE, useClass: PrismaOutboxStore },

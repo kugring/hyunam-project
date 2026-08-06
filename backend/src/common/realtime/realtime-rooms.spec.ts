@@ -1,6 +1,7 @@
 import {
   cafeAccountRoom,
   KEEPER_CAFE_ROOM,
+  KIOSK_BROADCAST_ROOM,
   kioskRoom,
   practiceRoom,
 } from './realtime-rooms';
@@ -8,6 +9,7 @@ import {
 describe('realtime room names', () => {
   it('문서 확정 room 이름을 생성한다', () => {
     expect(KEEPER_CAFE_ROOM).toBe('keeper:cafe');
+    expect(KIOSK_BROADCAST_ROOM).toBe('kiosk:broadcast');
     expect(kioskRoom('client_01-safe')).toBe('kiosk:client_01-safe');
     expect(cafeAccountRoom(9_007_199_254_740_993n)).toBe(
       'cafeAccount:9007199254740993',

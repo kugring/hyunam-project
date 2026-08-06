@@ -6,6 +6,7 @@ import { PrismaService } from '@/common/database';
 import {
   cafeAccountRoom,
   KEEPER_CAFE_ROOM,
+  KIOSK_BROADCAST_ROOM,
   kioskRoom,
   practiceRoom,
 } from './realtime-rooms';
@@ -28,6 +29,15 @@ export class RealtimeRoomAccessService {
     const normalized = room.trim();
     if (normalized === KEEPER_CAFE_ROOM) {
       return this.authorizeKeeperCafe(principal);
+    }
+    if (normalized === KIOSK_BROADCAST_ROOM) {
+      if (principal === null || principal.kind !== 'kiosk') {
+        throw new RealtimeRoomAccessError(
+          'REALTIME_ROOM_FORBIDDEN',
+          '키오스크 broadcast room 권한이 없습니다.',
+        );
+      }
+      return KIOSK_BROADCAST_ROOM;
     }
 
     const kioskMatch = /^kiosk:(.+)$/.exec(normalized);
