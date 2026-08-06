@@ -2638,6 +2638,880 @@
           }
         ]
       }
+    },
+    "/worship/praises": {
+      "get": {
+        "operationId": "PraisesController_list",
+        "summary": "접근 가능한 찬양팀 목록",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraisesController_create",
+        "summary": "Team+Praise 생성 (ORG_MANAGE GLOBAL)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{id}": {
+      "get": {
+        "operationId": "PraisesController_getOne",
+        "summary": "찬양팀 상세",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "PraisesController_patch",
+        "summary": "찬양팀 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraisesController_remove",
+        "summary": "Team+Praise 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{id}/restore": {
+      "post": {
+        "operationId": "PraisesController_restore",
+        "summary": "Team+Praise 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{id}/members": {
+      "get": {
+        "operationId": "PraisesController_listMembers",
+        "summary": "찬양팀 구성원 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseMemberListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraisesController_addMember",
+        "summary": "찬양팀 구성원 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseMemberBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseMemberDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{id}/members/{memberId}": {
+      "delete": {
+        "operationId": "PraisesController_removeMember",
+        "summary": "찬양팀 구성원 제외",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseMemberResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{id}/members/{memberId}/restore": {
+      "post": {
+        "operationId": "PraisesController_restoreMember",
+        "summary": "찬양팀 구성원 복귀",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseMemberDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs": {
+      "get": {
+        "operationId": "ChoirsController_list",
+        "summary": "접근 가능한 성가대 목록",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChoirsController_create",
+        "summary": "Team+Choir 생성 (ORG_MANAGE GLOBAL)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}": {
+      "get": {
+        "operationId": "ChoirsController_getOne",
+        "summary": "성가대 상세",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "ChoirsController_patch",
+        "summary": "성가대 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChoirBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChoirsController_remove",
+        "summary": "Team+Choir 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/restore": {
+      "post": {
+        "operationId": "ChoirsController_restore",
+        "summary": "Team+Choir 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/members": {
+      "get": {
+        "operationId": "ChoirsController_listMembers",
+        "summary": "성가대 구성원 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirMemberListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChoirsController_addMember",
+        "summary": "성가대 구성원 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirMemberBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirMemberDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/members/{memberId}": {
+      "delete": {
+        "operationId": "ChoirsController_removeMember",
+        "summary": "성가대 구성원 제외",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirMemberResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/members/{memberId}/restore": {
+      "post": {
+        "operationId": "ChoirsController_restoreMember",
+        "summary": "성가대 구성원 복귀",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirMemberDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choirs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -4347,6 +5221,424 @@
         ]
       },
       "DeleteOtherMemberResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PraiseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "name",
+          "description"
+        ]
+      },
+      "PraisePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "PraiseListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PraisePageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreatePraiseBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "PatchPraiseBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeletePraiseResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PraiseMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "part": {
+            "type": "object",
+            "nullable": true
+          },
+          "is_leader": {
+            "type": "boolean"
+          },
+          "joined_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "part",
+          "is_leader",
+          "joined_at"
+        ]
+      },
+      "PraiseMemberListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseMemberDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PraisePageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreatePraiseMemberBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "part": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "is_leader": {
+            "type": "boolean",
+            "default": false
+          },
+          "joined_at": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "user_id"
+        ]
+      },
+      "DeletePraiseMemberResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ChoirDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "name",
+          "description"
+        ]
+      },
+      "ChoirPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "ChoirListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/ChoirPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateChoirBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "PatchChoirBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteChoirResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ChoirMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "voice_part": {
+            "type": "string",
+            "enum": [
+              "SOPRANO",
+              "ALTO",
+              "TENOR",
+              "BASS",
+              "CONDUCTOR",
+              "ACCOMPANIST",
+              "OTHER"
+            ]
+          },
+          "is_conductor": {
+            "type": "boolean"
+          },
+          "is_accompanist": {
+            "type": "boolean"
+          },
+          "is_leader": {
+            "type": "boolean"
+          },
+          "joined_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "voice_part",
+          "is_conductor",
+          "is_accompanist",
+          "is_leader",
+          "joined_at"
+        ]
+      },
+      "ChoirMemberListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirMemberDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/ChoirPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateChoirMemberBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "voice_part": {
+            "type": "string",
+            "enum": [
+              "SOPRANO",
+              "ALTO",
+              "TENOR",
+              "BASS",
+              "CONDUCTOR",
+              "ACCOMPANIST",
+              "OTHER"
+            ]
+          },
+          "is_conductor": {
+            "type": "boolean",
+            "default": false
+          },
+          "is_accompanist": {
+            "type": "boolean",
+            "default": false
+          },
+          "is_leader": {
+            "type": "boolean",
+            "default": false
+          },
+          "joined_at": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "user_id",
+          "voice_part"
+        ]
+      },
+      "DeleteChoirMemberResponseDto": {
         "type": "object",
         "properties": {
           "deleted": {

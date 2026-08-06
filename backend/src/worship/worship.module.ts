@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { ChurchModule } from '@/church';
 import { IdentityModule } from '@/identity';
 
 import {
@@ -14,6 +15,11 @@ import {
   PraiseLineupService,
 } from './lineups';
 import { ServiceOccurrenceService, SongService } from './catalog';
+import {
+  ChoirsController,
+  PraisesController,
+  WorshipOrganizationQueryService,
+} from './organizations';
 import {
   PracticeAnnotationService,
   PracticeItemVersionService,
@@ -46,12 +52,14 @@ const WORSHIP_SERVICES = [
   PracticeRoomCloseService,
   SongService,
   ServiceOccurrenceService,
+  WorshipOrganizationQueryService,
 ];
 
 const WORSHIP_GUARDS = [PraiseAccessGuard, ChoirAccessGuard, PracticeRoomGuard];
 
 @Module({
-  imports: [IdentityModule],
+  imports: [IdentityModule, ChurchModule],
+  controllers: [PraisesController, ChoirsController],
   providers: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
   exports: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
 })
