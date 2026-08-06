@@ -1,4 +1,11 @@
 export {
+  canAccessFileObject,
+  resolveWorshipOrganizationsForFile,
+  type FileAccessOrganization,
+} from './file-access';
+export { FileAccessGuard } from './file-access.guard';
+export { FILE_ACCESS_ROUTE_PARAM, RequireFileAccess } from './file-access.metadata';
+export {
   FILE_UPLOAD_POLICY,
   FileUploadPolicy,
   parseAllowedMimeTypes,

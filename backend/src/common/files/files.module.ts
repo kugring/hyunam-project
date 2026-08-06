@@ -3,13 +3,16 @@ import { ConfigService } from '@nestjs/config';
 import { resolve } from 'node:path';
 
 import type { AppEnvironment } from '@/common/config';
+import { IdentityModule } from '@/identity';
 
+import { FileAccessGuard } from './file-access.guard';
 import { FILE_UPLOAD_POLICY, FileUploadPolicy, parseAllowedMimeTypes } from './file-upload.policy';
 import { FileStorageService } from './file-storage.service';
 import { LocalFileStorageAdapter } from './local-file-storage.adapter';
 import { STORAGE_ADAPTER } from './storage-adapter';
 
 @Module({
+  imports: [IdentityModule],
   providers: [
     {
       provide: STORAGE_ADAPTER,
@@ -31,7 +34,8 @@ import { STORAGE_ADAPTER } from './storage-adapter';
         ),
     },
     FileStorageService,
+    FileAccessGuard,
   ],
-  exports: [STORAGE_ADAPTER, FILE_UPLOAD_POLICY, FileStorageService],
+  exports: [STORAGE_ADAPTER, FILE_UPLOAD_POLICY, FileStorageService, FileAccessGuard],
 })
 export class FilesModule {}
