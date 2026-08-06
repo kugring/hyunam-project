@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "verify:tokens": "tsx scripts/verify-tokens.ts",
     "verify:a11y": "tsx scripts/verify-a11y.ts",
-    "verify": "npm run verify:tokens && npm run verify:a11y"
+    "generate:api": "tsx scripts/generate-api-types.ts",
+    "verify:api": "tsx scripts/verify-api-types.ts",
+    "verify": "npm run verify:tokens && npm run verify:a11y && npm run verify:api",
+    "postinstall": "npm --prefix tools/openapi-codegen ci --omit=dev || npm --prefix tools/openapi-codegen install"
   },
   "dependencies": {
     "@radix-ui/colors": "^3.0.0",
