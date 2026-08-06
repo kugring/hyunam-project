@@ -11,7 +11,8 @@
     "verify:a11y": "tsx scripts/verify-a11y.ts",
     "generate:api": "tsx scripts/generate-api-types.ts",
     "verify:api": "tsx scripts/verify-api-types.ts",
-    "verify": "npm run verify:tokens && npm run verify:a11y && npm run verify:api",
+    "verify:routes": "tsx scripts/verify-routes.ts",
+    "verify": "npm run verify:tokens && npm run verify:a11y && npm run verify:api && npm run verify:routes",
     "postinstall": "npm --prefix tools/openapi-codegen ci --omit=dev || npm --prefix tools/openapi-codegen install"
   },
   "dependencies": {

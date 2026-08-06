@@ -15,6 +15,33 @@ function page(title: string, shell: string) {
  * 화면목록·계층구조 경로 등록.
  * 개별 화면 조립은 P6, 실 API는 P7.
  */
+
+/** 라우트 트리에서 absolute path 목록을 모은다. `*`·검수 `/dev`는 제외하지 않는다(검증기가 걸러 씀). */
+export function collectAbsolutePaths(routes: RouteObject[], parent = ''): string[] {
+  const out: string[] = [];
+  for (const route of routes) {
+    if (route.path === '*') continue;
+
+    let abs: string;
+    if (route.index) {
+      abs = parent || '/';
+    } else if (!route.path) {
+      continue;
+    } else if (route.path.startsWith('/')) {
+      abs = route.path;
+    } else {
+      abs = `${parent.replace(/\/$/, '')}/${route.path}`;
+    }
+    abs = abs.replace(/\/{2,}/g, '/') || '/';
+    out.push(abs);
+
+    if (route.children?.length) {
+      out.push(...collectAbsolutePaths(route.children, abs));
+    }
+  }
+  return [...new Set(out)];
+}
+
 export const appRoutes: RouteObject[] = [
   { path: '/', element: <Navigate to="/church" replace /> },
   { path: '/dev', element: <DesignGalleryPage /> },

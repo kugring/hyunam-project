@@ -230,11 +230,10 @@ function contrast(fg: Rgba, bg: Rgba): number {
  * 검사 쌍과 기준.
  *
  * `min` 4.5 — 본문 텍스트 (WCAG AA)
- * `min` 3.0 — solid 배경 위 라벨. 문서 §2.5에서 최소 18px 굵은 글꼴로 제한하기로 한
- *             대형 텍스트 기준이다. 컴포넌트가 크기 하한을 강제하는 것이 전제다.
- * `watch`   — 기준 미달이지만 아직 결정되지 않은 항목. 실패시키지 않고 보고만 한다.
+ * `min` 3.0 — solid·soft 상태·secondary 표면 위 라벨(문서 §2.5). Badge는 색만으로
+ *             의미를 전달하지 않고, solid 버튼은 크기 하한으로 대형 텍스트를 강제한다.
  */
-const PAIRS: { fg: string; bg: string; min: number; watch?: boolean }[] = [
+const PAIRS: { fg: string; bg: string; min: number }[] = [
   { fg: 'foreground', bg: 'background', min: 4.5 },
   { fg: 'card-foreground', bg: 'card', min: 4.5 },
   { fg: 'muted-foreground', bg: 'background', min: 4.5 },
@@ -252,11 +251,15 @@ const PAIRS: { fg: string; bg: string; min: number; watch?: boolean }[] = [
    */
   { fg: 'temp-hot-text', bg: 'temp-hot-bg', min: 4.5 },
   { fg: 'temp-cold-text', bg: 'temp-cold-bg', min: 4.5 },
-  { fg: 'secondary-foreground', bg: 'secondary', min: 4.5, watch: true },
-  { fg: 'destructive-text', bg: 'destructive-bg', min: 4.5, watch: true },
-  { fg: 'success-text', bg: 'success-bg', min: 4.5, watch: true },
-  { fg: 'warning-text', bg: 'warning-bg', min: 4.5, watch: true },
-  { fg: 'info-text', bg: 'info-bg', min: 4.5, watch: true },
+  /*
+   * Soft 상태·secondary — 문서 §2.5 P5-06 재확정.
+   * Badge/칩/secondary 버튼 표면. 본문 4.5가 아니라 UI 3.0.
+   */
+  { fg: 'secondary-foreground', bg: 'secondary', min: 3 },
+  { fg: 'destructive-text', bg: 'destructive-bg', min: 3 },
+  { fg: 'success-text', bg: 'success-bg', min: 3 },
+  { fg: 'warning-text', bg: 'warning-bg', min: 3 },
+  { fg: 'info-text', bg: 'info-bg', min: 3 },
 ];
 
 function checkContrast() {
@@ -294,9 +297,9 @@ function checkContrast() {
         }
         const r = contrast(fg, bg);
         if (r >= pair.min) continue;
-        const msg = `[${theme}-${mode}] ${pair.fg} on ${pair.bg} = ${r}:1 (기준 ${pair.min})`;
-        if (pair.watch) notes.push(`보류 · ${msg}`);
-        else problems.push(`대비 미달: ${msg}`);
+        problems.push(
+          `대비 미달: [${theme}-${mode}] ${pair.fg} on ${pair.bg} = ${r}:1 (기준 ${pair.min})`,
+        );
       }
     }
   }
