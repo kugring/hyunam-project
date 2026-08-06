@@ -2,6 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { CafeAccountType } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
+import { PermissionGrantService } from '@/identity/auth';
+import { PositionLevelService } from '@/identity/positions';
+import { canAccessWorshipOrganization } from '@/worship/access';
 
 import {
   cafeAccountRoom,
@@ -23,7 +26,11 @@ export class RealtimeRoomAccessError extends Error {
 
 @Injectable()
 export class RealtimeRoomAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly permissionGrantService: PermissionGrantService,
+    private readonly positionLevelService: PositionLevelService,
+  ) {}
 
   async authorizeJoin(principal: RealtimePrincipal | null, room: string): Promise<string> {
     const normalized = room.trim();
@@ -52,15 +59,66 @@ export class RealtimeRoomAccessService {
 
     const practiceMatch = /^practice:([1-9]\d*)$/.exec(normalized);
     if (practiceMatch !== null) {
-      // room 이름 형식만 검증하고 참가는 P4-25로 넘긴다.
-      practiceRoom(BigInt(practiceMatch[1]));
-      throw new RealtimeRoomAccessError(
-        'PRACTICE_ROOM_DEFERRED',
-        'practice room 참가는 P4-25에서 구현한다.',
-      );
+      return this.authorizePractice(principal, BigInt(practiceMatch[1]));
     }
 
     throw new RealtimeRoomAccessError('REALTIME_ROOM_UNKNOWN', '알 수 없는 room입니다.');
+  }
+
+  async authorizePracticeRoomId(
+    principal: RealtimePrincipal | null,
+    practiceRoomId: bigint,
+  ): Promise<string> {
+    return this.authorizePractice(principal, practiceRoomId);
+  }
+
+  private async authorizePractice(
+    principal: RealtimePrincipal | null,
+    practiceRoomId: bigint,
+  ): Promise<string> {
+    const roomName = practiceRoom(practiceRoomId);
+    if (principal === null || principal.kind !== 'user') {
+      throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방 참가 권한이 없습니다.');
+    }
+    await this.requireActiveUserSession(principal.userId, principal.sessionId);
+
+    const owner = await this.loadPracticeOwner(practiceRoomId);
+    if (owner === null) {
+      throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방 참가 권한이 없습니다.');
+    }
+
+    const allowed = await canAccessWorshipOrganization({
+      prisma: this.prisma,
+      permissionGrantService: this.permissionGrantService,
+      positionLevelService: this.positionLevelService,
+      userId: principal.userId,
+      kind: owner.kind,
+      organizationId: owner.organizationId,
+    });
+    if (!allowed) {
+      throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방 참가 권한이 없습니다.');
+    }
+    return roomName;
+  }
+
+  private async loadPracticeOwner(practiceRoomId: bigint): Promise<{
+    kind: 'praise' | 'choir';
+    organizationId: bigint;
+  } | null> {
+    const room = await this.prisma.practiceRoom.findFirst({
+      where: { id: practiceRoomId, deleted_at: null },
+      select: {
+        praiseSetlist: { select: { praise: { select: { id: true } } } },
+        choirSetlist: { select: { choir: { select: { id: true } } } },
+      },
+    });
+    if (room === null) return null;
+    const praiseId = room.praiseSetlist?.praise.id ?? null;
+    const choirId = room.choirSetlist?.choir.id ?? null;
+    if ((praiseId === null) === (choirId === null)) return null;
+    return praiseId !== null
+      ? { kind: 'praise', organizationId: praiseId }
+      : { kind: 'choir', organizationId: choirId as bigint };
   }
 
   private async authorizeKeeperCafe(principal: RealtimePrincipal | null): Promise<string> {

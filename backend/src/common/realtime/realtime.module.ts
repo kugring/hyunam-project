@@ -4,8 +4,10 @@ import { JwtModule } from '@nestjs/jwt';
 import { OutboxModule, OUTBOX_PUBLISHER } from '@/common/outbox';
 import { IdentityModule } from '@/identity';
 import { JraumModule } from '@/jraum';
+import { WorshipModule } from '@/worship';
 
 import { KioskClientTokenService } from './kiosk-client-token.service';
+import { PracticeRealtimeGateway } from './practice-realtime.gateway';
 import { RealtimeAuthService } from './realtime-auth.service';
 import { RealtimeEmitterModule } from './realtime-emitter.module';
 import { RealtimeGateway } from './realtime.gateway';
@@ -16,6 +18,7 @@ import { SocketIoOutboxPublisher } from './socket-io-outbox.publisher';
   imports: [
     IdentityModule,
     JraumModule,
+    WorshipModule,
     JwtModule.register({}),
     RealtimeEmitterModule,
     OutboxModule.register(
@@ -31,6 +34,7 @@ import { SocketIoOutboxPublisher } from './socket-io-outbox.publisher';
     RealtimeAuthService,
     RealtimeRoomAccessService,
     RealtimeGateway,
+    PracticeRealtimeGateway,
   ],
   exports: [
     KioskClientTokenService,
