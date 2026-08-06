@@ -4372,6 +4372,866 @@
           }
         ]
       }
+    },
+    "/worship/praises/{id}/lineups": {
+      "get": {
+        "operationId": "PraiseLineupsNestedController_list",
+        "summary": "찬양팀 편성 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraiseLineupsNestedController_create",
+        "summary": "찬양팀 편성 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseLineupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-lineups/{id}": {
+      "get": {
+        "operationId": "PraiseLineupsController_getOne",
+        "summary": "찬양 편성 상세·배정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "PraiseLineupsController_patch",
+        "summary": "찬양 편성 수정·확정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseLineupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraiseLineupsController_remove",
+        "summary": "찬양 편성 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseLineupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-lineups/{id}/restore": {
+      "post": {
+        "operationId": "PraiseLineupsController_restore",
+        "summary": "찬양 편성 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-lineups/{id}/assignments": {
+      "post": {
+        "operationId": "PraiseLineupsController_addAssignment",
+        "summary": "찬양 편성 배정 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseLineupAssignmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-lineup-assignments/{id}": {
+      "patch": {
+        "operationId": "PraiseLineupAssignmentsController_patch",
+        "summary": "찬양 편성 배정 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseLineupAssignmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraiseLineupAssignmentsController_remove",
+        "summary": "찬양 편성 배정 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseLineupAssignmentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-lineup-assignments/{id}/restore": {
+      "post": {
+        "operationId": "PraiseLineupAssignmentsController_restore",
+        "summary": "찬양 편성 배정 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/lineups": {
+      "get": {
+        "operationId": "ChoirLineupsNestedController_list",
+        "summary": "성가대 편성 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChoirLineupsNestedController_create",
+        "summary": "성가대 편성 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirLineupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-lineups/{id}": {
+      "get": {
+        "operationId": "ChoirLineupsController_getOne",
+        "summary": "성가대 편성 상세·배정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "ChoirLineupsController_patch",
+        "summary": "성가대 편성 수정·확정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChoirLineupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChoirLineupsController_remove",
+        "summary": "성가대 편성 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirLineupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-lineups/{id}/restore": {
+      "post": {
+        "operationId": "ChoirLineupsController_restore",
+        "summary": "성가대 편성 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-lineups/{id}/assignments": {
+      "post": {
+        "operationId": "ChoirLineupsController_addAssignment",
+        "summary": "성가대 편성 배정 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirLineupAssignmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-lineup-assignments/{id}": {
+      "patch": {
+        "operationId": "ChoirLineupAssignmentsController_patch",
+        "summary": "성가대 편성 배정 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChoirLineupAssignmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChoirLineupAssignmentsController_remove",
+        "summary": "성가대 편성 배정 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirLineupAssignmentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-lineup-assignments/{id}/restore": {
+      "post": {
+        "operationId": "ChoirLineupAssignmentsController_restore",
+        "summary": "성가대 편성 배정 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirLineupAssignmentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -7047,6 +7907,479 @@
         }
       },
       "DeleteChoirSetlistPieceResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PraiseLineupAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "part": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "part"
+        ]
+      },
+      "PraiseLineupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "service_date": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseLineupAssignmentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "praise_id",
+          "service_occurrence_id",
+          "service_date",
+          "status",
+          "note",
+          "created_by_user_id"
+        ]
+      },
+      "PraiseLineupPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "PraiseLineupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseLineupDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PraiseLineupPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreatePraiseLineupBodyDto": {
+        "type": "object",
+        "properties": {
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "service_date"
+        ]
+      },
+      "PatchPraiseLineupBodyDto": {
+        "type": "object",
+        "properties": {
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeletePraiseLineupResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "CreatePraiseLineupAssignmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "part": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "user_id",
+          "part"
+        ]
+      },
+      "PatchPraiseLineupAssignmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "part": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "DeletePraiseLineupAssignmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ChoirLineupAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "voice_part": {
+            "type": "string",
+            "enum": [
+              "SOPRANO",
+              "ALTO",
+              "TENOR",
+              "BASS",
+              "CONDUCTOR",
+              "ACCOMPANIST",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "voice_part"
+        ]
+      },
+      "ChoirLineupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "choir_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "service_date": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirLineupAssignmentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "choir_id",
+          "service_occurrence_id",
+          "service_date",
+          "status",
+          "note",
+          "created_by_user_id"
+        ]
+      },
+      "ChoirLineupPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "ChoirLineupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirLineupDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/ChoirLineupPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateChoirLineupBodyDto": {
+        "type": "object",
+        "properties": {
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "service_date"
+        ]
+      },
+      "PatchChoirLineupBodyDto": {
+        "type": "object",
+        "properties": {
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteChoirLineupResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "CreateChoirLineupAssignmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "voice_part": {
+            "type": "string",
+            "enum": [
+              "SOPRANO",
+              "ALTO",
+              "TENOR",
+              "BASS",
+              "CONDUCTOR",
+              "ACCOMPANIST",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "user_id",
+          "voice_part"
+        ]
+      },
+      "PatchChoirLineupAssignmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "voice_part": {
+            "type": "string",
+            "enum": [
+              "SOPRANO",
+              "ALTO",
+              "TENOR",
+              "BASS",
+              "CONDUCTOR",
+              "ACCOMPANIST",
+              "OTHER"
+            ]
+          }
+        }
+      },
+      "DeleteChoirLineupAssignmentResponseDto": {
         "type": "object",
         "properties": {
           "deleted": {
