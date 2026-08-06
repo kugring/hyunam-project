@@ -1,6 +1,212 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/files": {
+      "post": {
+        "operationId": "FilesController_upload",
+        "summary": "파일 업로드·FileObject 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "access_scope": {
+                    "type": "string",
+                    "enum": [
+                      "PUBLIC",
+                      "POSITION_LEVEL",
+                      "TEAM_MEMBER"
+                    ]
+                  },
+                  "minimum_authority_level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "checksum": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileObjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/files/{id}/download": {
+      "get": {
+        "operationId": "FilesController_download",
+        "summary": "파일 스트리밍 다운로드",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/files/{id}": {
+      "get": {
+        "operationId": "FilesController_getOne",
+        "summary": "파일 메타데이터",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileObjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "FilesController_remove",
+        "summary": "파일 soft-delete (업로더 또는 레벨 90+)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteFileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/files/{id}/restore": {
+      "post": {
+        "operationId": "FilesController_restore",
+        "summary": "파일 복원 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileObjectDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "files"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/auth/{provider}/start": {
       "get": {
         "operationId": "AuthController_start",
@@ -1581,6 +1787,68 @@
       }
     },
     "schemas": {
+      "FileObjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "original_name": {
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "example": "3500",
+            "description": "바이트 수(문자열)",
+            "pattern": "^[0-9]+$"
+          },
+          "checksum": {
+            "type": "string"
+          },
+          "access_scope": {
+            "type": "string",
+            "enum": [
+              "PUBLIC",
+              "POSITION_LEVEL",
+              "TEAM_MEMBER"
+            ]
+          },
+          "minimum_authority_level": {
+            "type": "number",
+            "nullable": true
+          },
+          "uploaded_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "original_name",
+          "mime_type",
+          "size",
+          "checksum",
+          "access_scope",
+          "uploaded_by_user_id"
+        ]
+      },
+      "DeleteFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
       "AuthTokenResponseDto": {
         "type": "object",
         "properties": {

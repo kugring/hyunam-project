@@ -6,13 +6,17 @@ import type { AppEnvironment } from '@/common/config';
 import { IdentityModule } from '@/identity';
 
 import { FileAccessGuard } from './file-access.guard';
+import { FileObjectService } from './file-object.service';
 import { FILE_UPLOAD_POLICY, FileUploadPolicy, parseAllowedMimeTypes } from './file-upload.policy';
 import { FileStorageService } from './file-storage.service';
+import { FilesController } from './files.controller';
+import { FilesDomainErrorRegistration } from './files-domain-errors';
 import { LocalFileStorageAdapter } from './local-file-storage.adapter';
 import { STORAGE_ADAPTER } from './storage-adapter';
 
 @Module({
   imports: [IdentityModule],
+  controllers: [FilesController],
   providers: [
     {
       provide: STORAGE_ADAPTER,
@@ -34,8 +38,16 @@ import { STORAGE_ADAPTER } from './storage-adapter';
         ),
     },
     FileStorageService,
+    FileObjectService,
+    FileAccessGuard,
+    FilesDomainErrorRegistration,
+  ],
+  exports: [
+    STORAGE_ADAPTER,
+    FILE_UPLOAD_POLICY,
+    FileStorageService,
+    FileObjectService,
     FileAccessGuard,
   ],
-  exports: [STORAGE_ADAPTER, FILE_UPLOAD_POLICY, FileStorageService, FileAccessGuard],
 })
 export class FilesModule {}
