@@ -28,7 +28,9 @@ import {
   MenusController,
   OptionGroupsController,
   OptionsController,
+  PricingController,
   PricingQuoteService,
+  PromotionsController,
 } from './catalog';
 import { PointChargeService } from './charges';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
@@ -42,6 +44,8 @@ import { TtsCallService } from './tts';
     MenusController,
     OptionGroupsController,
     OptionsController,
+    PromotionsController,
+    PricingController,
   ],
   providers: [
 

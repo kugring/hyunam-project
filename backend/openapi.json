@@ -3517,6 +3517,217 @@
         ]
       }
     },
+    "/jraum/promotions": {
+      "get": {
+        "operationId": "PromotionsController_list",
+        "summary": "적용 가능 프로모션",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-promotions"
+        ]
+      },
+      "post": {
+        "operationId": "PromotionsController_create",
+        "summary": "프로모션 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePromotionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-promotions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/promotions/{id}": {
+      "patch": {
+        "operationId": "PromotionsController_patch",
+        "summary": "조건·혜택 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPromotionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-promotions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PromotionsController_remove",
+        "summary": "프로모션 중지",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePromotionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-promotions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/promotions/{id}/restore": {
+      "post": {
+        "operationId": "PromotionsController_restore",
+        "summary": "프로모션 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromotionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-promotions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/pricing/quote": {
+      "post": {
+        "operationId": "PricingController_quote",
+        "summary": "장바구니 서버 계산",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PricingQuoteBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingQuoteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-pricing"
+        ]
+      }
+    },
     "/worship/praises": {
       "get": {
         "operationId": "PraisesController_list",
@@ -9514,6 +9725,437 @@
           "additional_price",
           "is_default",
           "sort_order"
+        ]
+      },
+      "PromotionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "promotion_type": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "benefit": {
+            "type": "object"
+          },
+          "starts_at": {
+            "type": "string"
+          },
+          "ends_at": {
+            "type": "object",
+            "nullable": true
+          },
+          "priority": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "promotion_type",
+          "conditions",
+          "benefit",
+          "starts_at",
+          "ends_at",
+          "priority"
+        ]
+      },
+      "PromotionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePromotionBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "promotion_type": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "benefit": {
+            "type": "object"
+          },
+          "starts_at": {
+            "type": "string",
+            "description": "ISO-8601"
+          },
+          "ends_at": {
+            "type": "object",
+            "nullable": true,
+            "description": "ISO-8601"
+          },
+          "priority": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "promotion_type",
+          "conditions",
+          "benefit",
+          "starts_at",
+          "priority"
+        ]
+      },
+      "PatchPromotionBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "promotion_type": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "conditions": {
+            "type": "object"
+          },
+          "benefit": {
+            "type": "object"
+          },
+          "starts_at": {
+            "type": "string",
+            "description": "ISO-8601"
+          },
+          "ends_at": {
+            "type": "object",
+            "nullable": true,
+            "description": "ISO-8601"
+          },
+          "priority": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "promotion_type",
+          "conditions",
+          "benefit",
+          "starts_at",
+          "priority"
+        ]
+      },
+      "DeletePromotionResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "QuoteLineBodyDto": {
+        "type": "object",
+        "properties": {
+          "client_line_key": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "클라이언트 라인 키(BIGINT 아님)"
+          },
+          "menu_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1
+          },
+          "option_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "client_line_key",
+          "menu_id",
+          "quantity",
+          "option_ids"
+        ]
+      },
+      "PricingQuoteBodyDto": {
+        "type": "object",
+        "properties": {
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "POINT",
+              "CASH"
+            ]
+          },
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLineBodyDto"
+            }
+          }
+        },
+        "required": [
+          "payment_method",
+          "items"
+        ]
+      },
+      "QuoteOptionSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "option_group_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "option_group_name": {
+            "type": "string"
+          },
+          "option_name": {
+            "type": "string"
+          },
+          "additional_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "option_id",
+          "option_group_id",
+          "option_group_name",
+          "option_name",
+          "additional_price"
+        ]
+      },
+      "QuoteLineDto": {
+        "type": "object",
+        "properties": {
+          "client_line_key": {
+            "type": "string"
+          },
+          "menu_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "menu_name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "category_name": {
+            "type": "string"
+          },
+          "base_unit_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteOptionSnapshotDto"
+            }
+          },
+          "unit_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "gross_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "net_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "client_line_key",
+          "menu_id",
+          "menu_name",
+          "category_id",
+          "category_name",
+          "base_unit_price",
+          "options",
+          "unit_price",
+          "quantity",
+          "gross_amount",
+          "discount_amount",
+          "net_amount"
+        ]
+      },
+      "AppliedPromotionLineDiscountDto": {
+        "type": "object",
+        "properties": {
+          "client_line_key": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "client_line_key",
+          "amount"
+        ]
+      },
+      "AppliedPromotionDto": {
+        "type": "object",
+        "properties": {
+          "promotion_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "promotion_name": {
+            "type": "string"
+          },
+          "promotion_type": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "line_discounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedPromotionLineDiscountDto"
+            }
+          },
+          "combinability": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "promotion_id",
+          "promotion_name",
+          "promotion_type",
+          "amount",
+          "line_discounts",
+          "combinability",
+          "priority"
+        ]
+      },
+      "PricingQuoteResponseDto": {
+        "type": "object",
+        "properties": {
+          "quoted_at": {
+            "type": "string"
+          },
+          "week_start": {
+            "type": "string",
+            "description": "주간 시작(UTC 자정 기준 서울 주차)"
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "POINT",
+              "CASH"
+            ]
+          },
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLineDto"
+            }
+          },
+          "subtotal_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "total_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "applied_promotions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppliedPromotionDto"
+            }
+          }
+        },
+        "required": [
+          "quoted_at",
+          "week_start",
+          "payment_method",
+          "cafe_account_id",
+          "lines",
+          "subtotal_amount",
+          "discount_amount",
+          "total_amount",
+          "applied_promotions"
         ]
       },
       "PraiseDto": {

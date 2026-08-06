@@ -165,6 +165,39 @@ export class CatalogQueryService {
     if (row === null) throw new NotFoundException('옵션을 찾을 수 없습니다.');
     return toOptionView(row);
   }
+
+  async listApplicablePromotions(now = new Date()): Promise<PromotionView[]> {
+    const rows = await this.prisma.promotion.findMany({
+      where: {
+        deleted_at: null,
+        starts_at: { lte: now },
+        OR: [{ ends_at: null }, { ends_at: { gt: now } }],
+      },
+      orderBy: [{ priority: 'desc' }, { id: 'asc' }],
+      select: promotionSelect,
+    });
+    return rows.map(toPromotionView);
+  }
+
+  async getPromotion(promotionId: bigint): Promise<PromotionView> {
+    const row = await this.prisma.promotion.findFirst({
+      where: { id: promotionId, deleted_at: null },
+      select: promotionSelect,
+    });
+    if (row === null) throw new NotFoundException('프로모션을 찾을 수 없습니다.');
+    return toPromotionView(row);
+  }
+}
+
+export interface PromotionView {
+  id: string;
+  name: string;
+  promotion_type: string;
+  conditions: unknown;
+  benefit: unknown;
+  starts_at: string;
+  ends_at: string | null;
+  priority: number;
 }
 
 const optionSelect = {
@@ -175,6 +208,39 @@ const optionSelect = {
   is_default: true,
   sort_order: true,
 } as const;
+
+const promotionSelect = {
+  id: true,
+  name: true,
+  promotion_type: true,
+  conditions: true,
+  benefit: true,
+  starts_at: true,
+  ends_at: true,
+  priority: true,
+} as const;
+
+function toPromotionView(row: {
+  id: bigint;
+  name: string;
+  promotion_type: string;
+  conditions: unknown;
+  benefit: unknown;
+  starts_at: Date;
+  ends_at: Date | null;
+  priority: number;
+}): PromotionView {
+  return {
+    id: row.id.toString(),
+    name: row.name,
+    promotion_type: row.promotion_type,
+    conditions: row.conditions,
+    benefit: row.benefit,
+    starts_at: row.starts_at.toISOString(),
+    ends_at: row.ends_at?.toISOString() ?? null,
+    priority: row.priority,
+  };
+}
 
 function toOptionView(row: {
   id: bigint;
