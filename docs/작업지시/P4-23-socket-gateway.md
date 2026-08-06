@@ -6,7 +6,7 @@
 | 검토 방식 | 자체 검토 |
 | 선행 스텝 | P4-21 완료 · P4-22 스킵(확인 필요) |
 | 브랜치 | `codex/p4-23-socket-gateway` |
-| 상태 | 지시서 작성됨 |
+| 상태 | 완료 |
 
 ---
 
@@ -69,3 +69,35 @@ npm run gate
 ### 확인 필요
 
 없음(P4-22와 무관).
+
+---
+
+## 구현 보고 (Claude, 2026-08-06)
+
+### 산출물
+- `backend/src/common/realtime/kiosk-client-token.service.ts` (+spec)
+- `backend/src/common/realtime/realtime-auth.service.ts` (+spec)
+- `backend/src/common/realtime/realtime-room-access.service.ts` (+spec)
+- `backend/src/common/realtime/realtime.gateway.ts` (+spec)
+- `backend/src/common/realtime/realtime.module.ts`
+- `backend/src/common/realtime/realtime-principal.ts`
+- `backend/src/common/realtime/index.ts`
+- `backend/src/app.module.ts`
+- `docs/현암교회-기술스펙.md` (§11.1)
+- `docs/현암교회-구현계획.md`
+- `docs/현암교회-구현진행.md`
+- `docs/작업지시/P4-23-socket-gateway.md`
+
+### 게이트
+- `npm run gate` 통과 (backend 1180 tests, openapi 126경로)
+
+### 지시서와 달라진 점
+- 없음
+
+### 판단이 필요했던 지점
+- 키오스크 토큰 발급을 REST가 아니라 소켓 `kiosk:issue`로 두어 §11 범위 안에 유지했다.
+
+### 자체 검토
+- BLOCKER: 없음
+- FIX: 없음
+- DEFER: Outbox→Socket 발행(P4-24), practice room(P4-25)

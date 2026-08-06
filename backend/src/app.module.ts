@@ -5,6 +5,7 @@ import { AppConfigModule } from '@/common/config';
 import { PrismaModule } from '@/common/database';
 import { FilesModule } from '@/common/files';
 import { HttpContractModule } from '@/common/http';
+import { RealtimeModule } from '@/common/realtime';
 import { IdentityModule } from '@/identity';
 import { JraumModule } from '@/jraum';
 import { WorshipModule } from '@/worship';
@@ -19,6 +20,7 @@ import { WorshipModule } from '@/worship';
     ChurchModule,
     JraumModule,
     WorshipModule,
+    RealtimeModule,
   ],
 })
 export class AppModule {}
