@@ -1,5 +1,14 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { DesignGalleryPage } from '@/pages/dev/design-gallery-page';
+import { JraumCartPage } from '@/pages/jraum/cart-page';
+import { JraumCashRequestPage } from '@/pages/jraum/cash-request-page';
+import { JraumCompletePage } from '@/pages/jraum/complete-page';
+import { JraumMenuPage } from '@/pages/jraum/menu-page';
+import { JraumPaymentPage } from '@/pages/jraum/payment-page';
+import { JraumPinPage } from '@/pages/jraum/pin-page';
+import { JraumProcessingPage } from '@/pages/jraum/processing-page';
+import { JraumReviewPage } from '@/pages/jraum/review-page';
+import { JraumStartPage } from '@/pages/jraum/start-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -160,15 +169,15 @@ export const appRoutes: RouteObject[] = [
     element: <KioskShell />,
     children: [
       { index: true, element: <Navigate to="start" replace /> },
-      { path: 'start', element: page('대기 화면', '키오스크') },
-      { path: 'payment', element: page('결제수단 선택', '키오스크') },
-      { path: 'pin', element: page('포인트 PIN 로그인', '키오스크') },
-      { path: 'menu', element: page('메뉴·장바구니', '키오스크') },
-      { path: 'cart', element: page('장바구니', '키오스크') },
-      { path: 'review', element: page('주문 확인', '키오스크') },
-      { path: 'processing', element: page('포인트 처리', '키오스크') },
-      { path: 'cash-request/:id', element: page('현금 수납 대기', '키오스크') },
-      { path: 'complete', element: page('주문 완료', '키오스크') },
+      { path: 'start', element: <JraumStartPage /> },
+      { path: 'payment', element: <JraumPaymentPage /> },
+      { path: 'pin', element: <JraumPinPage /> },
+      { path: 'menu', element: <JraumMenuPage /> },
+      { path: 'cart', element: <JraumCartPage /> },
+      { path: 'review', element: <JraumReviewPage /> },
+      { path: 'processing', element: <JraumProcessingPage /> },
+      { path: 'cash-request/:id', element: <JraumCashRequestPage /> },
+      { path: 'complete', element: <JraumCompletePage /> },
     ],
   },
 
