@@ -1,0 +1,26 @@
+{
+  "openapi": "3.0.0",
+  "paths": {},
+  "info": {
+    "title": "현암교회 통합 온라인 서비스 API",
+    "description": "제이라움 카페 키오스크와 교회 포털을 하나의 백엔드에서 제공한다. BIGINT 식별자와 금액은 10진 문자열이다.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "access-token": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {}
+  }
+}

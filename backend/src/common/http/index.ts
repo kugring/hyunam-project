@@ -28,6 +28,23 @@ export {
   IdempotencyKey,
   parseIdempotencyKey,
 } from './idempotency-key';
+export {
+  ACCESS_TOKEN_SECURITY_SCHEME,
+  ApiAmountProperty,
+  ApiIdProperty,
+  ApiSignedAmountProperty,
+  ID_SCHEMA_PATTERN,
+  OPENAPI_SERVER_URL,
+  OPENAPI_TITLE,
+  OPENAPI_UI_PATH,
+  OPENAPI_VERSION,
+  SIGNED_AMOUNT_SCHEMA_PATTERN,
+  amountPropertyOptions,
+  buildOpenApiDocument,
+  configureOpenApi,
+  idPropertyOptions,
+  signedAmountPropertyOptions,
+} from './openapi';
 export type { CursorPage, PageInfo } from './pagination';
 export {
   CURSOR_VERSION,

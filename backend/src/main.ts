@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 
 import { AppModule } from './app.module';
 import type { AppEnvironment } from './common/config';
-import { configureHttpApp } from './common/http';
+import { configureHttpApp, configureOpenApi } from './common/http';
 import { configureRealtimeApp } from './common/realtime';
 
 async function bootstrap(): Promise<void> {
@@ -12,6 +12,7 @@ async function bootstrap(): Promise<void> {
   await configureRealtimeApp(app);
 
   const config = app.get<ConfigService<AppEnvironment, true>>(ConfigService);
+  configureOpenApi(app, config.get('NODE_ENV', { infer: true }));
   await app.listen(config.get('PORT', { infer: true }));
 }
 
