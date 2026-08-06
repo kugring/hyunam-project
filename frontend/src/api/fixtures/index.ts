@@ -1,0 +1,101 @@
+import type { ApiSuccess, ListData } from '@/api/envelope';
+
+/** fixture 응답에 붙이는 공통 meta */
+export function fixtureMeta(requestId = 'fixture'): ApiSuccess<never>['meta'] {
+  return { request_id: requestId };
+}
+
+export function fixtureOk<T>(data: T, requestId?: string): ApiSuccess<T> {
+  return { data, meta: fixtureMeta(requestId) };
+}
+
+export function fixtureList<T>(
+  items: T[],
+  limit = 20,
+  requestId?: string,
+): ApiSuccess<ListData<T>> {
+  return fixtureOk(
+    {
+      items,
+      page_info: {
+        has_next: false,
+        next_cursor: null,
+        limit,
+      },
+    },
+    requestId,
+  );
+}
+
+/** 공지 목록 fixture — OpenAPI Notice 형태를 느슨히 맞춤(P6에서 정밀화) */
+export type NoticeFixture = {
+  id: string;
+  title: string;
+  summary: string;
+  published_at: string;
+};
+
+export const NOTICE_FIXTURES: NoticeFixture[] = [
+  {
+    id: '101',
+    title: '주일 예배 안내',
+    summary: '이번 주 예배 시간과 주차 안내입니다.',
+    published_at: '2026-08-03T09:00:00+09:00',
+  },
+  {
+    id: '102',
+    title: '청년부 모임',
+    summary: '토요일 저녁 청년부 모임을 엽니다.',
+    published_at: '2026-08-02T18:00:00+09:00',
+  },
+];
+
+/** /auth/me 요약 fixture */
+export type AuthMeFixture = {
+  id: string;
+  name: string;
+  nickname: string | null;
+  email: string | null;
+  phone: string | null;
+  position_name: string;
+  position_level: number;
+};
+
+export const AUTH_ME_FIXTURE: AuthMeFixture = {
+  id: '41',
+  name: '임재혁',
+  nickname: '재혁',
+  email: 'demo@hyunam.local',
+  phone: '01012345678',
+  position_name: '성도',
+  position_level: 10,
+};
+
+/** 주문 목록 fixture — 상태 enum은 문서 계약(WAITING 등)만 */
+export type OrderFixture = {
+  id: string;
+  call_name: string;
+  status: 'WAITING' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED';
+  payment_method: 'POINT' | 'CASH';
+  total_amount: string;
+  created_at: string;
+};
+
+export const ORDER_FIXTURES: OrderFixture[] = [
+  {
+    id: '501',
+    call_name: '임재혁',
+    status: 'WAITING',
+    payment_method: 'POINT',
+    total_amount: '4500',
+    created_at: '2026-08-06T14:00:00+09:00',
+  },
+  {
+    id: '502',
+    call_name: '김민서',
+    status: 'COMPLETED',
+    payment_method: 'CASH',
+    total_amount: '5000',
+    created_at: '2026-08-06T13:40:00+09:00',
+  },
+];

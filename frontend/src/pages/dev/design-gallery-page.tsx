@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { TokensPage } from '@/pages/tokens-page';
 import { ComponentsPage } from '@/pages/components-page';
 import { FeedbackPage } from '@/pages/feedback-page';
+import { ApiBoundaryPage } from '@/pages/api-boundary-page';
 import { FormsPage } from '@/pages/forms-page';
 import { KioskPage } from '@/pages/kiosk-page';
 import { OrderScreenPage } from '@/pages/order-screen-page';
@@ -17,13 +18,14 @@ import { CafePage } from '@/pages/cafe-page';
 
 type Theme = 'jraum' | 'church';
 type Mode = 'light' | 'dark';
-type Tab = 'tokens' | 'components' | 'feedback' | 'forms' | 'kiosk' | 'order' | 'cafe';
+type Tab = 'tokens' | 'components' | 'feedback' | 'forms' | 'api' | 'kiosk' | 'order' | 'cafe';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'tokens', label: '토큰' },
   { id: 'components', label: '공통 컴포넌트' },
   { id: 'feedback', label: '피드백' },
   { id: 'forms', label: '폼·표' },
+  { id: 'api', label: 'API 경계' },
   { id: 'kiosk', label: '키오스크 조각' },
   { id: 'order', label: '주문 화면' },
   { id: 'cafe', label: '카페지기' },
@@ -102,6 +104,7 @@ export function DesignGalleryPage() {
         {tab === 'components' && <ComponentsPage />}
         {tab === 'feedback' && <FeedbackPage />}
         {tab === 'forms' && <FormsPage />}
+        {tab === 'api' && <ApiBoundaryPage />}
         {tab === 'kiosk' && <KioskPage />}
         {tab === 'order' && <OrderScreenPage />}
         {tab === 'cafe' && <CafePage />}
