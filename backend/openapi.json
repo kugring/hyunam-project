@@ -5232,6 +5232,492 @@
           }
         ]
       }
+    },
+    "/worship/songs": {
+      "get": {
+        "operationId": "SongsController_list",
+        "summary": "곡 목록·검색",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "SongsController_create",
+        "summary": "곡 등록 (ORG_MANAGE 임의 scope)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSongBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{id}": {
+      "get": {
+        "operationId": "SongsController_getOne",
+        "summary": "곡 상세",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "SongsController_patch",
+        "summary": "곡 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchSongBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SongsController_remove",
+        "summary": "곡 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteSongResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{id}/restore": {
+      "post": {
+        "operationId": "SongsController_restore",
+        "summary": "곡 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/service-occurrences": {
+      "get": {
+        "operationId": "ServiceOccurrencesController_list",
+        "summary": "예배 회차 목록",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOccurrenceListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ServiceOccurrencesController_create",
+        "summary": "예배 회차 등록 (레벨 80+)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceOccurrenceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOccurrenceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/service-occurrences/{id}": {
+      "get": {
+        "operationId": "ServiceOccurrencesController_getOne",
+        "summary": "예배 회차 상세",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOccurrenceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "ServiceOccurrencesController_patch",
+        "summary": "예배 회차 수정 (레벨 80+)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchServiceOccurrenceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOccurrenceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ServiceOccurrencesController_remove",
+        "summary": "예배 회차 보관 (레벨 80+)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteServiceOccurrenceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/service-occurrences/{id}/restore": {
+      "post": {
+        "operationId": "ServiceOccurrencesController_restore",
+        "summary": "예배 회차 복원 (레벨 80+)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceOccurrenceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-service-occurrences"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -8380,6 +8866,286 @@
         }
       },
       "DeleteChoirLineupAssignmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "SongDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "object",
+            "nullable": true
+          },
+          "default_key": {
+            "type": "object",
+            "nullable": true
+          },
+          "tags": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "artist",
+          "default_key",
+          "tags",
+          "note"
+        ]
+      },
+      "SongPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "SongListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SongDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/SongPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateSongBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "artist": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "default_key": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "tags": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "PatchSongBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "artist": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "default_key": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "tags": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteSongResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ServiceOccurrenceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "service_type": {
+            "type": "object",
+            "nullable": true
+          },
+          "starts_at": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "service_type",
+          "starts_at",
+          "location"
+        ]
+      },
+      "ServiceOccurrencePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "ServiceOccurrenceListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceOccurrenceDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/ServiceOccurrencePageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateServiceOccurrenceBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "starts_at": {
+            "type": "string",
+            "description": "ISO-8601"
+          },
+          "service_type": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "location": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          }
+        },
+        "required": [
+          "title",
+          "starts_at"
+        ]
+      },
+      "PatchServiceOccurrenceBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "starts_at": {
+            "type": "string",
+            "description": "ISO-8601"
+          },
+          "service_type": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "location": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          }
+        }
+      },
+      "DeleteServiceOccurrenceResponseDto": {
         "type": "object",
         "properties": {
           "deleted": {

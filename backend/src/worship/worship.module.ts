@@ -21,7 +21,15 @@ import {
   PraiseLineupsNestedController,
   WorshipLineupQueryService,
 } from './lineups';
-import { ServiceOccurrenceService, SongService } from './catalog';
+import {
+  ServiceOccurrenceQueryService,
+  ServiceOccurrenceService,
+  ServiceOccurrencesController,
+  SongQueryService,
+  SongService,
+  SongsController,
+} from './catalog';
+
 import {
   ChoirsController,
   PraisesController,
@@ -66,11 +74,14 @@ const WORSHIP_SERVICES = [
   PracticeRenderService,
   PracticeRoomCloseService,
   SongService,
+  SongQueryService,
   ServiceOccurrenceService,
+  ServiceOccurrenceQueryService,
   WorshipOrganizationQueryService,
   WorshipSetlistQueryService,
   WorshipLineupQueryService,
 ];
+
 
 const WORSHIP_GUARDS = [PraiseAccessGuard, ChoirAccessGuard, PracticeRoomGuard];
 
@@ -91,7 +102,10 @@ const WORSHIP_GUARDS = [PraiseAccessGuard, ChoirAccessGuard, PracticeRoomGuard];
     ChoirLineupsNestedController,
     ChoirLineupsController,
     ChoirLineupAssignmentsController,
+    SongsController,
+    ServiceOccurrencesController,
   ],
+
   providers: [
     ...WORSHIP_SERVICES,
     ...WORSHIP_GUARDS,
