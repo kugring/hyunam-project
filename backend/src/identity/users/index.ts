@@ -8,7 +8,8 @@ export {
 export {
   type UserAccountLifecycleInput,
   UserAccountLifecycleService,
-} from './user-account-lifecycle.service';export {
+} from './user-account-lifecycle.service';
+export {
   CurrentPositionUnavailableError,
   DefaultMemberPositionUnavailableError,
   OAuthAccountDeletedError,
@@ -19,3 +20,10 @@ export {
   type ResolvedUserIdentity,
   UserOAuthAccountService,
 } from './user-oauth-account.service';
+export { UserProfileService } from './user-profile.service';
+export {
+  type UserMembershipView,
+  type UserSummaryView,
+  UserQueryService,
+} from './user-query.service';
+export { UsersDomainErrorRegistration } from './users-domain-errors';
