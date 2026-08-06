@@ -37,10 +37,15 @@ import {
 } from './organizations';
 import {
   PracticeAnnotationService,
+  PracticeAnnotationsController,
   PracticeItemVersionService,
+  PracticeItemVersionsController,
+  PracticeQueryService,
   PracticeRenderService,
   PracticeRoomCloseService,
+  PracticeRoomItemsController,
   PracticeRoomService,
+  PracticeRoomsController,
   PracticeSetlistSyncService,
 } from './practice';
 import {
@@ -73,6 +78,7 @@ const WORSHIP_SERVICES = [
   PracticeAnnotationService,
   PracticeRenderService,
   PracticeRoomCloseService,
+  PracticeQueryService,
   SongService,
   SongQueryService,
   ServiceOccurrenceService,
@@ -104,6 +110,10 @@ const WORSHIP_GUARDS = [PraiseAccessGuard, ChoirAccessGuard, PracticeRoomGuard];
     ChoirLineupAssignmentsController,
     SongsController,
     ServiceOccurrencesController,
+    PracticeRoomsController,
+    PracticeRoomItemsController,
+    PracticeItemVersionsController,
+    PracticeAnnotationsController,
   ],
 
   providers: [

@@ -5718,6 +5718,449 @@
           }
         ]
       }
+    },
+    "/worship/practice-rooms": {
+      "post": {
+        "operationId": "PracticeRoomsController_create",
+        "summary": "콘티 전체 연습방 생성·곡별 v1 스냅샷",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePracticeRoomBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRoomDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-rooms"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}": {
+      "get": {
+        "operationId": "PracticeRoomsController_getOne",
+        "summary": "방·곡·현재 버전·참가자·합성 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRoomDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-rooms"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}/setlist-changes": {
+      "get": {
+        "operationId": "PracticeRoomsController_previewChanges",
+        "summary": "원본 콘티와 연습방 스냅샷 차이 미리보기",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSetlistChangesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-rooms"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}/import-setlist-changes": {
+      "post": {
+        "operationId": "PracticeRoomsController_importChanges",
+        "summary": "확인된 콘티 변경 명시적 가져오기",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSetlistChangesBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSetlistChangesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-rooms"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}/close": {
+      "post": {
+        "operationId": "PracticeRoomsController_close",
+        "summary": "방 종료·활성 곡별 FINAL 합성 요청",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosePracticeRoomResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-rooms"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-room-items/{itemId}/versions": {
+      "post": {
+        "operationId": "PracticeRoomItemsController_createVersion",
+        "summary": "곡 정보·악보 MANUAL_EDIT 버전 생성",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateManualEditVersionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeItemVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-room-items"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-item-versions/{id}/annotations": {
+      "get": {
+        "operationId": "PracticeItemVersionsController_listAnnotations",
+        "summary": "선택 곡 버전의 주석 초기 로드",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeAnnotationListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-item-versions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-item-versions/{id}/renders": {
+      "post": {
+        "operationId": "PracticeItemVersionsController_requestRender",
+        "summary": "선택 곡 INTERMEDIATE 합성 요청",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptRenderResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-item-versions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "PracticeItemVersionsController_listRenders",
+        "summary": "곡 버전의 중간·최종 합성 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRenderListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-item-versions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-annotations/{id}": {
+      "patch": {
+        "operationId": "PracticeAnnotationsController_patch",
+        "summary": "저장된 메모·주석 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPracticeAnnotationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeAnnotationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-annotations"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PracticeAnnotationsController_remove",
+        "summary": "주석 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePracticeAnnotationResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice-annotations"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -9146,6 +9589,629 @@
         }
       },
       "DeleteServiceOccurrenceResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PreviousPracticeChoiceDto": {
+        "type": "object",
+        "properties": {
+          "praise_setlist_item_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "choir_setlist_piece_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "previous_version_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "previous_version_id"
+        ]
+      },
+      "CreatePracticeRoomBodyDto": {
+        "type": "object",
+        "properties": {
+          "praise_setlist_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "choir_setlist_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "previous_practice_choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviousPracticeChoiceDto"
+            }
+          }
+        }
+      },
+      "PracticeItemVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "practice_room_item_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "previous_version_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "version_source": {
+            "type": "string",
+            "enum": [
+              "SETLIST_SNAPSHOT",
+              "PREVIOUS_PRACTICE",
+              "SETLIST_SYNC",
+              "MANUAL_EDIT"
+            ]
+          },
+          "version_number": {
+            "type": "number"
+          },
+          "source_fingerprint": {
+            "type": "string"
+          },
+          "source_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "title_snapshot": {
+            "type": "string"
+          },
+          "artist_snapshot": {
+            "type": "object",
+            "nullable": true
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "object",
+            "nullable": true
+          },
+          "tempo_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "repeat_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "item_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "practice_room_item_id",
+          "previous_version_id",
+          "version_source",
+          "version_number",
+          "source_fingerprint",
+          "source_file_id",
+          "title_snapshot",
+          "artist_snapshot",
+          "sort_order",
+          "performance_key",
+          "tempo_note",
+          "repeat_note",
+          "item_note",
+          "created_by_user_id"
+        ]
+      },
+      "PracticeRenderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "practice_item_version_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "render_type": {
+            "type": "string",
+            "enum": [
+              "INTERMEDIATE",
+              "FINAL"
+            ]
+          },
+          "requested_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "practice_item_version_id",
+          "file_id",
+          "render_type",
+          "requested_by_user_id"
+        ]
+      },
+      "PracticeRoomItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_setlist_item_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "choir_setlist_piece_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "current_version_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "current_version": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeItemVersionDto"
+              }
+            ]
+          },
+          "renders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeRenderDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "praise_setlist_item_id",
+          "choir_setlist_piece_id",
+          "current_version_id",
+          "current_version",
+          "renders"
+        ]
+      },
+      "PracticeParticipantDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "user_id",
+          "name",
+          "nickname"
+        ]
+      },
+      "PracticeRoomDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "team_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_setlist_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "choir_setlist_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "ARCHIVED"
+            ]
+          },
+          "opened_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "opened_at": {
+            "type": "string"
+          },
+          "closed_at": {
+            "type": "object",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeRoomItemDto"
+            }
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeParticipantDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "praise_setlist_id",
+          "choir_setlist_id",
+          "status",
+          "opened_by_user_id",
+          "opened_at",
+          "closed_at",
+          "items",
+          "participants"
+        ]
+      },
+      "PracticeSetlistChangeDto": {
+        "type": "object",
+        "properties": {
+          "change_type": {
+            "type": "string"
+          },
+          "practice_room_item_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "praise_setlist_item_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "choir_setlist_piece_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "change_type",
+          "practice_room_item_id",
+          "praise_setlist_item_id",
+          "choir_setlist_piece_id",
+          "title"
+        ]
+      },
+      "PracticeSetlistChangesResponseDto": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSetlistChangeDto"
+            }
+          },
+          "expected_change_count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "changes",
+          "expected_change_count"
+        ]
+      },
+      "ImportSetlistChangesBodyDto": {
+        "type": "object",
+        "properties": {
+          "expected_change_count": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "expected_change_count"
+        ]
+      },
+      "ImportSetlistChangesResponseDto": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number"
+          },
+          "removed": {
+            "type": "number"
+          },
+          "restored": {
+            "type": "number"
+          },
+          "changed": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "added",
+          "removed",
+          "restored",
+          "changed"
+        ]
+      },
+      "ClosePracticeRoomResponseDto": {
+        "type": "object",
+        "properties": {
+          "practice_room_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "closed_at": {
+            "type": "string"
+          },
+          "requested_final_count": {
+            "type": "number"
+          },
+          "skipped_without_score_count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "practice_room_id",
+          "closed_at",
+          "requested_final_count",
+          "skipped_without_score_count"
+        ]
+      },
+      "CreateManualEditVersionBodyDto": {
+        "type": "object",
+        "properties": {
+          "expected_current_version_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "tempo_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "repeat_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "item_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "source_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "expected_current_version_id"
+        ]
+      },
+      "PracticeAnnotationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "practice_item_version_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "page_number": {
+            "type": "number"
+          },
+          "annotation_type": {
+            "type": "string",
+            "enum": [
+              "STROKE",
+              "NOTE"
+            ]
+          },
+          "author_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "color": {
+            "type": "string"
+          },
+          "path": {
+            "type": "object",
+            "nullable": true
+          },
+          "x": {
+            "type": "object",
+            "nullable": true
+          },
+          "y": {
+            "type": "object",
+            "nullable": true
+          },
+          "text": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "practice_item_version_id",
+          "page_number",
+          "annotation_type",
+          "author_user_id",
+          "color",
+          "path",
+          "x",
+          "y",
+          "text"
+        ]
+      },
+      "PracticeAnnotationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeAnnotationDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AcceptRenderResponseDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "PracticeRenderListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeRenderDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PatchPracticeAnnotationBodyDto": {
+        "type": "object",
+        "properties": {
+          "page_number": {
+            "type": "number",
+            "minimum": 1
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "annotation_type": {
+            "type": "string",
+            "enum": [
+              "STROKE",
+              "NOTE"
+            ]
+          },
+          "path": {
+            "type": "object",
+            "nullable": true
+          },
+          "x": {
+            "type": "number",
+            "nullable": true
+          },
+          "y": {
+            "type": "number",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DeletePracticeAnnotationResponseDto": {
         "type": "object",
         "properties": {
           "deleted": {

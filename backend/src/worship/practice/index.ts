@@ -1,10 +1,15 @@
 export * from './practice-annotation.service';
+export { PracticeAnnotationsController } from './practice-annotations.controller';
 export * from './practice-fingerprint';
 export * from './practice-item-version.service';
+export { PracticeItemVersionsController } from './practice-item-versions.controller';
+export * from './practice-query.service';
 export * from './practice-render.service';
 export * from './practice-room-access';
 export * from './practice-room-close.service';
+export { PracticeRoomItemsController } from './practice-room-items.controller';
 export * from './practice-room.service';
+export { PracticeRoomsController } from './practice-rooms.controller';
 export * from './practice-setlist-source';
 export * from './practice-setlist-sync.service';
 export * from './practice.errors';
