@@ -2978,6 +2978,545 @@
         ]
       }
     },
+    "/jraum/menu-categories": {
+      "get": {
+        "operationId": "MenusController_listCategories",
+        "summary": "카테고리 목록",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuCategoryListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ]
+      }
+    },
+    "/jraum/menus": {
+      "get": {
+        "operationId": "MenusController_listMenus",
+        "summary": "판매 메뉴·옵션 목록",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeMenuListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ]
+      },
+      "post": {
+        "operationId": "MenusController_createMenu",
+        "summary": "메뉴 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMenuBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeMenuDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/menus/{id}": {
+      "patch": {
+        "operationId": "MenusController_patchMenu",
+        "summary": "메뉴 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchMenuBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeMenuDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "MenusController_removeMenu",
+        "summary": "품절·판매 중지",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCatalogResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/menus/{id}/restore": {
+      "post": {
+        "operationId": "MenusController_restoreMenu",
+        "summary": "재판매",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeMenuDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-menus"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/option-groups": {
+      "get": {
+        "operationId": "OptionGroupsController_list",
+        "summary": "옵션 그룹·항목",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionGroupListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-option-groups"
+        ]
+      },
+      "post": {
+        "operationId": "OptionGroupsController_create",
+        "summary": "옵션 그룹 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOptionGroupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionGroupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-option-groups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/option-groups/{id}": {
+      "patch": {
+        "operationId": "OptionGroupsController_patch",
+        "summary": "옵션 규칙 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchOptionGroupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionGroupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-option-groups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "OptionGroupsController_remove",
+        "summary": "옵션 그룹 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCatalogResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-option-groups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/option-groups/{id}/restore": {
+      "post": {
+        "operationId": "OptionGroupsController_restore",
+        "summary": "옵션 그룹 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionGroupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-option-groups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/options": {
+      "post": {
+        "operationId": "OptionsController_create",
+        "summary": "옵션 생성",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOptionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeOptionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-options"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/options/{id}": {
+      "patch": {
+        "operationId": "OptionsController_patch",
+        "summary": "옵션 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchOptionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeOptionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-options"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "OptionsController_remove",
+        "summary": "옵션 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCatalogResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-options"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/options/{id}/restore": {
+      "post": {
+        "operationId": "OptionsController_restore",
+        "summary": "옵션 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CafeOptionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-options"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/praises": {
       "get": {
         "operationId": "PraisesController_list",
@@ -8567,6 +9106,414 @@
           "cafe_account_id",
           "wallet_id",
           "balance"
+        ]
+      },
+      "MenuCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sort_order"
+        ]
+      },
+      "MenuCategoryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CafeOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "option_group_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "additional_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "option_group_id",
+          "name",
+          "additional_price",
+          "is_default",
+          "sort_order"
+        ]
+      },
+      "OptionGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "min_select": {
+            "type": "number"
+          },
+          "max_select": {
+            "type": "number"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CafeOptionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "required",
+          "min_select",
+          "max_select",
+          "options"
+        ]
+      },
+      "MenuOptionGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "option_group": {
+            "$ref": "#/components/schemas/OptionGroupDto"
+          }
+        },
+        "required": [
+          "id",
+          "sort_order",
+          "option_group"
+        ]
+      },
+      "CafeMenuDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "category_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "base_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "image_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "option_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuOptionGroupDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "category_id",
+          "name",
+          "base_price",
+          "description",
+          "image_file_id",
+          "sort_order",
+          "option_groups"
+        ]
+      },
+      "CafeMenuListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CafeMenuDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateMenuBodyDto": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "base_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "image_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "category_id",
+          "name",
+          "base_price",
+          "sort_order"
+        ]
+      },
+      "PatchMenuBodyDto": {
+        "type": "object",
+        "properties": {
+          "category_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "base_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "image_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "category_id",
+          "name",
+          "base_price",
+          "sort_order"
+        ]
+      },
+      "DeleteCatalogResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "OptionGroupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionGroupDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateOptionGroupBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "min_select": {
+            "type": "number"
+          },
+          "max_select": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "required",
+          "min_select",
+          "max_select"
+        ]
+      },
+      "PatchOptionGroupBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "min_select": {
+            "type": "number"
+          },
+          "max_select": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "required",
+          "min_select",
+          "max_select"
+        ]
+      },
+      "CreateOptionBodyDto": {
+        "type": "object",
+        "properties": {
+          "option_group_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "additional_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "option_group_id",
+          "name",
+          "additional_price",
+          "is_default",
+          "sort_order"
+        ]
+      },
+      "PatchOptionBodyDto": {
+        "type": "object",
+        "properties": {
+          "option_group_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "additional_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "sort_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "option_group_id",
+          "name",
+          "additional_price",
+          "is_default",
+          "sort_order"
         ]
       },
       "PraiseDto": {

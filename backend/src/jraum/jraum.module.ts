@@ -21,7 +21,15 @@ import {
   PinSessionTokenService,
   RedisPinAttemptStore,
 } from './accounts';
-import { MenuCatalogLifecycleService, PricingQuoteService } from './catalog';
+import {
+  CatalogQueryService,
+  JraumCatalogDomainErrorRegistration,
+  MenuCatalogLifecycleService,
+  MenusController,
+  OptionGroupsController,
+  OptionsController,
+  PricingQuoteService,
+} from './catalog';
 import { PointChargeService } from './charges';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
 import { CashOrderRequestService, OrderLifecycleService, PointOrderService } from './orders';
@@ -29,8 +37,14 @@ import { TtsCallService } from './tts';
 
 @Module({
   imports: [IdentityModule, JwtModule.register({})],
-  controllers: [CafeAccountsController],
+  controllers: [
+    CafeAccountsController,
+    MenusController,
+    OptionGroupsController,
+    OptionsController,
+  ],
   providers: [
+
     { provide: PIN_CRYPTO_PROVIDER, useValue: DEFAULT_PIN_CRYPTO_PROVIDER },
     {
       provide: PIN_ATTEMPT_STORE,
@@ -47,6 +61,8 @@ import { TtsCallService } from './tts';
     CafeAccountReadGuard,
     JraumAccountsDomainErrorRegistration,
     MenuCatalogLifecycleService,
+    CatalogQueryService,
+    JraumCatalogDomainErrorRegistration,
     PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
@@ -63,6 +79,7 @@ import { TtsCallService } from './tts';
     CafePinGuard,
     CafeAccountReadGuard,
     MenuCatalogLifecycleService,
+    CatalogQueryService,
     PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
