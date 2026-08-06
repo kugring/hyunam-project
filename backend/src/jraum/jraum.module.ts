@@ -34,7 +34,16 @@ import {
 } from './catalog';
 import { PointChargeService } from './charges';
 import { LedgerPostingService, LedgerReconciliationService } from './ledger';
-import { CashOrderRequestService, OrderLifecycleService, PointOrderService } from './orders';
+import {
+  CafeOrderReadGuard,
+  CashOrderRequestService,
+  CashOrderRequestsController,
+  JraumOrdersDomainErrorRegistration,
+  OrderLifecycleService,
+  OrderQueryService,
+  OrdersController,
+  PointOrderService,
+} from './orders';
 import { TtsCallService } from './tts';
 
 @Module({
@@ -46,6 +55,8 @@ import { TtsCallService } from './tts';
     OptionsController,
     PromotionsController,
     PricingController,
+    OrdersController,
+    CashOrderRequestsController,
   ],
   providers: [
 
@@ -74,6 +85,9 @@ import { TtsCallService } from './tts';
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,
+    OrderQueryService,
+    CafeOrderReadGuard,
+    JraumOrdersDomainErrorRegistration,
     TtsCallService,
   ],
   exports: [
@@ -82,6 +96,7 @@ import { TtsCallService } from './tts';
     CafeKeeperGuard,
     CafePinGuard,
     CafeAccountReadGuard,
+    CafeOrderReadGuard,
     MenuCatalogLifecycleService,
     CatalogQueryService,
     PricingQuoteService,
@@ -91,6 +106,7 @@ import { TtsCallService } from './tts';
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,
+    OrderQueryService,
     TtsCallService,
     PinAuthenticationService,
     PinCredentialService,

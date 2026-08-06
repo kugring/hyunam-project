@@ -2,3 +2,8 @@ export * from './order.errors';
 export * from './cash-order-request.service';
 export * from './order-lifecycle.service';
 export * from './point-order.service';
+export * from './order-query.service';
+export * from './cafe-order-read.guard';
+export * from './orders.controller';
+export * from './cash-order-requests.controller';
+export * from './jraum-orders-domain-errors';

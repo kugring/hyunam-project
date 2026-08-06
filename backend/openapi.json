@@ -3728,6 +3728,647 @@
         ]
       }
     },
+    "/jraum/orders/point": {
+      "post": {
+        "operationId": "OrdersController_createPointOrder",
+        "summary": "PIN 로그인 계정의 포인트 주문",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePointOrderBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointOrderResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ]
+      }
+    },
+    "/jraum/orders": {
+      "get": {
+        "operationId": "OrdersController_list",
+        "summary": "주문 목록·필터",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "WAITING",
+                "COMPLETED",
+                "CANCELLED",
+                "REFUNDED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "payment_method",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "POINT",
+                "CASH"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "created_at 하한 ISO-8601",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "created_at 상한 ISO-8601",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cafe_account_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "call_name",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order_number",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "cursor 페이지네이션",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "기본 20, 최대 100",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_get",
+        "summary": "주문 상세·스냅샷",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ]
+      }
+    },
+    "/jraum/orders/{id}/complete": {
+      "post": {
+        "operationId": "OrdersController_complete",
+        "summary": "WAITING → COMPLETED",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderTransitionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTransitionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/orders/{id}/cancel": {
+      "post": {
+        "operationId": "OrdersController_cancel",
+        "summary": "WAITING → CANCELLED",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderTransitionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTransitionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/orders/{id}/refund": {
+      "post": {
+        "operationId": "OrdersController_refund",
+        "summary": "COMPLETED → REFUNDED",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderTransitionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTransitionResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/orders/{id}/reorder-quote": {
+      "post": {
+        "operationId": "OrdersController_reorderQuote",
+        "summary": "현재 기준 재주문 견적",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricingQuoteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ]
+      }
+    },
+    "/jraum/orders/{id}/reorder": {
+      "post": {
+        "operationId": "OrdersController_reorder",
+        "summary": "현재 기준 새 주문 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointOrderResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-orders"
+        ]
+      }
+    },
+    "/jraum/cash-order-requests": {
+      "post": {
+        "operationId": "CashOrderRequestsController_create",
+        "summary": "현금 주문 버튼·5분 가격 보장 요청 생성",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashOrderRequestBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOrderRequestResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-cash-order-requests"
+        ]
+      },
+      "get": {
+        "operationId": "CashOrderRequestsController_list",
+        "summary": "활성 현금 요청 목록",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "cursor 페이지네이션",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "기본 20, 최대 100",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOrderRequestListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-cash-order-requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/cash-order-requests/{id}": {
+      "get": {
+        "operationId": "CashOrderRequestsController_get",
+        "summary": "현금 요청 상태",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOrderRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-cash-order-requests"
+        ]
+      }
+    },
+    "/jraum/cash-order-requests/{id}/confirm-receipt": {
+      "post": {
+        "operationId": "CashOrderRequestsController_confirmReceipt",
+        "summary": "현금 수납 확인·CafeOrder 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOrderRequestResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-cash-order-requests"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/cash-order-requests/{id}/cancel": {
+      "post": {
+        "operationId": "CashOrderRequestsController_cancel",
+        "summary": "현금 요청 취소",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashOrderRequestResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-cash-order-requests"
+        ]
+      }
+    },
     "/worship/praises": {
       "get": {
         "operationId": "PraisesController_list",
@@ -10156,6 +10797,602 @@
           "discount_amount",
           "total_amount",
           "applied_promotions"
+        ]
+      },
+      "OrderLineBodyDto": {
+        "type": "object",
+        "properties": {
+          "client_line_key": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "클라이언트 라인 키(BIGINT 아님)"
+          },
+          "menu_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "option_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "client_line_key",
+          "menu_id",
+          "quantity",
+          "option_ids"
+        ]
+      },
+      "CreatePointOrderBodyDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineBodyDto"
+            }
+          },
+          "reordered_from_order_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PointOrderResultDto": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotal_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "total_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id",
+          "order_number",
+          "status",
+          "subtotal_amount",
+          "discount_amount",
+          "total_amount",
+          "ledger_transaction_id",
+          "replayed"
+        ]
+      },
+      "OrderItemOptionDto": {
+        "type": "object",
+        "properties": {
+          "option_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "option_group_name": {
+            "type": "string"
+          },
+          "option_name": {
+            "type": "string"
+          },
+          "option_unit_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "option_id",
+          "option_group_name",
+          "option_name",
+          "option_unit_price",
+          "quantity"
+        ]
+      },
+      "OrderItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "menu_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "menu_name": {
+            "type": "string"
+          },
+          "menu_category": {
+            "type": "object",
+            "nullable": true
+          },
+          "base_unit_price": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "gross_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "net_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemOptionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "menu_id",
+          "menu_name",
+          "menu_category",
+          "base_unit_price",
+          "quantity",
+          "gross_amount",
+          "discount_amount",
+          "net_amount",
+          "options"
+        ]
+      },
+      "OrderAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "promotion_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "adjustment_type": {
+            "type": "string"
+          },
+          "promotion_name": {
+            "type": "object",
+            "nullable": true
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "promotion_id",
+          "adjustment_type",
+          "promotion_name",
+          "amount",
+          "metadata"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "order_number": {
+            "type": "string"
+          },
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "call_name": {
+            "type": "object",
+            "nullable": true
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": [
+              "POINT",
+              "CASH"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "subtotal_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "total_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "reordered_from_order_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "completed_at": {
+            "type": "object",
+            "nullable": true
+          },
+          "cancelled_at": {
+            "type": "object",
+            "nullable": true
+          },
+          "refunded_at": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            }
+          },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderAdjustmentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "order_number",
+          "cafe_account_id",
+          "call_name",
+          "payment_method",
+          "status",
+          "subtotal_amount",
+          "discount_amount",
+          "total_amount",
+          "reordered_from_order_id",
+          "completed_at",
+          "cancelled_at",
+          "refunded_at",
+          "created_at",
+          "items",
+          "adjustments"
+        ]
+      },
+      "OrderPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "OrderListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/OrderPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "OrderTransitionBodyDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "object",
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "OrderTransitionResultDto": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "status_history_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "from_status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "to_status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "weekly_free_reversal_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id",
+          "status_history_id",
+          "from_status",
+          "to_status",
+          "ledger_transaction_id",
+          "weekly_free_reversal_id",
+          "replayed"
+        ]
+      },
+      "CreateCashOrderRequestBodyDto": {
+        "type": "object",
+        "properties": {
+          "call_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineBodyDto"
+            }
+          }
+        },
+        "required": [
+          "call_name",
+          "items"
+        ]
+      },
+      "CashOrderRequestResultDto": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "request_number": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "CONFIRMED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "cafe_order_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request_id",
+          "request_number",
+          "status",
+          "expires_at",
+          "cafe_order_id",
+          "replayed"
+        ]
+      },
+      "CashOrderRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "request_number": {
+            "type": "string"
+          },
+          "call_name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "CONFIRMED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "subtotal_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "discount_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "total_amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "cafe_order_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "request_number",
+          "call_name",
+          "status",
+          "subtotal_amount",
+          "discount_amount",
+          "total_amount",
+          "expires_at",
+          "cafe_order_id",
+          "created_at"
+        ]
+      },
+      "CashOrderRequestListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashOrderRequestDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/OrderPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
         ]
       },
       "PraiseDto": {
