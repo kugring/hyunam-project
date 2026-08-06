@@ -30,9 +30,17 @@ import {
 } from './practice';
 import {
   ChoirSetlistPieceService,
+  ChoirSetlistPiecesController,
   ChoirSetlistService,
+  ChoirSetlistsController,
+  ChoirSetlistsNestedController,
   PraiseSetlistItemService,
+  PraiseSetlistItemsController,
   PraiseSetlistService,
+  PraiseSetlistsController,
+  PraiseSetlistsNestedController,
+  WorshipDomainErrorRegistration,
+  WorshipSetlistQueryService,
 } from './setlists';
 
 const WORSHIP_SERVICES = [
@@ -53,14 +61,28 @@ const WORSHIP_SERVICES = [
   SongService,
   ServiceOccurrenceService,
   WorshipOrganizationQueryService,
+  WorshipSetlistQueryService,
 ];
 
 const WORSHIP_GUARDS = [PraiseAccessGuard, ChoirAccessGuard, PracticeRoomGuard];
 
 @Module({
   imports: [IdentityModule, ChurchModule],
-  controllers: [PraisesController, ChoirsController],
-  providers: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
+  controllers: [
+    PraisesController,
+    ChoirsController,
+    PraiseSetlistsNestedController,
+    PraiseSetlistsController,
+    PraiseSetlistItemsController,
+    ChoirSetlistsNestedController,
+    ChoirSetlistsController,
+    ChoirSetlistPiecesController,
+  ],
+  providers: [
+    ...WORSHIP_SERVICES,
+    ...WORSHIP_GUARDS,
+    WorshipDomainErrorRegistration,
+  ],
   exports: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
 })
 export class WorshipModule {}

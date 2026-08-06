@@ -3512,6 +3512,866 @@
           }
         ]
       }
+    },
+    "/worship/praises/{id}/setlists": {
+      "get": {
+        "operationId": "PraiseSetlistsNestedController_list",
+        "summary": "찬양팀 콘티 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraiseSetlistsNestedController_create",
+        "summary": "찬양팀 콘티 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseSetlistBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-setlists/{id}": {
+      "get": {
+        "operationId": "PraiseSetlistsController_getOne",
+        "summary": "찬양 콘티 상세·곡",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "PraiseSetlistsController_patch",
+        "summary": "찬양 콘티 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseSetlistBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraiseSetlistsController_remove",
+        "summary": "찬양 콘티 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseSetlistResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-setlists/{id}/restore": {
+      "post": {
+        "operationId": "PraiseSetlistsController_restore",
+        "summary": "찬양 콘티 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-setlists/{id}/items": {
+      "post": {
+        "operationId": "PraiseSetlistsController_addItem",
+        "summary": "찬양 콘티 곡 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseSetlistItemBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistItemDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-setlist-items/{id}": {
+      "patch": {
+        "operationId": "PraiseSetlistItemsController_patch",
+        "summary": "찬양 콘티 곡 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseSetlistItemBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistItemDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraiseSetlistItemsController_remove",
+        "summary": "찬양 콘티 곡 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletePraiseSetlistItemResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praise-setlist-items/{id}/restore": {
+      "post": {
+        "operationId": "PraiseSetlistItemsController_restore",
+        "summary": "찬양 콘티 곡 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistItemDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choirs/{id}/setlists": {
+      "get": {
+        "operationId": "ChoirSetlistsNestedController_list",
+        "summary": "성가대 콘티 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChoirSetlistsNestedController_create",
+        "summary": "성가대 콘티 생성",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirSetlistBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlists/{id}": {
+      "get": {
+        "operationId": "ChoirSetlistsController_getOne",
+        "summary": "성가대 콘티 상세·곡목",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "ChoirSetlistsController_patch",
+        "summary": "성가대 콘티 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChoirSetlistBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChoirSetlistsController_remove",
+        "summary": "성가대 콘티 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirSetlistResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlists/{id}/restore": {
+      "post": {
+        "operationId": "ChoirSetlistsController_restore",
+        "summary": "성가대 콘티 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlists/{id}/pieces": {
+      "post": {
+        "operationId": "ChoirSetlistsController_addPiece",
+        "summary": "성가대 콘티 곡목 추가",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChoirSetlistPieceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistPieceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlist-pieces/{id}": {
+      "patch": {
+        "operationId": "ChoirSetlistPiecesController_patch",
+        "summary": "성가대 콘티 곡목 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChoirSetlistPieceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistPieceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChoirSetlistPiecesController_remove",
+        "summary": "성가대 콘티 곡목 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChoirSetlistPieceResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlist-pieces/{id}/restore": {
+      "post": {
+        "operationId": "ChoirSetlistPiecesController_restore",
+        "summary": "성가대 콘티 곡목 복원",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistPieceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -5639,6 +6499,554 @@
         ]
       },
       "DeleteChoirMemberResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PraiseSetlistItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "song_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "object",
+            "nullable": true
+          },
+          "tempo_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "repeat_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "source_score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "song_id",
+          "sort_order",
+          "performance_key",
+          "tempo_note",
+          "repeat_note",
+          "source_score_file_id"
+        ]
+      },
+      "PraiseSetlistDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "service_date": {
+            "type": "string"
+          },
+          "scripture_reference": {
+            "type": "object",
+            "nullable": true
+          },
+          "theme": {
+            "type": "object",
+            "nullable": true
+          },
+          "leader_note": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseSetlistItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "praise_id",
+          "service_occurrence_id",
+          "title",
+          "service_date",
+          "scripture_reference",
+          "theme",
+          "leader_note",
+          "created_by_user_id"
+        ]
+      },
+      "PraiseSetlistPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "PraiseSetlistListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseSetlistDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PraiseSetlistPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreatePraiseSetlistBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "scripture_reference": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "theme": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "leader_note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "service_date"
+        ]
+      },
+      "PatchPraiseSetlistBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "scripture_reference": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "theme": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "leader_note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeletePraiseSetlistResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "CreatePraiseSetlistItemBodyDto": {
+        "type": "object",
+        "properties": {
+          "song_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "tempo_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "repeat_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "source_score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "song_id",
+          "sort_order"
+        ]
+      },
+      "PatchPraiseSetlistItemBodyDto": {
+        "type": "object",
+        "properties": {
+          "song_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "tempo_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "repeat_note": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "source_score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "DeletePraiseSetlistItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ChoirSetlistPieceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "sort_order",
+          "score_file_id",
+          "note"
+        ]
+      },
+      "ChoirSetlistDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "choir_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "service_date": {
+            "type": "string"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "pieces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirSetlistPieceDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "choir_id",
+          "service_occurrence_id",
+          "title",
+          "service_date",
+          "note",
+          "created_by_user_id"
+        ]
+      },
+      "ChoirSetlistPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "ChoirSetlistListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoirSetlistDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/ChoirSetlistPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreateChoirSetlistBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "service_date"
+        ]
+      },
+      "PatchChoirSetlistBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "service_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "service_occurrence_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteChoirSetlistResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "CreateChoirSetlistPieceBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "title",
+          "sort_order"
+        ]
+      },
+      "PatchChoirSetlistPieceBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "score_file_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteChoirSetlistPieceResponseDto": {
         "type": "object",
         "properties": {
           "deleted": {
