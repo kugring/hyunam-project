@@ -6,7 +6,7 @@
 | 검토 방식 | 자체 검토 |
 | 선행 스텝 | P4-05 완료 |
 | 브랜치 | `codex/p4-06-auth-api` |
-| 상태 | 지시서 작성됨 |
+| 상태 | 완료 |
 
 > 구 표기 `P4-04`. 2026-08-06 순번 재정렬로 **P4-06**.
 
@@ -42,15 +42,20 @@
 
 - `backend/src/identity/auth/auth.controller.ts`
 - `backend/src/identity/auth/auth.controller.spec.ts`
-- `backend/src/identity/auth/auth-me.service.ts` (또는 동등한 얇은 me 조회)
+- `backend/src/identity/auth/auth-me.service.ts`
 - `backend/src/identity/auth/auth-me.service.spec.ts`
-- `backend/src/identity/auth/dto/*` (provider param·refresh body·응답 타입)
+- `backend/src/identity/auth/oauth-state-cookie.ts`
+- `backend/src/identity/auth/oauth-state-cookie.spec.ts`
+- `backend/src/identity/auth/identity-domain-errors.ts`
+- `backend/src/identity/auth/dto/auth.dto.ts`
 - `backend/src/identity/auth/auth.module.ts`
-- `backend/src/identity/identity.module.ts` (필요 시)
+- `backend/src/identity/identity.module.ts`
 - `backend/src/identity/auth/index.ts`
-- OAuth/identity 도메인 오류 → HTTP 등록(해당 registry 파일)
-- `docs/openapi.json` (컨트롤러 추가로 문서가 바뀌면 재생성)
-- `docs/현암교회-기술스펙.md` (해석 보강이 필요할 때만)
+- `backend/src/common/config/environment.schema.ts` (`OAUTH_SUCCESS_REDIRECT` 선택)
+- `backend/src/common/config/environment.schema.spec.ts` (필요 시)
+- `backend/.env.example` (선택 변수 안내)
+- `backend/openapi.json` (재생성)
+- `docs/현암교회-기술스펙.md` (OAuth callback JSON 기본값 보강)
 - `docs/현암교회-구현계획.md`
 - `docs/현암교회-구현진행.md`
 - `docs/작업지시/P4-06-auth-api.md`
@@ -58,16 +63,16 @@
 ### 기술 기본값
 
 1. **경로.** `@Controller('auth')`. 전역 prefix `api`는 `configureHttpApp`가 붙인다.
-2. **snake_case JSON.** 토큰 응답은 `access_token`·`refresh_token`·`expires_in`(또는 문서에 맞게)·`token_type`. BIGINT ID는 문자열.
+2. **snake_case JSON.** 토큰 응답은 `access_token`·`refresh_token`·`expires_in`·`token_type`. BIGINT ID는 문자열.
 3. **provider.** `:provider`는 `kakao|naver|google`만. 그 외 400.
-4. **OAuth start.** state는 기존 `createOAuthState`를 쓰고, 응답은 **302 redirect** to provider URL(브라우저 시작). JSON으로 URL만 주는 방식은 쓰지 않는다. (프론트가 직접 열 거면 기술스펙 보강 후 변경 — 기본은 redirect)
-5. **OAuth callback.** code·state 검증 후 세션 발급. 성공 시 프론트 콜백 URL로 **302** + 토큰 전달 방식은 환경 변수(`OAUTH_SUCCESS_REDIRECT` 등)가 있으면 쓰고, 없으면 JSON 토큰 응답으로 둔다. **없으면 JSON을 기본값으로 잡고** 기술스펙에 한 줄 보강한다. (쿠키 HttpOnly 전환은 DEFER)
-6. **refresh.** body `{ "refresh_token": "..." }`. 헤더가 아니다.
-7. **logout / logout-all.** `JwtAuthGuard`. 응답은 `{ revoked: true }` / `{ revoked_count: N }` 형태(snake_case).
-8. **me.** `id`(string)·`name`·`nickname`·`email`·`phone`·`position`·`permissions[]`. phone이 User에 있으면 포함. 권한은 활성 grant의 code·scope_type·scope_id(string|null).
-9. **오류 매핑.** `UserDeletedError`·`OAuthAccountDeletedError` 등을 P4-01b registry에 등록. 컨트롤러는 try/catch로 상태 코드를 고르지 않는다.
-10. **테스트.** 서비스 mock. DB 비연결. DTO·Guard metadata·응답 모양만 본다.
-11. **OpenAPI.** 라우트 추가 후 `openapi.json` 재생성·어긋남 테스트 통과.
+4. **OAuth start.** state는 `createOAuthState` + httpOnly 쿠키 `hyunam_oauth_state`. 응답은 **302 redirect** to provider URL.
+5. **OAuth callback.** 쿠키 state 검증 후 세션 발급. `OAUTH_SUCCESS_REDIRECT`가 있으면 토큰 query로 302, 없으면 JSON envelope. (`@Res()`로 interceptor 우회해 envelope를 직접 씀)
+6. **refresh.** body `{ "refresh_token": "..." }`.
+7. **logout / logout-all.** `JwtAuthGuard`. `{ revoked }` / `{ revoked_count }`.
+8. **me.** `id`·`name`·`nickname`·`email`·`phone`·`position`·`permissions[]`.
+9. **오류 매핑.** identity 도메인 오류를 `IdentityDomainErrorRegistration`이 등록.
+10. **테스트.** 서비스 mock. DB 비연결.
+11. **OpenAPI.** 라우트 추가 후 `openapi.json` 재생성.
 
 ### 금지
 
@@ -90,4 +95,60 @@ DB 연결·migration 적용·seed 실행 0건
 
 ### 확인 필요
 
-없음. OAuth 성공 전달 방식(JSON vs redirect)은 위 기술 기본값 5로 진행한다.
+없음.
+
+---
+
+## 구현 보고 (Codex, 2026-08-06)
+
+### 산출물
+
+- `backend/src/identity/auth/auth.controller.ts`
+- `backend/src/identity/auth/auth.controller.spec.ts`
+- `backend/src/identity/auth/auth-me.service.ts`
+- `backend/src/identity/auth/auth-me.service.spec.ts`
+- `backend/src/identity/auth/oauth-state-cookie.ts`
+- `backend/src/identity/auth/oauth-state-cookie.spec.ts`
+- `backend/src/identity/auth/identity-domain-errors.ts`
+- `backend/src/identity/auth/dto/auth.dto.ts`
+- `backend/src/identity/auth/auth.module.ts`
+- `backend/src/identity/identity.module.ts` (`AuthController` 등록)
+- `backend/src/identity/auth/index.ts`
+- `backend/src/common/config/environment.schema.ts`
+- `backend/.env.example`
+- `backend/openapi.json` (라우트 6개)
+- `docs/현암교회-기술스펙.md`
+- `docs/현암교회-구현계획.md`
+- `docs/현암교회-구현진행.md`
+- `docs/작업지시/P4-06-auth-api.md`
+
+### 게이트
+
+| 명령 | 결과 |
+|---|---|
+| `npm --prefix backend test -- --runInBand src/identity/auth` | 16 suites / 126 tests 통과 |
+| `npm --prefix backend run lint` | 통과 |
+| `npm --prefix backend run build` | 통과 |
+| `npm run gate` | 통과 (backend 전체 1021 tests, docs·frontend 포함) |
+| `git diff --check` | 통과 |
+| DB 연결·migration·seed | 0건 |
+
+### 지시서와 달라진 점
+
+- OAuth state CSRF를 Redis 없이 httpOnly 쿠키로 고정했다.
+- callback은 `@Res()`로 redirect/JSON envelope를 직접 보낸다(글로벌 interceptor와 충돌 방지).
+- `OAUTH_SUCCESS_REDIRECT`를 환경 스키마 선택 필드로 추가했다.
+
+### 판단이 필요했던 지점
+
+- **AuthController는 IdentityModule에 둔다.** `UserOAuthAccountService`가 AuthModule 밖에 있어 순환 import를 피했다.
+- **쿠키 path를 `/api/auth`로 좁혔다.** start·callback만 보면 된다.
+
+### 자체 검토
+
+| 분류 | 내용 | 처리 |
+|---|---|---|
+| BLOCKER | 없음 | — |
+| FIX | `scope_id` OpenAPI BIGINT pattern 누락 | `ApiIdProperty({ nullable: true })`로 해소 |
+| DEFER | OAuth 성공 토큰을 HttpOnly 쿠키로 전환 | 프론트 연동 시 |
+| DEFER | User 검색·CRUD API | P4-07 |

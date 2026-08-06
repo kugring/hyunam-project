@@ -71,6 +71,8 @@ export const environmentSchema = z
     OAUTH_GOOGLE_CLIENT_ID: optionalText,
     OAUTH_GOOGLE_CLIENT_SECRET: optionalSecret,
     OAUTH_GOOGLE_REDIRECT_URI: optionalUrl,
+    /** 있으면 OAuth callback이 토큰을 query로 실어 302한다. 없으면 JSON 토큰 응답. */
+    OAUTH_SUCCESS_REDIRECT: optionalUrl,
 
     PIN_LOOKUP_SECRET: optionalSecret,
 

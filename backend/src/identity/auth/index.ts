@@ -1,3 +1,5 @@
+export { AuthController } from './auth.controller';
+export { AuthMeService, type AuthMeView } from './auth-me.service';
 export { AuthModule } from './auth.module';
 export {
   attachAuthPrincipal,
@@ -6,6 +8,7 @@ export {
   getAuthPrincipal,
   requireAuthPrincipal,
 } from './auth-principal';
+export { IdentityDomainErrorRegistration } from './identity-domain-errors';
 export {
   type JwtClaims,
   type JwtTokenPair,

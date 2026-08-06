@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 
-import { AuthModule } from './auth';
+import { AuthController, AuthModule } from './auth';
 import { PermissionGrantLifecycleService } from './permission-grants';
 import { PositionLevelGuard, PositionLevelService } from './positions';
 import { UserAccountLifecycleService, UserOAuthAccountService } from './users';
 
 @Module({
   imports: [AuthModule],
+  controllers: [AuthController],
   providers: [
     PermissionGrantLifecycleService,
     PositionLevelGuard,
