@@ -51,7 +51,12 @@ import {
   ChurchSpecialEventDetailPage,
   ChurchSpecialEventsListPage,
 } from '@/pages/church/media-pages';
+import {
+  ChurchDepartmentDetailPage,
+  ChurchDepartmentsListPage,
+} from '@/pages/church/departments-pages';
 import { ChurchNoticeDetailPage, ChurchNoticesListPage } from '@/pages/church/notices-pages';
+import { ChurchOtherDetailPage, ChurchOthersListPage } from '@/pages/church/others-pages';
 import { ChurchResourceDetailPage, ChurchResourcesListPage } from '@/pages/church/resources-pages';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
@@ -159,10 +164,10 @@ export const appRoutes: RouteObject[] = [
       { path: 'resources/:id', element: <ChurchResourceDetailPage /> },
       { path: 'galleries', element: <ChurchGalleriesListPage /> },
       { path: 'galleries/:id', element: <ChurchGalleryDetailPage /> },
-      { path: 'departments', element: page('기관·부서 목록', '공개 교회') },
-      { path: 'departments/:id', element: page('부서 소개', '공개 교회') },
-      { path: 'others', element: page('기타 조직 목록', '공개 교회') },
-      { path: 'others/:id', element: page('기타 조직 상세', '공개 교회') },
+      { path: 'departments', element: <ChurchDepartmentsListPage /> },
+      { path: 'departments/:id', element: <ChurchDepartmentDetailPage /> },
+      { path: 'others', element: <ChurchOthersListPage /> },
+      { path: 'others/:id', element: <ChurchOtherDetailPage /> },
     ],
   },
 

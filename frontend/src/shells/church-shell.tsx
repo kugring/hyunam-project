@@ -12,6 +12,8 @@ const LINKS = [
   { to: '/church/special-events', label: '특별집회', end: false },
   { to: '/church/resources', label: '자료실', end: false },
   { to: '/church/galleries', label: '갤러리', end: false },
+  { to: '/church/departments', label: '부서', end: false },
+  { to: '/church/others', label: '기타 조직', end: false },
   { to: '/worship', label: 'Worship', end: false },
   { to: '/me', label: '내 프로필', end: false },
   { to: '/dev', label: '검수', end: false },
