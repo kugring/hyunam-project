@@ -23,6 +23,25 @@ export {
   PinSessionTokenError,
   PinSessionTokenService,
 } from './pin-session-token.service';
+export { CafeKeeperGuard } from './cafe-keeper.guard';
+export { CafePinGuard } from './cafe-pin.guard';
+export {
+  type CafeKeeperPrincipal,
+  CurrentCafeKeeper,
+  CurrentPinSession,
+  type PinSessionPrincipal,
+  attachCafeKeeperPrincipal,
+  attachPinSessionPrincipal,
+  getCafeKeeperPrincipal,
+  getPinSessionPrincipal,
+  requireCafeKeeperPrincipal,
+  requirePinSessionPrincipal,
+} from './cafe-principal';
+export {
+  PIN_SESSION_HEADER,
+  PIN_SESSION_REQUIREMENT_METADATA,
+  RequirePinSession,
+} from './pin-session.metadata';
 export {
   CafeAccountConflictError,
   CafeAccountError,

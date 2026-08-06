@@ -71,7 +71,7 @@
 - 컨트롤러·DTO 선행 구현
 - `verify:openapi` 검증기 (P4-02b)
 - `npm audit fix` 실행
-- 프론트 클라이언트 타입 생성 (P4-24)
+- 프론트 클라이언트 타입 생성 (P4-26)
 - DB 연결, migration 적용·seed 실행
 - legacy 경로 읽기·복사
 
@@ -160,7 +160,7 @@ DB 연결·migration 적용·seed 실행              → 0건
 |---|---|
 | `scripts/generate-openapi.ts`가 `tsconfig.json`의 `include` 밖이라 `nest build`가 타입 검사하지 않는다. 스크립트가 깨져도 게이트가 잡지 못한다 | P4-02b |
 | 문서 내용 규칙(BIGINT property가 number로 선언되지 않았는가, 응답 envelope 선언) 검증 | P4-02b |
-| 컨트롤러가 붙기 시작하면 `openapi.json` diff가 매 스텝 커밋에 섞인다. 크기가 커지면 별도 커밋으로 분리할지 재평가 | P4-09 무렵 |
+| 컨트롤러가 붙기 시작하면 `openapi.json` diff가 매 스텝 커밋에 섞인다. 크기가 커지면 별도 커밋으로 분리할지 재평가 | P4-11 무렵 |
 
 ### 판정
 

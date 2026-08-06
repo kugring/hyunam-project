@@ -6,6 +6,8 @@ import type { AppEnvironment } from '@/common/config';
 
 import {
   CafeAccountLifecycleService,
+  CafeKeeperGuard,
+  CafePinGuard,
   DEFAULT_PIN_CRYPTO_PROVIDER,
   PIN_ATTEMPT_STORE,
   PIN_CRYPTO_PROVIDER,
@@ -33,6 +35,8 @@ import { TtsCallService } from './tts';
     PinSessionTokenService,
     PinAuthenticationService,
     CafeAccountLifecycleService,
+    CafeKeeperGuard,
+    CafePinGuard,
     MenuCatalogLifecycleService,
     PricingQuoteService,
     LedgerPostingService,
@@ -45,6 +49,8 @@ import { TtsCallService } from './tts';
   ],
   exports: [
     CafeAccountLifecycleService,
+    CafeKeeperGuard,
+    CafePinGuard,
     MenuCatalogLifecycleService,
     PricingQuoteService,
     LedgerPostingService,

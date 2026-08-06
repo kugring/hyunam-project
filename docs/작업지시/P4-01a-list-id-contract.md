@@ -148,7 +148,7 @@ DB 연결·migration 적용·seed 실행                             → 0건
 | 내용 | 처리 예정 |
 |---|---|
 | `MYSQL_SIGNED_BIGINT_MAX`가 `common/http`·`organization-scope.guard`·`permission-grant.guard`·`realtime-rooms` 네 곳에 있다. 이제 `common/http`가 공식 위치이므로 나머지를 여기로 모을 수 있다 | P4-03 Guard 스텝 |
-| 목록 조회에서 정렬 키를 커서 조각으로 만드는 규약(시각+ID 복합 keyset)은 첫 목록 API에서 실제 형태를 정한다 | P4-05 |
+| 목록 조회에서 정렬 키를 커서 조각으로 만드는 규약(시각+ID 복합 keyset)은 첫 목록 API에서 실제 형태를 정한다 | P4-07 |
 
 ### 판정
 
