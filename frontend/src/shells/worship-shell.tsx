@@ -4,6 +4,8 @@ import { useShellTheme } from '@/shells/use-shell-theme';
 
 const LINKS = [
   { to: '/worship', label: '홈', end: true },
+  { to: '/worship/praises/p1', label: '주일 찬양팀' },
+  { to: '/worship/choirs/c1', label: '주일 성가대' },
   { to: '/worship/manage/praises', label: '찬양팀 관리' },
   { to: '/worship/manage/choirs', label: '성가대 관리' },
   { to: '/church', label: '교회' },

@@ -72,6 +72,31 @@ import { ManageUserDetailPage, ManageUsersPage } from '@/pages/church/manage/use
 import { ChurchNoticeDetailPage, ChurchNoticesListPage } from '@/pages/church/notices-pages';
 import { ChurchOtherDetailPage, ChurchOthersListPage } from '@/pages/church/others-pages';
 import { ChurchResourceDetailPage, ChurchResourcesListPage } from '@/pages/church/resources-pages';
+import {
+  ChoirDetailPage,
+  ChoirLineupDetailPage,
+  ChoirLineupsPage,
+  ChoirMembersPage,
+  ChoirSetlistDetailPage,
+  ChoirSetlistEditPage,
+  ChoirSetlistsPage,
+} from '@/pages/worship/choir-pages';
+import { WorshipHomePage } from '@/pages/worship/home-page';
+import {
+  WorshipManageChoirsPage,
+  WorshipManagePraisesPage,
+} from '@/pages/worship/manage-pages';
+import {
+  PraiseDetailPage,
+  PraiseLineupDetailPage,
+  PraiseLineupsPage,
+  PraiseMembersPage,
+  PraiseSetlistDetailPage,
+  PraiseSetlistEditPage,
+  PraiseSetlistNewPage,
+  PraiseSetlistsPage,
+  PraiseSongsPage,
+} from '@/pages/worship/praise-pages';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -189,26 +214,26 @@ export const appRoutes: RouteObject[] = [
     path: '/worship',
     element: <WorshipShell />,
     children: [
-      { index: true, element: page('Worship 홈', 'Worship') },
-      { path: 'manage/praises', element: page('찬양팀 관리', 'Worship') },
-      { path: 'manage/choirs', element: page('성가대 관리', 'Worship') },
-      { path: 'praises/:id', element: page('Praise 상세', 'Worship') },
-      { path: 'praises/:id/setlists', element: page('콘티 목록', 'Worship') },
-      { path: 'praises/:id/setlists/new', element: page('콘티 생성', 'Worship') },
-      { path: 'praises/:id/setlists/:setlistId', element: page('콘티 상세', 'Worship') },
-      { path: 'praises/:id/setlists/:setlistId/edit', element: page('콘티 편집', 'Worship') },
-      { path: 'praises/:id/lineups', element: page('편성 목록', 'Worship') },
-      { path: 'praises/:id/lineups/:lineupId', element: page('편성 작성·수정', 'Worship') },
-      { path: 'praises/:id/members', element: page('구성원 관리', 'Worship') },
-      { path: 'praises/:id/songs', element: page('곡 라이브러리', 'Worship') },
+      { index: true, element: <WorshipHomePage /> },
+      { path: 'manage/praises', element: <WorshipManagePraisesPage /> },
+      { path: 'manage/choirs', element: <WorshipManageChoirsPage /> },
+      { path: 'praises/:id', element: <PraiseDetailPage /> },
+      { path: 'praises/:id/setlists', element: <PraiseSetlistsPage /> },
+      { path: 'praises/:id/setlists/new', element: <PraiseSetlistNewPage /> },
+      { path: 'praises/:id/setlists/:setlistId/edit', element: <PraiseSetlistEditPage /> },
+      { path: 'praises/:id/setlists/:setlistId', element: <PraiseSetlistDetailPage /> },
+      { path: 'praises/:id/lineups', element: <PraiseLineupsPage /> },
+      { path: 'praises/:id/lineups/:lineupId', element: <PraiseLineupDetailPage /> },
+      { path: 'praises/:id/members', element: <PraiseMembersPage /> },
+      { path: 'praises/:id/songs', element: <PraiseSongsPage /> },
       { path: 'praises/:id/practice/:practiceRoomId', element: page('연습방', 'Worship') },
-      { path: 'choirs/:id', element: page('Choir 상세', 'Worship') },
-      { path: 'choirs/:id/setlists', element: page('성가대 콘티 목록', 'Worship') },
-      { path: 'choirs/:id/setlists/:setlistId', element: page('성가대 콘티 상세', 'Worship') },
-      { path: 'choirs/:id/setlists/:setlistId/edit', element: page('성가대 콘티 편집', 'Worship') },
-      { path: 'choirs/:id/lineups', element: page('성가대 편성 목록', 'Worship') },
-      { path: 'choirs/:id/lineups/:lineupId', element: page('성부 편성', 'Worship') },
-      { path: 'choirs/:id/members', element: page('성가대 구성원 관리', 'Worship') },
+      { path: 'choirs/:id', element: <ChoirDetailPage /> },
+      { path: 'choirs/:id/setlists', element: <ChoirSetlistsPage /> },
+      { path: 'choirs/:id/setlists/:setlistId/edit', element: <ChoirSetlistEditPage /> },
+      { path: 'choirs/:id/setlists/:setlistId', element: <ChoirSetlistDetailPage /> },
+      { path: 'choirs/:id/lineups', element: <ChoirLineupsPage /> },
+      { path: 'choirs/:id/lineups/:lineupId', element: <ChoirLineupDetailPage /> },
+      { path: 'choirs/:id/members', element: <ChoirMembersPage /> },
       { path: 'choirs/:id/practice/:practiceRoomId', element: page('성가대 연습방', 'Worship') },
     ],
   },
