@@ -12,3 +12,5 @@ export {
   PermissionGrantLifecycleService,
   type RevokePermissionInput,
 } from './permission-grant-lifecycle.service';
+export { PermissionGrantQueryService } from './permission-grant-query.service';
+export { PermissionGrantsDomainErrorRegistration } from './permission-grants-domain-errors';

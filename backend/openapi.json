@@ -432,6 +432,337 @@
           }
         ]
       }
+    },
+    "/church/positions": {
+      "get": {
+        "operationId": "ChurchPositionsController_list",
+        "summary": "직책 목록",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurchPositionListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-positions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "ChurchPositionsController_create",
+        "summary": "직책 생성 (레벨 100)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChurchPositionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurchPositionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-positions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/positions/{id}": {
+      "patch": {
+        "operationId": "ChurchPositionsController_patch",
+        "summary": "직책 수정 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchChurchPositionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurchPositionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-positions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChurchPositionsController_remove",
+        "summary": "직책 삭제 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteChurchPositionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-positions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/positions/{id}/restore": {
+      "post": {
+        "operationId": "ChurchPositionsController_restore",
+        "summary": "직책 복원 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChurchPositionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-positions"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/permission-grants": {
+      "get": {
+        "operationId": "PermissionGrantsController_list",
+        "summary": "위임 목록 (레벨 80+)",
+        "parameters": [
+          {
+            "name": "grantee_user_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "permission_code",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "MEDIA_VIEW",
+                "MEDIA_UPLOAD",
+                "MEDIA_EDIT_OWN",
+                "MEDIA_EDIT_ANY",
+                "MEDIA_PUBLISH",
+                "MEDIA_ARCHIVE",
+                "MEDIA_PERMISSION_GRANT",
+                "ORG_MANAGE"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionGrantListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-permission-grants"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PermissionGrantsController_create",
+        "summary": "범위 권한 부여",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePermissionGrantBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePermissionGrantResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-permission-grants"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/permission-grants/{id}/revoke": {
+      "post": {
+        "operationId": "PermissionGrantsController_revoke",
+        "summary": "권한 회수",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokePermissionGrantResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-permission-grants"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -804,6 +1135,284 @@
         },
         "required": [
           "restored"
+        ]
+      },
+      "ChurchPositionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "authority_level": {
+            "type": "number"
+          },
+          "display_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "authority_level",
+          "display_order"
+        ]
+      },
+      "ChurchPositionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChurchPositionDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateChurchPositionBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "STAFF",
+            "maxLength": 50
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "authority_level": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "display_order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "authority_level",
+          "display_order"
+        ]
+      },
+      "PatchChurchPositionBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "authority_level": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "display_order": {
+            "type": "number"
+          }
+        }
+      },
+      "DeleteChurchPositionResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "PermissionGrantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "grantee_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "permission_code": {
+            "type": "string"
+          },
+          "scope_type": {
+            "type": "string"
+          },
+          "scope_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "can_delegate": {
+            "type": "boolean"
+          },
+          "grant_source": {
+            "type": "string"
+          },
+          "granted_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "grantee_user_id",
+          "permission_code",
+          "scope_type",
+          "scope_id",
+          "can_delegate",
+          "grant_source",
+          "granted_by_user_id"
+        ]
+      },
+      "PermissionGrantListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionGrantDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "CreatePermissionGrantBodyDto": {
+        "type": "object",
+        "properties": {
+          "grantee_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "permission_code": {
+            "type": "string",
+            "enum": [
+              "MEDIA_VIEW",
+              "MEDIA_UPLOAD",
+              "MEDIA_EDIT_OWN",
+              "MEDIA_EDIT_ANY",
+              "MEDIA_PUBLISH",
+              "MEDIA_ARCHIVE",
+              "MEDIA_PERMISSION_GRANT",
+              "ORG_MANAGE"
+            ]
+          },
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "GLOBAL",
+              "PRAISE",
+              "CHOIR",
+              "DEPARTMENT",
+              "OTHER"
+            ]
+          },
+          "scope_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "GLOBAL이면 null/생략",
+            "pattern": "^[0-9]+$"
+          },
+          "can_delegate": {
+            "type": "boolean",
+            "default": false
+          },
+          "reason": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "grantee_user_id",
+          "permission_code",
+          "scope_type"
+        ]
+      },
+      "CreatePermissionGrantResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "grantee_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "permission_code": {
+            "type": "string"
+          },
+          "scope_type": {
+            "type": "string"
+          },
+          "scope_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "can_delegate": {
+            "type": "boolean"
+          },
+          "granted_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "grantee_user_id",
+          "permission_code",
+          "scope_type",
+          "scope_id",
+          "can_delegate",
+          "granted_by_user_id"
+        ]
+      },
+      "RevokePermissionGrantResponseDto": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
         ]
       }
     }

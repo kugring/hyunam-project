@@ -1,8 +1,19 @@
 import { Module } from '@nestjs/common';
 
 import { AuthController, AuthModule } from './auth';
-import { PermissionGrantLifecycleService } from './permission-grants';
-import { PositionLevelGuard, PositionLevelService } from './positions';
+import {
+  PermissionGrantLifecycleService,
+  PermissionGrantQueryService,
+  PermissionGrantsDomainErrorRegistration,
+} from './permission-grants';
+import { PermissionGrantsController } from './permission-grants/permission-grants.controller';
+import {
+  ChurchPositionLifecycleService,
+  PositionLevelGuard,
+  PositionLevelService,
+  PositionsDomainErrorRegistration,
+} from './positions';
+import { ChurchPositionsController } from './positions/church-positions.controller';
 import {
   UserAccountLifecycleService,
   UserOAuthAccountService,
@@ -14,11 +25,20 @@ import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [AuthModule],
-  controllers: [AuthController, UsersController],
+  controllers: [
+    AuthController,
+    UsersController,
+    ChurchPositionsController,
+    PermissionGrantsController,
+  ],
   providers: [
     PermissionGrantLifecycleService,
+    PermissionGrantQueryService,
+    PermissionGrantsDomainErrorRegistration,
+    ChurchPositionLifecycleService,
     PositionLevelGuard,
     PositionLevelService,
+    PositionsDomainErrorRegistration,
     UserAccountLifecycleService,
     UserOAuthAccountService,
     UserProfileService,
@@ -28,6 +48,8 @@ import { UsersController } from './users/users.controller';
   exports: [
     AuthModule,
     PermissionGrantLifecycleService,
+    PermissionGrantQueryService,
+    ChurchPositionLifecycleService,
     PositionLevelGuard,
     PositionLevelService,
     UserAccountLifecycleService,
