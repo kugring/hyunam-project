@@ -55,6 +55,20 @@ import {
   ChurchDepartmentDetailPage,
   ChurchDepartmentsListPage,
 } from '@/pages/church/departments-pages';
+import { ManageAuditPage } from '@/pages/church/manage/audit-page';
+import {
+  ManageBulletinsPage,
+  ManageCommunityPage,
+  ManageGalleriesPage,
+  ManageMediaPage,
+  ManageNoticesPage,
+  ManageResourcesPage,
+} from '@/pages/church/manage/content-pages';
+import { ManageDashboardPage } from '@/pages/church/manage/dashboard-page';
+import { ManageDepartmentsPage, ManageOthersPage } from '@/pages/church/manage/org-pages';
+import { ManagePermissionsPage } from '@/pages/church/manage/permissions-page';
+import { ManagePositionsPage } from '@/pages/church/manage/positions-page';
+import { ManageUserDetailPage, ManageUsersPage } from '@/pages/church/manage/users-pages';
 import { ChurchNoticeDetailPage, ChurchNoticesListPage } from '@/pages/church/notices-pages';
 import { ChurchOtherDetailPage, ChurchOthersListPage } from '@/pages/church/others-pages';
 import { ChurchResourceDetailPage, ChurchResourcesListPage } from '@/pages/church/resources-pages';
@@ -115,20 +129,20 @@ export const appRoutes: RouteObject[] = [
     path: '/church/manage',
     element: <ManageShell />,
     children: [
-      { index: true, element: page('관리자 대시보드', '교회 관리') },
-      { path: 'users', element: page('사용자 목록', '교회 관리') },
-      { path: 'users/:id', element: page('사용자 상세', '교회 관리') },
-      { path: 'positions', element: page('직책 관리', '교회 관리') },
-      { path: 'permissions', element: page('미디어 위임 관리', '교회 관리') },
-      { path: 'notices', element: page('공지 관리', '교회 관리') },
-      { path: 'community', element: page('자유게시판 관리', '교회 관리') },
-      { path: 'bulletins', element: page('주보 관리', '교회 관리') },
-      { path: 'media', element: page('설교·특별집회 관리', '교회 관리') },
-      { path: 'resources', element: page('자료실 관리', '교회 관리') },
-      { path: 'galleries', element: page('갤러리 관리', '교회 관리') },
-      { path: 'departments', element: page('부서 관리', '교회 관리') },
-      { path: 'others', element: page('기타 조직 관리', '교회 관리') },
-      { path: 'audit', element: page('감사 로그', '교회 관리') },
+      { index: true, element: <ManageDashboardPage /> },
+      { path: 'users', element: <ManageUsersPage /> },
+      { path: 'users/:id', element: <ManageUserDetailPage /> },
+      { path: 'positions', element: <ManagePositionsPage /> },
+      { path: 'permissions', element: <ManagePermissionsPage /> },
+      { path: 'notices', element: <ManageNoticesPage /> },
+      { path: 'community', element: <ManageCommunityPage /> },
+      { path: 'bulletins', element: <ManageBulletinsPage /> },
+      { path: 'media', element: <ManageMediaPage /> },
+      { path: 'resources', element: <ManageResourcesPage /> },
+      { path: 'galleries', element: <ManageGalleriesPage /> },
+      { path: 'departments', element: <ManageDepartmentsPage /> },
+      { path: 'others', element: <ManageOthersPage /> },
+      { path: 'audit', element: <ManageAuditPage /> },
     ],
   },
 
