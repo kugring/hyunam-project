@@ -101,16 +101,12 @@ import {
   ChoirPracticeRoomPage,
   PraisePracticeRoomPage,
 } from '@/pages/worship/practice-room-page';
-import { PlaceholderPage } from '@/pages/placeholder-page';
+import { NotFoundPage } from '@/pages/not-found-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
 import { KioskShell } from '@/shells/kiosk-shell';
 import { ManageShell } from '@/shells/manage-shell';
 import { WorshipShell } from '@/shells/worship-shell';
-
-function page(title: string, shell: string) {
-  return <PlaceholderPage title={title} shell={shell} />;
-}
 
 /**
  * 화면목록·계층구조 경로 등록.
@@ -279,5 +275,5 @@ export const appRoutes: RouteObject[] = [
     ],
   },
 
-  { path: '*', element: page('페이지 없음', '공통') },
+  { path: '*', element: <NotFoundPage /> },
 ];
