@@ -16,6 +16,12 @@ import { KeeperLedgerPage } from '@/pages/jraum/keeper/ledger-page';
 import { KeeperOrderDetailPage } from '@/pages/jraum/keeper/order-detail-page';
 import { KeeperOrdersPage } from '@/pages/jraum/keeper/orders-page';
 import { KeeperPointChargesPage } from '@/pages/jraum/keeper/point-charges-page';
+import { KeeperAuditPage } from '@/pages/jraum/keeper/audit-page';
+import { KeeperLoginPage } from '@/pages/jraum/keeper/login-page';
+import { KeeperMenusPage } from '@/pages/jraum/keeper/menus-page';
+import { KeeperOptionsPage } from '@/pages/jraum/keeper/options-page';
+import { KeeperPromotionsPage } from '@/pages/jraum/keeper/promotions-page';
+import { KeeperSettingsPage } from '@/pages/jraum/keeper/settings-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -156,18 +162,18 @@ export const appRoutes: RouteObject[] = [
     element: <KeeperShell />,
     children: [
       { index: true, element: <KeeperDashboardPage /> },
-      { path: 'login', element: page('카페지기 로그인', '카페지기') },
+      { path: 'login', element: <KeeperLoginPage /> },
       { path: 'orders', element: <KeeperOrdersPage /> },
       { path: 'orders/:id', element: <KeeperOrderDetailPage /> },
       { path: 'cash-requests', element: <KeeperCashRequestsPage /> },
       { path: 'accounts', element: <KeeperAccountsPage /> },
       { path: 'point-charges', element: <KeeperPointChargesPage /> },
       { path: 'ledger', element: <KeeperLedgerPage /> },
-      { path: 'menus', element: page('메뉴', '카페지기') },
-      { path: 'options', element: page('옵션', '카페지기') },
-      { path: 'promotions', element: page('프로모션', '카페지기') },
-      { path: 'settings', element: page('설정', '카페지기') },
-      { path: 'audit', element: page('감사 로그', '카페지기') },
+      { path: 'menus', element: <KeeperMenusPage /> },
+      { path: 'options', element: <KeeperOptionsPage /> },
+      { path: 'promotions', element: <KeeperPromotionsPage /> },
+      { path: 'settings', element: <KeeperSettingsPage /> },
+      { path: 'audit', element: <KeeperAuditPage /> },
     ],
   },
 
