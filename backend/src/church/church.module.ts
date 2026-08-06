@@ -3,8 +3,12 @@ import { Module } from '@nestjs/common';
 import { IdentityModule } from '@/identity';
 
 import {
+  BulletinQueryService,
   BulletinService,
+  BulletinsController,
   ChurchContentDomainErrorRegistration,
+  ChurchMediaController,
+  ChurchMediaQueryService,
   ChurchMediaService,
   CommunityController,
   CommunityPostQueryService,
@@ -12,9 +16,16 @@ import {
   NoticeQueryService,
   NoticeService,
   NoticesController,
+  ResourceFileQueryService,
   ResourceFileService,
+  ResourcesController,
 } from './content';
-import { GalleryPhotoService, GalleryService } from './gallery';
+import {
+  GalleriesController,
+  GalleryPhotoService,
+  GalleryQueryService,
+  GalleryService,
+} from './gallery';
 import { OrganizationMembershipService, TeamOrganizationService } from './teams';
 
 const CHURCH_SERVICES = [
@@ -25,15 +36,26 @@ const CHURCH_SERVICES = [
   CommunityPostService,
   CommunityPostQueryService,
   BulletinService,
+  BulletinQueryService,
   ResourceFileService,
+  ResourceFileQueryService,
   ChurchMediaService,
+  ChurchMediaQueryService,
   GalleryService,
+  GalleryQueryService,
   GalleryPhotoService,
 ];
 
 @Module({
   imports: [IdentityModule],
-  controllers: [NoticesController, CommunityController],
+  controllers: [
+    NoticesController,
+    CommunityController,
+    BulletinsController,
+    ChurchMediaController,
+    ResourcesController,
+    GalleriesController,
+  ],
   providers: [...CHURCH_SERVICES, ChurchContentDomainErrorRegistration],
   exports: CHURCH_SERVICES,
 })

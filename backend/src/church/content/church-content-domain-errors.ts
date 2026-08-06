@@ -8,6 +8,7 @@ import {
   ChurchContentInputError,
   ChurchContentNotFoundError,
 } from './church-content.errors';
+import { ChurchMediaSourceError } from './church-media.errors';
 
 @Injectable()
 export class ChurchContentDomainErrorRegistration implements OnModuleInit {
@@ -16,6 +17,7 @@ export class ChurchContentDomainErrorRegistration implements OnModuleInit {
   onModuleInit(): void {
     this.registry.register([
       { error: ChurchContentInputError, status: HttpStatus.BAD_REQUEST },
+      { error: ChurchMediaSourceError, status: HttpStatus.BAD_REQUEST },
       { error: ChurchContentForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: ChurchContentNotFoundError, status: HttpStatus.NOT_FOUND },
       { error: ChurchContentConflictError, status: HttpStatus.CONFLICT },
