@@ -1,0 +1,149 @@
+import { Navigate, type RouteObject } from 'react-router-dom';
+import { DesignGalleryPage } from '@/pages/dev/design-gallery-page';
+import { PlaceholderPage } from '@/pages/placeholder-page';
+import { ChurchShell } from '@/shells/church-shell';
+import { KeeperShell } from '@/shells/keeper-shell';
+import { KioskShell } from '@/shells/kiosk-shell';
+import { ManageShell } from '@/shells/manage-shell';
+import { WorshipShell } from '@/shells/worship-shell';
+
+function page(title: string, shell: string) {
+  return <PlaceholderPage title={title} shell={shell} />;
+}
+
+/**
+ * 화면목록·계층구조 경로 등록.
+ * 개별 화면 조립은 P6, 실 API는 P7.
+ */
+export const appRoutes: RouteObject[] = [
+  { path: '/', element: <Navigate to="/church" replace /> },
+  { path: '/dev', element: <DesignGalleryPage /> },
+
+  { path: '/login', element: page('OAuth 로그인', '공통') },
+  { path: '/auth/callback', element: page('OAuth callback', '공통') },
+  { path: '/403', element: page('접근 권한 없음', '공통') },
+  { path: '/account-deleted', element: page('삭제 사용자 안내', '공통') },
+  { path: '/error', element: page('오류', '공통') },
+  { path: '/me', element: page('내 프로필', '공통') },
+
+  {
+    path: '/church/manage',
+    element: <ManageShell />,
+    children: [
+      { index: true, element: page('관리자 대시보드', '교회 관리') },
+      { path: 'users', element: page('사용자 목록', '교회 관리') },
+      { path: 'users/:id', element: page('사용자 상세', '교회 관리') },
+      { path: 'positions', element: page('직책 관리', '교회 관리') },
+      { path: 'permissions', element: page('미디어 위임 관리', '교회 관리') },
+      { path: 'notices', element: page('공지 관리', '교회 관리') },
+      { path: 'community', element: page('자유게시판 관리', '교회 관리') },
+      { path: 'bulletins', element: page('주보 관리', '교회 관리') },
+      { path: 'media', element: page('설교·특별집회 관리', '교회 관리') },
+      { path: 'resources', element: page('자료실 관리', '교회 관리') },
+      { path: 'galleries', element: page('갤러리 관리', '교회 관리') },
+      { path: 'departments', element: page('부서 관리', '교회 관리') },
+      { path: 'others', element: page('기타 조직 관리', '교회 관리') },
+      { path: 'audit', element: page('감사 로그', '교회 관리') },
+    ],
+  },
+
+  {
+    path: '/church',
+    element: <ChurchShell />,
+    children: [
+      { index: true, element: page('교회 홈', '공개 교회') },
+      { path: 'about', element: page('교회 소개', '공개 교회') },
+      { path: 'about/pastor', element: page('담임목사 소개', '공개 교회') },
+      { path: 'about/services', element: page('예배 안내', '공개 교회') },
+      { path: 'about/people', element: page('섬기는 사람들', '공개 교회') },
+      { path: 'about/location', element: page('오시는 길', '공개 교회') },
+      { path: 'notices', element: page('공지 목록', '공개 교회') },
+      { path: 'notices/:id', element: page('공지 상세', '공개 교회') },
+      { path: 'community', element: page('자유게시판 목록', '공개 교회') },
+      { path: 'community/write', element: page('자유게시판 작성', '공개 교회') },
+      { path: 'community/:id', element: page('자유게시판 상세', '공개 교회') },
+      { path: 'community/:id/edit', element: page('자유게시판 수정', '공개 교회') },
+      { path: 'bulletins', element: page('주보 목록', '공개 교회') },
+      { path: 'bulletins/:id', element: page('주보 뷰어', '공개 교회') },
+      { path: 'sermons', element: page('설교영상 목록', '공개 교회') },
+      { path: 'sermons/:id', element: page('설교영상 상세', '공개 교회') },
+      { path: 'special-events', element: page('특별집회영상 목록', '공개 교회') },
+      { path: 'special-events/:id', element: page('특별집회영상 상세', '공개 교회') },
+      { path: 'resources', element: page('전교인 자료실', '공개 교회') },
+      { path: 'resources/:id', element: page('자료 상세', '공개 교회') },
+      { path: 'galleries', element: page('갤러리 목록', '공개 교회') },
+      { path: 'galleries/:id', element: page('앨범 상세', '공개 교회') },
+      { path: 'departments', element: page('기관·부서 목록', '공개 교회') },
+      { path: 'departments/:id', element: page('부서 소개', '공개 교회') },
+      { path: 'others', element: page('기타 조직 목록', '공개 교회') },
+      { path: 'others/:id', element: page('기타 조직 상세', '공개 교회') },
+    ],
+  },
+
+  {
+    path: '/worship',
+    element: <WorshipShell />,
+    children: [
+      { index: true, element: page('Worship 홈', 'Worship') },
+      { path: 'manage/praises', element: page('찬양팀 관리', 'Worship') },
+      { path: 'manage/choirs', element: page('성가대 관리', 'Worship') },
+      { path: 'praises/:id', element: page('Praise 상세', 'Worship') },
+      { path: 'praises/:id/setlists', element: page('콘티 목록', 'Worship') },
+      { path: 'praises/:id/setlists/new', element: page('콘티 생성', 'Worship') },
+      { path: 'praises/:id/setlists/:setlistId', element: page('콘티 상세', 'Worship') },
+      { path: 'praises/:id/setlists/:setlistId/edit', element: page('콘티 편집', 'Worship') },
+      { path: 'praises/:id/lineups', element: page('편성 목록', 'Worship') },
+      { path: 'praises/:id/lineups/:lineupId', element: page('편성 작성·수정', 'Worship') },
+      { path: 'praises/:id/members', element: page('구성원 관리', 'Worship') },
+      { path: 'praises/:id/songs', element: page('곡 라이브러리', 'Worship') },
+      { path: 'praises/:id/practice/:practiceRoomId', element: page('연습방', 'Worship') },
+      { path: 'choirs/:id', element: page('Choir 상세', 'Worship') },
+      { path: 'choirs/:id/setlists', element: page('성가대 콘티 목록', 'Worship') },
+      { path: 'choirs/:id/setlists/:setlistId', element: page('성가대 콘티 상세', 'Worship') },
+      { path: 'choirs/:id/setlists/:setlistId/edit', element: page('성가대 콘티 편집', 'Worship') },
+      { path: 'choirs/:id/lineups', element: page('성가대 편성 목록', 'Worship') },
+      { path: 'choirs/:id/lineups/:lineupId', element: page('성부 편성', 'Worship') },
+      { path: 'choirs/:id/members', element: page('성가대 구성원 관리', 'Worship') },
+      { path: 'choirs/:id/practice/:practiceRoomId', element: page('성가대 연습방', 'Worship') },
+    ],
+  },
+
+  {
+    path: '/jraum/keeper',
+    element: <KeeperShell />,
+    children: [
+      { index: true, element: page('카페지기 대시보드', '카페지기') },
+      { path: 'login', element: page('카페지기 로그인', '카페지기') },
+      { path: 'orders', element: page('주문 목록', '카페지기') },
+      { path: 'orders/:id', element: page('주문 상세', '카페지기') },
+      { path: 'cash-requests', element: page('현금 요청', '카페지기') },
+      { path: 'accounts', element: page('CafeAccount', '카페지기') },
+      { path: 'point-charges', element: page('충전 요청', '카페지기') },
+      { path: 'ledger', element: page('원장', '카페지기') },
+      { path: 'menus', element: page('메뉴', '카페지기') },
+      { path: 'options', element: page('옵션', '카페지기') },
+      { path: 'promotions', element: page('프로모션', '카페지기') },
+      { path: 'settings', element: page('설정', '카페지기') },
+      { path: 'audit', element: page('감사 로그', '카페지기') },
+    ],
+  },
+
+  {
+    path: '/jraum',
+    element: <KioskShell />,
+    children: [
+      { index: true, element: <Navigate to="start" replace /> },
+      { path: 'start', element: page('대기 화면', '키오스크') },
+      { path: 'payment', element: page('결제수단 선택', '키오스크') },
+      { path: 'pin', element: page('포인트 PIN 로그인', '키오스크') },
+      { path: 'menu', element: page('메뉴·장바구니', '키오스크') },
+      { path: 'cart', element: page('장바구니', '키오스크') },
+      { path: 'review', element: page('주문 확인', '키오스크') },
+      { path: 'processing', element: page('포인트 처리', '키오스크') },
+      { path: 'cash-request/:id', element: page('현금 수납 대기', '키오스크') },
+      { path: 'complete', element: page('주문 완료', '키오스크') },
+    ],
+  },
+
+  { path: '*', element: page('페이지 없음', '공통') },
+];
