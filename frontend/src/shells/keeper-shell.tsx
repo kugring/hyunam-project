@@ -11,7 +11,10 @@ const LINKS = [
   { to: '/jraum/keeper/point-charges', label: '충전' },
   { to: '/jraum/keeper/ledger', label: '원장' },
   { to: '/jraum/keeper/menus', label: '메뉴' },
+  { to: '/jraum/keeper/options', label: '옵션' },
+  { to: '/jraum/keeper/promotions', label: '프로모션' },
   { to: '/jraum/keeper/settings', label: '설정' },
+  { to: '/jraum/keeper/audit', label: '감사' },
 ] as const;
 
 export function KeeperShell() {

@@ -9,6 +9,13 @@ import { JraumPinPage } from '@/pages/jraum/pin-page';
 import { JraumProcessingPage } from '@/pages/jraum/processing-page';
 import { JraumReviewPage } from '@/pages/jraum/review-page';
 import { JraumStartPage } from '@/pages/jraum/start-page';
+import { KeeperAccountsPage } from '@/pages/jraum/keeper/accounts-page';
+import { KeeperCashRequestsPage } from '@/pages/jraum/keeper/cash-requests-page';
+import { KeeperDashboardPage } from '@/pages/jraum/keeper/dashboard-page';
+import { KeeperLedgerPage } from '@/pages/jraum/keeper/ledger-page';
+import { KeeperOrderDetailPage } from '@/pages/jraum/keeper/order-detail-page';
+import { KeeperOrdersPage } from '@/pages/jraum/keeper/orders-page';
+import { KeeperPointChargesPage } from '@/pages/jraum/keeper/point-charges-page';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -148,14 +155,14 @@ export const appRoutes: RouteObject[] = [
     path: '/jraum/keeper',
     element: <KeeperShell />,
     children: [
-      { index: true, element: page('카페지기 대시보드', '카페지기') },
+      { index: true, element: <KeeperDashboardPage /> },
       { path: 'login', element: page('카페지기 로그인', '카페지기') },
-      { path: 'orders', element: page('주문 목록', '카페지기') },
-      { path: 'orders/:id', element: page('주문 상세', '카페지기') },
-      { path: 'cash-requests', element: page('현금 요청', '카페지기') },
-      { path: 'accounts', element: page('CafeAccount', '카페지기') },
-      { path: 'point-charges', element: page('충전 요청', '카페지기') },
-      { path: 'ledger', element: page('원장', '카페지기') },
+      { path: 'orders', element: <KeeperOrdersPage /> },
+      { path: 'orders/:id', element: <KeeperOrderDetailPage /> },
+      { path: 'cash-requests', element: <KeeperCashRequestsPage /> },
+      { path: 'accounts', element: <KeeperAccountsPage /> },
+      { path: 'point-charges', element: <KeeperPointChargesPage /> },
+      { path: 'ledger', element: <KeeperLedgerPage /> },
       { path: 'menus', element: page('메뉴', '카페지기') },
       { path: 'options', element: page('옵션', '카페지기') },
       { path: 'promotions', element: page('프로모션', '카페지기') },
