@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { Sidebar, SidebarNav, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ShellNavLink } from '@/shells/shell-nav-link';
 import { useShellTheme } from '@/shells/use-shell-theme';
 
@@ -18,22 +19,27 @@ export function ManageShell() {
   useShellTheme('church');
 
   return (
-    <div className="min-h-dvh bg-background font-sans text-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 lg:flex-row lg:p-6">
-        <aside className="w-full shrink-0 lg:w-56">
-          <p className="mb-3 text-lg font-semibold">교회 관리</p>
-          <nav className="flex flex-col gap-1" aria-label="교회 관리">
-            {LINKS.map((link) => (
-              <ShellNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
-                {link.label}
-              </ShellNavLink>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 flex-1">
-          <Outlet />
-        </main>
+    <SidebarProvider>
+      <div className="min-h-dvh bg-background font-sans text-foreground">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 p-4 lg:flex-row lg:gap-6 lg:p-6">
+          <div className="flex items-center justify-between lg:hidden">
+            <p className="text-lg font-semibold">교회 관리</p>
+            <SidebarTrigger />
+          </div>
+          <Sidebar title="교회 관리">
+            <SidebarNav aria-label="교회 관리">
+              {LINKS.map((link) => (
+                <ShellNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
+                  {link.label}
+                </ShellNavLink>
+              ))}
+            </SidebarNav>
+          </Sidebar>
+          <main className="min-w-0 flex-1">
+            <Outlet />
+          </main>
+        </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }

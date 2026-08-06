@@ -1,5 +1,16 @@
 import { useState } from 'react';
 import { Section } from '@/pages/section';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,11 +18,38 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable, type Column } from '@/components/ui/data-table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { FormDialog } from '@/components/ui/form-dialog';
 import { Input } from '@/components/ui/input';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination';
+import { Progress } from '@/components/ui/progress';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ViewerDialog } from '@/components/ui/viewer-dialog';
 import { WizardDialog } from '@/components/ui/wizard-dialog';
@@ -36,6 +74,8 @@ export function ComponentsPage() {
   const [wizard, setWizard] = useState(false);
   const [viewer, setViewer] = useState(false);
   const [checked, setChecked] = useState(true);
+  const [switched, setSwitched] = useState(false);
+  const [radio, setRadio] = useState('point');
   const [tableState, setTableState] = useState<'rows' | 'loading' | 'empty' | 'error'>('rows');
 
   return (
@@ -152,6 +192,110 @@ export function ComponentsPage() {
           loading={tableState === 'loading'}
           error={tableState === 'error' ? '목록을 불러오지 못했습니다. 다시 시도해 주세요.' : null}
         />
+      </Section>
+
+      <Section
+        title="Sheet · Dropdown · AlertDialog · Switch · Radio · Progress · Pagination"
+        note="ConfirmDialog는 소프트 삭제·Idempotency를 담는다. AlertDialog는 단순 확인 UI다."
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline" size="md">
+                Sheet
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetHeader>
+                <SheetTitle>필터</SheetTitle>
+                <SheetDescription>모바일·좁은 화면용 패널이다.</SheetDescription>
+              </SheetHeader>
+              <p className="mt-4 text-base text-muted-foreground">필터 옵션이 들어갑니다.</p>
+            </SheetContent>
+          </Sheet>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="md">
+                DropdownMenu
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuItem>수정</DropdownMenuItem>
+              <DropdownMenuItem>복원</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">삭제</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="md">
+                AlertDialog
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>주문을 취소할까요?</AlertDialogTitle>
+                <AlertDialogDescription>취소하면 대기열에서 사라집니다.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>돌아가기</AlertDialogCancel>
+                <AlertDialogAction>취소 확정</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <Switch id="demo-switch" checked={switched} onCheckedChange={setSwitched} />
+              <label htmlFor="demo-switch" className="text-base">
+                카페지기 알림
+              </label>
+            </div>
+            <RadioGroup value={radio} onValueChange={setRadio}>
+              <div className="flex items-center gap-3">
+                <RadioGroupItem value="point" id="r-point" />
+                <label htmlFor="r-point" className="text-base">
+                  포인트
+                </label>
+              </div>
+              <div className="flex items-center gap-3">
+                <RadioGroupItem value="cash" id="r-cash" />
+                <label htmlFor="r-cash" className="text-base">
+                  현금
+                </label>
+              </div>
+            </RadioGroup>
+            <div className="flex flex-col gap-2">
+              <span className="text-sm text-muted-foreground">업로드 진행 45%</span>
+              <Progress value={45} />
+            </div>
+          </div>
+          <Pagination>
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious href="#" />
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationLink href="#" isActive>
+                  1
+                </PaginationLink>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationLink href="#">2</PaginationLink>
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext href="#" />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        </div>
       </Section>
 
       <Section title="모달 래퍼 4종" note="모두 중복 제출을 막고 Idempotency-Key를 유지한다.">
