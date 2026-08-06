@@ -28,6 +28,31 @@ import { ErrorPage } from '@/pages/auth/error-page';
 import { ForbiddenPage } from '@/pages/auth/forbidden-page';
 import { LoginPage } from '@/pages/auth/login-page';
 import { MePage } from '@/pages/auth/me-page';
+import {
+  ChurchAboutIndexPage,
+  ChurchAboutLayout,
+  ChurchAboutLocationPage,
+  ChurchAboutPastorPage,
+  ChurchAboutPeoplePage,
+  ChurchAboutServicesPage,
+} from '@/pages/church/about-pages';
+import { ChurchBulletinViewerPage, ChurchBulletinsListPage } from '@/pages/church/bulletins-pages';
+import {
+  ChurchCommunityDetailPage,
+  ChurchCommunityEditPage,
+  ChurchCommunityListPage,
+  ChurchCommunityWritePage,
+} from '@/pages/church/community-pages';
+import { ChurchGalleriesListPage, ChurchGalleryDetailPage } from '@/pages/church/galleries-pages';
+import { ChurchHomePage } from '@/pages/church/home-page';
+import {
+  ChurchSermonDetailPage,
+  ChurchSermonsListPage,
+  ChurchSpecialEventDetailPage,
+  ChurchSpecialEventsListPage,
+} from '@/pages/church/media-pages';
+import { ChurchNoticeDetailPage, ChurchNoticesListPage } from '@/pages/church/notices-pages';
+import { ChurchResourceDetailPage, ChurchResourcesListPage } from '@/pages/church/resources-pages';
 import { PlaceholderPage } from '@/pages/placeholder-page';
 import { ChurchShell } from '@/shells/church-shell';
 import { KeeperShell } from '@/shells/keeper-shell';
@@ -106,28 +131,34 @@ export const appRoutes: RouteObject[] = [
     path: '/church',
     element: <ChurchShell />,
     children: [
-      { index: true, element: page('교회 홈', '공개 교회') },
-      { path: 'about', element: page('교회 소개', '공개 교회') },
-      { path: 'about/pastor', element: page('담임목사 소개', '공개 교회') },
-      { path: 'about/services', element: page('예배 안내', '공개 교회') },
-      { path: 'about/people', element: page('섬기는 사람들', '공개 교회') },
-      { path: 'about/location', element: page('오시는 길', '공개 교회') },
-      { path: 'notices', element: page('공지 목록', '공개 교회') },
-      { path: 'notices/:id', element: page('공지 상세', '공개 교회') },
-      { path: 'community', element: page('자유게시판 목록', '공개 교회') },
-      { path: 'community/write', element: page('자유게시판 작성', '공개 교회') },
-      { path: 'community/:id', element: page('자유게시판 상세', '공개 교회') },
-      { path: 'community/:id/edit', element: page('자유게시판 수정', '공개 교회') },
-      { path: 'bulletins', element: page('주보 목록', '공개 교회') },
-      { path: 'bulletins/:id', element: page('주보 뷰어', '공개 교회') },
-      { path: 'sermons', element: page('설교영상 목록', '공개 교회') },
-      { path: 'sermons/:id', element: page('설교영상 상세', '공개 교회') },
-      { path: 'special-events', element: page('특별집회영상 목록', '공개 교회') },
-      { path: 'special-events/:id', element: page('특별집회영상 상세', '공개 교회') },
-      { path: 'resources', element: page('전교인 자료실', '공개 교회') },
-      { path: 'resources/:id', element: page('자료 상세', '공개 교회') },
-      { path: 'galleries', element: page('갤러리 목록', '공개 교회') },
-      { path: 'galleries/:id', element: page('앨범 상세', '공개 교회') },
+      { index: true, element: <ChurchHomePage /> },
+      {
+        path: 'about',
+        element: <ChurchAboutLayout />,
+        children: [
+          { index: true, element: <ChurchAboutIndexPage /> },
+          { path: 'pastor', element: <ChurchAboutPastorPage /> },
+          { path: 'services', element: <ChurchAboutServicesPage /> },
+          { path: 'people', element: <ChurchAboutPeoplePage /> },
+          { path: 'location', element: <ChurchAboutLocationPage /> },
+        ],
+      },
+      { path: 'notices', element: <ChurchNoticesListPage /> },
+      { path: 'notices/:id', element: <ChurchNoticeDetailPage /> },
+      { path: 'community', element: <ChurchCommunityListPage /> },
+      { path: 'community/write', element: <ChurchCommunityWritePage /> },
+      { path: 'community/:id/edit', element: <ChurchCommunityEditPage /> },
+      { path: 'community/:id', element: <ChurchCommunityDetailPage /> },
+      { path: 'bulletins', element: <ChurchBulletinsListPage /> },
+      { path: 'bulletins/:id', element: <ChurchBulletinViewerPage /> },
+      { path: 'sermons', element: <ChurchSermonsListPage /> },
+      { path: 'sermons/:id', element: <ChurchSermonDetailPage /> },
+      { path: 'special-events', element: <ChurchSpecialEventsListPage /> },
+      { path: 'special-events/:id', element: <ChurchSpecialEventDetailPage /> },
+      { path: 'resources', element: <ChurchResourcesListPage /> },
+      { path: 'resources/:id', element: <ChurchResourceDetailPage /> },
+      { path: 'galleries', element: <ChurchGalleriesListPage /> },
+      { path: 'galleries/:id', element: <ChurchGalleryDetailPage /> },
       { path: 'departments', element: page('기관·부서 목록', '공개 교회') },
       { path: 'departments/:id', element: page('부서 소개', '공개 교회') },
       { path: 'others', element: page('기타 조직 목록', '공개 교회') },

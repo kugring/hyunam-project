@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  findGallery,
+  formatChurchDate,
+  GALLERIES,
+  GALLERY_PHOTOS,
+} from '@/church/content-fixtures';
+import { PageStatus } from '@/components/feedback/page-status';
+import { Button } from '@/components/ui/button';
+import { ViewerDialog } from '@/components/ui/viewer-dialog';
+import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';
+
+export function ChurchGalleriesListPage() {
+  return (
+    <ContentLayout title="갤러리" description="교회 행사·예배 사진 앨범입니다.">
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {GALLERIES.map((item) => (
+          <li key={item.id}>
+            <PostListItem
+              to={`/church/galleries/${item.id}`}
+              title={item.title}
+              summary={item.summary}
+              meta={`${formatChurchDate(`${item.event_date}T00:00:00+09:00`)} · 사진 ${item.photo_count}장`}
+            />
+          </li>
+        ))}
+      </ul>
+    </ContentLayout>
+  );
+}
+
+export function ChurchGalleryDetailPage() {
+  const { id } = useParams();
+  const gallery = findGallery(id);
+  const [active, setActive] = useState<(typeof GALLERY_PHOTOS)[number] | null>(null);
+
+  if (!gallery) {
+    return (
+      <ContentLayout title="앨범을 찾을 수 없습니다">
+        <PageStatus
+          status="empty"
+          emptyTitle="없는 갤러리입니다"
+          emptyAction={
+            <Button asChild>
+              <Link to="/church/galleries">갤러리</Link>
+            </Button>
+          }
+        />
+      </ContentLayout>
+    );
+  }
+
+  return (
+    <ContentLayout
+      title={gallery.title}
+      description={`${formatChurchDate(`${gallery.event_date}T00:00:00+09:00`)} · ${gallery.summary}`}
+    >
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {GALLERY_PHOTOS.map((photo) => (
+          <button
+            key={photo.id}
+            type="button"
+            onClick={() => setActive(photo)}
+            className="flex aspect-square flex-col justify-end rounded-lg border border-border bg-muted/40 p-3 text-left text-sm transition-colors hover:bg-muted"
+          >
+            <span className="font-medium">{photo.caption}</span>
+            <span className="text-xs text-muted-foreground">미리보기</span>
+          </button>
+        ))}
+      </div>
+      <BackLink to="/church/galleries" label="목록으로" />
+
+      <ViewerDialog
+        open={active !== null}
+        onOpenChange={(open) => {
+          if (!open) setActive(null);
+        }}
+        title={active ? `${gallery.title} · ${active.caption}` : gallery.title}
+        alt={active ? `${gallery.title} ${active.caption} 사진 대체 설명` : gallery.title}
+        downloadUrl={active ? `#gallery-${gallery.id}-${active.id}` : `#gallery-${gallery.id}`}
+      >
+        <div className="flex min-h-72 items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
+          {active ? `${active.caption} 라이트박스` : '사진'}
+        </div>
+      </ViewerDialog>
+    </ContentLayout>
+  );
+}
