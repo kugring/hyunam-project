@@ -14,6 +14,20 @@ export {
   parseIdString,
 } from './bigint-string';
 export { serializeBigInt } from './bigint.serializer';
+export type {
+  DomainErrorConstructor,
+  DomainErrorRule,
+  ErrorWithCode,
+  ResolvedDomainError,
+} from './domain-error.registry';
+export { DomainErrorRegistry } from './domain-error.registry';
+export { HttpContractModule } from './http-contract.module';
+export {
+  IDEMPOTENCY_KEY_HEADER,
+  IDEMPOTENCY_KEY_PATTERN,
+  IdempotencyKey,
+  parseIdempotencyKey,
+} from './idempotency-key';
 export type { CursorPage, PageInfo } from './pagination';
 export {
   CURSOR_VERSION,

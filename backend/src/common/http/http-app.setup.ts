@@ -6,6 +6,7 @@ import type { AppEnvironment } from '@/common/config';
 
 import { ApiExceptionFilter } from './api-exception.filter';
 import { ApiResponseInterceptor } from './api-response.interceptor';
+import { DomainErrorRegistry } from './domain-error.registry';
 import { requestIdMiddleware } from './request-id.middleware';
 
 export function configureHttpApp(app: INestApplication): void {
@@ -37,6 +38,6 @@ export function configureHttpApp(app: INestApplication): void {
         }),
     }),
   );
-  app.useGlobalFilters(new ApiExceptionFilter());
+  app.useGlobalFilters(new ApiExceptionFilter(app.get(DomainErrorRegistry)));
   app.useGlobalInterceptors(new ApiResponseInterceptor());
 }
