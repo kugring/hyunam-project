@@ -424,4 +424,19 @@ describe('PermissionGrantLifecycleService', () => {
       }),
     ).rejects.toBe(error);
   });
+
+  it('LEDGER_ADJUST는 GLOBAL scope만 허용한다', async () => {
+    const transaction = grantTransaction(100);
+    const service = new PermissionGrantLifecycleService(prismaWithTransaction(transaction));
+
+    await expect(
+      service.grantManual({
+        actorUserId: 11n,
+        granteeUserId: 22n,
+        permissionCode: 'LEDGER_ADJUST',
+        scope: scopedPermissionScope(PermissionScopeType.PRAISE, 31n),
+      }),
+    ).rejects.toBeInstanceOf(PermissionGrantInputError);
+    expect(transaction.userPermissionGrant.create).not.toHaveBeenCalled();
+  });
 });

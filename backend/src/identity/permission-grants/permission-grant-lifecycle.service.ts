@@ -38,6 +38,7 @@ const MINIMUM_GRANT_LEVEL: Record<PermissionCode, number> = {
   MEDIA_ARCHIVE: 90,
   MEDIA_PERMISSION_GRANT: 100,
   ORG_MANAGE: 80,
+  LEDGER_ADJUST: 100,
 };
 
 export interface GrantPermissionInput {
@@ -356,6 +357,12 @@ export class PermissionGrantLifecycleService {
       !ORG_MANAGE_SCOPE_TYPES.has(input.scope.type)
     ) {
       throw new PermissionGrantInputError('ORG_MANAGE에 허용하지 않는 scope입니다.');
+    }
+    if (
+      input.permissionCode === 'LEDGER_ADJUST' &&
+      input.scope.type !== PermissionScopeType.GLOBAL
+    ) {
+      throw new PermissionGrantInputError('LEDGER_ADJUST는 GLOBAL scope만 허용합니다.');
     }
   }
 

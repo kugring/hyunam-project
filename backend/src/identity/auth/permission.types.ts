@@ -9,6 +9,7 @@ export const PERMISSION_CODES = [
   'MEDIA_ARCHIVE',
   'MEDIA_PERMISSION_GRANT',
   'ORG_MANAGE',
+  'LEDGER_ADJUST',
 ] as const;
 
 export type PermissionCode = (typeof PERMISSION_CODES)[number];

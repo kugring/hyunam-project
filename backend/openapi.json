@@ -851,7 +851,8 @@
                 "MEDIA_PUBLISH",
                 "MEDIA_ARCHIVE",
                 "MEDIA_PERMISSION_GRANT",
-                "ORG_MANAGE"
+                "ORG_MANAGE",
+                "LEDGER_ADJUST"
               ],
               "type": "string"
             }
@@ -2945,6 +2946,62 @@
         ]
       }
     },
+    "/jraum/accounts/{id}/direct-charges": {
+      "post": {
+        "operationId": "CafeAccountsController_directCharge",
+        "summary": "카페지기 직접 충전",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectChargeBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectChargeResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-accounts"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/jraum/accounts/{id}/wallet": {
       "get": {
         "operationId": "CafeAccountsController_getWallet",
@@ -4366,6 +4423,478 @@
         },
         "tags": [
           "jraum-cash-order-requests"
+        ]
+      }
+    },
+    "/jraum/point-charge-requests": {
+      "post": {
+        "operationId": "PointChargeRequestsController_create",
+        "summary": "포인트 충전 요청 생성",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePointChargeRequestBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointChargeCommandResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-charges"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "PointChargeRequestsController_list",
+        "summary": "충전 요청 목록(소유자 또는 카페지기)",
+        "parameters": [
+          {
+            "name": "cafe_account_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "WAITING",
+                "COMPLETED",
+                "CANCELLED",
+                "EXPIRED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointChargeRequestListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-charges"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/point-charge-requests/{id}/complete": {
+      "post": {
+        "operationId": "PointChargeRequestsController_complete",
+        "summary": "충전 요청 승인·원장 반영",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointChargeCommandResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-charges"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/point-charge-requests/{id}/cancel": {
+      "post": {
+        "operationId": "PointChargeRequestsController_cancel",
+        "summary": "충전 요청 취소(소유자 또는 카페지기)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PointChargeCommandResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-charges"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/wallets/{id}/manual-adjustments": {
+      "post": {
+        "operationId": "WalletsController_manualAdjust",
+        "summary": "지갑 수동 조정(카페지기 + LEDGER_ADJUST)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualAdjustmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostedLedgerTransactionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-wallets"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/ledger/transactions": {
+      "get": {
+        "operationId": "LedgerController_list",
+        "summary": "원장 거래 목록",
+        "parameters": [
+          {
+            "name": "wallet_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "transaction_type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "POINT_CHARGE",
+                "ORDER_PAYMENT",
+                "ORDER_CANCELLATION",
+                "ORDER_REFUND",
+                "MANUAL_ADJUSTMENT",
+                "REVERSAL"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTransactionListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-ledger"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/ledger/transactions/{id}": {
+      "get": {
+        "operationId": "LedgerController_get",
+        "summary": "원장 거래·분개 상세",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerTransactionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-ledger"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/ledger/transactions/{id}/reverse": {
+      "post": {
+        "operationId": "LedgerController_reverse",
+        "summary": "원장 역거래(LEDGER_ADJUST)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostedLedgerTransactionDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-ledger"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/jraum/ledger/reconciliation": {
+      "get": {
+        "operationId": "LedgerController_reconcile",
+        "summary": "지갑 원장 대사",
+        "parameters": [
+          {
+            "name": "wallet_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletReconciliationDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "jraum-ledger"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
         ]
       }
     },
@@ -8514,7 +9043,8 @@
               "MEDIA_PUBLISH",
               "MEDIA_ARCHIVE",
               "MEDIA_PERMISSION_GRANT",
-              "ORG_MANAGE"
+              "ORG_MANAGE",
+              "LEDGER_ADJUST"
             ]
           },
           "scope_type": {
@@ -9933,6 +10463,65 @@
         },
         "required": [
           "deleted"
+        ]
+      },
+      "DirectChargeBodyDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "DirectChargeResultDto": {
+        "type": "object",
+        "properties": {
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "wallet_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "version": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cafe_account_id",
+          "ledger_transaction_id",
+          "wallet_id",
+          "balance",
+          "version",
+          "replayed"
         ]
       },
       "CafeWalletDto": {
@@ -11393,6 +11982,507 @@
         "required": [
           "items",
           "page_info"
+        ]
+      },
+      "CreatePointChargeRequestBodyDto": {
+        "type": "object",
+        "properties": {
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "cafe_account_id",
+          "amount"
+        ]
+      },
+      "PointChargeCommandResultDto": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "request_id",
+          "cafe_account_id",
+          "amount",
+          "status",
+          "expires_at",
+          "ledger_transaction_id",
+          "replayed"
+        ]
+      },
+      "PointChargeRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "WAITING",
+              "COMPLETED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "requested_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "resolved_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "resolved_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cafe_account_id",
+          "amount",
+          "status",
+          "requested_by_user_id",
+          "resolved_by_user_id",
+          "expires_at",
+          "ledger_transaction_id",
+          "created_at"
+        ]
+      },
+      "PointChargePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "PointChargeRequestListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointChargeRequestDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/PointChargePageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "ManualAdjustmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "wallet_delta": {
+            "type": "string",
+            "example": "-3500",
+            "description": "지갑 잔액 증감(0 제외)",
+            "pattern": "^-?[0-9]+$"
+          },
+          "reference_id": {
+            "type": "string",
+            "example": "41",
+            "description": "수동 조정 source_id",
+            "pattern": "^[0-9]+$"
+          },
+          "note": {
+            "type": "object",
+            "maxLength": 500,
+            "nullable": true
+          }
+        },
+        "required": [
+          "wallet_delta",
+          "reference_id"
+        ]
+      },
+      "PostedLedgerTransactionDto": {
+        "type": "object",
+        "properties": {
+          "ledger_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "wallet_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "version": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ledger_transaction_id",
+          "wallet_id",
+          "balance",
+          "version",
+          "replayed"
+        ]
+      },
+      "LedgerTransactionListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "transaction_type": {
+            "type": "string",
+            "enum": [
+              "POINT_CHARGE",
+              "ORDER_PAYMENT",
+              "ORDER_CANCELLATION",
+              "ORDER_REFUND",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ]
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "reversal_of_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "actor_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "actor_cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "occurred_at": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "wallet_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "transaction_type",
+          "source_type",
+          "source_id",
+          "reversal_of_transaction_id",
+          "actor_user_id",
+          "actor_cafe_account_id",
+          "occurred_at",
+          "created_at",
+          "wallet_id"
+        ]
+      },
+      "LedgerPageInfoDto": {
+        "type": "object",
+        "properties": {
+          "has_next": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "has_next",
+          "limit"
+        ]
+      },
+      "LedgerTransactionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerTransactionListItemDto"
+            }
+          },
+          "page_info": {
+            "$ref": "#/components/schemas/LedgerPageInfoDto"
+          }
+        },
+        "required": [
+          "items",
+          "page_info"
+        ]
+      },
+      "LedgerEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "ledger_account_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "account_type": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "balance_after": {
+            "type": "string",
+            "example": "3500",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "id",
+          "ledger_account_id",
+          "account_type",
+          "direction",
+          "amount",
+          "balance_after"
+        ]
+      },
+      "LedgerTransactionDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "transaction_type": {
+            "type": "string",
+            "enum": [
+              "POINT_CHARGE",
+              "ORDER_PAYMENT",
+              "ORDER_CANCELLATION",
+              "ORDER_REFUND",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ]
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "reversal_of_transaction_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "actor_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "actor_cafe_account_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "metadata": {
+            "type": "object",
+            "nullable": true
+          },
+          "occurred_at": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "transaction_type",
+          "source_type",
+          "source_id",
+          "reversal_of_transaction_id",
+          "actor_user_id",
+          "actor_cafe_account_id",
+          "occurred_at",
+          "created_at",
+          "entries"
+        ]
+      },
+      "WalletReconciliationDto": {
+        "type": "object",
+        "properties": {
+          "wallet_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "projected_balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "ledger_balance": {
+            "type": "string",
+            "example": "3500",
+            "pattern": "^[0-9]+$"
+          },
+          "difference": {
+            "type": "string",
+            "description": "ledger_balance - projected_balance"
+          },
+          "matches": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "wallet_id",
+          "projected_balance",
+          "ledger_balance",
+          "difference",
+          "matches"
         ]
       },
       "PraiseDto": {

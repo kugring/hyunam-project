@@ -13,19 +13,31 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
 import { CafeAccountType } from '@prisma/client';
 
-import { ACCESS_TOKEN_SECURITY_SCHEME, parseIdString } from '@/common/http';
+import {
+  ACCESS_TOKEN_SECURITY_SCHEME,
+  IDEMPOTENCY_KEY_HEADER,
+  IdempotencyKey,
+  parseAmountString,
+  parseIdString,
+} from '@/common/http';
 import {
   CurrentPrincipal,
   JwtAuthGuard,
   type AuthPrincipal,
 } from '@/identity/auth';
 
+import {
+  DirectChargeBodyDto,
+  DirectChargeResultDto,
+} from '../charges/dto/charges.dto';
+import { PointChargeService } from '../charges/point-charge.service';
 import { CafeAccountLifecycleService } from './cafe-account-lifecycle.service';
 import { CafeAccountQueryService } from './cafe-account-query.service';
 import { CafeAccountReadGuard } from './cafe-account-read.guard';
@@ -47,10 +59,15 @@ import {
   VerifyPinBodyDto,
   VerifyPinResponseDto,
 } from './dto/cafe-accounts.dto';
+import {
+  CurrentCafeKeeper,
+  CurrentPinSession,
+  type CafeKeeperPrincipal,
+  type PinSessionPrincipal,
+} from './cafe-principal';
 import { PinAuthenticationService } from './pin-authentication.service';
 import { RequirePinSession } from './pin-session.metadata';
 import { PinSessionTokenService } from './pin-session-token.service';
-import { CurrentPinSession, type PinSessionPrincipal } from './cafe-principal';
 
 @ApiTags('jraum-accounts')
 @Controller('jraum/accounts')
@@ -60,6 +77,7 @@ export class CafeAccountsController {
     private readonly accountLifecycleService: CafeAccountLifecycleService,
     private readonly pinAuthenticationService: PinAuthenticationService,
     private readonly pinSessionTokenService: PinSessionTokenService,
+    private readonly pointChargeService: PointChargeService,
   ) {}
 
   @Get()
@@ -252,6 +270,36 @@ export class CafeAccountsController {
       cafeAccountId,
     });
     return this.accountQueryService.getAccount(cafeAccountId);
+  }
+
+  @Post(':id/direct-charges')
+  @HttpCode(200)
+  @ApiBearerAuth(ACCESS_TOKEN_SECURITY_SCHEME)
+  @UseGuards(JwtAuthGuard, CafeKeeperGuard)
+  @ApiHeader({ name: IDEMPOTENCY_KEY_HEADER, required: true })
+  @ApiOperation({ summary: '카페지기 직접 충전' })
+  @ApiOkResponse({ type: DirectChargeResultDto })
+  async directCharge(
+    @CurrentCafeKeeper() keeper: CafeKeeperPrincipal,
+    @IdempotencyKey() idempotencyKey: string,
+    @Param() params: CafeAccountIdParamDto,
+    @Body() body: DirectChargeBodyDto,
+  ): Promise<DirectChargeResultDto> {
+    const result = await this.pointChargeService.directCharge({
+      cafeAccountId: parseIdString(params.id, 'id'),
+      amount: parseAmountString(body.amount, 'amount'),
+      actorUserId: keeper.userId,
+      idempotencyKey,
+      note: body.note ?? undefined,
+    });
+    return {
+      cafe_account_id: result.cafeAccountId.toString(),
+      ledger_transaction_id: result.ledgerTransactionId.toString(),
+      wallet_id: result.walletId.toString(),
+      balance: result.balance.toString(),
+      version: result.version.toString(),
+      replayed: result.replayed,
+    };
   }
 
   @Get(':id/wallet')

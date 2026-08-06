@@ -19,3 +19,7 @@ export {
   LedgerReconciliationService,
   type WalletReconciliationResult,
 } from './ledger-reconciliation.service';
+export { LedgerQueryService } from './ledger-query.service';
+export { LedgerController } from './ledger.controller';
+export { WalletsController } from './wallets.controller';
+export { JraumLedgerDomainErrorRegistration } from './jraum-ledger-domain-errors';

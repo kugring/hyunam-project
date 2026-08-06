@@ -104,8 +104,8 @@
 | 주문 | `.../orders` | `/jraum/orders` · complete/cancel/refund/reorder | 카페지기 / CafeOrderRead | `order:created` · `order:updated` · `tts:call` |
 | 현금 요청 | `.../cash-requests` | cash-order-requests 목록·confirm·cancel | 카페지기 | `cashRequest:*` |
 | CafeAccount | `.../accounts` | `/jraum/accounts` · wallet · restore | 카페지기 / CafeAccountRead | — |
-| 충전 요청 | `.../point-charges` | §7 charge APIs | **대기(P4-22)** | (계약 후 Outbox) |
-| 원장 | `.../ledger` | §7 ledger·manual-adjustments·reverse | **대기(P4-22)** | — |
+| 충전 요청 | `.../point-charges` | `/jraum/point-charge-requests*` · `/jraum/accounts/:id/direct-charges` | JWT / 카페지기 | (Outbox 이벤트 후속) |
+| 원장 | `.../ledger` | `/jraum/ledger/*` · `/jraum/wallets/:id/manual-adjustments` | 카페지기 · `LEDGER_ADJUST` | — |
 | 메뉴·옵션·프로모션 | `.../menus` 등 | `/jraum/menus` · options · promotions | 카페지기 | `menu:updated`(`kiosk:broadcast`) |
 | 설정 | `.../settings` | CafeSetting HTTP 없음(서비스만) | — | — |
 | 감사 로그 | `.../audit` | 없음(조회 API 미계약) | — | — |
@@ -128,7 +128,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| `/jraum/point-charges*` · `/jraum/wallets/*/manual-adjustments` · `/jraum/ledger/*` | P4-22 확인 필요 — HTTP 미구현 |
+| (없음 — P4-22 해소) | 충전·원장 HTTP는 §7·OpenAPI 기준 |
 | 교회/카페 감사 로그 조회 API | 스펙 Method 표 없음 |
 | CafeSetting REST | 미계약(서비스·seed만) |
 | 연습방 roomItem/version/setlistChanges 소켓 발행 | DEFER(HTTP 후 Outbox) |

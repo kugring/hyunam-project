@@ -32,8 +32,20 @@ import {
   PricingQuoteService,
   PromotionsController,
 } from './catalog';
-import { PointChargeService } from './charges';
-import { LedgerPostingService, LedgerReconciliationService } from './ledger';
+import {
+  JraumChargesDomainErrorRegistration,
+  PointChargeQueryService,
+  PointChargeRequestsController,
+  PointChargeService,
+} from './charges';
+import {
+  JraumLedgerDomainErrorRegistration,
+  LedgerController,
+  LedgerPostingService,
+  LedgerQueryService,
+  LedgerReconciliationService,
+  WalletsController,
+} from './ledger';
 import {
   CafeOrderReadGuard,
   CashOrderRequestService,
@@ -57,9 +69,11 @@ import { TtsCallService } from './tts';
     PricingController,
     OrdersController,
     CashOrderRequestsController,
+    PointChargeRequestsController,
+    WalletsController,
+    LedgerController,
   ],
   providers: [
-
     { provide: PIN_CRYPTO_PROVIDER, useValue: DEFAULT_PIN_CRYPTO_PROVIDER },
     {
       provide: PIN_ATTEMPT_STORE,
@@ -81,7 +95,11 @@ import { TtsCallService } from './tts';
     PricingQuoteService,
     LedgerPostingService,
     LedgerReconciliationService,
+    LedgerQueryService,
+    JraumLedgerDomainErrorRegistration,
     PointChargeService,
+    PointChargeQueryService,
+    JraumChargesDomainErrorRegistration,
     PointOrderService,
     OrderLifecycleService,
     CashOrderRequestService,

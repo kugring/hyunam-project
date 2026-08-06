@@ -2,6 +2,7 @@ import { CafeAccountType } from '@prisma/client';
 
 import type { AuthPrincipal } from '@/identity/auth';
 
+import type { PointChargeService } from '../charges';
 import type { CafeAccountLifecycleService } from './cafe-account-lifecycle.service';
 import type { CafeAccountQueryService } from './cafe-account-query.service';
 import { CafeAccountsController } from './cafe-accounts.controller';
@@ -16,6 +17,7 @@ describe('CafeAccountsController', () => {
     lifecycle?: Partial<CafeAccountLifecycleService>;
     auth?: Partial<PinAuthenticationService>;
     sessions?: Partial<PinSessionTokenService>;
+    charges?: Partial<PointChargeService>;
   } = {}) {
     return new CafeAccountsController(
       {
@@ -72,6 +74,10 @@ describe('CafeAccountsController', () => {
         }),
         ...overrides.sessions,
       } as PinSessionTokenService,
+      {
+        directCharge: jest.fn(),
+        ...overrides.charges,
+      } as unknown as PointChargeService,
     );
   }
 

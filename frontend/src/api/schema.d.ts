@@ -845,6 +845,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jraum/accounts/{id}/direct-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 카페지기 직접 충전 */
+        post: operations["CafeAccountsController_directCharge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jraum/accounts/{id}/wallet": {
         parameters: {
             query?: never;
@@ -1306,6 +1323,143 @@ export interface paths {
         put?: never;
         /** 현금 요청 취소 */
         post: operations["CashOrderRequestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/point-charge-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 충전 요청 목록(소유자 또는 카페지기) */
+        get: operations["PointChargeRequestsController_list"];
+        put?: never;
+        /** 포인트 충전 요청 생성 */
+        post: operations["PointChargeRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/point-charge-requests/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 충전 요청 승인·원장 반영 */
+        post: operations["PointChargeRequestsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/point-charge-requests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 충전 요청 취소(소유자 또는 카페지기) */
+        post: operations["PointChargeRequestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/wallets/{id}/manual-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 지갑 수동 조정(카페지기 + LEDGER_ADJUST) */
+        post: operations["WalletsController_manualAdjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/ledger/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 원장 거래 목록 */
+        get: operations["LedgerController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/ledger/transactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 원장 거래·분개 상세 */
+        get: operations["LedgerController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/ledger/transactions/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 원장 역거래(LEDGER_ADJUST) */
+        post: operations["LedgerController_reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jraum/ledger/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 지갑 원장 대사 */
+        get: operations["LedgerController_reconcile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2389,7 +2543,7 @@ export interface components {
             /** @example 41 */
             grantee_user_id: string;
             /** @enum {string} */
-            permission_code: "MEDIA_VIEW" | "MEDIA_UPLOAD" | "MEDIA_EDIT_OWN" | "MEDIA_EDIT_ANY" | "MEDIA_PUBLISH" | "MEDIA_ARCHIVE" | "MEDIA_PERMISSION_GRANT" | "ORG_MANAGE";
+            permission_code: "MEDIA_VIEW" | "MEDIA_UPLOAD" | "MEDIA_EDIT_OWN" | "MEDIA_EDIT_ANY" | "MEDIA_PUBLISH" | "MEDIA_ARCHIVE" | "MEDIA_PERMISSION_GRANT" | "ORG_MANAGE" | "LEDGER_ADJUST";
             /** @enum {string} */
             scope_type: "GLOBAL" | "PRAISE" | "CHOIR" | "DEPARTMENT" | "OTHER";
             /**
@@ -2783,6 +2937,24 @@ export interface components {
         DeleteCafeAccountResponseDto: {
             deleted: boolean;
         };
+        DirectChargeBodyDto: {
+            /** @example 3500 */
+            amount: string;
+            note?: Record<string, never> | null;
+        };
+        DirectChargeResultDto: {
+            /** @example 41 */
+            cafe_account_id: string;
+            /** @example 41 */
+            ledger_transaction_id: string;
+            /** @example 41 */
+            wallet_id: string;
+            /** @example 3500 */
+            balance: string;
+            /** @example 3500 */
+            version: string;
+            replayed: boolean;
+        };
         CafeWalletDto: {
             /** @example 41 */
             cafe_account_id: string;
@@ -3175,6 +3347,150 @@ export interface components {
         CashOrderRequestListResponseDto: {
             items: components["schemas"]["CashOrderRequestDto"][];
             page_info: components["schemas"]["OrderPageInfoDto"];
+        };
+        CreatePointChargeRequestBodyDto: {
+            /** @example 41 */
+            cafe_account_id: string;
+            /** @example 3500 */
+            amount: string;
+            note?: Record<string, never> | null;
+        };
+        PointChargeCommandResultDto: {
+            /** @example 41 */
+            request_id: string;
+            /** @example 41 */
+            cafe_account_id: string;
+            /** @example 3500 */
+            amount: string;
+            /** @enum {string} */
+            status: "WAITING" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+            expires_at: string;
+            /** @example 41 */
+            ledger_transaction_id: string | null;
+            replayed: boolean;
+        };
+        PointChargeRequestDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            cafe_account_id: string;
+            /** @example 3500 */
+            amount: string;
+            /** @enum {string} */
+            status: "WAITING" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+            /** @example 41 */
+            requested_by_user_id: string | null;
+            /** @example 41 */
+            resolved_by_user_id: string | null;
+            expires_at: string;
+            resolved_at?: string | null;
+            /** @example 41 */
+            ledger_transaction_id: string | null;
+            note?: string | null;
+            created_at: string;
+        };
+        PointChargePageInfoDto: {
+            has_next: boolean;
+            next_cursor?: string | null;
+            limit: number;
+        };
+        PointChargeRequestListResponseDto: {
+            items: components["schemas"]["PointChargeRequestDto"][];
+            page_info: components["schemas"]["PointChargePageInfoDto"];
+        };
+        ManualAdjustmentBodyDto: {
+            /**
+             * @description 지갑 잔액 증감(0 제외)
+             * @example -3500
+             */
+            wallet_delta: string;
+            /**
+             * @description 수동 조정 source_id
+             * @example 41
+             */
+            reference_id: string;
+            note?: Record<string, never> | null;
+        };
+        PostedLedgerTransactionDto: {
+            /** @example 41 */
+            ledger_transaction_id: string;
+            /** @example 41 */
+            wallet_id: string;
+            /** @example 3500 */
+            balance: string;
+            /** @example 3500 */
+            version: string;
+            replayed: boolean;
+        };
+        LedgerTransactionListItemDto: {
+            /** @example 41 */
+            id: string;
+            /** @enum {string} */
+            transaction_type: "POINT_CHARGE" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ORDER_REFUND" | "MANUAL_ADJUSTMENT" | "REVERSAL";
+            source_type: string;
+            /** @example 41 */
+            source_id: string;
+            /** @example 41 */
+            reversal_of_transaction_id: string | null;
+            /** @example 41 */
+            actor_user_id: string | null;
+            /** @example 41 */
+            actor_cafe_account_id: string | null;
+            occurred_at: string;
+            created_at: string;
+            /** @example 41 */
+            wallet_id: string | null;
+        };
+        LedgerPageInfoDto: {
+            has_next: boolean;
+            next_cursor?: string | null;
+            limit: number;
+        };
+        LedgerTransactionListResponseDto: {
+            items: components["schemas"]["LedgerTransactionListItemDto"][];
+            page_info: components["schemas"]["LedgerPageInfoDto"];
+        };
+        LedgerEntryDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            ledger_account_id: string;
+            account_type: string;
+            direction: string;
+            /** @example 3500 */
+            amount: string;
+            /** @example 3500 */
+            balance_after: string | null;
+        };
+        LedgerTransactionDetailDto: {
+            /** @example 41 */
+            id: string;
+            /** @enum {string} */
+            transaction_type: "POINT_CHARGE" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ORDER_REFUND" | "MANUAL_ADJUSTMENT" | "REVERSAL";
+            source_type: string;
+            /** @example 41 */
+            source_id: string;
+            /** @example 41 */
+            reversal_of_transaction_id: string | null;
+            /** @example 41 */
+            actor_user_id: string | null;
+            /** @example 41 */
+            actor_cafe_account_id: string | null;
+            metadata?: Record<string, never> | null;
+            occurred_at: string;
+            created_at: string;
+            entries: components["schemas"]["LedgerEntryDto"][];
+        };
+        WalletReconciliationDto: {
+            /** @example 41 */
+            wallet_id: string;
+            /** @example 3500 */
+            projected_balance: string;
+            /** @example 3500 */
+            ledger_balance: string;
+            /** @description ledger_balance - projected_balance */
+            difference: string;
+            matches: boolean;
         };
         PraiseDto: {
             /** @example 41 */
@@ -4295,7 +4611,7 @@ export interface operations {
         parameters: {
             query?: {
                 grantee_user_id?: string;
-                permission_code?: "MEDIA_VIEW" | "MEDIA_UPLOAD" | "MEDIA_EDIT_OWN" | "MEDIA_EDIT_ANY" | "MEDIA_PUBLISH" | "MEDIA_ARCHIVE" | "MEDIA_PERMISSION_GRANT" | "ORG_MANAGE";
+                permission_code?: "MEDIA_VIEW" | "MEDIA_UPLOAD" | "MEDIA_EDIT_OWN" | "MEDIA_EDIT_ANY" | "MEDIA_PUBLISH" | "MEDIA_ARCHIVE" | "MEDIA_PERMISSION_GRANT" | "ORG_MANAGE" | "LEDGER_ADJUST";
                 cursor?: string;
                 limit?: number;
             };
@@ -5437,6 +5753,33 @@ export interface operations {
             };
         };
     };
+    CafeAccountsController_directCharge: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectChargeBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectChargeResultDto"];
+                };
+            };
+        };
+    };
     CafeAccountsController_getWallet: {
         parameters: {
             query?: never;
@@ -6233,6 +6576,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CashOrderRequestResultDto"];
+                };
+            };
+        };
+    };
+    PointChargeRequestsController_list: {
+        parameters: {
+            query?: {
+                cafe_account_id?: string;
+                status?: "WAITING" | "COMPLETED" | "CANCELLED" | "EXPIRED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointChargeRequestListResponseDto"];
+                };
+            };
+        };
+    };
+    PointChargeRequestsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePointChargeRequestBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointChargeCommandResultDto"];
+                };
+            };
+        };
+    };
+    PointChargeRequestsController_complete: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointChargeCommandResultDto"];
+                };
+            };
+        };
+    };
+    PointChargeRequestsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PointChargeCommandResultDto"];
+                };
+            };
+        };
+    };
+    WalletsController_manualAdjust: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualAdjustmentBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostedLedgerTransactionDto"];
+                };
+            };
+        };
+    };
+    LedgerController_list: {
+        parameters: {
+            query?: {
+                wallet_id?: string;
+                transaction_type?: "POINT_CHARGE" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ORDER_REFUND" | "MANUAL_ADJUSTMENT" | "REVERSAL";
+                from?: string;
+                to?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTransactionListResponseDto"];
+                };
+            };
+        };
+    };
+    LedgerController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerTransactionDetailDto"];
+                };
+            };
+        };
+    };
+    LedgerController_reverse: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostedLedgerTransactionDto"];
+                };
+            };
+        };
+    };
+    LedgerController_reconcile: {
+        parameters: {
+            query: {
+                wallet_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletReconciliationDto"];
                 };
             };
         };
