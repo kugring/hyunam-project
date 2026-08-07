@@ -4,7 +4,12 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { COMMUNITY_POSTS, findPost, formatChurchDate } from '@/church/content-fixtures';
+import {
+  COMMUNITY_POSTS,
+  findCommunityPost,
+  formatChurchDate,
+  teaser,
+} from '@/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,11 +23,16 @@ import {
 import { Input } from '@/components/ui/input';
 import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Textarea } from '@/components/ui/textarea';
-import { BackLink, ContentLayout, DetailMeta, PostListItem } from '@/pages/church/content-layout';
+import {
+  BackLink,
+  ContentLayout,
+  DetailMeta,
+  PostListItem,
+} from '@/pages/church/content-layout';
 
 const formSchema = z.object({
   title: z.string().trim().min(1, '제목을 입력해 주세요.').max(80),
-  body: z.string().trim().min(1, '내용을 입력해 주세요.').max(4000),
+  content: z.string().trim().min(1, '내용을 입력해 주세요.').max(4000),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -33,7 +43,7 @@ export function ChurchCommunityListPage() {
     const needle = q.trim().toLowerCase();
     if (!needle) return COMMUNITY_POSTS;
     return COMMUNITY_POSTS.filter(
-      (p) => p.title.toLowerCase().includes(needle) || p.summary.toLowerCase().includes(needle),
+      (p) => p.title.toLowerCase().includes(needle) || p.content.toLowerCase().includes(needle),
     );
   }, [q]);
 
@@ -52,7 +62,7 @@ export function ChurchCommunityListPage() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="제목·요약"
+            placeholder="제목·내용"
             aria-label="자유게시판 검색"
           />
         </ListFilterField>
@@ -63,14 +73,14 @@ export function ChurchCommunityListPage() {
         emptyTitle="글이 없습니다"
         emptyDescription="첫 글을 남겨 보세요."
       >
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {filtered.map((post) => (
             <li key={post.id}>
               <PostListItem
                 to={`/church/community/${post.id}`}
                 title={post.title}
-                summary={post.summary}
-                meta={`${post.author} · ${formatChurchDate(post.published_at)}`}
+                summary={teaser(post.content)}
+                meta={`${post.author} · ${formatChurchDate(post.created_at)}`}
               />
             </li>
           ))}
@@ -82,7 +92,7 @@ export function ChurchCommunityListPage() {
 
 export function ChurchCommunityDetailPage() {
   const { id } = useParams();
-  const post = findPost(COMMUNITY_POSTS, id);
+  const post = findCommunityPost(id);
 
   if (!post) {
     return (
@@ -101,23 +111,25 @@ export function ChurchCommunityDetailPage() {
   }
 
   return (
-    <ContentLayout title={post.title}>
-      <DetailMeta author={post.author} dateLabel={formatChurchDate(post.published_at)} />
-      <article className="max-w-3xl whitespace-pre-wrap leading-relaxed">{post.body}</article>
-      <div className="flex flex-wrap gap-2">
-        <Button asChild variant="outline" size="sm">
-          <Link to={`/church/community/${post.id}/edit`}>수정</Link>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => toast.message('삭제는 P7 권한·API 연동 후 연결합니다.')}
-        >
-          삭제
-        </Button>
+    <ContentLayout title={post.title} eyebrow="소식">
+      <div className="flex max-w-3xl flex-col gap-8">
+        <DetailMeta author={post.author} dateLabel={formatChurchDate(post.created_at)} />
+        <article className="whitespace-pre-wrap text-base leading-[1.75] lg:text-md">{post.content}</article>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link to={`/church/community/${post.id}/edit`}>수정</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => toast.message('삭제는 P7 권한·API 연동 후 연결합니다.')}
+          >
+            삭제
+          </Button>
+        </div>
+        <BackLink to="/church/community" label="목록으로" />
       </div>
-      <BackLink to="/church/community" label="목록으로" />
     </ContentLayout>
   );
 }
@@ -166,7 +178,7 @@ function CommunityForm({
           />
           <FormField
             control={form.control}
-            name="body"
+            name="content"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>내용</FormLabel>
@@ -190,12 +202,12 @@ function CommunityForm({
 }
 
 export function ChurchCommunityWritePage() {
-  return <CommunityForm mode="write" defaultValues={{ title: '', body: '' }} />;
+  return <CommunityForm mode="write" defaultValues={{ title: '', content: '' }} />;
 }
 
 export function ChurchCommunityEditPage() {
   const { id } = useParams();
-  const post = findPost(COMMUNITY_POSTS, id);
+  const post = findCommunityPost(id);
 
   if (!post) {
     return (
@@ -217,7 +229,7 @@ export function ChurchCommunityEditPage() {
     <CommunityForm
       mode="edit"
       postId={post.id}
-      defaultValues={{ title: post.title, body: post.body }}
+      defaultValues={{ title: post.title, content: post.content }}
     />
   );
 }

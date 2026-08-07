@@ -20,8 +20,9 @@ export function ChurchGalleriesListPage() {
             <PostListItem
               to={`/church/galleries/${item.id}`}
               title={item.title}
-              summary={item.summary}
+              summary={item.description}
               meta={`${formatChurchDate(`${item.event_date}T00:00:00+09:00`)} · 사진 ${item.photo_count}장`}
+              imageUrl={item.cover_src}
             />
           </li>
         ))}
@@ -54,7 +55,7 @@ export function ChurchGalleryDetailPage() {
   return (
     <ContentLayout
       title={gallery.title}
-      description={`${formatChurchDate(`${gallery.event_date}T00:00:00+09:00`)} · ${gallery.summary}`}
+      description={`${formatChurchDate(`${gallery.event_date}T00:00:00+09:00`)} · ${gallery.description}`}
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {GALLERY_PHOTOS.map((photo) => (

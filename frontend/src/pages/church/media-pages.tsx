@@ -3,28 +3,28 @@ import {
   findMedia,
   formatChurchDate,
   MEDIA_ITEMS,
-  type ChurchMediaItem,
+  type ChurchMedia,
 } from '@/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
-import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';
+import { BackLink, ContentLayout, DetailLead, PostListItem } from '@/pages/church/content-layout';
 
 function MediaList({
-  kind,
+  mediaType,
   title,
   description,
   basePath,
 }: {
-  kind: ChurchMediaItem['kind'];
+  mediaType: ChurchMedia['media_type'];
   title: string;
   description: string;
   basePath: string;
 }) {
-  const items = MEDIA_ITEMS.filter((m) => m.kind === kind);
+  const items = MEDIA_ITEMS.filter((m) => m.media_type === mediaType);
 
   return (
-    <ContentLayout title={title} description={description}>
-      <ul className="flex flex-col gap-2">
+    <ContentLayout title={title} description={description} eyebrow="영상">
+      <ul className="flex flex-col">
         {items.map((item) => (
           <li key={item.id}>
             <PostListItem
@@ -32,6 +32,7 @@ function MediaList({
               title={item.title}
               summary={`${item.preacher} · ${item.duration_label}`}
               meta={formatChurchDate(`${item.service_date}T00:00:00+09:00`)}
+              imageUrl="/church/sermon.png"
             />
           </li>
         ))}
@@ -41,16 +42,16 @@ function MediaList({
 }
 
 function MediaDetail({
-  kind,
+  mediaType,
   listPath,
   listLabel,
 }: {
-  kind: ChurchMediaItem['kind'];
+  mediaType: ChurchMedia['media_type'];
   listPath: string;
   listLabel: string;
 }) {
   const { id } = useParams();
-  const item = findMedia(id, kind);
+  const item = findMedia(id, mediaType);
 
   if (!item) {
     return (
@@ -59,7 +60,7 @@ function MediaDetail({
           status="empty"
           emptyTitle="없는 미디어입니다"
           emptyAction={
-            <Button asChild>
+            <Button asChild variant="cta">
               <Link to={listPath}>{listLabel}</Link>
             </Button>
           }
@@ -69,13 +70,24 @@ function MediaDetail({
   }
 
   return (
-    <ContentLayout title={item.title} description={item.summary}>
-      <p className="text-sm text-muted-foreground">
+    <ContentLayout
+      title={item.title}
+      eyebrow="영상"
+      visual={
+        <div className="relative aspect-video w-full bg-muted">
+          <img src="/church/worship.png" alt="" className="size-full object-cover opacity-55" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full bg-background/85 px-5 py-3 text-sm font-medium text-foreground shadow-xs">
+              영상 플레이어 (P7 연동)
+            </span>
+          </div>
+        </div>
+      }
+    >
+      <p className="text-sm tracking-wide text-muted-foreground">
         {item.preacher} · {formatChurchDate(`${item.service_date}T00:00:00+09:00`)} · {item.duration_label}
       </p>
-      <div className="flex aspect-video max-w-3xl items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 text-sm text-muted-foreground">
-        영상 플레이어 자리 (P7 연동)
-      </div>
+      <DetailLead>{item.description}</DetailLead>
       <BackLink to={listPath} label="목록으로" />
     </ContentLayout>
   );
@@ -84,24 +96,24 @@ function MediaDetail({
 export function ChurchSermonsListPage() {
   return (
     <MediaList
-      kind="SERMON"
+      mediaType="SERMON"
       title="설교영상"
-      description="주일·특별 설교 영상 목록입니다."
+      description="주일·특별 설교를 이어서 듣습니다."
       basePath="/church/sermons"
     />
   );
 }
 
 export function ChurchSermonDetailPage() {
-  return <MediaDetail kind="SERMON" listPath="/church/sermons" listLabel="설교 목록" />;
+  return <MediaDetail mediaType="SERMON" listPath="/church/sermons" listLabel="설교 목록" />;
 }
 
 export function ChurchSpecialEventsListPage() {
   return (
     <MediaList
-      kind="SPECIAL_EVENT"
+      mediaType="SPECIAL_EVENT"
       title="특별집회영상"
-      description="특별집회·집회 영상 목록입니다."
+      description="특별집회·집회 영상을 모았습니다."
       basePath="/church/special-events"
     />
   );
@@ -109,6 +121,6 @@ export function ChurchSpecialEventsListPage() {
 
 export function ChurchSpecialEventDetailPage() {
   return (
-    <MediaDetail kind="SPECIAL_EVENT" listPath="/church/special-events" listLabel="특별집회 목록" />
+    <MediaDetail mediaType="SPECIAL_EVENT" listPath="/church/special-events" listLabel="특별집회 목록" />
   );
 }

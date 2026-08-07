@@ -5,21 +5,36 @@ import { cn } from '@/lib/utils';
 type ContentLayoutProps = {
   title: string;
   description?: string;
+  eyebrow?: string;
   actions?: ReactNode;
+  /** 상세 상단 사진·미디어 앵커 (장식 그라데 대체용) */
+  visual?: ReactNode;
   children: ReactNode;
   className?: string;
 };
 
-export function ContentLayout({ title, description, actions, children, className }: ContentLayoutProps) {
+/** 공개 Church 상세·목록 공통 — 랜딩 리듬(여백·타이포), 카드 벽 금지 */
+export function ContentLayout({
+  title,
+  description,
+  eyebrow = '현암교회',
+  actions,
+  visual,
+  children,
+  className,
+}: ContentLayoutProps) {
   return (
-    <div className={cn('mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 lg:p-8', className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">{title}</h1>
-          {description ? <p className="mt-1 text-muted-foreground">{description}</p> : null}
+    <div className={cn('mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 lg:gap-14 lg:px-8 lg:py-20', className)}>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold tracking-[0.18em] text-area-church uppercase">{eyebrow}</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight lg:text-5xl lg:leading-tight">{title}</h1>
+          <span className="mt-5 block h-1 w-14 rounded-full bg-highlight" aria-hidden />
+          {description ? <p className="mt-5 max-w-xl text-base text-muted-foreground lg:text-md">{description}</p> : null}
         </div>
-        {actions}
+        {actions ? <div className="shrink-0">{actions}</div> : null}
       </div>
+      {visual ? <div className="overflow-hidden rounded-2xl bg-muted">{visual}</div> : null}
       {children}
     </div>
   );
@@ -31,24 +46,36 @@ type PostListItemProps = {
   summary: string;
   meta: string;
   badge?: string;
+  /** 영상·갤러리 등 미디어 행일 때 */
+  imageUrl?: string;
 };
 
-export function PostListItem({ to, title, summary, meta, badge }: PostListItemProps) {
+/** 구분선·타이포 행 — hover 카드 박스 금지 */
+export function PostListItem({ to, title, summary, meta, badge, imageUrl }: PostListItemProps) {
   return (
     <Link
       to={to}
-      className="block rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex gap-4 border-b border-border py-6 transition-[colors,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] first:border-t hover:translate-x-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-6"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {badge ? (
-          <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-            {badge}
-          </span>
-        ) : null}
-        <h2 className="text-base font-medium">{title}</h2>
+      {imageUrl ? (
+        <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-muted sm:w-32">
+          <img src={imageUrl} alt="" className="size-full object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+        </div>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            {badge ? (
+              <span className="text-xs font-semibold tracking-wide text-secondary-foreground uppercase">
+                {badge}
+              </span>
+            ) : null}
+            <h2 className="text-xl font-medium tracking-tight group-hover:text-primary lg:text-2xl">{title}</h2>
+          </div>
+          <p className="mt-2 text-muted-foreground">{summary}</p>
+        </div>
+        <p className="shrink-0 text-sm text-muted-foreground">{meta}</p>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{summary}</p>
-      <p className="mt-2 text-xs text-muted-foreground">{meta}</p>
     </Link>
   );
 }
@@ -60,17 +87,29 @@ type DetailMetaProps = {
 
 export function DetailMeta({ author, dateLabel }: DetailMetaProps) {
   return (
-    <p className="text-sm text-muted-foreground">
+    <p className="text-sm tracking-wide text-muted-foreground">
       {author ? <span>{author} · </span> : null}
-      {dateLabel}
+      <time>{dateLabel}</time>
     </p>
   );
 }
 
 export function BackLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} className="text-sm text-primary underline-offset-4 hover:underline">
+    <Link
+      to={to}
+      className="inline-flex text-md font-medium text-primary underline-offset-4 transition-colors hover:underline"
+    >
       {label}
     </Link>
+  );
+}
+
+/** 상세 본문 앞 요약 — 에디토리얼 pull 톤 */
+export function DetailLead({ children }: { children: ReactNode }) {
+  return (
+    <p className="max-w-3xl border-l-4 border-highlight pl-5 text-lg leading-relaxed text-foreground lg:text-xl">
+      {children}
+    </p>
   );
 }

@@ -23,7 +23,7 @@ const columns: Column<ManageUser>[] = [
       </Link>
     ),
   },
-  { key: 'position', header: '직책', render: (r) => r.position },
+  { key: 'position', header: '직책', render: (r) => r.position.name },
   { key: 'email', header: '이메일', render: (r) => r.email },
   {
     key: 'status',
@@ -140,7 +140,10 @@ export function ManageUserDetailPage() {
         <Row label="닉네임" value={user.nickname} />
         <Row label="이메일" value={user.email} />
         <Row label="전화" value={user.phone} />
-        <Row label="직책" value={`${user.position} (레벨 ${user.position_level})`} />
+        <Row
+          label="직책"
+          value={`${user.position.name} (레벨 ${user.position.authority_level})`}
+        />
         <Row label="소속" value={user.orgs.length ? user.orgs.join(', ') : '없음'} />
         <Row
           label="deleted_at"

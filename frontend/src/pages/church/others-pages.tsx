@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { findOtherOrg, OTHER_ORGS } from '@/church/org-fixtures';
+import { findOther, OTHERS } from '@/church/org-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';
@@ -8,7 +8,7 @@ export function ChurchOthersListPage() {
   return (
     <ContentLayout title="기타 조직" description="부서·찬양·성가대에 속하지 않는 기타 조직입니다.">
       <ul className="flex flex-col gap-2">
-        {OTHER_ORGS.map((item) => (
+        {OTHERS.map((item) => (
           <li key={item.id}>
             <PostListItem
               to={`/church/others/${item.id}`}
@@ -25,7 +25,7 @@ export function ChurchOthersListPage() {
 
 export function ChurchOtherDetailPage() {
   const { id } = useParams();
-  const org = findOtherOrg(id);
+  const org = findOther(id);
 
   if (!org) {
     return (

@@ -16,36 +16,36 @@ export function ManageDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <ManagePageHeader
-        title="관리자 대시보드"
-        description="교회 사용자·콘텐츠·조직 관리 진입점입니다(fixture)."
+        title="교회 관리"
+        description="사용자·콘텐츠·조직 상태를 바로 확인합니다."
       />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-border p-4">
-          <p className="text-sm text-muted-foreground">활성 사용자</p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums">{activeUsers}</p>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-lg border border-border px-4 py-3">
+          <dt className="text-sm text-muted-foreground">활성 사용자</dt>
+          <dd className="mt-1 text-3xl font-semibold tabular-nums">{activeUsers}</dd>
         </div>
-        <div className="rounded-lg border border-border p-4">
-          <p className="text-sm text-muted-foreground">보관 사용자</p>
-          <p className="mt-1 text-3xl font-semibold tabular-nums">
+        <div className="rounded-lg border border-border px-4 py-3">
+          <dt className="text-sm text-muted-foreground">보관 사용자</dt>
+          <dd className="mt-1 text-3xl font-semibold tabular-nums">
             {MANAGE_USERS.length - activeUsers}
-          </p>
+          </dd>
         </div>
-        <div className="rounded-lg border border-border p-4">
-          <p className="text-sm text-muted-foreground">최근 감사</p>
-          <p className="mt-1 text-sm font-medium">{MANAGE_AUDIT[0]?.action}</p>
+        <div className="rounded-lg border border-border px-4 py-3">
+          <dt className="text-sm text-muted-foreground">최근 감사</dt>
+          <dd className="mt-2 text-sm font-medium">{MANAGE_AUDIT[0]?.action ?? '—'}</dd>
         </div>
-      </div>
+      </dl>
       <section>
-        <h2 className="mb-2 text-lg font-semibold">바로가기</h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <h2 className="mb-1 text-sm font-medium text-muted-foreground">바로가기</h2>
+        <ul className="divide-y divide-border border-y border-border">
           {LINKS.map((item) => (
             <li key={item.to}>
               <Link
                 to={item.to}
-                className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-sm hover:bg-muted/40"
+                className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-muted/40"
               >
                 <span className="font-medium">{item.label}</span>
-                <span className="text-muted-foreground">{item.count}</span>
+                <span className="tabular-nums text-muted-foreground">{item.count}</span>
               </Link>
             </li>
           ))}

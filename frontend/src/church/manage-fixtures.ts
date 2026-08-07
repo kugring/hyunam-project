@@ -4,8 +4,7 @@ export type ManageUser = {
   nickname: string;
   email: string;
   phone: string;
-  position: string;
-  position_level: number;
+  position: { name: string; authority_level: number };
   orgs: string[];
   deleted_at: string | null;
 };
@@ -13,15 +12,16 @@ export type ManageUser = {
 export type ManagePosition = {
   id: string;
   name: string;
-  level: number;
-  sort_order: number;
+  authority_level: number;
+  display_order: number;
 };
 
 export type ManagePermission = {
   id: string;
   user_name: string;
   permission_code: string;
-  scope: string;
+  /** PermissionScopeType */
+  scope: 'GLOBAL' | 'TEAM' | 'PRAISE' | 'CHOIR' | 'DEPARTMENT' | 'OTHER' | 'RESOURCE';
   granted_by: string;
 };
 
@@ -35,7 +35,8 @@ export type ManageContentRow = {
 export type ManageOrgRow = {
   id: string;
   name: string;
-  kind: string;
+  /** Department.category 또는 Other 표시용 */
+  category: 'AGENCY' | 'CHURCH_SCHOOL' | 'MISSION' | 'OTHER' | 'OTHER_ORG';
   member_count: number;
 };
 
@@ -47,6 +48,14 @@ export type ManageAuditRow = {
   target: string;
 };
 
+export const MANAGE_ORG_CATEGORY_LABEL: Record<ManageOrgRow['category'], string> = {
+  AGENCY: '기관',
+  CHURCH_SCHOOL: '교회학교',
+  MISSION: '선교',
+  OTHER: '기타',
+  OTHER_ORG: '기타 조직',
+};
+
 export const MANAGE_USERS: ManageUser[] = [
   {
     id: '41',
@@ -54,8 +63,7 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '현암',
     email: 'pastor@hyunam.example',
     phone: '010-1000-0001',
-    position: '담임목사',
-    position_level: 100,
+    position: { name: '담임목사', authority_level: 100 },
     orgs: ['남선교회'],
     deleted_at: null,
   },
@@ -65,8 +73,7 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '은혜',
     email: 'edu@hyunam.example',
     phone: '010-1000-0002',
-    position: '교육목사',
-    position_level: 80,
+    position: { name: '교육목사', authority_level: 80 },
     orgs: ['초등부'],
     deleted_at: null,
   },
@@ -76,19 +83,18 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '보관',
     email: 'archive@hyunam.example',
     phone: '010-1000-0003',
-    position: '성도',
-    position_level: 10,
+    position: { name: '성도', authority_level: 10 },
     orgs: [],
     deleted_at: '2026-07-01T10:00:00+09:00',
   },
 ];
 
 export const MANAGE_POSITIONS: ManagePosition[] = [
-  { id: '1', name: '담임목사', level: 100, sort_order: 1 },
-  { id: '2', name: '부목사', level: 90, sort_order: 2 },
-  { id: '3', name: '교육목사', level: 80, sort_order: 3 },
-  { id: '4', name: '장로', level: 70, sort_order: 4 },
-  { id: '5', name: '성도', level: 10, sort_order: 8 },
+  { id: '1', name: '담임목사', authority_level: 100, display_order: 1 },
+  { id: '2', name: '부목사', authority_level: 90, display_order: 2 },
+  { id: '3', name: '교육목사', authority_level: 80, display_order: 3 },
+  { id: '4', name: '장로', authority_level: 70, display_order: 4 },
+  { id: '5', name: '성도', authority_level: 10, display_order: 8 },
 ];
 
 export const MANAGE_PERMISSIONS: ManagePermission[] = [
@@ -103,7 +109,7 @@ export const MANAGE_PERMISSIONS: ManagePermission[] = [
     id: 'g2',
     user_name: '정미디어',
     permission_code: 'MEDIA_MANAGE',
-    scope: 'SERMON',
+    scope: 'RESOURCE',
     granted_by: '이은혜',
   },
 ];
@@ -139,13 +145,13 @@ export const MANAGE_GALLERIES: ManageContentRow[] = [
 ];
 
 export const MANAGE_DEPARTMENTS: ManageOrgRow[] = [
-  { id: '901', name: '남선교회', kind: '기관', member_count: 28 },
-  { id: '903', name: '초등부', kind: '교회학교', member_count: 14 },
+  { id: '901', name: '남선교회', category: 'AGENCY', member_count: 28 },
+  { id: '903', name: '초등부', category: 'CHURCH_SCHOOL', member_count: 14 },
 ];
 
 export const MANAGE_OTHERS: ManageOrgRow[] = [
-  { id: '911', name: '독서 모임', kind: '기타 조직', member_count: 3 },
-  { id: '912', name: '등산 동호회', kind: '기타 조직', member_count: 2 },
+  { id: '911', name: '독서 모임', category: 'OTHER_ORG', member_count: 3 },
+  { id: '912', name: '등산 동호회', category: 'OTHER_ORG', member_count: 2 },
 ];
 
 export const MANAGE_AUDIT: ManageAuditRow[] = [

@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import {
   MANAGE_DEPARTMENTS,
+  MANAGE_ORG_CATEGORY_LABEL,
   MANAGE_OTHERS,
   type ManageOrgRow,
 } from '@/church/manage-fixtures';
@@ -10,7 +11,11 @@ import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';
 
 const columns: Column<ManageOrgRow>[] = [
   { key: 'name', header: '이름', render: (r) => r.name },
-  { key: 'kind', header: '유형', render: (r) => r.kind },
+  {
+    key: 'category',
+    header: '유형',
+    render: (r) => MANAGE_ORG_CATEGORY_LABEL[r.category],
+  },
   {
     key: 'members',
     header: '구성원',

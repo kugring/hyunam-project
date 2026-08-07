@@ -14,8 +14,8 @@ export function ChurchResourcesListPage() {
             <PostListItem
               to={`/church/resources/${item.id}`}
               title={item.title}
-              summary={item.summary}
-              meta={`${item.category} · ${formatChurchDate(item.published_at)}`}
+              summary={item.description}
+              meta={`${item.category} · ${formatChurchDate(item.created_at)}`}
             />
           </li>
         ))}
@@ -45,7 +45,7 @@ export function ChurchResourceDetailPage() {
   }
 
   return (
-    <ContentLayout title={item.title} description={item.summary}>
+    <ContentLayout title={item.title} description={item.description}>
       <dl className="grid max-w-xl gap-2 text-sm">
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">분류</dt>
@@ -53,7 +53,7 @@ export function ChurchResourceDetailPage() {
         </div>
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">등록일</dt>
-          <dd>{formatChurchDate(item.published_at)}</dd>
+          <dd>{formatChurchDate(item.created_at)}</dd>
         </div>
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">파일</dt>

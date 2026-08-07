@@ -6,8 +6,18 @@ import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';
 
 const columns: Column<ManagePosition>[] = [
   { key: 'name', header: '직책', render: (r) => r.name },
-  { key: 'level', header: '레벨', numeric: true, render: (r) => r.level },
-  { key: 'sort', header: '정렬', numeric: true, render: (r) => r.sort_order },
+  {
+    key: 'authority_level',
+    header: '레벨',
+    numeric: true,
+    render: (r) => r.authority_level,
+  },
+  {
+    key: 'display_order',
+    header: '정렬',
+    numeric: true,
+    render: (r) => r.display_order,
+  },
 ];
 
 export function ManagePositionsPage() {

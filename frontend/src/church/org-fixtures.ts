@@ -10,11 +10,14 @@ export type ChurchDepartment = {
   member_count: number;
 };
 
-export type ChurchOtherOrg = {
+/** Other — Prisma Other. leader_name·members는 display-only. */
+export type Other = {
   id: string;
   name: string;
   description: string;
+  /** display-only */
   leader_name: string;
+  /** display-only */
   members: { name: string; role: string; is_leader: boolean }[];
 };
 
@@ -73,7 +76,7 @@ export const DEPARTMENTS: ChurchDepartment[] = [
   },
 ];
 
-export const OTHER_ORGS: ChurchOtherOrg[] = [
+export const OTHERS: Other[] = [
   {
     id: '911',
     name: '독서 모임',
@@ -101,6 +104,6 @@ export function findDepartment(id: string | undefined) {
   return DEPARTMENTS.find((d) => d.id === id);
 }
 
-export function findOtherOrg(id: string | undefined) {
-  return OTHER_ORGS.find((o) => o.id === id);
+export function findOther(id: string | undefined) {
+  return OTHERS.find((o) => o.id === id);
 }
