@@ -50,7 +50,7 @@ export function WorshipHomePage() {
       {highlight ? (
         <section className="rounded-2xl bg-secondary/55 px-5 py-5 lg:px-6 lg:py-6">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-area-worship">다음 할 일</p>
+            <p className="text-sm font-medium text-area-worship-text">다음 할 일</p>
             <StatusBadge status={highlight.status} />
           </div>
           <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -90,7 +90,7 @@ export function WorshipHomePage() {
                       {org.kind === 'CHOIR' ? '성가대' : '찬양팀'} · {org.member_count}명 · 다음{' '}
                       {formatServiceDate(org.next_service)}
                     </span>
-                    <span className="font-medium text-area-worship">열기</span>
+                    <span className="font-medium text-area-worship-text">열기</span>
                   </span>
                 </Link>
               </li>
@@ -117,7 +117,7 @@ export function WorshipHomePage() {
                     <span>
                       {orgName(item.org_id)} · {formatServiceDate(item.service_date)}
                     </span>
-                    <span className="font-medium text-area-worship">열기</span>
+                    <span className="font-medium text-area-worship-text">열기</span>
                   </span>
                 </Link>
               </li>

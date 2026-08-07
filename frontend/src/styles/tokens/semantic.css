@@ -48,50 +48,59 @@
 }
 
 /* ------------------------------------------------------------------ *
- * Jraum — 로스팅 앰버 + 뉴트럴 chalk 표면 (크림 parchment 축소)
+ * Jraum — ember 오렌지 + taupe 표면 (Figma 11:161) + roast 본문 전경
+ * 본문/메뉴명 = roast/800(#462d1e). taupe/12는 거의 검정이라 금지.
+ * primary/cta 배경 = ember/9(주황 유지). 그 위 글자만 white.
+ * (ember/9+white 본문 AA 미달 — 키오스크 대형 CTA 브랜드 예외, verify:tokens 기록)
+ * 적용·금지·플로우: docs/현암교회-키오스크디자인.md
  * ------------------------------------------------------------------ */
 [data-theme="jraum"] {
-  --foreground: var(--chalk-800);
-  --card-foreground: var(--chalk-800);
-  --popover-foreground: var(--chalk-800);
-  --second-foreground: var(--chalk-600);
+  --foreground: var(--roast-800);
+  --card-foreground: var(--roast-800);
+  --popover-foreground: var(--roast-800);
+  --second-foreground: var(--roast-700);
+  --price: var(--roast-600);
 
-  --primary: var(--roast-500);
-  --primary-foreground: var(--black-a12);
-  --secondary: var(--cobalt-100);
-  --secondary-foreground: var(--cobalt-700);
-  --ring: var(--roast-500);
-  --accent: var(--leaf-100);
-  --accent-foreground: var(--leaf-700);
+  --primary: var(--ember-9);
+  --primary-foreground: var(--white-a12);
+  --secondary: var(--taupe-3);
+  --secondary-foreground: var(--roast-800);
+  --ring: var(--ember-9);
+  --accent: var(--ember-3);
+  --accent-foreground: var(--roast-800);
 
-  --cta: var(--coral-500);
+  --cta: var(--ember-9);
   --cta-foreground: var(--white-a12);
   --highlight: var(--gold-500);
   --highlight-foreground: var(--ink-1000);
 
   --area-church: var(--rose-9);
-  --area-jraum: var(--roast-500);
+  --area-jraum: var(--ember-9);
   --area-worship: var(--cobalt-500);
-  --area-tools: var(--chalk-600);
+  --area-tools: var(--taupe-11);
+  /* 영역 solid는 보더·배경용. 본문·라벨 텍스트는 *-text (AA 4.5) */
+  --area-church-text: var(--rose-12);
+  --area-jraum-text: var(--ember-12);
+  --area-worship-text: var(--cobalt-700);
 
-  --background: var(--chalk-50);
-  --card: var(--chalk-50);
-  --popover: var(--chalk-50);
-  --muted: var(--chalk-100);
-  --muted-foreground: var(--chalk-600);
-  --border: var(--chalk-200);
-  --input: var(--chalk-200);
-  --sidebar: var(--chalk-100);
-  --sidebar-foreground: var(--chalk-800);
-  --sidebar-primary: var(--chalk-800);
-  --sidebar-primary-foreground: var(--chalk-50);
-  --sidebar-accent: var(--chalk-100);
-  --sidebar-accent-foreground: var(--chalk-800);
-  --sidebar-border: var(--chalk-200);
-  --sidebar-ring: var(--roast-500);
+  --background: var(--taupe-1);
+  --card: var(--taupe-1);
+  --popover: var(--taupe-1);
+  --muted: var(--taupe-2);
+  --muted-foreground: var(--taupe-11);
+  --border: var(--taupe-7);
+  --input: var(--taupe-7);
+  --sidebar: var(--taupe-2);
+  --sidebar-foreground: var(--roast-800);
+  --sidebar-primary: var(--roast-800);
+  --sidebar-primary-foreground: var(--taupe-1);
+  --sidebar-accent: var(--taupe-3);
+  --sidebar-accent-foreground: var(--roast-800);
+  --sidebar-border: var(--taupe-7);
+  --sidebar-ring: var(--ember-9);
 
-  --shadow-primary: rgb(176 109 46 / 0.35); /* roast-500 */
-  --shadow-accent: rgb(95 138 50 / 0.35); /* leaf-500 */
+  --shadow-primary: rgb(255 137 4 / 0.35); /* ember-9 */
+  --shadow-accent: rgb(255 233 209 / 0.45); /* ember-3 */
   --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
 }
 
@@ -103,6 +112,7 @@
   --card-foreground: var(--warmgray-12);
   --popover-foreground: var(--warmgray-12);
   --second-foreground: var(--warmgray-11);
+  --price: var(--warmgray-11);
 
   /* interactive solid: rose/11+white(AA). rose/9+white는 2.45:1로 미달 */
   --primary: var(--rose-11);
@@ -119,9 +129,12 @@
   --highlight-foreground: var(--warmgray-12);
 
   --area-church: var(--rose-9);
-  --area-jraum: var(--roast-500);
+  --area-jraum: var(--ember-9);
   --area-worship: var(--cobalt-500);
   --area-tools: var(--warmgray-11);
+  --area-church-text: var(--rose-12);
+  --area-jraum-text: var(--ember-12);
+  --area-worship-text: var(--cobalt-700);
 
   --background: var(--warmgray-1);
   --card: var(--warmgray-1);

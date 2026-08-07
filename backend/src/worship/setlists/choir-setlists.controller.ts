@@ -44,6 +44,7 @@ import {
   ListChoirSetlistsQueryDto,
   PatchChoirSetlistBodyDto,
   PatchChoirSetlistPieceBodyDto,
+  ReorderChoirSetlistPiecesBodyDto,
 } from './dto/choir-setlists.dto';
 import { WorshipSetlistQueryService } from './worship-setlist-query.service';
 
@@ -189,10 +190,30 @@ export class ChoirSetlistsController {
       choirSetlistId: parseIdString(params.id, 'id'),
       title: body.title,
       sortOrder: body.sort_order,
+      durationSeconds: body.duration_seconds,
       scoreFileId: optionalId(body.score_file_id, 'score_file_id'),
       note: body.note,
     });
     return this.queryService.getChoirSetlistPiece(principal.userId, created.id);
+  }
+
+  @Post(':id/pieces/reorder')
+  @HttpCode(200)
+  @ApiOperation({ summary: '성가대 콘티 곡목 순서 일괄 재배열' })
+  @ApiOkResponse({ type: ChoirSetlistDto })
+  async reorderPieces(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: ChoirSetlistIdParamDto,
+    @Body() body: ReorderChoirSetlistPiecesBodyDto,
+  ): Promise<ChoirSetlistDto> {
+    const setlistId = parseIdString(params.id, 'id');
+    await this.choirSetlistPieceService.reorder({
+      actorUserId: principal.userId,
+      choirSetlistId: setlistId,
+      orderedIds: body.ordered_ids.map((id) => parseIdString(id, 'ordered_ids')),
+      expectedItemCount: body.expected_item_count,
+    });
+    return this.queryService.getChoirSetlist(principal.userId, setlistId);
   }
 }
 
@@ -220,6 +241,7 @@ export class ChoirSetlistPiecesController {
       choirSetlistPieceId: pieceId,
       title: body.title,
       sortOrder: body.sort_order,
+      durationSeconds: body.duration_seconds,
       scoreFileId:
         body.score_file_id === undefined
           ? undefined

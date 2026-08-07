@@ -45,6 +45,16 @@ function walk(dir: string, acc: string[] = []): string[] {
 const SOLID_BG = /\bbg-(destructive|success-solid|info-solid|temp-hot-bg|temp-cold-bg)(?![\w-])/;
 /** 대형 텍스트 기준을 충족하지 못하는 크기 */
 const SMALL_TEXT = /\btext-(xs|sm|base)\b/;
+/**
+ * 영역 solid를 텍스트 색으로 쓰는 클래스.
+ * (실측 vs background: worship dark 3.38 · church light 2.51 · jraum light 2.24)
+ * `area-tools`는 이미 4.5:1을 넘기므로 제외.
+ * `text-area-*-text` AA 전경은 `(?!-text)`로 걸러낸다.
+ *
+ * 크기 클래스를 요구하지 않는다. church/jraum은 대형(3:1)도 라이트에서 미달이고,
+ * worship은 부모에서 상속된 text-sm(같은 줄에 크기 없음)을 놓치면 안 된다.
+ */
+const AREA_SOLID_AS_TEXT = /\btext-area-(church|jraum|worship)(?!-text)(?![\w-])/;
 
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replace(/\\/g, '/');
@@ -66,13 +76,24 @@ for (const file of walk(SRC)) {
       });
     }
 
-    // 2) img에 alt 없음
+    // 2) 영역 solid를 텍스트 색으로 사용 — 본문 AA 미달. text-area-*-text를 쓴다.
+    const areaText = line.match(AREA_SOLID_AS_TEXT);
+    if (areaText) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'area-solid-as-text',
+        detail: `${areaText[0]}는 영역 solid라 본문 대비가 부족합니다. text-area-${areaText[1]}-text를 쓰세요.`,
+      });
+    }
+
+    // 3) img에 alt 없음
     if (/<img\b/.test(line) && !/\balt=/.test(line)) {
       findings.push({ file: rel, line: at, rule: 'img-alt', detail: 'img에 alt가 없습니다. 장식이면 alt=""를 명시합니다.' });
     }
   });
 
-  // 3) 아이콘만 있는 button에 접근 가능한 이름이 없음
+  // 4) 아이콘만 있는 button에 접근 가능한 이름이 없음
   //    여는 태그부터 첫 자식까지를 보고, 텍스트 없이 아이콘 컴포넌트만 있으면 라벨을 요구한다.
   for (const m of source.matchAll(/<button\b([^>]*)>\s*([\s\S]{0,120}?)<\/button>/g)) {
     const attrs = m[1];
@@ -97,7 +118,7 @@ const byRule = findings.reduce<Record<string, number>>((acc, f) => {
   return acc;
 }, {});
 
-console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 3종`);
+console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 4종`);
 
 if (findings.length === 0) {
   console.log('접근성 검사 통과');

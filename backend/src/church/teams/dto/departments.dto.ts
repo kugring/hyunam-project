@@ -57,13 +57,13 @@ export class CreateDepartmentBodyDto {
   @IsEnum(DepartmentCategory)
   category!: DepartmentCategory;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
   description?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
@@ -88,13 +88,13 @@ export class PatchDepartmentBodyDto {
   @IsEnum(DepartmentCategory)
   category?: DepartmentCategory;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
   description?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
@@ -112,7 +112,7 @@ export class CreateDepartmentMemberBodyDto {
   @IsIdString()
   user_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -137,10 +137,10 @@ export class DepartmentDto {
   @ApiProperty({ enum: DepartmentCategory })
   category!: DepartmentCategory;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   contact!: string | null;
 
   @ApiProperty()
@@ -173,7 +173,7 @@ export class DepartmentMemberDto {
   @ApiIdProperty()
   user_id!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   role!: string | null;
 
   @ApiProperty()

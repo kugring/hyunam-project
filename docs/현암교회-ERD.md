@@ -182,6 +182,7 @@ erDiagram
     string performance_key
     string tempo_note
     string repeat_note
+    int duration_seconds
     bigint source_score_file_id FK
   }
 
@@ -241,6 +242,7 @@ erDiagram
     bigint choir_setlist_id FK
     string title
     int sort_order
+    int duration_seconds
     bigint score_file_id FK
     string note
   }

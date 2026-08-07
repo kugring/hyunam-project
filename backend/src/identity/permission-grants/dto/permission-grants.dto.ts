@@ -76,7 +76,7 @@ export class CreatePermissionGrantBodyDto {
   @IsBoolean()
   can_delegate?: boolean;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 500 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 500 })
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()

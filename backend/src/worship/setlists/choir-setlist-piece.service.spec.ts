@@ -35,6 +35,7 @@ function storedPiece(overrides: Record<string, unknown> = {}) {
     choir_setlist_id: SETLIST_ID,
     title: '주 하나님 지으신 모든 세계',
     sort_order: 1,
+    duration_seconds: null,
     score_file_id: null,
     note: null,
     deleted_at: null,
@@ -50,6 +51,10 @@ function transactionHarness() {
     choirSetlist: { findFirst: jest.fn().mockResolvedValue(storedSetlist()) },
     choirSetlistPiece: {
       findFirst: jest.fn().mockResolvedValue(storedPiece()),
+      findMany: jest.fn().mockResolvedValue([
+        storedPiece({ id: 121n, sort_order: 1 }),
+        storedPiece({ id: 122n, sort_order: 2 }),
+      ]),
       create: jest.fn().mockResolvedValue(storedPiece()),
       update: jest.fn().mockResolvedValue(storedPiece()),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -83,6 +88,7 @@ describe('ChoirSetlistPieceService.add', () => {
           choir_setlist_id: SETLIST_ID,
           title: '주 하나님 지으신 모든 세계',
           sort_order: 1,
+          duration_seconds: null,
           score_file_id: null,
           note: null,
         },
@@ -308,5 +314,40 @@ describe('ChoirSetlistPieceService.archive와 restore', () => {
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, choirSetlistPieceId: PIECE_ID }),
     ).rejects.toThrow(WorshipNotFoundError);
+  });
+});
+
+describe('ChoirSetlistPieceService.reorder', () => {
+  it('역순 재배열과 집합 불일치 409를 처리한다', async () => {
+    const transaction = transactionHarness();
+    const updates: Array<{ id: bigint; sort_order: number }> = [];
+    transaction.choirSetlistPiece.update.mockImplementation(
+      async ({ where, data }: { where: { id: bigint }; data: { sort_order: number } }) => {
+        updates.push({ id: where.id, sort_order: data.sort_order });
+        return storedPiece({ id: where.id, sort_order: data.sort_order });
+      },
+    );
+
+    await service(transaction).reorder({
+      actorUserId: ACTOR_ID,
+      choirSetlistId: SETLIST_ID,
+      orderedIds: [122n, 121n],
+      expectedItemCount: 2,
+    });
+    expect(updates.slice(2)).toEqual([
+      { id: 122n, sort_order: 1 },
+      { id: 121n, sort_order: 2 },
+    ]);
+
+    transaction.choirSetlistPiece.update.mockClear();
+    await expect(
+      service(transaction).reorder({
+        actorUserId: ACTOR_ID,
+        choirSetlistId: SETLIST_ID,
+        orderedIds: [121n],
+        expectedItemCount: 2,
+      }),
+    ).rejects.toThrow(WorshipConflictError);
+    expect(transaction.choirSetlistPiece.update).not.toHaveBeenCalled();
   });
 });

@@ -57,9 +57,9 @@
 |---|---|---|---|---|
 | Worship 홈 | `/worship` | `GET /worship/praises` · `GET /worship/choirs` · setlists/lineups 목록 | JWT + Praise/ChoirAccess | — |
 | Praise/Choir 상세·멤버 | `.../praises/:id`, `.../choirs/:id`, `.../members` | `/worship/praises/*` · `/worship/choirs/*` · members | PraiseAccess / ChoirAccess / ORG_MANAGE | — |
-| 콘티 | `.../setlists` | Praise/Choir setlists·items/pieces | 열람 Access / 편집 ORG_MANAGE | — |
+| 콘티 | `.../setlists` | Praise/Choir setlists·items/pieces · `POST .../items\|pieces/reorder` | 열람 Access / 편집 ORG_MANAGE | — |
 | 편성 | `.../lineups` | Praise/Choir lineups·assignments | 열람 Access / 편집 ORG_MANAGE | — |
-| 곡 라이브러리 | `.../songs` | `GET|POST|PATCH /worship/songs` | JWT · ORG_MANAGE(쓰기) | — |
+| 곡 라이브러리 | `/worship/songs` | `GET|POST|PATCH /worship/songs`(`q`·`status`·`tag`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
 | 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes | PracticeRoomGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · leave |
 | 예배 회차(관리) | (관리 화면) | `/worship/service-occurrences` | JWT · 레벨 80+ | — |
 
@@ -86,12 +86,13 @@
 
 | 화면 | 경로 | HTTP | 권한 | Socket |
 |---|---|---|---|---|
-| 대기·결제수단 | `/jraum/start`, `/jraum/payment` | — | 없음 | `kiosk:issue` → `room:join` `kiosk:{client_key}` · `kiosk:broadcast`(`menu:updated`) |
-| PIN | `/jraum/pin` | `POST /jraum/accounts/verify-pin` · `change-pin` | 공개(PIN) / PIN 세션 | `room:join` `cafeAccount:{id}` |
-| 메뉴·장바구니 | `/jraum/menu` | `GET /jraum/menus` · categories · options · `POST /jraum/pricing/quote` · wallet | 공개 카탈로그 / PIN(잔액) | `menu:updated` |
-| 주문 확인·처리 | `/jraum/review`, `/jraum/processing` | `POST /jraum/orders/point` · quote | PIN | `order:updated` |
-| 현금 수납 대기 | `/jraum/cash-request/:id` | `POST /jraum/cash-order-requests` · `GET .../{id}` · cancel | 공개(요청 id) | `cashRequest:confirmed|cancelled|expired` |
-| 완료 | `/jraum/complete` | `GET /jraum/orders/{id}` | CafeOrderRead / 공개 맥락 | `order:updated` |
+| 대기·결제수단 | `/jraum/start` (풀스크린). `/jraum/payment`→start | — | 없음 | `kiosk:issue` → `room:join` `kiosk:{client_key}` · `kiosk:broadcast`(`menu:updated`) |
+| PIN | `/jraum/start` Dialog (`/jraum/pin`→리다이렉트) | `POST /jraum/accounts/verify-pin` · `change-pin` | 공개(PIN) / PIN 세션. 성공 시 즉시 `/jraum/menu` | `room:join` `cafeAccount:{id}` |
+| 메뉴·장바구니 | `/jraum/menu` (풀스크린) | `GET /jraum/menus` · categories · options · `POST /jraum/pricing/quote` · wallet | 공개 카탈로그 / PIN(잔액) | `menu:updated` |
+| 포인트 충전 | `/jraum/menu` Dialog (`/jraum/charge`→menu+모달) | `POST /jraum/point-charge-requests*` | PIN | (Outbox 이벤트 후속) |
+| 주문 확인·처리 | `/jraum/menu` CheckoutDialog (`/jraum/review`·`processing`→menu+모달) | `POST /jraum/orders/point` · quote | PIN | `order:updated` |
+| 현금 수납 대기 | CheckoutDialog phase (`/jraum/cash-request/:id`→menu+모달) | `POST /jraum/cash-order-requests` · `GET .../{id}` · cancel | 공개(요청 id) | `cashRequest:confirmed|cancelled|expired` |
+| 완료 | CheckoutDialog phase (`/jraum/complete`→menu+모달) | `GET /jraum/orders/{id}` | CafeOrderRead / 공개 맥락 | `order:updated` |
 
 ---
 

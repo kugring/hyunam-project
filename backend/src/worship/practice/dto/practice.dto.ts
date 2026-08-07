@@ -95,25 +95,25 @@ export class CreateManualEditVersionBodyDto {
   @IsInt()
   sort_order?: number;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
   @IsOptional()
   @IsString()
   @MaxLength(20)
   performance_key?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   tempo_note?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   repeat_note?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -151,19 +151,19 @@ export class PatchPracticeAnnotationBodyDto {
   @IsObject()
   path?: Record<string, unknown>;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: Number })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   x?: number;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: Number })
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   y?: number;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -195,22 +195,22 @@ export class PracticeItemVersionDto {
   @ApiProperty()
   title_snapshot!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   artist_snapshot!: string | null;
 
   @ApiProperty()
   sort_order!: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   performance_key!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   tempo_note!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   repeat_note!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   item_note!: string | null;
 
   @ApiIdProperty()
@@ -261,7 +261,7 @@ export class PracticeParticipantDto {
   @ApiProperty()
   name!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   nickname!: string | null;
 }
 
@@ -287,7 +287,7 @@ export class PracticeRoomDto {
   @ApiProperty()
   opened_at!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   closed_at!: string | null;
 
   @ApiProperty({ type: [PracticeRoomItemDto] })
@@ -372,13 +372,13 @@ export class PracticeAnnotationDto {
   @ApiProperty({ nullable: true, type: Object })
   path!: Record<string, unknown> | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   x!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   y!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   text!: string | null;
 }
 

@@ -41,6 +41,7 @@ function storedItem(overrides: Record<string, unknown> = {}) {
     performance_key: null,
     tempo_note: null,
     repeat_note: null,
+    duration_seconds: null,
     source_score_file_id: null,
     deleted_at: null,
     ...overrides,
@@ -56,6 +57,11 @@ function transactionHarness() {
     praiseSetlist: { findFirst: jest.fn().mockResolvedValue(storedSetlist()) },
     praiseSetlistItem: {
       findFirst: jest.fn().mockResolvedValue(storedItem()),
+      findMany: jest.fn().mockResolvedValue([
+        storedItem({ id: 71n, sort_order: 1 }),
+        storedItem({ id: 72n, sort_order: 2 }),
+        storedItem({ id: 73n, sort_order: 3 }),
+      ]),
       create: jest.fn().mockResolvedValue(storedItem()),
       update: jest.fn().mockResolvedValue(storedItem()),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -97,6 +103,7 @@ describe('PraiseSetlistItemService.add', () => {
           performance_key: 'G',
           tempo_note: null,
           repeat_note: null,
+          duration_seconds: null,
           source_score_file_id: null,
         },
       }),
@@ -310,5 +317,112 @@ describe('PraiseSetlistItemService.archive와 restore', () => {
     await expect(
       service(transaction).restore({ actorUserId: ACTOR_ID, praiseSetlistItemId: ITEM_ID }),
     ).rejects.toThrow(WorshipNotFoundError);
+  });
+});
+
+describe('PraiseSetlistItemService.duration·reorder', () => {
+  it('duration_seconds 경계값 1·36000·null을 허용한다', async () => {
+    const transaction = transactionHarness();
+    await service(transaction).add({
+      actorUserId: ACTOR_ID,
+      praiseSetlistId: SETLIST_ID,
+      songId: SONG_ID,
+      sortOrder: 1,
+      durationSeconds: 1,
+    });
+    expect(transaction.praiseSetlistItem.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ duration_seconds: 1 }) }),
+    );
+
+    await service(transaction).add({
+      actorUserId: ACTOR_ID,
+      praiseSetlistId: SETLIST_ID,
+      songId: SONG_ID,
+      sortOrder: 2,
+      durationSeconds: 36_000,
+    });
+    expect(transaction.praiseSetlistItem.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ duration_seconds: 36_000 }) }),
+    );
+  });
+
+  it('duration_seconds 0·36001·음수를 거절한다', async () => {
+    const transaction = transactionHarness();
+    await expect(
+      service(transaction).add({
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: SETLIST_ID,
+        songId: SONG_ID,
+        sortOrder: 1,
+        durationSeconds: 0,
+      }),
+    ).rejects.toThrow(WorshipInputError);
+    await expect(
+      service(transaction).add({
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: SETLIST_ID,
+        songId: SONG_ID,
+        sortOrder: 1,
+        durationSeconds: 36_001,
+      }),
+    ).rejects.toThrow(WorshipInputError);
+    await expect(
+      service(transaction).add({
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: SETLIST_ID,
+        songId: SONG_ID,
+        sortOrder: 1,
+        durationSeconds: -3,
+      }),
+    ).rejects.toThrow(WorshipInputError);
+  });
+
+  it('역순 재배열은 임시 오프셋 후 1..n을 쓴다', async () => {
+    const transaction = transactionHarness();
+    const updates: Array<{ id: bigint; sort_order: number }> = [];
+    transaction.praiseSetlistItem.update.mockImplementation(
+      async ({ where, data }: { where: { id: bigint }; data: { sort_order: number } }) => {
+        updates.push({ id: where.id, sort_order: data.sort_order });
+        return storedItem({ id: where.id, sort_order: data.sort_order });
+      },
+    );
+
+    await service(transaction).reorder({
+      actorUserId: ACTOR_ID,
+      praiseSetlistId: SETLIST_ID,
+      orderedIds: [73n, 72n, 71n],
+      expectedItemCount: 3,
+    });
+
+    expect(updates.slice(0, 3).map((row) => row.sort_order)).toEqual([4, 5, 6]);
+    expect(updates.slice(3)).toEqual([
+      { id: 73n, sort_order: 1 },
+      { id: 72n, sort_order: 2 },
+      { id: 71n, sort_order: 3 },
+    ]);
+  });
+
+  it('expected_item_count 불일치·집합 불일치는 409이며 쓰지 않는다', async () => {
+    const transaction = transactionHarness();
+
+    await expect(
+      service(transaction).reorder({
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: SETLIST_ID,
+        orderedIds: [71n, 72n, 73n],
+        expectedItemCount: 2,
+      }),
+    ).rejects.toThrow(WorshipConflictError);
+
+    await expect(
+      service(transaction).reorder({
+        actorUserId: ACTOR_ID,
+        praiseSetlistId: SETLIST_ID,
+        orderedIds: [71n, 72n, 99n],
+        expectedItemCount: 3,
+      }),
+    ).rejects.toThrow(WorshipConflictError);
+
+    expect(transaction.praiseSetlistItem.update).not.toHaveBeenCalled();
   });
 });

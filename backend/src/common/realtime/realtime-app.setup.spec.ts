@@ -8,7 +8,7 @@ describe('realtime app setup', () => {
   it('SOCKET_CORS_ORIGIN이 있으면 HTTP origin 목록보다 우선한다', () => {
     expect(
       resolveSocketOrigins({
-        CORS_ORIGINS: 'http://localhost:5173,https://hyunam.cloud',
+        CORS_ORIGINS: 'http://localhost:8243,https://hyunam.cloud',
         SOCKET_CORS_ORIGIN: 'https://socket.hyunam.cloud',
       }),
     ).toEqual(['https://socket.hyunam.cloud']);
@@ -17,17 +17,17 @@ describe('realtime app setup', () => {
   it('별도 Socket origin이 없으면 중복을 제거한 HTTP CORS 목록을 사용한다', () => {
     expect(
       resolveSocketOrigins({
-        CORS_ORIGINS: 'http://localhost:5173, http://localhost:5173,https://hyunam.cloud',
+        CORS_ORIGINS: 'http://localhost:8243, http://localhost:8243,https://hyunam.cloud',
         SOCKET_CORS_ORIGIN: undefined,
       }),
-    ).toEqual(['http://localhost:5173', 'https://hyunam.cloud']);
+    ).toEqual(['http://localhost:8243', 'https://hyunam.cloud']);
   });
 
   it('Redis 연결 확인 뒤 adapter를 애플리케이션에 등록한다', async () => {
     const config = {
       get: jest.fn((key: string) =>
         ({
-          CORS_ORIGINS: 'http://localhost:5173',
+          CORS_ORIGINS: 'http://localhost:8243',
           SOCKET_CORS_ORIGIN: undefined,
           REDIS_URL: 'redis://internal:6379',
         })[key],
@@ -45,7 +45,7 @@ describe('realtime app setup', () => {
 
     await expect(configureRealtimeApp(app, factory)).resolves.toBe(adapter);
     expect(factory).toHaveBeenCalledWith(app, {
-      allowedOrigins: ['http://localhost:5173'],
+      allowedOrigins: ['http://localhost:8243'],
       redisUrl: 'redis://internal:6379',
     });
     expect(adapter.connectToRedis).toHaveBeenCalledTimes(1);
@@ -56,7 +56,7 @@ describe('realtime app setup', () => {
     const error = new Error('REDIS_UNAVAILABLE');
     const config = {
       get: jest.fn((key: string) =>
-        ({ CORS_ORIGINS: 'http://localhost:5173', REDIS_URL: 'redis://internal:6379' })[
+        ({ CORS_ORIGINS: 'http://localhost:8243', REDIS_URL: 'redis://internal:6379' })[
           key
         ],
       ),

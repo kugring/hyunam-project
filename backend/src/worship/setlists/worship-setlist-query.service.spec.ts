@@ -69,6 +69,66 @@ describe('WorshipSetlistQueryService', () => {
       limit: 1,
     });
     expect(page.page_info.next_cursor).toBe(encodeCursor(['2026-08-02', '2']));
+    expect(page.items[0]).not.toHaveProperty('total_duration_seconds');
+  });
+
+  it('상세는 duration 합과 미정 개수를 붙인다', async () => {
+    jest.spyOn(worshipOrgAccess, 'canAccessWorshipOrganization').mockResolvedValue(true);
+    const query = service({
+      praiseSetlist: {
+        findMany: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 9n,
+          praise_id: 1n,
+          service_occurrence_id: null,
+          title: '콘티',
+          service_date: new Date('2026-08-09T00:00:00.000Z'),
+          scripture_reference: null,
+          theme: null,
+          leader_note: null,
+          created_by_id: 11n,
+        }),
+      },
+      praiseSetlistItem: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 1n,
+            song_id: 10n,
+            sort_order: 1,
+            performance_key: null,
+            tempo_note: null,
+            repeat_note: null,
+            duration_seconds: 120,
+            source_score_file_id: null,
+          },
+          {
+            id: 2n,
+            song_id: 11n,
+            sort_order: 2,
+            performance_key: null,
+            tempo_note: null,
+            repeat_note: null,
+            duration_seconds: null,
+            source_score_file_id: null,
+          },
+          {
+            id: 3n,
+            song_id: 12n,
+            sort_order: 3,
+            performance_key: null,
+            tempo_note: null,
+            repeat_note: null,
+            duration_seconds: 60,
+            source_score_file_id: null,
+          },
+        ]),
+      },
+    });
+
+    const detail = await query.getPraiseSetlist(1n, 9n);
+    expect(detail.total_duration_seconds).toBe(180);
+    expect(detail.duration_unknown_count).toBe(1);
+    expect(detail.items).toHaveLength(3);
   });
 
   it('접근 불가면 403이다', async () => {

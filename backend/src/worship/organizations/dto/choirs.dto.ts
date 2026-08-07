@@ -54,7 +54,7 @@ export class CreateChoirBodyDto {
   @MaxLength(150)
   name!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -69,7 +69,7 @@ export class PatchChoirBodyDto {
   @MaxLength(150)
   name?: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -100,7 +100,7 @@ export class CreateChoirMemberBodyDto {
   @IsBoolean()
   is_leader?: boolean;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsDateString()
   joined_at?: string | null;
@@ -116,7 +116,7 @@ export class ChoirDto {
   @ApiProperty()
   name!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 }
 

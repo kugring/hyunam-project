@@ -24,12 +24,12 @@ const badge = cva(
   {
     variants: {
       temperature: {
-        hot: 'bg-temp-hot-bg text-temp-hot-text',
-        cold: 'bg-temp-cold-bg text-temp-cold-text',
+        hot: 'bg-temp-hot-bg text-cta-foreground', 
+        cold: 'bg-temp-cold-bg text-cta-foreground',
       },
       size: {
-        /* 장바구니 썸네일 위 */
-        sm: 'text-xs',
+        /* 장바구니 썸네일 위 — Figma 161:18433 ≈ 7.5px */
+        sm: 'rounded-md border-[0.75px] px-[6.75px] py-[2.25px] text-[0.625rem] leading-3',
         /* 메뉴 카드 사진 위 */
         md: 'text-sm',
       },

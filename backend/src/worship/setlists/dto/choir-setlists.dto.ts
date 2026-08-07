@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +11,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
@@ -65,7 +68,7 @@ export class CreateChoirSetlistBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -91,7 +94,7 @@ export class PatchChoirSetlistBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -110,12 +113,21 @@ export class CreateChoirSetlistPieceBodyDto {
   @IsInt()
   sort_order!: number;
 
+  @ApiPropertyOptional({ nullable: true, minimum: 1, maximum: 36_000, type: Number })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(36_000)
+  duration_seconds?: number | null;
+
   @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
   @IsIdString()
   score_file_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -136,16 +148,39 @@ export class PatchChoirSetlistPieceBodyDto {
   @IsInt()
   sort_order?: number;
 
+  @ApiPropertyOptional({ nullable: true, minimum: 1, maximum: 36_000, type: Number })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(36_000)
+  duration_seconds?: number | null;
+
   @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
   @IsIdString()
   score_file_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
   note?: string | null;
+}
+
+export class ReorderChoirSetlistPiecesBodyDto {
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayUnique()
+  @IsIdString({ each: true })
+  ordered_ids!: string[];
+
+  @ApiProperty({ minimum: 0 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  expected_item_count!: number;
 }
 
 export class ChoirSetlistPieceDto {
@@ -158,10 +193,13 @@ export class ChoirSetlistPieceDto {
   @ApiProperty()
   sort_order!: number;
 
+  @ApiProperty({ nullable: true, type: Number })
+  duration_seconds!: number | null;
+
   @ApiIdProperty({ nullable: true })
   score_file_id!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   note!: string | null;
 }
 
@@ -181,11 +219,17 @@ export class ChoirSetlistDto {
   @ApiProperty()
   service_date!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   note!: string | null;
 
   @ApiIdProperty()
   created_by_user_id!: string;
+
+  @ApiPropertyOptional({ type: Number, description: '상세만. 활성 곡목 duration 합' })
+  total_duration_seconds?: number;
+
+  @ApiPropertyOptional({ type: Number, description: '상세만. duration 미정 활성 곡목 수' })
+  duration_unknown_count?: number;
 
   @ApiPropertyOptional({ type: [ChoirSetlistPieceDto] })
   pieces?: ChoirSetlistPieceDto[];

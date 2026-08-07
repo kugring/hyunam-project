@@ -30,7 +30,7 @@
     "test:contracts": "node --test scripts/database-safety.test.mjs scripts/verify-forbidden.test.mjs scripts/verify-schema.test.mjs scripts/verify-guards.test.mjs scripts/verify-migration.test.mjs scripts/verify-openapi.test.mjs",
     "verify:contracts": "npm run test:contracts && npm run verify:schema:docs && npm run verify:guards:docs",
     "verify": "npm run verify:contracts && npm run verify:guards && npm run verify:schema && npm run verify:migration && npm run verify:forbidden && npm run verify:openapi && npm run typecheck:scripts",
-    "gate": "npm run prisma:validate && npm run verify && npm run lint && npm run build && npm test -- --runInBand",
+    "gate": "npm run prisma:validate && npm run verify && npm run lint && npm run build && npm test",
     "test": "jest",
     "test:unit": "jest --runInBand",
     "test:watch": "jest --watch"

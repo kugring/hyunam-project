@@ -4,8 +4,9 @@
   "description": "현암교회 통합 온라인 서비스 — 게이트 러너. 실제 의존성은 backend/ frontend/ 각 패키지에 있다.",
   "scripts": {
     "verify:docs": "node --test scripts/verify-docs.test.mjs && node scripts/verify-docs.mjs",
-    "gate": "npm run verify:docs && npm run gate:backend && npm run gate:frontend",
+    "gate": "npm run gate:docs && npm run gate:backend && npm run gate:frontend",
+    "gate:docs": "npm run verify:docs",
     "gate:backend": "npm --prefix backend run gate",
-    "gate:frontend": "npm --prefix frontend run verify && npm --prefix frontend run build"
+    "gate:frontend": "npm --prefix frontend run gate"
   }
 }

@@ -52,9 +52,19 @@ export class SongsController {
   list(@Query() query: ListSongsQueryDto): Promise<SongListResponseDto> {
     return this.songQueryService.listSongs({
       q: query.q,
+      status: query.status,
+      tag: query.tag,
       cursor: query.cursor,
       limit: query.limit,
     });
+  }
+
+  /** `:id`보다 먼저 등록해 tags가 id로 해석되지 않게 한다. */
+  @Get('tags')
+  @ApiOperation({ summary: '활성 곡 태그 사전' })
+  @ApiOkResponse({ schema: { type: 'array', items: { type: 'string' } } })
+  listTags(): Promise<string[]> {
+    return this.songQueryService.listSongTags();
   }
 
   @Post()

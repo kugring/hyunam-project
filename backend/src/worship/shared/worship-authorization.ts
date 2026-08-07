@@ -140,6 +140,22 @@ export function validateSortOrder(sortOrder: number): number {
   return sortOrder;
 }
 
+const MIN_DURATION_SECONDS = 1;
+const MAX_DURATION_SECONDS = 36_000;
+
+/** null(미정) 또는 1~36000초. 0·음수·상한 초과는 거절한다. */
+export function validateDurationSeconds(durationSeconds: number | null): number | null {
+  if (durationSeconds === null) return null;
+  if (
+    !Number.isInteger(durationSeconds) ||
+    durationSeconds < MIN_DURATION_SECONDS ||
+    durationSeconds > MAX_DURATION_SECONDS
+  ) {
+    throw new WorshipInputError('durationSeconds는 null이거나 1~36000 정수여야 합니다.');
+  }
+  return durationSeconds;
+}
+
 export function normalizeRequiredText(value: string, field: string, maxLength: number): string {
   if (typeof value !== 'string') {
     throw new WorshipInputError(`${field}는 문자열이어야 합니다.`);

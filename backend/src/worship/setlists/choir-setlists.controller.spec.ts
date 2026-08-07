@@ -53,4 +53,23 @@ describe('ChoirSetlists controllers', () => {
       ).remove(principal, { id: '4' }),
     ).resolves.toEqual({ deleted: true });
   });
+
+  it('재배열은 pieces/reorder로 lifecycle에 넘긴다', async () => {
+    const reorder = jest.fn().mockResolvedValue(undefined);
+    const getChoirSetlist = jest.fn().mockResolvedValue({ id: '7', pieces: [] });
+    await new ChoirSetlistsController(
+      { getChoirSetlist } as unknown as WorshipSetlistQueryService,
+      {} as ChoirSetlistService,
+      { reorder } as unknown as ChoirSetlistPieceService,
+    ).reorderPieces(principal, { id: '7' }, {
+      ordered_ids: ['4', '5'],
+      expected_item_count: 2,
+    });
+    expect(reorder).toHaveBeenCalledWith({
+      actorUserId: 11n,
+      choirSetlistId: 7n,
+      orderedIds: [4n, 5n],
+      expectedItemCount: 2,
+    });
+  });
 });

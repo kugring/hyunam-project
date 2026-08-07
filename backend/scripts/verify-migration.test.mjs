@@ -19,7 +19,7 @@ test('현재 init migration과 seed 정적 계약을 검증한다', async () => 
 
   assert.deepEqual(result, {
     tables: 59,
-    columns: 580,
+    columns: 582,
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     plainUniques: REQUIRED_PLAIN_UNIQUES.length,

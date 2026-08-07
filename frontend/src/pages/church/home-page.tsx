@@ -150,7 +150,7 @@ export function ChurchHomePage() {
       <section className="relative overflow-hidden">
         <div
           className="relative h-[min(100dvh,51.875rem)] lg:h-[51.875rem]"
-          style={{ clipPath: 'ellipse(100% 100% at 50% 0px)' }}
+          style={{ clipPath: 'ellipse(120% 90% at 50% 0px)' }}
         >
           <img alt="현암교회 예배당 전경"
             src={HOME_IMAGES.hero}
@@ -399,7 +399,7 @@ export function ChurchHomePage() {
       {/* 3 — 오시는길 마감: ellipse(100% 100% at 50% 100%) */}
       <section
         className="relative overflow-hidden bg-foreground"
-        style={{ clipPath: 'ellipse(100% 100% at 50% 100%)' }}
+        style={{ clipPath: 'ellipse(120% 80% at 50% 100%)' }}
       >
         <img alt=""
           src={HOME_IMAGES.location}

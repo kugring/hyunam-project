@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar, SidebarNav, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { DomainFloat } from '@/layouts/domain-float';
 import { LayoutNavLink } from '@/layouts/layout-nav-link';
 import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
@@ -41,6 +42,7 @@ export function KeeperLayout() {
             <Outlet />
           </main>
         </div>
+        <DomainFloat />
       </div>
     </SidebarProvider>
   );

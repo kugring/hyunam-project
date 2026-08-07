@@ -50,7 +50,7 @@ export class CreatePromotionBodyDto {
   @IsDateString()
   starts_at!: string;
 
-  @ApiPropertyOptional({ nullable: true, description: 'ISO-8601' })
+  @ApiPropertyOptional({ nullable: true, type: String, description: 'ISO-8601' })
   @IsOptional()
   @IsDateString()
   ends_at?: string | null;
@@ -82,7 +82,7 @@ export class PromotionDto {
   @ApiProperty()
   starts_at!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   ends_at!: string | null;
 
   @ApiProperty()

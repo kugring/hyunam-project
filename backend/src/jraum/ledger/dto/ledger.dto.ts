@@ -60,7 +60,7 @@ export class ManualAdjustmentBodyDto {
   @IsIdString()
   reference_id!: string;
 
-  @ApiPropertyOptional({ maxLength: 500, nullable: true })
+  @ApiPropertyOptional({ maxLength: 500, nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(500)

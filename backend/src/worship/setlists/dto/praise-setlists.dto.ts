@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayUnique,
+  IsArray,
   IsInt,
   IsOptional,
   IsString,
@@ -9,6 +11,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
@@ -65,19 +68,19 @@ export class CreatePraiseSetlistBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
   scripture_reference?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   theme?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -103,19 +106,19 @@ export class PatchPraiseSetlistBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
   scripture_reference?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   theme?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -132,23 +135,32 @@ export class CreatePraiseSetlistItemBodyDto {
   @IsInt()
   sort_order!: number;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
   @IsOptional()
   @IsString()
   @MaxLength(20)
   performance_key?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   tempo_note?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   repeat_note?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, minimum: 1, maximum: 36_000, type: Number })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(36_000)
+  duration_seconds?: number | null;
 
   @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
@@ -168,28 +180,51 @@ export class PatchPraiseSetlistItemBodyDto {
   @IsInt()
   sort_order?: number;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
   @IsOptional()
   @IsString()
   @MaxLength(20)
   performance_key?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   tempo_note?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 200 })
   @IsOptional()
   @IsString()
   @MaxLength(200)
   repeat_note?: string | null;
 
+  @ApiPropertyOptional({ nullable: true, minimum: 1, maximum: 36_000, type: Number })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(36_000)
+  duration_seconds?: number | null;
+
   @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
   @IsIdString()
   source_score_file_id?: string | null;
+}
+
+export class ReorderPraiseSetlistItemsBodyDto {
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayUnique()
+  @IsIdString({ each: true })
+  ordered_ids!: string[];
+
+  @ApiProperty({ minimum: 0 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  expected_item_count!: number;
 }
 
 export class PraiseSetlistItemDto {
@@ -202,14 +237,17 @@ export class PraiseSetlistItemDto {
   @ApiProperty()
   sort_order!: number;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   performance_key!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   tempo_note!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   repeat_note!: string | null;
+
+  @ApiProperty({ nullable: true, type: Number })
+  duration_seconds!: number | null;
 
   @ApiIdProperty({ nullable: true })
   source_score_file_id!: string | null;
@@ -231,17 +269,23 @@ export class PraiseSetlistDto {
   @ApiProperty()
   service_date!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   scripture_reference!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   theme!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   leader_note!: string | null;
 
   @ApiIdProperty()
   created_by_user_id!: string;
+
+  @ApiPropertyOptional({ type: Number, description: '상세만. 활성 항목 duration 합' })
+  total_duration_seconds?: number;
+
+  @ApiPropertyOptional({ type: Number, description: '상세만. duration 미정 활성 항목 수' })
+  duration_unknown_count?: number;
 
   @ApiPropertyOptional({ type: [PraiseSetlistItemDto] })
   items?: PraiseSetlistItemDto[];

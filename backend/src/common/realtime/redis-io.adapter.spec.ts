@@ -28,7 +28,7 @@ describe('RedisIoAdapter', () => {
     const createRedisClient = jest.fn();
     const adapter = new RedisIoAdapter(
       {},
-      { allowedOrigins: ['http://localhost:5173'] },
+      { allowedOrigins: ['http://localhost:8243'] },
       { createRedisClient },
     );
 
@@ -86,7 +86,7 @@ describe('RedisIoAdapter', () => {
     publisher.duplicate.mockReturnValue(subscriber);
     const adapter = new RedisIoAdapter(
       {},
-      { allowedOrigins: ['http://localhost:5173'], redisUrl: 'redis://internal:6379' },
+      { allowedOrigins: ['http://localhost:8243'], redisUrl: 'redis://internal:6379' },
       { createRedisClient: jest.fn().mockReturnValue(publisher) },
     );
 
@@ -102,7 +102,7 @@ describe('RedisIoAdapter', () => {
     subscriber.quit.mockRejectedValue(new Error('QUIT_FAILED'));
     const adapter = new RedisIoAdapter(
       {},
-      { allowedOrigins: ['http://localhost:5173'], redisUrl: 'redis://internal:6379' },
+      { allowedOrigins: ['http://localhost:8243'], redisUrl: 'redis://internal:6379' },
       { createRedisClient: jest.fn().mockReturnValue(publisher) },
     );
     await adapter.connectToRedis();

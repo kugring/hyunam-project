@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ArrowUp, Coffee, Music2, Settings2, Store } from 'lucide-react';
 import { ABOUT_LOCATION } from '@/features/church/content-fixtures';
+import { DomainFloat } from '@/layouts/domain-float';
 import { useLayoutTheme } from '@/layouts/use-layout-theme';
 import { cn } from '@/lib/utils';
 
@@ -89,40 +89,6 @@ const FOOTER_LINKS = [
   { to: '/dev', label: '검수' },
 ] as const;
 
-/** 레퍼런스 formMenu — 임시 톤(oklch) */
-const QUICK_TONE = {
-  charcoal: 'oklch(0.45 0.018 15)',
-  rose: 'oklch(0.72 0.065 12)',
-} as const;
-
-/** 임시 검수·이동용 퀵 도크 */
-const QUICK_LINKS = [
-  {
-    to: '/jraum',
-    label: '제이라움',
-    Icon: Coffee,
-    tone: 'charcoal' as const,
-  },
-  {
-    to: '/worship',
-    label: '워십',
-    Icon: Music2,
-    tone: 'rose' as const,
-  },
-  {
-    to: '/church/manage',
-    label: '매니저',
-    Icon: Settings2,
-    tone: 'rose' as const,
-  },
-  {
-    to: '/jraum/keeper',
-    label: '카페지기',
-    Icon: Store,
-    tone: 'charcoal' as const,
-  },
-] as const;
-
 function ChurchFooter() {
   return (
     <footer className="bg-[oklch(0.32_0.01_15)] text-primary-foreground/50">
@@ -166,45 +132,6 @@ function ChurchFooter() {
         </div>
       </div>
     </footer>
-  );
-}
-
-function ChurchQuickDock({ visible }: { visible: boolean }) {
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  return (
-    <aside
-      aria-label="빠른 바로가기"
-      className={cn(
-        'fixed right-3 bottom-8 z-[60] hidden flex-col items-center transition-[opacity,transform] duration-300 ease-out lg:flex',
-        visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
-      )}
-    >
-      {QUICK_LINKS.map((item, index) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          className={cn(
-            'flex size-[5.3rem] flex-col items-center justify-center gap-1 rounded-full text-[13px] font-bold text-primary-foreground shadow-md transition-[transform,filter] duration-300 hover:-translate-y-0.5 hover:brightness-95',
-            index > 0 && 'mt-2',
-          )}
-          style={{
-            backgroundColor: item.tone === 'charcoal' ? QUICK_TONE.charcoal : QUICK_TONE.rose,
-          }}
-        >
-          <item.Icon className="size-5 stroke-[1.75]" aria-hidden />
-          {item.label}
-        </Link>
-      ))}
-      <button
-        type="button"
-        onClick={scrollTop}
-        aria-label="맨 위로"
-        className="mt-3 flex size-14 items-center justify-center rounded-full bg-background text-foreground shadow-[0_0_10px_oklch(0_0_0_/_0.18)] transition-opacity hover:opacity-100"
-      >
-        <ArrowUp className="size-5 opacity-50" aria-hidden />
-      </button>
-    </aside>
   );
 }
 
@@ -387,7 +314,7 @@ export function ChurchLayout() {
         <Outlet />
       </main>
 
-      <ChurchQuickDock visible={!isHome || scrolled} />
+      <DomainFloat />
       <ChurchFooter />
     </div>
   );

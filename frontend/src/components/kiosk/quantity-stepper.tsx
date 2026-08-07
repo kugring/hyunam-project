@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -16,10 +17,11 @@ import { cn } from '@/lib/utils';
  * 수량 변화는 `aria-live`로 알린다. 숫자가 바뀐 걸 눈으로 못 봐도 읽힌다.
  */
 
-const wrapper = cva('inline-flex items-center rounded-full border border-border bg-muted', {
+const wrapper = cva('inline-flex items-center rounded-full border border-border bg-background', {
   variants: {
     size: {
-      compact: 'gap-1 px-2 py-0.5 shadow-[inset_0_2px_4px_1px_rgb(0_0_0/0.05)]',
+      /* Figma 169:188 — px 9 / py 3 / gap 4 / inset shadow */
+      compact: 'gap-1 px-[9px] py-[3px] shadow-[inset_0_2px_4px_1px_rgb(0_0_0/0.05)]',
       comfy: 'gap-1 p-1',
     },
   },
@@ -28,8 +30,9 @@ const wrapper = cva('inline-flex items-center rounded-full border border-border 
 
 const stepButton = cva(
   [
-    'relative flex items-center justify-center rounded-full text-foreground transition-colors',
-    'hover:bg-card disabled:pointer-events-none disabled:opacity-40',
+    'relative flex items-center justify-center rounded-full text-foreground',
+    'transition-[background-color,transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+    'hover:bg-card active:scale-90 disabled:pointer-events-none disabled:opacity-40',
     /* 보이는 크기와 무관하게 최소 44px 히트 영역을 확보한다 */
     'after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-[""]',
   ],
@@ -44,15 +47,18 @@ const stepButton = cva(
   },
 );
 
-const readout = cva('text-center text-foreground tabular-nums', {
-  variants: {
-    size: {
-      compact: 'min-w-8 text-md',
-      comfy: 'min-w-10 text-md lg:min-w-12 lg:text-lg',
+const readout = cva(
+  'text-center text-foreground tabular-nums transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+  {
+    variants: {
+      size: {
+        compact: 'min-w-8 text-md leading-[26px]',
+        comfy: 'min-w-10 text-md lg:min-w-12 lg:text-lg',
+      },
     },
+    defaultVariants: { size: 'comfy' },
   },
-  defaultVariants: { size: 'comfy' },
-});
+);
 
 export type QuantityStepperProps = {
   value: number;
@@ -74,6 +80,16 @@ export function QuantityStepper({
   className,
 }: QuantityStepperProps) {
   const iconSize = size === 'compact' ? 'size-4' : 'size-5';
+  const prev = useRef(value);
+  const [tick, setTick] = useState(false);
+
+  useEffect(() => {
+    if (prev.current === value) return;
+    prev.current = value;
+    setTick(true);
+    const t = window.setTimeout(() => setTick(false), 200);
+    return () => window.clearTimeout(t);
+  }, [value]);
 
   return (
     <div className={cn(wrapper({ size }), className)}>
@@ -87,7 +103,11 @@ export function QuantityStepper({
         <Minus className={iconSize} />
       </button>
 
-      <span aria-live="polite" aria-label={`${label} 수량 ${value}개`} className={readout({ size })}>
+      <span
+        aria-live="polite"
+        aria-label={`${label} 수량 ${value}개`}
+        className={cn(readout({ size }), tick && 'scale-110')}
+      >
         {value}
       </span>
 

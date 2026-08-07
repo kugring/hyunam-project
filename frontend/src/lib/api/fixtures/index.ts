@@ -50,7 +50,14 @@ export const NOTICE_FIXTURES: NoticeFixture[] = [
   },
 ];
 
-/** /auth/me 요약 fixture */
+/** /auth/me 요약 fixture — permissions는 AuthMePermissionDto 형태 */
+export type AuthMePermissionFixture = {
+  permission_code: string;
+  scope_type: string;
+  scope_id: string | null;
+  can_delegate: boolean;
+};
+
 export type AuthMeFixture = {
   id: string;
   name: string;
@@ -59,6 +66,7 @@ export type AuthMeFixture = {
   phone: string | null;
   position_name: string;
   position_level: number;
+  permissions: AuthMePermissionFixture[];
 };
 
 export const AUTH_ME_FIXTURE: AuthMeFixture = {
@@ -69,6 +77,15 @@ export const AUTH_ME_FIXTURE: AuthMeFixture = {
   phone: '01012345678',
   position_name: '성도',
   position_level: 10,
+  // fixture에서도 ORG_MANAGE를 명시해 fail-closed 판정이 정상 경로로 동작하게 한다.
+  permissions: [
+    {
+      permission_code: 'ORG_MANAGE',
+      scope_type: 'GLOBAL',
+      scope_id: null,
+      can_delegate: false,
+    },
+  ],
 };
 
 /** 주문 목록 fixture — 상태 enum은 문서 계약(WAITING 등)만 */
@@ -99,3 +116,18 @@ export const ORDER_FIXTURES: OrderFixture[] = [
     created_at: '2026-08-06T13:40:00+09:00',
   },
 ];
+
+export {
+  archiveSongFixture,
+  createSongFixture,
+  getSongFixture,
+  listSongFixtures,
+  listSongTagFixtures,
+  patchSongFixture,
+  resetSongFixtures,
+  restoreSongFixture,
+  type CreateSongFixtureBody,
+  type PatchSongFixtureBody,
+  type SongFixture,
+  type SongListStatus,
+} from '@/lib/api/fixtures/songs';

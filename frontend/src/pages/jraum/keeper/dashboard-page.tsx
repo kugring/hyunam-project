@@ -16,7 +16,7 @@ export function KeeperDashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="border-l-4 border-area-tools pl-4">
-        <p className="text-sm font-medium tracking-wide text-area-jraum">제이라움 · 카페지기</p>
+        <p className="text-sm font-medium tracking-wide text-area-jraum-text">제이라움 · 카페지기</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">작업 현황</h1>
         <p className="mt-1 text-muted-foreground">제조 대기 · 현금 확인 · 충전 요청</p>
       </div>

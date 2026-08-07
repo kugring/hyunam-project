@@ -30,7 +30,7 @@ describe('validateEnvironment', () => {
       NODE_ENV: 'test',
       PORT: 4000,
       APP_TIMEZONE: 'Asia/Seoul',
-      CORS_ORIGINS: 'http://localhost:5173',
+      CORS_ORIGINS: 'http://localhost:8243',
       JWT_ACCESS_TTL: '15m',
       JWT_REFRESH_TTL: '30d',
       FILE_STORAGE_DRIVER: 'local',

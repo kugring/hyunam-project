@@ -46,7 +46,7 @@ export function KioskPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <Section title="PaymentMethodCard" note="대기 화면 다음에 결제수단을 먼저 고른다. 주문자 유형 선택 화면은 없다.">
+      <Section title="PaymentMethodCard" note="시작 화면(`/jraum/start`)에서 결제수단을 고른다. 주문자 유형 선택 화면은 없다.">
         <PaymentMethodCard onSelect={() => {}} />
       </Section>
 

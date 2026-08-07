@@ -73,7 +73,7 @@ export function OrgSubNav({
           { to: `${base}/setlists`, label: '콘티', end: false },
           { to: `${base}/lineups`, label: '편성', end: false },
           { to: `${base}/members`, label: '구성원', end: false },
-          { to: `${base}/songs`, label: '곡', end: false },
+          { to: '/worship/songs', label: '곡', end: false },
         ]
       : [
           { to: base, label: '개요', end: true },

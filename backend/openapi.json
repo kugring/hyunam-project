@@ -6080,6 +6080,54 @@
         ]
       }
     },
+    "/worship/praise-setlists/{id}/items/reorder": {
+      "post": {
+        "operationId": "PraiseSetlistsController_reorderItems",
+        "summary": "찬양 콘티 곡 순서 일괄 재배열",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderPraiseSetlistItemsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseSetlistDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praise-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/praise-setlist-items/{id}": {
       "patch": {
         "operationId": "PraiseSetlistItemsController_patch",
@@ -6495,6 +6543,54 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChoirSetlistPieceDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-choir-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/choir-setlists/{id}/pieces/reorder": {
+      "post": {
+        "operationId": "ChoirSetlistsController_reorderPieces",
+        "summary": "성가대 콘티 곡목 순서 일괄 재배열",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderChoirSetlistPiecesBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoirSetlistDto"
                 }
               }
             }
@@ -7506,6 +7602,28 @@
             }
           },
           {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "ACTIVE",
+              "enum": [
+                "ACTIVE",
+                "ARCHIVED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "description": "단일 태그. tags JSON 배열 포함 여부",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -7566,6 +7684,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SongDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/tags": {
+      "get": {
+        "operationId": "SongsController_listTags",
+        "summary": "활성 곡 태그 사전",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -9069,7 +9217,7 @@
             "default": false
           },
           "reason": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 500
           }
@@ -9743,11 +9891,11 @@
             ]
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "contact": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "sort_order": {
@@ -9818,11 +9966,11 @@
             ]
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "contact": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
           },
@@ -9853,11 +10001,11 @@
             ]
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "contact": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
           },
@@ -9891,7 +10039,7 @@
             "pattern": "^[0-9]+$"
           },
           "role": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "is_leader": {
@@ -9932,7 +10080,7 @@
             "pattern": "^[0-9]+$"
           },
           "role": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
@@ -9973,7 +10121,7 @@
             "type": "string"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -10029,7 +10177,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -10045,7 +10193,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -10075,7 +10223,7 @@
             "pattern": "^[0-9]+$"
           },
           "role": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "is_leader": {
@@ -10116,7 +10264,7 @@
             "pattern": "^[0-9]+$"
           },
           "role": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
@@ -10474,7 +10622,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "maxLength": 500,
             "nullable": true
           }
@@ -10700,7 +10848,7 @@
             "pattern": "^[0-9]+$"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "image_file_id": {
@@ -10762,7 +10910,7 @@
             "pattern": "^[0-9]+$"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "image_file_id": {
@@ -10800,7 +10948,7 @@
             "pattern": "^[0-9]+$"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "image_file_id": {
@@ -10981,7 +11129,7 @@
             "type": "string"
           },
           "ends_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "priority": {
@@ -11035,7 +11183,7 @@
             "description": "ISO-8601"
           },
           "ends_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "description": "ISO-8601"
           },
@@ -11074,7 +11222,7 @@
             "description": "ISO-8601"
           },
           "ends_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "description": "ISO-8601"
           },
@@ -11546,7 +11694,7 @@
             "type": "string"
           },
           "menu_category": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "base_unit_price": {
@@ -11610,7 +11758,7 @@
             "type": "string"
           },
           "promotion_name": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "amount": {
@@ -11650,7 +11798,7 @@
             "pattern": "^[0-9]+$"
           },
           "call_name": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "payment_method": {
@@ -11691,15 +11839,15 @@
             "pattern": "^[0-9]+$"
           },
           "completed_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "cancelled_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "refunded_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_at": {
@@ -11778,7 +11926,7 @@
         "type": "object",
         "properties": {
           "reason": {
-            "type": "object",
+            "type": "string",
             "maxLength": 500,
             "nullable": true
           }
@@ -11998,7 +12146,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "maxLength": 500,
             "nullable": true
           }
@@ -12183,7 +12331,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "maxLength": 500,
             "nullable": true
           }
@@ -12502,7 +12650,7 @@
             "type": "string"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12558,7 +12706,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12574,7 +12722,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -12604,7 +12752,7 @@
             "pattern": "^[0-9]+$"
           },
           "part": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "is_leader": {
@@ -12650,7 +12798,7 @@
             "pattern": "^[0-9]+$"
           },
           "part": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 80
           },
@@ -12659,7 +12807,7 @@
             "default": false
           },
           "joined_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12695,7 +12843,7 @@
             "type": "string"
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12751,7 +12899,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12767,7 +12915,7 @@
             "maxLength": 150
           },
           "description": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -12883,7 +13031,7 @@
             "default": false
           },
           "joined_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -12920,15 +13068,19 @@
             "type": "number"
           },
           "performance_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "tempo_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "repeat_note": {
-            "type": "object",
+            "type": "string",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "number",
             "nullable": true
           },
           "source_score_file_id": {
@@ -12945,6 +13097,7 @@
           "performance_key",
           "tempo_note",
           "repeat_note",
+          "duration_seconds",
           "source_score_file_id"
         ]
       },
@@ -12974,21 +13127,29 @@
             "type": "string"
           },
           "scripture_reference": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "theme": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "leader_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_by_user_id": {
             "type": "string",
             "example": "41",
             "pattern": "^[0-9]+$"
+          },
+          "total_duration_seconds": {
+            "type": "number",
+            "description": "상세만. 활성 항목 duration 합"
+          },
+          "duration_unknown_count": {
+            "type": "number",
+            "description": "상세만. duration 미정 활성 항목 수"
           },
           "items": {
             "type": "array",
@@ -13064,17 +13225,17 @@
             "pattern": "^[0-9]+$"
           },
           "scripture_reference": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           },
           "theme": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
           },
           "leader_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -13101,17 +13262,17 @@
             "pattern": "^[0-9]+$"
           },
           "scripture_reference": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           },
           "theme": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
           },
           "leader_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -13139,19 +13300,25 @@
             "type": "number"
           },
           "performance_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 20
           },
           "tempo_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "repeat_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
           },
           "source_score_file_id": {
             "type": "string",
@@ -13163,6 +13330,25 @@
         "required": [
           "song_id",
           "sort_order"
+        ]
+      },
+      "ReorderPraiseSetlistItemsBodyDto": {
+        "type": "object",
+        "properties": {
+          "ordered_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_item_count": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ordered_ids",
+          "expected_item_count"
         ]
       },
       "PatchPraiseSetlistItemBodyDto": {
@@ -13177,19 +13363,25 @@
             "type": "number"
           },
           "performance_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 20
           },
           "tempo_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "repeat_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
           },
           "source_score_file_id": {
             "type": "string",
@@ -13224,6 +13416,10 @@
           "sort_order": {
             "type": "number"
           },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true
+          },
           "score_file_id": {
             "type": "string",
             "example": "41",
@@ -13231,7 +13427,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -13239,6 +13435,7 @@
           "id",
           "title",
           "sort_order",
+          "duration_seconds",
           "score_file_id",
           "note"
         ]
@@ -13269,13 +13466,21 @@
             "type": "string"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_by_user_id": {
             "type": "string",
             "example": "41",
             "pattern": "^[0-9]+$"
+          },
+          "total_duration_seconds": {
+            "type": "number",
+            "description": "상세만. 활성 곡목 duration 합"
+          },
+          "duration_unknown_count": {
+            "type": "number",
+            "description": "상세만. duration 미정 활성 곡목 수"
           },
           "pieces": {
             "type": "array",
@@ -13349,7 +13554,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -13376,7 +13581,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -13402,6 +13607,12 @@
           "sort_order": {
             "type": "number"
           },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
+          },
           "score_file_id": {
             "type": "string",
             "example": "41",
@@ -13409,13 +13620,32 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
         "required": [
           "title",
           "sort_order"
+        ]
+      },
+      "ReorderChoirSetlistPiecesBodyDto": {
+        "type": "object",
+        "properties": {
+          "ordered_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_item_count": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "ordered_ids",
+          "expected_item_count"
         ]
       },
       "PatchChoirSetlistPieceBodyDto": {
@@ -13428,6 +13658,12 @@
           "sort_order": {
             "type": "number"
           },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
+          },
           "score_file_id": {
             "type": "string",
             "example": "41",
@@ -13435,7 +13671,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -13504,7 +13740,7 @@
             ]
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_by_user_id": {
@@ -13587,7 +13823,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -13616,7 +13852,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -13737,7 +13973,7 @@
             ]
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_by_user_id": {
@@ -13820,7 +14056,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -13849,7 +14085,7 @@
             "pattern": "^[0-9]+$"
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -13936,11 +14172,11 @@
             "type": "string"
           },
           "artist": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "default_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "tags": {
@@ -13951,8 +14187,22 @@
             }
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
+          },
+          "deleted_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "보관 시각 ISO. 활성이면 null"
+          },
+          "last_scheduled_at": {
+            "type": "string",
+            "nullable": true,
+            "description": "마지막 편성일 YYYY-MM-DD. 없으면 null"
+          },
+          "setlist_use_count": {
+            "type": "number",
+            "description": "활성 찬양 콘티 항목에서 쓰인 횟수"
           }
         },
         "required": [
@@ -13961,7 +14211,10 @@
           "artist",
           "default_key",
           "tags",
-          "note"
+          "note",
+          "deleted_at",
+          "last_scheduled_at",
+          "setlist_use_count"
         ]
       },
       "SongPageInfoDto": {
@@ -14009,12 +14262,12 @@
             "maxLength": 200
           },
           "artist": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           },
           "default_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 20
           },
@@ -14026,7 +14279,7 @@
             }
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -14042,12 +14295,12 @@
             "maxLength": 200
           },
           "artist": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           },
           "default_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 20
           },
@@ -14059,7 +14312,7 @@
             }
           },
           "note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         }
@@ -14087,14 +14340,14 @@
             "type": "string"
           },
           "service_type": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "starts_at": {
             "type": "string"
           },
           "location": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -14155,12 +14408,12 @@
             "description": "ISO-8601"
           },
           "service_type": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 80
           },
           "location": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           }
@@ -14182,12 +14435,12 @@
             "description": "ISO-8601"
           },
           "service_type": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 80
           },
           "location": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 150
           }
@@ -14296,26 +14549,26 @@
             "type": "string"
           },
           "artist_snapshot": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "sort_order": {
             "type": "number"
           },
           "performance_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "tempo_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "repeat_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "item_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "created_by_user_id": {
@@ -14444,7 +14697,7 @@
             "type": "string"
           },
           "nickname": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },
@@ -14496,7 +14749,7 @@
             "type": "string"
           },
           "closed_at": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "items": {
@@ -14651,22 +14904,22 @@
             "type": "number"
           },
           "performance_key": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 20
           },
           "tempo_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 100
           },
           "repeat_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true,
             "maxLength": 200
           },
           "item_note": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "source_file_id": {
@@ -14716,15 +14969,15 @@
             "nullable": true
           },
           "x": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "y": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           },
           "text": {
-            "type": "object",
+            "type": "string",
             "nullable": true
           }
         },

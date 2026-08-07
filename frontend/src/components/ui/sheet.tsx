@@ -19,8 +19,8 @@ export function SheetOverlay({ className, ...props }: ComponentProps<typeof Shee
       data-slot="sheet-overlay"
       className={cn(
         'fixed inset-0 z-50 bg-black/50',
-        'data-[state=open]:[animation:overlay-in_var(--duration-base)_var(--ease-out)]',
-        'data-[state=closed]:[animation:overlay-out_var(--duration-fast)_var(--ease-in)]',
+        'data-[state=open]:[animation:overlay-in_var(--duration-base)_var(--ease-out)_both]',
+        'data-[state=closed]:[animation:overlay-out_var(--duration-fast)_var(--ease-in)_both]',
         className,
       )}
       {...props}
@@ -33,6 +33,25 @@ const sideClasses = {
   left: 'inset-y-0 left-0 h-full w-full max-w-sm border-r',
   top: 'inset-x-0 top-0 w-full border-b',
   bottom: 'inset-x-0 bottom-0 w-full border-t',
+} as const;
+
+const sideMotion = {
+  right: {
+    open: 'data-[state=open]:[animation:sheet-in-right_var(--duration-base)_var(--ease-out)_both]',
+    closed: 'data-[state=closed]:[animation:sheet-out-right_var(--duration-fast)_var(--ease-in)_both]',
+  },
+  left: {
+    open: 'data-[state=open]:[animation:sheet-in-left_var(--duration-base)_var(--ease-out)_both]',
+    closed: 'data-[state=closed]:[animation:sheet-out-left_var(--duration-fast)_var(--ease-in)_both]',
+  },
+  top: {
+    open: 'data-[state=open]:[animation:sheet-in-top_var(--duration-base)_var(--ease-out)_both]',
+    closed: 'data-[state=closed]:[animation:sheet-out-top_var(--duration-fast)_var(--ease-in)_both]',
+  },
+  bottom: {
+    open: 'data-[state=open]:[animation:sheet-in-bottom_var(--duration-base)_var(--ease-out)_both]',
+    closed: 'data-[state=closed]:[animation:sheet-out-bottom_var(--duration-fast)_var(--ease-in)_both]',
+  },
 } as const;
 
 export function SheetContent({
@@ -53,9 +72,9 @@ export function SheetContent({
         className={cn(
           'fixed z-50 flex flex-col gap-4 bg-popover p-5 text-popover-foreground shadow-lg',
           'border-border',
-          'data-[state=open]:[animation:content-in_var(--duration-base)_var(--ease-out)]',
-          'data-[state=closed]:[animation:content-out_var(--duration-fast)_var(--ease-in)]',
           sideClasses[side],
+          sideMotion[side].open,
+          sideMotion[side].closed,
           className,
         )}
         {...props}

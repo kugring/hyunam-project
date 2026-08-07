@@ -13,6 +13,7 @@ import {
   requireActiveSong,
   requireActiveWorshipUser,
   requireOrganizationManageGrant,
+  validateDurationSeconds,
   validateSortOrder,
   validateWorshipId,
 } from './worship-authorization';
@@ -176,6 +177,16 @@ describe('입력 검증', () => {
     expect(() => validateSortOrder(1.5)).toThrow(WorshipInputError);
     expect(() => validateSortOrder(2_147_483_648)).toThrow(WorshipInputError);
     expect(() => validateWorshipId(0n, 'praiseId')).toThrow(WorshipInputError);
+  });
+
+  it('durationSeconds는 null·1·36000만 허용한다', () => {
+    expect(validateDurationSeconds(null)).toBeNull();
+    expect(validateDurationSeconds(1)).toBe(1);
+    expect(validateDurationSeconds(36_000)).toBe(36_000);
+    expect(() => validateDurationSeconds(0)).toThrow(WorshipInputError);
+    expect(() => validateDurationSeconds(-1)).toThrow(WorshipInputError);
+    expect(() => validateDurationSeconds(36_001)).toThrow(WorshipInputError);
+    expect(() => validateDurationSeconds(1.5)).toThrow(WorshipInputError);
   });
 });
 

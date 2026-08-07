@@ -25,6 +25,7 @@ export interface PraiseSetlistItemView {
   performance_key: string | null;
   tempo_note: string | null;
   repeat_note: string | null;
+  duration_seconds: number | null;
   source_score_file_id: string | null;
 }
 
@@ -38,6 +39,8 @@ export interface PraiseSetlistView {
   theme: string | null;
   leader_note: string | null;
   created_by_user_id: string;
+  total_duration_seconds?: number;
+  duration_unknown_count?: number;
   items?: PraiseSetlistItemView[];
 }
 
@@ -45,6 +48,7 @@ export interface ChoirSetlistPieceView {
   id: string;
   title: string;
   sort_order: number;
+  duration_seconds: number | null;
   score_file_id: string | null;
   note: string | null;
 }
@@ -57,6 +61,8 @@ export interface ChoirSetlistView {
   service_date: string;
   note: string | null;
   created_by_user_id: string;
+  total_duration_seconds?: number;
+  duration_unknown_count?: number;
   pieces?: ChoirSetlistPieceView[];
 }
 
@@ -111,7 +117,12 @@ export class WorshipSetlistQueryService {
       orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
       select: praiseItemSelect,
     });
-    return { ...view, items: items.map(toPraiseItemView) };
+    const itemViews = items.map(toPraiseItemView);
+    return {
+      ...view,
+      ...summarizeDurations(itemViews.map((item) => item.duration_seconds)),
+      items: itemViews,
+    };
   }
 
   async getPraiseSetlistItem(
@@ -170,7 +181,12 @@ export class WorshipSetlistQueryService {
       orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
       select: choirPieceSelect,
     });
-    return { ...view, pieces: pieces.map(toChoirPieceView) };
+    const pieceViews = pieces.map(toChoirPieceView);
+    return {
+      ...view,
+      ...summarizeDurations(pieceViews.map((piece) => piece.duration_seconds)),
+      pieces: pieceViews,
+    };
   }
 
   async getChoirSetlistPiece(
@@ -226,6 +242,7 @@ const praiseItemSelect = {
   performance_key: true,
   tempo_note: true,
   repeat_note: true,
+  duration_seconds: true,
   source_score_file_id: true,
 } as const;
 
@@ -243,9 +260,26 @@ const choirPieceSelect = {
   id: true,
   title: true,
   sort_order: true,
+  duration_seconds: true,
   score_file_id: true,
   note: true,
 } as const;
+
+function summarizeDurations(durations: readonly (number | null)[]): {
+  total_duration_seconds: number;
+  duration_unknown_count: number;
+} {
+  let total = 0;
+  let unknown = 0;
+  for (const duration of durations) {
+    if (duration === null) {
+      unknown += 1;
+    } else {
+      total += duration;
+    }
+  }
+  return { total_duration_seconds: total, duration_unknown_count: unknown };
+}
 
 function toPraiseSetlistView(row: {
   id: bigint;
@@ -278,6 +312,7 @@ function toPraiseItemView(row: {
   performance_key: string | null;
   tempo_note: string | null;
   repeat_note: string | null;
+  duration_seconds: number | null;
   source_score_file_id: bigint | null;
 }): PraiseSetlistItemView {
   return {
@@ -287,6 +322,7 @@ function toPraiseItemView(row: {
     performance_key: row.performance_key,
     tempo_note: row.tempo_note,
     repeat_note: row.repeat_note,
+    duration_seconds: row.duration_seconds,
     source_score_file_id: row.source_score_file_id?.toString() ?? null,
   };
 }
@@ -315,6 +351,7 @@ function toChoirPieceView(row: {
   id: bigint;
   title: string;
   sort_order: number;
+  duration_seconds: number | null;
   score_file_id: bigint | null;
   note: string | null;
 }): ChoirSetlistPieceView {
@@ -322,6 +359,7 @@ function toChoirPieceView(row: {
     id: row.id.toString(),
     title: row.title,
     sort_order: row.sort_order,
+    duration_seconds: row.duration_seconds,
     score_file_id: row.score_file_id?.toString() ?? null,
     note: row.note,
   };

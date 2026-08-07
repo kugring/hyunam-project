@@ -24,7 +24,7 @@
   → Codex가 작업지시서 먼저 작성
   → 확인 필요가 있으면 사용자 응답 대기
   → 전용 브랜치에서 지시서 범위만 구현
-  → 안전한 게이트 실행
+  → 해당 영역 scoped gate로 자체검증 · 원장 완료 전 full gate
   → Codex 자체 검토(BLOCKER/FIX/DEFER)
   → BLOCKER·FIX 해소
   → 구현 보고·진행 원장 갱신
@@ -59,10 +59,13 @@ Codex는 산출물 전체와 diff를 모두 확인한다. 자체 검토에서 BL
 
 ## 4. 게이트
 
-P0-05부터 단일 routine 진입점은 다음이다.
+일상 자체검증은 변경 영역의 scoped gate, 원장 완료·PR 전에는 full gate다.
 
 ```bash
-npm run gate
+npm run gate:frontend   # 프론트만
+npm run gate:backend    # 백엔드만
+npm run gate:docs       # 문서만
+npm run gate            # 완료·PR 전 full (docs + backend + frontend)
 ```
 
 | 검사 | 대조 대상 | 상태 |
@@ -75,7 +78,7 @@ npm run gate
 | `verify:a11y` | 접근성 규칙 | 활성 |
 | build·DB 비의존 test | 문법·빌드·동작 | 활성 |
 
-routine gate는 DB 명령을 포함하지 않는다. 단계별 활성화와 테스트 DB 승인·allowlist 절차는 [검증 게이트](../검증게이트.md)를 따른다.
+지시서 완료 조건은 해당 영역 scoped gate로 적어도 되고, 원장을 `완료`로 바꾸기 전에 full `npm run gate`를 통과시킨다. routine gate는 DB 명령을 포함하지 않는다. 상세는 [검증 게이트](../검증게이트.md)를 따른다.
 
 ---
 

@@ -23,8 +23,8 @@ export function AlertDialogOverlay({
       data-slot="alert-dialog-overlay"
       className={cn(
         'fixed inset-0 z-50 bg-black/50',
-        'data-[state=open]:[animation:overlay-in_var(--duration-base)_var(--ease-out)]',
-        'data-[state=closed]:[animation:overlay-out_var(--duration-fast)_var(--ease-in)]',
+        'data-[state=open]:[animation:overlay-in_var(--duration-base)_var(--ease-out)_both]',
+        'data-[state=closed]:[animation:overlay-out_var(--duration-fast)_var(--ease-in)_both]',
         className,
       )}
       {...props}
@@ -39,17 +39,20 @@ export function AlertDialogContent({
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        data-slot="alert-dialog-content"
-        className={cn(
-          'fixed top-1/2 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2',
-          'flex flex-col gap-4 rounded-xl border border-border bg-popover p-5 text-popover-foreground lg:gap-6 lg:p-7',
-          'data-[state=open]:[animation:content-in_var(--duration-base)_var(--ease-out)]',
-          'data-[state=closed]:[animation:content-out_var(--duration-fast)_var(--ease-in)]',
-          className,
-        )}
-        {...props}
-      />
+      <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+        <AlertDialogPrimitive.Content
+          data-slot="alert-dialog-content"
+          className={cn(
+            'pointer-events-auto relative z-50 flex w-full max-w-lg flex-col gap-4',
+            'rounded-xl border border-border bg-popover p-5 text-popover-foreground lg:gap-6 lg:p-7',
+            'origin-center',
+            'data-[state=open]:[animation:dialog-in_var(--duration-base)_var(--ease-out)_both]',
+            'data-[state=closed]:[animation:dialog-out_var(--duration-fast)_var(--ease-in)_both]',
+            className,
+          )}
+          {...props}
+        />
+      </div>
     </AlertDialogPortal>
   );
 }

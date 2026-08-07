@@ -12,5 +12,9 @@ export {
   PraiseSetlistsController,
   PraiseSetlistsNestedController,
 } from './praise-setlists.controller';
+export {
+  assertReorderMatchesActiveSet,
+  reassignDenseSortOrders,
+} from './reorder-setlist-items';
 export { WorshipDomainErrorRegistration } from './worship-domain-errors';
 export { WorshipSetlistQueryService } from './worship-setlist-query.service';

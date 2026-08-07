@@ -52,7 +52,7 @@ export class CreatePraiseBodyDto {
   @MaxLength(150)
   name!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -67,7 +67,7 @@ export class PatchPraiseBodyDto {
   @MaxLength(150)
   name?: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -79,7 +79,7 @@ export class CreatePraiseMemberBodyDto {
   @IsIdString()
   user_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 80 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 80 })
   @IsOptional()
   @IsString()
   @MaxLength(80)
@@ -90,7 +90,7 @@ export class CreatePraiseMemberBodyDto {
   @IsBoolean()
   is_leader?: boolean;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsDateString()
   joined_at?: string | null;
@@ -106,7 +106,7 @@ export class PraiseDto {
   @ApiProperty()
   name!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 }
 
@@ -136,7 +136,7 @@ export class PraiseMemberDto {
   @ApiIdProperty()
   user_id!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   part!: string | null;
 
   @ApiProperty()

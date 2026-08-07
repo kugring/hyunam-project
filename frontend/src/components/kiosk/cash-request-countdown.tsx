@@ -32,10 +32,8 @@ export function CashRequestCountdown({
   return (
     <div
       className={cn(
-        'rounded-xl border px-4 py-3 text-center',
-        expired
-          ? 'border-destructive-border bg-destructive-bg text-destructive-text'
-          : 'border-warning-border bg-warning-bg text-warning-text',
+        'flex flex-col items-center gap-2 rounded-[1.75rem] px-6 py-8 text-center',
+        expired ? 'bg-destructive-bg text-destructive-text' : 'bg-secondary text-foreground',
         className,
       )}
       role="timer"
@@ -43,11 +41,11 @@ export function CashRequestCountdown({
       aria-label={expired ? '가격 보장 만료' : `남은 시간 ${minutes}분 ${seconds}초`}
     >
       {expired ? (
-        <p className="text-lg font-semibold">가격 보장이 만료되었습니다</p>
+        <p className="text-2xl font-semibold">가격 보장이 만료되었습니다</p>
       ) : (
         <>
-          <p className="text-sm">가격 보장 남은 시간</p>
-          <p className="text-3xl font-semibold tabular-nums">
+          <p className="text-base text-muted-foreground">가격 보장 남은 시간</p>
+          <p className="text-6xl font-semibold tracking-tight tabular-nums lg:text-7xl">
             {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
           </p>
         </>

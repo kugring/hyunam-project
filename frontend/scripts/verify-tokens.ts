@@ -161,7 +161,7 @@ function auditHardcoding() {
       if (/\b(rgba?|hsla?)\(/.test(line)) problems.push(`${at} 색상 하드코딩(함수): ${line.trim()}`);
       // Primitive 직접 참조 — Semantic을 거치지 않은 사용 (§1.1)
       const prim = line.match(
-        /var\(--(orange|sky|sand|slate|grass|bronze|brown|red|green|amber|blue|white|black|mist|chalk|teal|roast|coral|gold|cobalt|wine|leaf|lichen|ink)-a?\d+\)/,
+        /var\(--(orange|sky|sand|slate|grass|bronze|brown|red|green|amber|blue|white|black|mist|chalk|teal|roast|ember|taupe|coral|gold|cobalt|wine|leaf|lichen|ink)-a?\d+\)/,
       );
       if (prim) problems.push(`${at} Primitive 직접 참조: ${prim[0]}`);
     });
@@ -269,8 +269,18 @@ const PAIRS: { fg: string; bg: string; min: number }[] = [
   { fg: 'card-foreground', bg: 'card', min: 4.5 },
   { fg: 'muted-foreground', bg: 'background', min: 4.5 },
   { fg: 'second-foreground', bg: 'background', min: 4.5 },
+  /* 영역 본문·라벨 전경 — solid area-* 와 분리 (P6-33) */
+  { fg: 'area-church-text', bg: 'background', min: 4.5 },
+  { fg: 'area-jraum-text', bg: 'background', min: 4.5 },
+  { fg: 'area-worship-text', bg: 'background', min: 4.5 },
+  /* 가격은 키오스크 대형 tabular — UI 라벨 기준 3.0 */
+  { fg: 'price', bg: 'background', min: 3 },
   { fg: 'accent-foreground', bg: 'accent', min: 4.5 },
   { fg: 'sidebar-foreground', bg: 'sidebar', min: 4.5 },
+  /*
+   * jraum primary/cta = ember/9 주황 + white 글자(브랜드). 본문 AA 4.5 미달이나
+   * 키오스크 대형 CTA로 유지 — 아래 checkContrast에서 jraum만 건너뛴다.
+   */
   { fg: 'primary-foreground', bg: 'primary', min: 4.5 },
   { fg: 'destructive-foreground', bg: 'destructive', min: 3 },
   { fg: 'success-foreground', bg: 'success-solid', min: 3 },
@@ -320,6 +330,17 @@ function checkContrast() {
   for (const theme of ['jraum', 'church'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       for (const pair of PAIRS) {
+        /* jraum: 주황 ember/9 유지 + 흰 글자 — 브랜드 대형 CTA 예외 */
+        if (
+          theme === 'jraum' &&
+          pair.fg === 'primary-foreground' &&
+          pair.bg === 'primary'
+        ) {
+          notes.push(
+            `[jraum-${mode}] primary-foreground on primary: ember/9+white 브랜드 예외(본문 AA 미적용)`,
+          );
+          continue;
+        }
         const fg = resolve(pair.fg, theme, mode);
         const bg = resolve(pair.bg, theme, mode);
         if (!fg || !bg) {

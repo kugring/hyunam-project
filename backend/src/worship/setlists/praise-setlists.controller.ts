@@ -42,6 +42,7 @@ import {
   PraiseSetlistItemDto,
   PraiseSetlistItemIdParamDto,
   PraiseSetlistListResponseDto,
+  ReorderPraiseSetlistItemsBodyDto,
 } from './dto/praise-setlists.dto';
 import { PraiseSetlistItemService } from './praise-setlist-item.service';
 import { PraiseSetlistService } from './praise-setlist.service';
@@ -196,9 +197,29 @@ export class PraiseSetlistsController {
       performanceKey: body.performance_key,
       tempoNote: body.tempo_note,
       repeatNote: body.repeat_note,
+      durationSeconds: body.duration_seconds,
       sourceScoreFileId: optionalId(body.source_score_file_id, 'source_score_file_id'),
     });
     return this.queryService.getPraiseSetlistItem(principal.userId, created.id);
+  }
+
+  @Post(':id/items/reorder')
+  @HttpCode(200)
+  @ApiOperation({ summary: '찬양 콘티 곡 순서 일괄 재배열' })
+  @ApiOkResponse({ type: PraiseSetlistDto })
+  async reorderItems(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: PraiseSetlistIdParamDto,
+    @Body() body: ReorderPraiseSetlistItemsBodyDto,
+  ): Promise<PraiseSetlistDto> {
+    const setlistId = parseIdString(params.id, 'id');
+    await this.praiseSetlistItemService.reorder({
+      actorUserId: principal.userId,
+      praiseSetlistId: setlistId,
+      orderedIds: body.ordered_ids.map((id) => parseIdString(id, 'ordered_ids')),
+      expectedItemCount: body.expected_item_count,
+    });
+    return this.queryService.getPraiseSetlist(principal.userId, setlistId);
   }
 }
 
@@ -229,6 +250,7 @@ export class PraiseSetlistItemsController {
       performanceKey: body.performance_key,
       tempoNote: body.tempo_note,
       repeatNote: body.repeat_note,
+      durationSeconds: body.duration_seconds,
       sourceScoreFileId:
         body.source_score_file_id === undefined
           ? undefined

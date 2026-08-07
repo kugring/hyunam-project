@@ -11,11 +11,16 @@ import {
   normalizeRequiredText,
   requireActiveScoreFile,
   requireOrganizationManageGrant,
+  validateDurationSeconds,
   validateSortOrder,
   validateWorshipId,
   validateWorshipNow,
 } from '../shared';
 import { requireChoirSetlist } from './choir-setlist.service';
+import {
+  assertReorderMatchesActiveSet,
+  reassignDenseSortOrders,
+} from './reorder-setlist-items';
 
 const MAX_TITLE_LENGTH = 200;
 
@@ -24,6 +29,7 @@ export interface AddChoirSetlistPieceInput {
   choirSetlistId: bigint;
   title: string;
   sortOrder: number;
+  durationSeconds?: number | null;
   scoreFileId?: bigint | null;
   note?: string | null;
 }
@@ -33,6 +39,7 @@ export interface UpdateChoirSetlistPieceInput {
   choirSetlistPieceId: bigint;
   title?: string;
   sortOrder?: number;
+  durationSeconds?: number | null;
   scoreFileId?: bigint | null;
   note?: string | null;
 }
@@ -42,11 +49,19 @@ export interface ChoirSetlistPieceIdentityInput {
   choirSetlistPieceId: bigint;
 }
 
+export interface ReorderChoirSetlistPiecesInput {
+  actorUserId: bigint;
+  choirSetlistId: bigint;
+  orderedIds: readonly bigint[];
+  expectedItemCount: number;
+}
+
 export interface ChoirSetlistPieceRecord {
   id: bigint;
   choirSetlistId: bigint;
   title: string;
   sortOrder: number;
+  durationSeconds: number | null;
   scoreFileId: bigint | null;
   note: string | null;
   deletedAt: Date | null;
@@ -57,6 +72,7 @@ interface StoredChoirSetlistPiece {
   choir_setlist_id: bigint;
   title: string;
   sort_order: number;
+  duration_seconds: number | null;
   score_file_id: bigint | null;
   note: string | null;
   deleted_at: Date | null;
@@ -67,6 +83,7 @@ const PIECE_SELECTION = {
   choir_setlist_id: true,
   title: true,
   sort_order: true,
+  duration_seconds: true,
   score_file_id: true,
   note: true,
   deleted_at: true,
@@ -86,6 +103,7 @@ export class ChoirSetlistPieceService {
     validateWorshipId(input.choirSetlistId, 'choirSetlistId');
     const title = normalizeRequiredText(input.title, 'title', MAX_TITLE_LENGTH);
     const sortOrder = validateSortOrder(input.sortOrder);
+    const durationSeconds = validateDurationSeconds(input.durationSeconds ?? null);
     const note = normalizeNullableText(input.note ?? null, 'note');
     const scoreFileId = input.scoreFileId ?? null;
 
@@ -104,6 +122,7 @@ export class ChoirSetlistPieceService {
           choir_setlist_id: setlist.id,
           title,
           sort_order: sortOrder,
+          duration_seconds: durationSeconds,
           score_file_id: scoreFileId,
           note,
         },
@@ -122,10 +141,15 @@ export class ChoirSetlistPieceService {
         : normalizeRequiredText(input.title, 'title', MAX_TITLE_LENGTH);
     const sortOrder =
       input.sortOrder === undefined ? undefined : validateSortOrder(input.sortOrder);
+    const durationSeconds =
+      input.durationSeconds === undefined
+        ? undefined
+        : validateDurationSeconds(input.durationSeconds);
     const note = input.note === undefined ? undefined : normalizeNullableText(input.note, 'note');
     if (
       title === undefined &&
       sortOrder === undefined &&
+      durationSeconds === undefined &&
       note === undefined &&
       input.scoreFileId === undefined
     ) {
@@ -149,12 +173,42 @@ export class ChoirSetlistPieceService {
         data: {
           ...(title === undefined ? {} : { title }),
           ...(sortOrder === undefined ? {} : { sort_order: sortOrder }),
+          ...(durationSeconds === undefined ? {} : { duration_seconds: durationSeconds }),
           ...(note === undefined ? {} : { note }),
           ...(input.scoreFileId === undefined ? {} : { score_file_id: input.scoreFileId }),
         },
         select: PIECE_SELECTION,
       });
       return this.toRecord(updated);
+    });
+  }
+
+  async reorder(input: ReorderChoirSetlistPiecesInput): Promise<void> {
+    validateWorshipId(input.actorUserId, 'actorUserId');
+    validateWorshipId(input.choirSetlistId, 'choirSetlistId');
+    for (const id of input.orderedIds) {
+      validateWorshipId(id, 'orderedIds');
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      const setlist = await requireChoirSetlist(transaction, input.choirSetlistId, true);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.CHOIR,
+        setlist.choir_id,
+      );
+      const activePieces = await transaction.choirSetlistPiece.findMany({
+        where: { choir_setlist_id: setlist.id, deleted_at: null },
+        select: { id: true, sort_order: true },
+      });
+      assertReorderMatchesActiveSet(activePieces, input.orderedIds, input.expectedItemCount);
+      await reassignDenseSortOrders(input.orderedIds, activePieces, async (id, sortOrder) => {
+        await transaction.choirSetlistPiece.update({
+          where: { id },
+          data: { sort_order: sortOrder },
+        });
+      });
     });
   }
 
@@ -234,6 +288,7 @@ export class ChoirSetlistPieceService {
       choirSetlistId: piece.choir_setlist_id,
       title: piece.title,
       sortOrder: piece.sort_order,
+      durationSeconds: piece.duration_seconds,
       scoreFileId: piece.score_file_id,
       note: piece.note,
       deletedAt: piece.deleted_at,

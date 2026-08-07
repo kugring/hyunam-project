@@ -27,7 +27,7 @@ export function ContentLayout({
     <div className={cn('mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-12 lg:gap-14 lg:px-8 lg:py-20', className)}>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="text-sm font-semibold tracking-[0.18em] text-area-church uppercase">{eyebrow}</p>
+          <p className="text-sm font-semibold tracking-[0.18em] text-area-church-text uppercase">{eyebrow}</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight lg:text-5xl lg:leading-tight">{title}</h1>
           <span className="mt-5 block h-1 w-14 rounded-full bg-highlight" aria-hidden />
           {description ? <p className="mt-5 max-w-xl text-base text-muted-foreground lg:text-md">{description}</p> : null}

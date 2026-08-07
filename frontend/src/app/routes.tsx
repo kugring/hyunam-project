@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { DesignGalleryPage } from '@/pages/dev/design-gallery-page';
 import { JraumCartPage } from '@/pages/jraum/cart-page';
 import { JraumCashRequestPage } from '@/pages/jraum/cash-request-page';
+import { JraumChargePage } from '@/pages/jraum/charge-page';
 import { JraumCompletePage } from '@/pages/jraum/complete-page';
 import { JraumMenuPage } from '@/pages/jraum/menu-page';
 import { JraumPaymentPage } from '@/pages/jraum/payment-page';
@@ -95,12 +96,12 @@ import {
   PraiseSetlistEditPage,
   PraiseSetlistNewPage,
   PraiseSetlistsPage,
-  PraiseSongsPage,
 } from '@/pages/worship/praise-pages';
 import {
   ChoirPracticeRoomPage,
   PraisePracticeRoomPage,
 } from '@/pages/worship/practice-room-page';
+import { SongsPage } from '@/pages/worship/songs-page';
 import { NotFoundPage } from '@/pages/not-found-page';
 import { ChurchLayout } from '@/layouts/church-layout';
 import { KeeperLayout } from '@/layouts/keeper-layout';
@@ -112,6 +113,9 @@ import { WorshipLayout } from '@/layouts/worship-layout';
  * 화면목록·계층구조 경로 등록.
  * 개별 화면 조립은 P6, 실 API는 P7.
  */
+
+/** 채널 셸 chrome. 워크스페이스 라우트에 `handle`으로 붙인다(부착은 콘티 스텝). */
+export type RouteChrome = { chrome: 'default' | 'workspace' };
 
 /** 라우트 트리에서 absolute path 목록을 모은다. `*`·검수 `/dev`는 제외하지 않는다(검증기가 걸러 씀). */
 export function collectAbsolutePaths(routes: RouteObject[], parent = ''): string[] {
@@ -215,6 +219,7 @@ export const appRoutes: RouteObject[] = [
     element: <WorshipLayout />,
     children: [
       { index: true, element: <WorshipHomePage /> },
+      { path: 'songs', element: <SongsPage /> },
       { path: 'manage/praises', element: <WorshipManagePraisesPage /> },
       { path: 'manage/choirs', element: <WorshipManageChoirsPage /> },
       { path: 'praises/:id', element: <PraiseDetailPage /> },
@@ -225,7 +230,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'praises/:id/lineups', element: <PraiseLineupsPage /> },
       { path: 'praises/:id/lineups/:lineupId', element: <PraiseLineupDetailPage /> },
       { path: 'praises/:id/members', element: <PraiseMembersPage /> },
-      { path: 'praises/:id/songs', element: <PraiseSongsPage /> },
+      { path: 'praises/:id/songs', element: <Navigate to="/worship/songs" replace /> },
       { path: 'praises/:id/practice/:practiceRoomId', element: <PraisePracticeRoomPage /> },
       { path: 'choirs/:id', element: <ChoirDetailPage /> },
       { path: 'choirs/:id/setlists', element: <ChoirSetlistsPage /> },
@@ -268,6 +273,7 @@ export const appRoutes: RouteObject[] = [
       { path: 'pin', element: <JraumPinPage /> },
       { path: 'menu', element: <JraumMenuPage /> },
       { path: 'cart', element: <JraumCartPage /> },
+      { path: 'charge', element: <JraumChargePage /> },
       { path: 'review', element: <JraumReviewPage /> },
       { path: 'processing', element: <JraumProcessingPage /> },
       { path: 'cash-request/:id', element: <JraumCashRequestPage /> },

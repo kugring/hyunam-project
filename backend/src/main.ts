@@ -13,7 +13,9 @@ async function bootstrap(): Promise<void> {
 
   const config = app.get<ConfigService<AppEnvironment, true>>(ConfigService);
   configureOpenApi(app, config.get('NODE_ENV', { infer: true }));
-  await app.listen(config.get('PORT', { infer: true }));
+  const port = config.get('PORT', { infer: true });
+  // LAN·외부 기기 접속을 위해 모든 인터페이스에 바인딩한다.
+  await app.listen(port, '0.0.0.0');
 }
 
 void bootstrap();

@@ -65,7 +65,7 @@ export class CreatePointOrderBodyDto {
 }
 
 export class OrderTransitionBodyDto {
-  @ApiPropertyOptional({ maxLength: 500, nullable: true })
+  @ApiPropertyOptional({ maxLength: 500, nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -151,7 +151,7 @@ export class OrderItemDto {
   @ApiProperty()
   menu_name!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   menu_category!: string | null;
 
   @ApiAmountProperty()
@@ -183,7 +183,7 @@ export class OrderAdjustmentDto {
   @ApiProperty()
   adjustment_type!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   promotion_name!: string | null;
 
   @ApiAmountProperty()
@@ -203,7 +203,7 @@ export class OrderDto {
   @ApiIdProperty({ nullable: true })
   cafe_account_id!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   call_name!: string | null;
 
   @ApiProperty({ enum: PaymentMethod })
@@ -224,13 +224,13 @@ export class OrderDto {
   @ApiIdProperty({ nullable: true })
   reordered_from_order_id!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   completed_at!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   cancelled_at!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   refunded_at!: string | null;
 
   @ApiProperty()

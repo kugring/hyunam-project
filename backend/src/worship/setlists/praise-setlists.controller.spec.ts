@@ -73,4 +73,23 @@ describe('PraiseSetlists controllers', () => {
       praiseSetlistItemId: 9n,
     });
   });
+
+  it('재배열은 ordered_ids·expected_item_count를 넘긴다', async () => {
+    const reorder = jest.fn().mockResolvedValue(undefined);
+    const getPraiseSetlist = jest.fn().mockResolvedValue({ id: '5', items: [] });
+    await new PraiseSetlistsController(
+      { getPraiseSetlist } as unknown as WorshipSetlistQueryService,
+      {} as PraiseSetlistService,
+      { reorder } as unknown as PraiseSetlistItemService,
+    ).reorderItems(principal, { id: '5' }, {
+      ordered_ids: ['3', '1', '2'],
+      expected_item_count: 3,
+    });
+    expect(reorder).toHaveBeenCalledWith({
+      actorUserId: 11n,
+      praiseSetlistId: 5n,
+      orderedIds: [3n, 1n, 2n],
+      expectedItemCount: 3,
+    });
+  });
 });

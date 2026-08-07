@@ -51,7 +51,7 @@ export class CreateOtherBodyDto {
   @MaxLength(150)
   name!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -66,7 +66,7 @@ export class PatchOtherBodyDto {
   @MaxLength(150)
   name?: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -78,7 +78,7 @@ export class CreateOtherMemberBodyDto {
   @IsIdString()
   user_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 100 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
   @IsOptional()
   @IsString()
   @MaxLength(100)
@@ -100,7 +100,7 @@ export class OtherDto {
   @ApiProperty()
   name!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 }
 
@@ -130,7 +130,7 @@ export class OtherMemberDto {
   @ApiIdProperty()
   user_id!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   role!: string | null;
 
   @ApiProperty()

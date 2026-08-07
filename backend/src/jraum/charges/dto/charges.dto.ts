@@ -28,7 +28,7 @@ export class CreatePointChargeRequestBodyDto {
   @IsAmountString()
   amount!: string;
 
-  @ApiPropertyOptional({ maxLength: 500, nullable: true })
+  @ApiPropertyOptional({ maxLength: 500, nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(500)
@@ -142,7 +142,7 @@ export class DirectChargeBodyDto {
   @IsAmountString()
   amount!: string;
 
-  @ApiPropertyOptional({ maxLength: 500, nullable: true })
+  @ApiPropertyOptional({ maxLength: 500, nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(500)

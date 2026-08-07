@@ -45,13 +45,13 @@ export class CreateServiceOccurrenceBodyDto {
   @IsDateString()
   starts_at!: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 80 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 80 })
   @IsOptional()
   @IsString()
   @MaxLength(80)
   service_type?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
@@ -71,13 +71,13 @@ export class PatchServiceOccurrenceBodyDto {
   @IsDateString()
   starts_at?: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 80 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 80 })
   @IsOptional()
   @IsString()
   @MaxLength(80)
   service_type?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
@@ -91,13 +91,13 @@ export class ServiceOccurrenceDto {
   @ApiProperty()
   title!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   service_type!: string | null;
 
   @ApiProperty()
   starts_at!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   location!: string | null;
 }
 

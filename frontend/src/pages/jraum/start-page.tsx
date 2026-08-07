@@ -1,59 +1,69 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { KioskStartSettings } from '@/components/kiosk/kiosk-start-settings';
+import { PaymentMethodCard } from '@/components/kiosk/payment-method-card';
+import { PinDialog } from '@/components/kiosk/pin-dialog';
 import { useKioskSession } from '@/features/jraum/kiosk-session';
-import { cn } from '@/lib/utils';
+import { KioskStage } from '@/layouts/kiosk-stage';
 
+type StartLocationState = { openPin?: boolean };
+
+/**
+ * 키오스크 시작 = 결제수단 선택.
+ * 포인트 → PIN Dialog. 현금 → 메뉴. `/jraum/payment`·`/jraum/pin` → 여기로 통합.
+ */
 export function JraumStartPage() {
   const navigate = useNavigate();
-  const { reset } = useKioskSession();
-  const [ready, setReady] = useState(false);
+  const location = useLocation();
+  const { reset, setPaymentMethod } = useKioskSession();
+  const [pinOpen, setPinOpen] = useState(false);
 
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      setReady(true);
-      return;
-    }
-    const id = window.requestAnimationFrame(() => setReady(true));
-    return () => window.cancelAnimationFrame(id);
-  }, []);
-
-  function start() {
+    const state = location.state as StartLocationState | null;
+    if (!state?.openPin) return;
     reset();
-    navigate('/jraum/payment');
-  }
+    setPaymentMethod('point');
+    setPinOpen(true);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate, reset, setPaymentMethod]);
 
   return (
-    <button
-      type="button"
-      onClick={start}
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden text-left"
-      aria-label="화면을 터치하여 시작하세요"
-    >
-      <img alt=""
-        src="/menu/americano-hot.png"
-        className={cn(
-          'absolute inset-0 h-full w-full scale-110 object-cover transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-out)]',
-          ready ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0',
-        )}
-      />
-      <div className="absolute inset-0 bg-background/55" aria-hidden="true" />
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/10"
-        aria-hidden="true"
-      />
+    <KioskStage variant="fill" className="bg-background">
+      <div className="relative flex h-full flex-col overflow-hidden">
+        <KioskStartSettings className="absolute top-4 left-4 z-40 lg:top-6 lg:left-6" />
 
-      <div
-        className={cn(
-          'relative z-10 flex max-w-xl flex-col items-center gap-5 rounded-3xl bg-background/75 px-10 py-12 text-center shadow-xs backdrop-blur-sm transition-[opacity,transform] duration-[var(--duration-slow)] ease-[var(--ease-out)] lg:px-14 lg:py-14',
-          ready ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
-        )}
-      >
-        <p className="text-lg font-medium tracking-wide text-area-jraum lg:text-xl">현암교회 · 제이라움</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground lg:text-5xl">주문하기</h1>
-        <span className="h-1.5 w-24 rounded-full bg-cta" aria-hidden />
-        <p className="text-xl text-foreground lg:text-2xl">화면을 터치하여 시작하세요</p>
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-[22%] pt-10 lg:px-10">
+          <PaymentMethodCard
+            onSelect={(method) => {
+              reset();
+              setPaymentMethod(method);
+              if (method === 'point') {
+                setPinOpen(true);
+                return;
+              }
+              navigate('/jraum/menu');
+            }}
+          />
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0" aria-hidden>
+          <img alt="" src="/jraum/start-landscape.svg" className="h-[min(38vh,320px)] w-full object-cover object-bottom" />
+          <div className="absolute inset-x-0 bottom-[12%] flex flex-col items-center gap-1 text-center">
+            <p className="text-2xl tracking-tight text-foreground/90 lg:text-3xl">
+              전주현암교회
+            </p>
+            <p className="text-xl tracking-wide text-area-jraum-text lg:text-2xl">
+              제이라움
+            </p>
+          </div>
+        </div>
       </div>
-    </button>
+
+      <PinDialog
+        open={pinOpen}
+        onOpenChange={setPinOpen}
+        onSuccess={() => navigate('/jraum/menu', { replace: true })}
+      />
+    </KioskStage>
   );
 }

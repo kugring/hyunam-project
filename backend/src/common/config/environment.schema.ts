@@ -55,7 +55,7 @@ export const environmentSchema = z
     PORT: z.preprocess(emptyToUndefined, z.coerce.number().int().min(1).max(65_535).default(4000)),
     DATABASE_URL: mysqlUrl,
     APP_TIMEZONE: z.literal('Asia/Seoul').default('Asia/Seoul'),
-    CORS_ORIGINS: z.string().min(1).default('http://localhost:5173'),
+    CORS_ORIGINS: z.string().min(1).default('http://localhost:8243'),
 
     JWT_ACCESS_SECRET: optionalSecret,
     JWT_ACCESS_TTL: duration.default('15m'),

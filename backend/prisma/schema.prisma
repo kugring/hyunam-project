@@ -427,6 +427,7 @@ model PraiseSetlistItem {
   performance_key      String?   @db.VarChar(20)
   tempo_note           String?   @db.VarChar(100)
   repeat_note          String?   @db.VarChar(200)
+  duration_seconds     Int?
   source_score_file_id BigInt?
   created_at           DateTime  @default(now()) @db.DateTime(3)
   updated_at           DateTime  @updatedAt @db.DateTime(3)
@@ -551,6 +552,7 @@ model ChoirSetlistPiece {
   choir_setlist_id BigInt
   title            String    @db.VarChar(200)
   sort_order       Int
+  duration_seconds Int?
   score_file_id    BigInt?
   note             String?   @db.Text
   created_at       DateTime  @default(now()) @db.DateTime(3)

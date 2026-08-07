@@ -14,6 +14,7 @@ describe('SongsController', () => {
     return new SongsController(
       {
         listSongs: jest.fn().mockResolvedValue({ items: [], page_info: {} }),
+        listSongTags: jest.fn().mockResolvedValue(['a']),
         getSong: jest.fn().mockResolvedValue({
           id: '5',
           title: '곡',
@@ -21,6 +22,9 @@ describe('SongsController', () => {
           default_key: null,
           tags: null,
           note: null,
+          deleted_at: null,
+          last_scheduled_at: null,
+          setlist_use_count: 0,
         }),
         ...overrides.query,
       } as SongQueryService,
@@ -49,6 +53,26 @@ describe('SongsController', () => {
       tags: ['a'],
       note: undefined,
     });
+  });
+
+  it('목록은 status·tag를 쿼리 서비스에 넘긴다', async () => {
+    const listSongs = jest.fn().mockResolvedValue({ items: [], page_info: {} });
+    await controller({ query: { listSongs } }).list({
+      status: 'ARCHIVED',
+      tag: 'praise',
+      q: '은혜',
+    });
+    expect(listSongs).toHaveBeenCalledWith({
+      q: '은혜',
+      status: 'ARCHIVED',
+      tag: 'praise',
+      cursor: undefined,
+      limit: undefined,
+    });
+  });
+
+  it('tags 사전을 반환한다', async () => {
+    await expect(controller().listTags()).resolves.toEqual(['a']);
   });
 
   it('삭제는 deleted를 반환한다', async () => {

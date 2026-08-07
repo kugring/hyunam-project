@@ -65,7 +65,7 @@ export class CreateChoirLineupBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -89,7 +89,7 @@ export class PatchChoirLineupBodyDto {
   @IsIdString()
   service_occurrence_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -145,7 +145,7 @@ export class ChoirLineupDto {
   @ApiProperty({ enum: LineupStatus })
   status!: LineupStatus;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   note!: string | null;
 
   @ApiIdProperty()

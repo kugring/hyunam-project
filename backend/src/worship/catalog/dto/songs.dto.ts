@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -12,6 +13,9 @@ import {
 } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
+
+export const SONG_LIST_STATUSES = ['ACTIVE', 'ARCHIVED'] as const;
+export type SongListStatus = (typeof SONG_LIST_STATUSES)[number];
 
 export class SongIdParamDto {
   @ApiIdProperty()
@@ -24,6 +28,18 @@ export class ListSongsQueryDto {
   @IsOptional()
   @IsString()
   q?: string;
+
+  @ApiPropertyOptional({ enum: SONG_LIST_STATUSES, default: 'ACTIVE' })
+  @IsOptional()
+  @IsIn([...SONG_LIST_STATUSES])
+  status?: SongListStatus;
+
+  @ApiPropertyOptional({ description: '단일 태그. tags JSON 배열 포함 여부' })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(50)
+  tag?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -46,13 +62,13 @@ export class CreateSongBodyDto {
   @MaxLength(200)
   title!: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
   artist?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
   @IsOptional()
   @IsString()
   @MaxLength(20)
@@ -65,7 +81,7 @@ export class CreateSongBodyDto {
   @MaxLength(50, { each: true })
   tags?: string[] | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -80,13 +96,13 @@ export class PatchSongBodyDto {
   @MaxLength(200)
   title?: string;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 150 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 150 })
   @IsOptional()
   @IsString()
   @MaxLength(150)
   artist?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
   @IsOptional()
   @IsString()
   @MaxLength(20)
@@ -99,7 +115,7 @@ export class PatchSongBodyDto {
   @MaxLength(50, { each: true })
   tags?: string[] | null;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -113,17 +129,30 @@ export class SongDto {
   @ApiProperty()
   title!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   artist!: string | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   default_key!: string | null;
 
   @ApiProperty({ nullable: true, type: [String] })
   tags!: string[] | null;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   note!: string | null;
+
+  @ApiProperty({ nullable: true, type: String, description: '보관 시각 ISO. 활성이면 null' })
+  deleted_at!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: '마지막 편성일 YYYY-MM-DD. 없으면 null',
+  })
+  last_scheduled_at!: string | null;
+
+  @ApiProperty({ type: Number, description: '활성 찬양 콘티 항목에서 쓰인 횟수' })
+  setlist_use_count!: number;
 }
 
 export class SongPageInfoDto {

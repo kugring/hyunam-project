@@ -41,7 +41,7 @@ export function SectionLayout({
       )}
     >
       <header className="max-w-2xl">
-        <p className="text-sm font-semibold tracking-[0.18em] text-area-church uppercase">{eyebrow}</p>
+        <p className="text-sm font-semibold tracking-[0.18em] text-area-church-text uppercase">{eyebrow}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight lg:text-5xl lg:leading-tight">
           {title}
         </h1>
@@ -66,7 +66,7 @@ export function SectionLayout({
               cn(
                 'shrink-0 px-3 py-2.5 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
                 isActive
-                  ? 'border-b-2 border-area-church font-medium text-area-church'
+                  ? 'border-b-2 border-area-church font-medium text-area-church-text'
                   : 'text-muted-foreground hover:text-foreground',
               )
             }
@@ -96,7 +96,7 @@ export function SectionLayout({
                   cn(
                     '-ml-px border-l-2 py-2 pl-4 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
                     isActive
-                      ? 'border-area-church font-medium text-area-church'
+                      ? 'border-area-church font-medium text-area-church-text'
                       : 'border-transparent text-muted-foreground hover:text-foreground',
                   )
                 }

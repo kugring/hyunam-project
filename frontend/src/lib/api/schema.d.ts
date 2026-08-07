@@ -1749,6 +1749,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/praise-setlists/{id}/items/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 찬양 콘티 곡 순서 일괄 재배열 */
+        post: operations["PraiseSetlistsController_reorderItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/praise-setlist-items/{id}": {
         parameters: {
             query?: never;
@@ -1849,6 +1866,23 @@ export interface paths {
         put?: never;
         /** 성가대 콘티 곡목 추가 */
         post: operations["ChoirSetlistsController_addPiece"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/choir-setlists/{id}/pieces/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 성가대 콘티 곡목 순서 일괄 재배열 */
+        post: operations["ChoirSetlistsController_reorderPieces"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2114,6 +2148,23 @@ export interface paths {
         put?: never;
         /** 곡 등록 (ORG_MANAGE 임의 scope) */
         post: operations["SongsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 활성 곡 태그 사전 */
+        get: operations["SongsController_listTags"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2553,7 +2604,7 @@ export interface components {
             scope_id?: string | null;
             /** @default false */
             can_delegate: boolean;
-            reason?: Record<string, never> | null;
+            reason?: string | null;
         };
         CreatePermissionGrantResponseDto: {
             /** @example 41 */
@@ -2742,8 +2793,8 @@ export interface components {
             name: string;
             /** @enum {string} */
             category: "AGENCY" | "CHURCH_SCHOOL" | "MISSION" | "OTHER";
-            description: Record<string, never> | null;
-            contact: Record<string, never> | null;
+            description: string | null;
+            contact: string | null;
             sort_order: number;
         };
         DepartmentPageInfoDto: {
@@ -2759,16 +2810,16 @@ export interface components {
             name: string;
             /** @enum {string} */
             category: "AGENCY" | "CHURCH_SCHOOL" | "MISSION" | "OTHER";
-            description?: Record<string, never> | null;
-            contact?: Record<string, never> | null;
+            description?: string | null;
+            contact?: string | null;
             sort_order: number;
         };
         PatchDepartmentBodyDto: {
             name?: string;
             /** @enum {string} */
             category?: "AGENCY" | "CHURCH_SCHOOL" | "MISSION" | "OTHER";
-            description?: Record<string, never> | null;
-            contact?: Record<string, never> | null;
+            description?: string | null;
+            contact?: string | null;
             sort_order?: number;
         };
         DeleteDepartmentResponseDto: {
@@ -2779,7 +2830,7 @@ export interface components {
             id: string;
             /** @example 41 */
             user_id: string;
-            role: Record<string, never> | null;
+            role: string | null;
             is_leader: boolean;
         };
         DepartmentMemberListResponseDto: {
@@ -2789,7 +2840,7 @@ export interface components {
         CreateDepartmentMemberBodyDto: {
             /** @example 41 */
             user_id: string;
-            role?: Record<string, never> | null;
+            role?: string | null;
             /** @default false */
             is_leader: boolean;
         };
@@ -2802,7 +2853,7 @@ export interface components {
             /** @example 41 */
             team_id: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
         };
         OtherPageInfoDto: {
             has_next: boolean;
@@ -2815,11 +2866,11 @@ export interface components {
         };
         CreateOtherBodyDto: {
             name: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         PatchOtherBodyDto: {
             name?: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         DeleteOtherResponseDto: {
             deleted: boolean;
@@ -2829,7 +2880,7 @@ export interface components {
             id: string;
             /** @example 41 */
             user_id: string;
-            role: Record<string, never> | null;
+            role: string | null;
             is_leader: boolean;
         };
         OtherMemberListResponseDto: {
@@ -2839,7 +2890,7 @@ export interface components {
         CreateOtherMemberBodyDto: {
             /** @example 41 */
             user_id: string;
-            role?: Record<string, never> | null;
+            role?: string | null;
             /** @default false */
             is_leader: boolean;
         };
@@ -2940,7 +2991,7 @@ export interface components {
         DirectChargeBodyDto: {
             /** @example 3500 */
             amount: string;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DirectChargeResultDto: {
             /** @example 41 */
@@ -3006,7 +3057,7 @@ export interface components {
             name: string;
             /** @example 3500 */
             base_price: string;
-            description: Record<string, never> | null;
+            description: string | null;
             /** @example 41 */
             image_file_id: string | null;
             sort_order: number;
@@ -3021,7 +3072,7 @@ export interface components {
             name: string;
             /** @example 3500 */
             base_price: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
             /** @example 41 */
             image_file_id?: string | null;
             sort_order: number;
@@ -3032,7 +3083,7 @@ export interface components {
             name: string;
             /** @example 3500 */
             base_price: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
             /** @example 41 */
             image_file_id?: string | null;
             sort_order: number;
@@ -3081,7 +3132,7 @@ export interface components {
             conditions: Record<string, never>;
             benefit: Record<string, never>;
             starts_at: string;
-            ends_at: Record<string, never> | null;
+            ends_at: string | null;
             priority: number;
         };
         PromotionListResponseDto: {
@@ -3095,7 +3146,7 @@ export interface components {
             /** @description ISO-8601 */
             starts_at: string;
             /** @description ISO-8601 */
-            ends_at?: Record<string, never> | null;
+            ends_at?: string | null;
             priority: number;
         };
         PatchPromotionBodyDto: {
@@ -3106,7 +3157,7 @@ export interface components {
             /** @description ISO-8601 */
             starts_at: string;
             /** @description ISO-8601 */
-            ends_at?: Record<string, never> | null;
+            ends_at?: string | null;
             priority: number;
         };
         DeletePromotionResponseDto: {
@@ -3235,7 +3286,7 @@ export interface components {
             /** @example 41 */
             menu_id: string | null;
             menu_name: string;
-            menu_category: Record<string, never> | null;
+            menu_category: string | null;
             /** @example 3500 */
             base_unit_price: string;
             quantity: number;
@@ -3253,7 +3304,7 @@ export interface components {
             /** @example 41 */
             promotion_id: string | null;
             adjustment_type: string;
-            promotion_name: Record<string, never> | null;
+            promotion_name: string | null;
             /** @example 3500 */
             amount: string;
             metadata: Record<string, never> | null;
@@ -3264,7 +3315,7 @@ export interface components {
             order_number: string;
             /** @example 41 */
             cafe_account_id: string | null;
-            call_name: Record<string, never> | null;
+            call_name: string | null;
             /** @enum {string} */
             payment_method: "POINT" | "CASH";
             /** @enum {string} */
@@ -3277,9 +3328,9 @@ export interface components {
             total_amount: string;
             /** @example 41 */
             reordered_from_order_id: string | null;
-            completed_at: Record<string, never> | null;
-            cancelled_at: Record<string, never> | null;
-            refunded_at: Record<string, never> | null;
+            completed_at: string | null;
+            cancelled_at: string | null;
+            refunded_at: string | null;
             created_at: string;
             items: components["schemas"]["OrderItemDto"][];
             adjustments: components["schemas"]["OrderAdjustmentDto"][];
@@ -3294,7 +3345,7 @@ export interface components {
             page_info: components["schemas"]["OrderPageInfoDto"];
         };
         OrderTransitionBodyDto: {
-            reason?: Record<string, never> | null;
+            reason?: string | null;
         };
         OrderTransitionResultDto: {
             /** @example 41 */
@@ -3353,7 +3404,7 @@ export interface components {
             cafe_account_id: string;
             /** @example 3500 */
             amount: string;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PointChargeCommandResultDto: {
             /** @example 41 */
@@ -3409,7 +3460,7 @@ export interface components {
              * @example 41
              */
             reference_id: string;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PostedLedgerTransactionDto: {
             /** @example 41 */
@@ -3498,7 +3549,7 @@ export interface components {
             /** @example 41 */
             team_id: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
         };
         PraisePageInfoDto: {
             has_next: boolean;
@@ -3511,11 +3562,11 @@ export interface components {
         };
         CreatePraiseBodyDto: {
             name: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         PatchPraiseBodyDto: {
             name?: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         DeletePraiseResponseDto: {
             deleted: boolean;
@@ -3525,7 +3576,7 @@ export interface components {
             id: string;
             /** @example 41 */
             user_id: string;
-            part: Record<string, never> | null;
+            part: string | null;
             is_leader: boolean;
             joined_at: string | null;
         };
@@ -3536,10 +3587,10 @@ export interface components {
         CreatePraiseMemberBodyDto: {
             /** @example 41 */
             user_id: string;
-            part?: Record<string, never> | null;
+            part?: string | null;
             /** @default false */
             is_leader: boolean;
-            joined_at?: Record<string, never> | null;
+            joined_at?: string | null;
         };
         DeletePraiseMemberResponseDto: {
             deleted: boolean;
@@ -3550,7 +3601,7 @@ export interface components {
             /** @example 41 */
             team_id: string;
             name: string;
-            description: Record<string, never> | null;
+            description: string | null;
         };
         ChoirPageInfoDto: {
             has_next: boolean;
@@ -3563,11 +3614,11 @@ export interface components {
         };
         CreateChoirBodyDto: {
             name: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         PatchChoirBodyDto: {
             name?: string;
-            description?: Record<string, never> | null;
+            description?: string | null;
         };
         DeleteChoirResponseDto: {
             deleted: boolean;
@@ -3599,7 +3650,7 @@ export interface components {
             is_accompanist: boolean;
             /** @default false */
             is_leader: boolean;
-            joined_at?: Record<string, never> | null;
+            joined_at?: string | null;
         };
         DeleteChoirMemberResponseDto: {
             deleted: boolean;
@@ -3610,9 +3661,10 @@ export interface components {
             /** @example 41 */
             song_id: string;
             sort_order: number;
-            performance_key: Record<string, never> | null;
-            tempo_note: Record<string, never> | null;
-            repeat_note: Record<string, never> | null;
+            performance_key: string | null;
+            tempo_note: string | null;
+            repeat_note: string | null;
+            duration_seconds: number | null;
             /** @example 41 */
             source_score_file_id: string | null;
         };
@@ -3625,11 +3677,15 @@ export interface components {
             service_occurrence_id: string | null;
             title: string;
             service_date: string;
-            scripture_reference: Record<string, never> | null;
-            theme: Record<string, never> | null;
-            leader_note: Record<string, never> | null;
+            scripture_reference: string | null;
+            theme: string | null;
+            leader_note: string | null;
             /** @example 41 */
             created_by_user_id: string;
+            /** @description 상세만. 활성 항목 duration 합 */
+            total_duration_seconds?: number;
+            /** @description 상세만. duration 미정 활성 항목 수 */
+            duration_unknown_count?: number;
             items?: components["schemas"]["PraiseSetlistItemDto"][];
         };
         PraiseSetlistPageInfoDto: {
@@ -3647,9 +3703,9 @@ export interface components {
             service_date: string;
             /** @example 41 */
             service_occurrence_id?: string | null;
-            scripture_reference?: Record<string, never> | null;
-            theme?: Record<string, never> | null;
-            leader_note?: Record<string, never> | null;
+            scripture_reference?: string | null;
+            theme?: string | null;
+            leader_note?: string | null;
         };
         PatchPraiseSetlistBodyDto: {
             title?: string;
@@ -3657,9 +3713,9 @@ export interface components {
             service_date?: string;
             /** @example 41 */
             service_occurrence_id?: string | null;
-            scripture_reference?: Record<string, never> | null;
-            theme?: Record<string, never> | null;
-            leader_note?: Record<string, never> | null;
+            scripture_reference?: string | null;
+            theme?: string | null;
+            leader_note?: string | null;
         };
         DeletePraiseSetlistResponseDto: {
             deleted: boolean;
@@ -3668,19 +3724,25 @@ export interface components {
             /** @example 41 */
             song_id: string;
             sort_order: number;
-            performance_key?: Record<string, never> | null;
-            tempo_note?: Record<string, never> | null;
-            repeat_note?: Record<string, never> | null;
+            performance_key?: string | null;
+            tempo_note?: string | null;
+            repeat_note?: string | null;
+            duration_seconds?: number | null;
             /** @example 41 */
             source_score_file_id?: string | null;
+        };
+        ReorderPraiseSetlistItemsBodyDto: {
+            ordered_ids: string[];
+            expected_item_count: number;
         };
         PatchPraiseSetlistItemBodyDto: {
             /** @example 41 */
             song_id?: string;
             sort_order?: number;
-            performance_key?: Record<string, never> | null;
-            tempo_note?: Record<string, never> | null;
-            repeat_note?: Record<string, never> | null;
+            performance_key?: string | null;
+            tempo_note?: string | null;
+            repeat_note?: string | null;
+            duration_seconds?: number | null;
             /** @example 41 */
             source_score_file_id?: string | null;
         };
@@ -3692,9 +3754,10 @@ export interface components {
             id: string;
             title: string;
             sort_order: number;
+            duration_seconds: number | null;
             /** @example 41 */
             score_file_id: string | null;
-            note: Record<string, never> | null;
+            note: string | null;
         };
         ChoirSetlistDto: {
             /** @example 41 */
@@ -3705,9 +3768,13 @@ export interface components {
             service_occurrence_id: string | null;
             title: string;
             service_date: string;
-            note: Record<string, never> | null;
+            note: string | null;
             /** @example 41 */
             created_by_user_id: string;
+            /** @description 상세만. 활성 곡목 duration 합 */
+            total_duration_seconds?: number;
+            /** @description 상세만. duration 미정 활성 곡목 수 */
+            duration_unknown_count?: number;
             pieces?: components["schemas"]["ChoirSetlistPieceDto"][];
         };
         ChoirSetlistPageInfoDto: {
@@ -3725,7 +3792,7 @@ export interface components {
             service_date: string;
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PatchChoirSetlistBodyDto: {
             title?: string;
@@ -3733,7 +3800,7 @@ export interface components {
             service_date?: string;
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DeleteChoirSetlistResponseDto: {
             deleted: boolean;
@@ -3741,16 +3808,22 @@ export interface components {
         CreateChoirSetlistPieceBodyDto: {
             title: string;
             sort_order: number;
+            duration_seconds?: number | null;
             /** @example 41 */
             score_file_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
+        };
+        ReorderChoirSetlistPiecesBodyDto: {
+            ordered_ids: string[];
+            expected_item_count: number;
         };
         PatchChoirSetlistPieceBodyDto: {
             title?: string;
             sort_order?: number;
+            duration_seconds?: number | null;
             /** @example 41 */
             score_file_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DeleteChoirSetlistPieceResponseDto: {
             deleted: boolean;
@@ -3772,7 +3845,7 @@ export interface components {
             service_date: string;
             /** @enum {string} */
             status: "DRAFT" | "CONFIRMED";
-            note: Record<string, never> | null;
+            note: string | null;
             /** @example 41 */
             created_by_user_id: string;
             assignments?: components["schemas"]["PraiseLineupAssignmentDto"][];
@@ -3793,7 +3866,7 @@ export interface components {
             status?: "DRAFT" | "CONFIRMED";
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PatchPraiseLineupBodyDto: {
             /** @description YYYY-MM-DD */
@@ -3802,7 +3875,7 @@ export interface components {
             status?: "DRAFT" | "CONFIRMED";
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DeletePraiseLineupResponseDto: {
             deleted: boolean;
@@ -3838,7 +3911,7 @@ export interface components {
             service_date: string;
             /** @enum {string} */
             status: "DRAFT" | "CONFIRMED";
-            note: Record<string, never> | null;
+            note: string | null;
             /** @example 41 */
             created_by_user_id: string;
             assignments?: components["schemas"]["ChoirLineupAssignmentDto"][];
@@ -3859,7 +3932,7 @@ export interface components {
             status?: "DRAFT" | "CONFIRMED";
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PatchChoirLineupBodyDto: {
             /** @description YYYY-MM-DD */
@@ -3868,7 +3941,7 @@ export interface components {
             status?: "DRAFT" | "CONFIRMED";
             /** @example 41 */
             service_occurrence_id?: string | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DeleteChoirLineupResponseDto: {
             deleted: boolean;
@@ -3892,10 +3965,16 @@ export interface components {
             /** @example 41 */
             id: string;
             title: string;
-            artist: Record<string, never> | null;
-            default_key: Record<string, never> | null;
+            artist: string | null;
+            default_key: string | null;
             tags: string[] | null;
-            note: Record<string, never> | null;
+            note: string | null;
+            /** @description 보관 시각 ISO. 활성이면 null */
+            deleted_at: string | null;
+            /** @description 마지막 편성일 YYYY-MM-DD. 없으면 null */
+            last_scheduled_at: string | null;
+            /** @description 활성 찬양 콘티 항목에서 쓰인 횟수 */
+            setlist_use_count: number;
         };
         SongPageInfoDto: {
             has_next: boolean;
@@ -3908,17 +3987,17 @@ export interface components {
         };
         CreateSongBodyDto: {
             title: string;
-            artist?: Record<string, never> | null;
-            default_key?: Record<string, never> | null;
+            artist?: string | null;
+            default_key?: string | null;
             tags?: string[] | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         PatchSongBodyDto: {
             title?: string;
-            artist?: Record<string, never> | null;
-            default_key?: Record<string, never> | null;
+            artist?: string | null;
+            default_key?: string | null;
             tags?: string[] | null;
-            note?: Record<string, never> | null;
+            note?: string | null;
         };
         DeleteSongResponseDto: {
             deleted: boolean;
@@ -3927,9 +4006,9 @@ export interface components {
             /** @example 41 */
             id: string;
             title: string;
-            service_type: Record<string, never> | null;
+            service_type: string | null;
             starts_at: string;
-            location: Record<string, never> | null;
+            location: string | null;
         };
         ServiceOccurrencePageInfoDto: {
             has_next: boolean;
@@ -3944,15 +4023,15 @@ export interface components {
             title: string;
             /** @description ISO-8601 */
             starts_at: string;
-            service_type?: Record<string, never> | null;
-            location?: Record<string, never> | null;
+            service_type?: string | null;
+            location?: string | null;
         };
         PatchServiceOccurrenceBodyDto: {
             title?: string;
             /** @description ISO-8601 */
             starts_at?: string;
-            service_type?: Record<string, never> | null;
-            location?: Record<string, never> | null;
+            service_type?: string | null;
+            location?: string | null;
         };
         DeleteServiceOccurrenceResponseDto: {
             deleted: boolean;
@@ -3986,12 +4065,12 @@ export interface components {
             /** @example 41 */
             source_file_id: string | null;
             title_snapshot: string;
-            artist_snapshot: Record<string, never> | null;
+            artist_snapshot: string | null;
             sort_order: number;
-            performance_key: Record<string, never> | null;
-            tempo_note: Record<string, never> | null;
-            repeat_note: Record<string, never> | null;
-            item_note: Record<string, never> | null;
+            performance_key: string | null;
+            tempo_note: string | null;
+            repeat_note: string | null;
+            item_note: string | null;
             /** @example 41 */
             created_by_user_id: string;
         };
@@ -4023,7 +4102,7 @@ export interface components {
             /** @example 41 */
             user_id: string;
             name: string;
-            nickname: Record<string, never> | null;
+            nickname: string | null;
         };
         PracticeRoomDto: {
             /** @example 41 */
@@ -4039,7 +4118,7 @@ export interface components {
             /** @example 41 */
             opened_by_user_id: string;
             opened_at: string;
-            closed_at: Record<string, never> | null;
+            closed_at: string | null;
             items: components["schemas"]["PracticeRoomItemDto"][];
             participants: components["schemas"]["PracticeParticipantDto"][];
         };
@@ -4077,10 +4156,10 @@ export interface components {
             /** @example 41 */
             expected_current_version_id: string;
             sort_order?: number;
-            performance_key?: Record<string, never> | null;
-            tempo_note?: Record<string, never> | null;
-            repeat_note?: Record<string, never> | null;
-            item_note?: Record<string, never> | null;
+            performance_key?: string | null;
+            tempo_note?: string | null;
+            repeat_note?: string | null;
+            item_note?: string | null;
             /** @example 41 */
             source_file_id?: string | null;
         };
@@ -4096,9 +4175,9 @@ export interface components {
             author_user_id: string;
             color: string;
             path: Record<string, never> | null;
-            x: Record<string, never> | null;
-            y: Record<string, never> | null;
-            text: Record<string, never> | null;
+            x: string | null;
+            y: string | null;
+            text: string | null;
         };
         PracticeAnnotationListResponseDto: {
             items: components["schemas"]["PracticeAnnotationDto"][];
@@ -7407,6 +7486,31 @@ export interface operations {
             };
         };
     };
+    PraiseSetlistsController_reorderItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderPraiseSetlistItemsBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseSetlistDto"];
+                };
+            };
+        };
+    };
     PraiseSetlistItemsController_remove: {
         parameters: {
             query?: never;
@@ -7632,6 +7736,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChoirSetlistPieceDto"];
+                };
+            };
+        };
+    };
+    ChoirSetlistsController_reorderPieces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderChoirSetlistPiecesBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChoirSetlistDto"];
                 };
             };
         };
@@ -8165,6 +8294,9 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                status?: "ACTIVE" | "ARCHIVED";
+                /** @description 단일 태그. tags JSON 배열 포함 여부 */
+                tag?: string;
                 cursor?: string;
                 limit?: number;
             };
@@ -8203,6 +8335,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SongDto"];
+                };
+            };
+        };
+    };
+    SongsController_listTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
         };

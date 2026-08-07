@@ -12,11 +12,16 @@ import {
   requireActiveScoreFile,
   requireActiveSong,
   requireOrganizationManageGrant,
+  validateDurationSeconds,
   validateSortOrder,
   validateWorshipId,
   validateWorshipNow,
 } from '../shared';
 import { requirePraiseSetlist } from './praise-setlist.service';
+import {
+  assertReorderMatchesActiveSet,
+  reassignDenseSortOrders,
+} from './reorder-setlist-items';
 
 const MAX_PERFORMANCE_KEY_LENGTH = 20;
 const MAX_TEMPO_NOTE_LENGTH = 100;
@@ -30,6 +35,7 @@ export interface AddPraiseSetlistItemInput {
   performanceKey?: string | null;
   tempoNote?: string | null;
   repeatNote?: string | null;
+  durationSeconds?: number | null;
   sourceScoreFileId?: bigint | null;
 }
 
@@ -41,12 +47,20 @@ export interface UpdatePraiseSetlistItemInput {
   performanceKey?: string | null;
   tempoNote?: string | null;
   repeatNote?: string | null;
+  durationSeconds?: number | null;
   sourceScoreFileId?: bigint | null;
 }
 
 export interface PraiseSetlistItemIdentityInput {
   actorUserId: bigint;
   praiseSetlistItemId: bigint;
+}
+
+export interface ReorderPraiseSetlistItemsInput {
+  actorUserId: bigint;
+  praiseSetlistId: bigint;
+  orderedIds: readonly bigint[];
+  expectedItemCount: number;
 }
 
 export interface PraiseSetlistItemRecord {
@@ -57,6 +71,7 @@ export interface PraiseSetlistItemRecord {
   performanceKey: string | null;
   tempoNote: string | null;
   repeatNote: string | null;
+  durationSeconds: number | null;
   sourceScoreFileId: bigint | null;
   deletedAt: Date | null;
 }
@@ -69,6 +84,7 @@ interface StoredPraiseSetlistItem {
   performance_key: string | null;
   tempo_note: string | null;
   repeat_note: string | null;
+  duration_seconds: number | null;
   source_score_file_id: bigint | null;
   deleted_at: Date | null;
 }
@@ -81,6 +97,7 @@ const ITEM_SELECTION = {
   performance_key: true,
   tempo_note: true,
   repeat_note: true,
+  duration_seconds: true,
   source_score_file_id: true,
   deleted_at: true,
 } as const;
@@ -95,6 +112,7 @@ export class PraiseSetlistItemService {
     validateWorshipId(input.praiseSetlistId, 'praiseSetlistId');
     const sortOrder = validateSortOrder(input.sortOrder);
     const notes = this.normalizeNotes(input);
+    const durationSeconds = validateDurationSeconds(input.durationSeconds ?? null);
     const sourceScoreFileId = input.sourceScoreFileId ?? null;
 
     return this.prisma.$transaction(async (transaction) => {
@@ -117,6 +135,7 @@ export class PraiseSetlistItemService {
             performance_key: notes.performanceKey,
             tempo_note: notes.tempoNote,
             repeat_note: notes.repeatNote,
+            duration_seconds: durationSeconds,
             source_score_file_id: sourceScoreFileId,
           },
           select: ITEM_SELECTION,
@@ -143,11 +162,16 @@ export class PraiseSetlistItemService {
       input.repeatNote === undefined
         ? undefined
         : normalizeNullableText(input.repeatNote, 'repeatNote', MAX_REPEAT_NOTE_LENGTH);
+    const durationSeconds =
+      input.durationSeconds === undefined
+        ? undefined
+        : validateDurationSeconds(input.durationSeconds);
     if (
       sortOrder === undefined &&
       performanceKey === undefined &&
       tempoNote === undefined &&
       repeatNote === undefined &&
+      durationSeconds === undefined &&
       input.songId === undefined &&
       input.sourceScoreFileId === undefined
     ) {
@@ -175,6 +199,7 @@ export class PraiseSetlistItemService {
             ...(performanceKey === undefined ? {} : { performance_key: performanceKey }),
             ...(tempoNote === undefined ? {} : { tempo_note: tempoNote }),
             ...(repeatNote === undefined ? {} : { repeat_note: repeatNote }),
+            ...(durationSeconds === undefined ? {} : { duration_seconds: durationSeconds }),
             ...(input.songId === undefined ? {} : { song_id: input.songId }),
             ...(input.sourceScoreFileId === undefined
               ? {}
@@ -184,6 +209,35 @@ export class PraiseSetlistItemService {
         }),
       );
       return this.toRecord(updated);
+    });
+  }
+
+  async reorder(input: ReorderPraiseSetlistItemsInput): Promise<void> {
+    validateWorshipId(input.actorUserId, 'actorUserId');
+    validateWorshipId(input.praiseSetlistId, 'praiseSetlistId');
+    for (const id of input.orderedIds) {
+      validateWorshipId(id, 'orderedIds');
+    }
+
+    await this.prisma.$transaction(async (transaction) => {
+      const setlist = await requirePraiseSetlist(transaction, input.praiseSetlistId, true);
+      await requireOrganizationManageGrant(
+        transaction,
+        input.actorUserId,
+        PermissionScopeType.PRAISE,
+        setlist.praise_id,
+      );
+      const activeItems = await transaction.praiseSetlistItem.findMany({
+        where: { praise_setlist_id: setlist.id, deleted_at: null },
+        select: { id: true, sort_order: true },
+      });
+      assertReorderMatchesActiveSet(activeItems, input.orderedIds, input.expectedItemCount);
+      await reassignDenseSortOrders(input.orderedIds, activeItems, async (id, sortOrder) => {
+        await transaction.praiseSetlistItem.update({
+          where: { id },
+          data: { sort_order: sortOrder },
+        });
+      });
     });
   }
 
@@ -295,6 +349,7 @@ export class PraiseSetlistItemService {
       performanceKey: item.performance_key,
       tempoNote: item.tempo_note,
       repeatNote: item.repeat_note,
+      durationSeconds: item.duration_seconds,
       sourceScoreFileId: item.source_score_file_id,
       deletedAt: item.deleted_at,
     };

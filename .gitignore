@@ -5,6 +5,7 @@ _legacy-reference/
 .claude/
 .cursor/
 .codex-temp/
+tmp/
 .DS_Store
 Thumbs.db
 .idea/

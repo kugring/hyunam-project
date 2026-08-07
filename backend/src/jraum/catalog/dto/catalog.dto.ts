@@ -45,7 +45,7 @@ export class CreateMenuBodyDto {
   @IsString()
   base_price!: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @IsString()
   @MaxLength(10000)
@@ -194,7 +194,7 @@ export class CafeMenuDto {
   @ApiAmountProperty()
   base_price!: string;
 
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 
   @ApiIdProperty({ nullable: true })

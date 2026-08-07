@@ -13,7 +13,6 @@ import {
   PRAISE_MEMBERS,
   SETLIST_ITEMS,
   setlistsFor,
-  SONGS,
 } from '@/features/worship/worship-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
@@ -315,30 +314,6 @@ export function PraiseMembersPage() {
               {m.role}
               {m.is_leader ? ' · 리더' : ''}
             </p>
-          </li>
-        ))}
-      </ul>
-    </WorshipPage>
-  );
-}
-
-export function PraiseSongsPage() {
-  const { id } = useParams();
-  const org = findPraise(id);
-  if (!org) return <MissingOrg />;
-  const base = `/worship/praises/${org.id}`;
-
-  return (
-    <WorshipPage title={`${org.name} · 곡 라이브러리`}>
-      <OrgSubNav base={base} kind="praise" />
-      <ul className="divide-y divide-border border-y border-border">
-        {SONGS.map((song) => (
-          <li key={song.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-            <div>
-              <p className="font-medium">{song.title}</p>
-              <p className="text-muted-foreground">{song.artist}</p>
-            </div>
-            <span className="text-muted-foreground">Key {song.default_key}</span>
           </li>
         ))}
       </ul>

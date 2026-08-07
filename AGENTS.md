@@ -29,25 +29,32 @@
 
 ## 2. 빌드·테스트 명령
 
-P0-05에서 구축한 완료 판정의 단일 진입점은 다음과 같다.
+일상 자체검증은 변경 영역의 스코프드 gate를 쓰고, 스텝 원장 완료·PR 전에는 full gate를 통과한다.
 
 ```bash
-npm run gate
+# 일상 — 건드린 영역만
+npm run gate:frontend   # frontend verify + build
+npm run gate:backend    # prisma validate + verify + lint + build + test
+npm run gate:docs       # 문서 링크·code fence
+
+# 스텝 완료·PR 전 — CI/최종 판정
+npm run gate            # docs + backend + frontend
 ```
 
-routine gate는 DB·Prisma·migration·seed 명령을 호출하지 않는다. 현재 활성 검증은 다음과 같다.
+routine gate는 DB·Prisma·migration·seed 명령을 호출하지 않는다. 영역별 세부 명령은 다음과 같다.
 
 ```bash
-# backend/
+# backend/ (gate:backend가 묶음)
 npm run verify
-npm run verify:forbidden
 npm run lint
 npm run build
 npm test
 
-# frontend/
+# frontend/ (gate:frontend가 묶음)
 npm run verify:tokens
 npm run verify:a11y
+npm run verify:api
+npm run verify:routes
 npm run build
 ```
 
@@ -109,7 +116,7 @@ APPROVED    PENDING(주문)   User.point    User.pin_hash   User.role   User.pos
 
 ## 8. 완료와 자체 검토
 
-게이트 구축 후 `npm run gate`가 전부 통과해야 완료다. 구축 전 P0 스텝은 지시서의 제한 검증을 모두 통과해야 한다.
+구현 중에는 해당 영역 scoped gate(`gate:frontend` / `gate:backend` / `gate:docs`)로 자체검증한다. 원장 상태를 `완료`로 바꾸거나 PR 전에 올릴 때는 `npm run gate` full이 전부 통과해야 한다.
 
 Codex는 구현 뒤 diff와 산출물 전체를 자체 검토하고 결과를 `BLOCKER / FIX / DEFER`로 분류한다. BLOCKER·FIX를 해소하고 확인 필요가 없을 때만 원장 상태를 `완료`로 바꾼다.
 
