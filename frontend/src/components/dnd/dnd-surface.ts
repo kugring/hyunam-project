@@ -5,7 +5,7 @@
 
 /** 집어 든 카드 — 목록 위에 떠 보이게 (item-hover + key-glow를 한 겹으로) */
 export const dndOverlayShellClass =
-  'rounded-xl border-2 border-area-worship/60 bg-card ring-2 ring-area-worship/50 ring-offset-2 ring-offset-background [box-shadow:var(--shadow-item-hover),var(--shadow-key-glow)]';
+  'rounded-xl border-2 border-area-worship/60 bg-worship-item-bg ring-2 ring-area-worship/50 ring-offset-2 ring-offset-background [box-shadow:var(--shadow-worship-item-hover),var(--shadow-worship-key-glow)]';
 
 /** reduced-motion이 아닐 때만 덧붙일 변형 — 확실히 들려 보이게 */
 export const dndOverlayLiftClass =

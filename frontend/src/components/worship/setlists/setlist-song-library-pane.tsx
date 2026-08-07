@@ -61,12 +61,12 @@ export function SetlistSongLibraryPane({
     <aside
       aria-label="곡 라이브러리"
       className={cn(
-        'flex h-full min-h-0 w-full flex-col border-r border-border bg-surface-sunken/40',
+        'flex h-full min-h-0 w-full flex-col border-r border-worship-item-border bg-worship-surface',
         className,
       )}
     >
-      <div className="shrink-0 border-b border-border px-3 py-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-area-worship-text">
+      <div className="shrink-0 border-b border-worship-item-border bg-worship-hero px-3 py-3">
+        <p className="text-sm font-medium">
           곡 라이브러리
         </p>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -110,9 +110,9 @@ export function SetlistSongLibraryPane({
                   {({ handle }) => (
                     <div
                       className={cn(
-                        'flex items-center gap-1 rounded-lg border border-transparent px-1 py-1',
+                        'flex items-center gap-1 rounded-lg border border-worship-item-border bg-worship-item-bg px-1 py-1 shadow-worship-item',
                         'transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-                        'hover:border-border hover:bg-card',
+                        'hover:border-area-worship/50 hover:bg-worship-item-hover-bg hover:shadow-worship-item-hover',
                       )}
                     >
                       {canManage ? handle : <span className="size-11 shrink-0" aria-hidden />}

@@ -1,24 +1,17 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
-  assignmentsForLineup,
+  CHOIR_ASSIGNMENTS,
   CHOIR_MEMBERS,
-  earliestSetlistDate,
-  EXPECTED_CHOIR_PARTS,
   findChoir,
   findLineup,
   formatServiceDate,
-  lineupAssignmentCount,
   lineupsFor,
-  lineupLabel,
-  setlistListMeta,
   setlistsFor,
-  unassignedParts,
 } from '@/features/worship/worship-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
+import { LineupDetailView } from '@/components/worship/lineups/lineup-detail-view';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
-import { EntityMark } from '@/components/worship/entity-mark';
-import { LineupDetailView } from '@/components/worship/lineup-detail-view';
 import {
   OrgSubNav,
   StatusBadge,
@@ -49,35 +42,22 @@ export function ChoirDetailPage() {
   const org = findChoir(id);
   if (!org) return <MissingOrg />;
   const base = `/worship/choirs/${org.id}`;
-  const nextDate = earliestSetlistDate(org.id);
 
   return (
     <WorshipPage
       title={org.name}
-      description={org.description}
-      eyebrow="성가대"
-      actions={
-        <Button asChild variant="worship" className="shadow-raised">
-          <Link to={`${base}/setlists`}>콘티 열기</Link>
-        </Button>
-      }
+      description={org.description || '성가대 개요. 콘티·편성·구성원은 아래 또는 왼쪽 메뉴에서 엽니다.'}
     >
       <OrgSubNav base={base} kind="choir" />
-      <dl className="grid max-w-xl gap-0 overflow-hidden rounded-2xl bg-surface-raised text-sm shadow-raised ring-1 ring-border/70">
-        <div className="flex justify-between gap-4 border-b border-border/80 px-4 py-3">
-          <dt className="text-muted-foreground">구성원</dt>
-          <dd className="font-medium tabular-nums">{CHOIR_MEMBERS.length}명</dd>
-        </div>
-        <div className="flex justify-between gap-4 px-4 py-3">
-          <dt className="text-muted-foreground">다음 콘티</dt>
-          <dd className="font-medium tabular-nums">
-            {nextDate ? formatServiceDate(nextDate) : '없음'}
-          </dd>
-        </div>
-      </dl>
       <div className="flex flex-wrap gap-2">
+        <Button asChild>
+          <Link to={`${base}/setlists`}>콘티</Link>
+        </Button>
         <Button asChild variant="outline">
           <Link to={`${base}/lineups`}>편성</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to={`${base}/members`}>구성원</Link>
         </Button>
         <Button asChild variant="outline">
           <Link to={`${base}/practice/pr2`}>연습방</Link>
@@ -105,9 +85,16 @@ export function ChoirSetlistsPage() {
             <li key={item.id}>
               <WorshipListLink
                 to={`${base}/setlists/${item.id}`}
-                leading={<EntityMark label={item.title} className="size-9 rounded-lg text-xs" />}
                 title={item.title}
-                meta={setlistListMeta(item)}
+                meta={
+                  <span className="flex flex-col gap-0.5">
+                    <span className="tabular-nums">{formatServiceDate(item.service_date)}</span>
+                    {item.leader_note ? (
+                      <span className="line-clamp-1">{item.leader_note}</span>
+                    ) : null}
+                  </span>
+                }
+                trailing={<span className="font-medium text-area-worship-text">열기</span>}
               />
             </li>
           ))}
@@ -133,51 +120,40 @@ export function ChoirLineupsPage() {
   if (!org) return <MissingOrg />;
   const base = `/worship/choirs/${org.id}`;
   const rows = lineupsFor(org.id);
+  const assignmentCount = CHOIR_ASSIGNMENTS.length;
 
   return (
     <WorshipPage
-      title={`${org.name} · 편성`}
-      description="예배일별 성부·지휘·반주 편성입니다. 상태와 배정은 편성(Lineup)에만 있습니다."
+      title="편성"
+      description={`${org.name} · Lineup status와 성부 배정(assignments)을 관리합니다.`}
     >
       <OrgSubNav base={base} kind="choir" />
       {rows.length === 0 ? (
-        <EmptyState
-          title="편성이 없습니다"
-          description="성가대 편성을 추가하면 여기에 상태와 배정이 표시됩니다."
-        />
+        <EmptyState title="편성이 없습니다" description="성가대 편성을 추가하면 상태·배정이 여기에 표시됩니다." />
       ) : (
         <WorshipList>
-          {rows.map((item) => {
-            const count = lineupAssignmentCount(item.id);
-            const missing = unassignedParts(
-              assignmentsForLineup(item.id),
-              EXPECTED_CHOIR_PARTS,
-            );
-            return (
-              <li key={item.id}>
-                <WorshipListLink
-                  to={`${base}/lineups/${item.id}`}
-                  leading={
-                    <EntityMark label={item.service_date} className="size-9 rounded-lg text-xs" />
-                  }
-                  title={
-                    <span className="inline-flex flex-wrap items-center gap-2">
-                      {lineupLabel(item.service_date)}
-                      <StatusBadge status={item.status} />
+          {rows.map((item) => (
+            <li key={item.id}>
+              <WorshipListLink
+                to={`${base}/lineups/${item.id}`}
+                title={
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    {item.title}
+                    <StatusBadge status={item.status} />
+                  </span>
+                }
+                meta={
+                  <span className="flex flex-col gap-0.5">
+                    <span className="tabular-nums">{formatServiceDate(item.service_date)}</span>
+                    <span>
+                      {item.status === 'CONFIRMED' ? '확정' : '초안'} · 배정 {assignmentCount}명
                     </span>
-                  }
-                  meta={
-                    <span className="flex flex-col items-start gap-0.5 sm:items-end">
-                      <span>
-                        배정 {count}명
-                        {missing.length > 0 ? ` · 미배정 ${missing.length}` : ''}
-                      </span>
-                    </span>
-                  }
-                />
-              </li>
-            );
-          })}
+                  </span>
+                }
+                trailing={<span className="font-medium text-area-worship-text">열기</span>}
+              />
+            </li>
+          ))}
         </WorshipList>
       )}
     </WorshipPage>
@@ -189,24 +165,14 @@ export function ChoirLineupDetailPage() {
   const org = findChoir(id);
   const lineup = findLineup(lineupId);
   if (!org || !lineup || lineup.org_id !== org.id) return <MissingOrg />;
-  const base = `/worship/choirs/${org.id}`;
 
   return (
-    <WorshipPage
-      title={lineupLabel(lineup.service_date)}
-      description={org.name}
-      actions={<StatusBadge status={lineup.status} />}
-      fillHeight
-    >
-      <LineupDetailView
-        org={org}
-        lineup={lineup}
-        base={base}
-        kind="choir"
-        expectedParts={EXPECTED_CHOIR_PARTS}
-        setlistPath={(setlistId) => `${base}/setlists/${setlistId}`}
-      />
-    </WorshipPage>
+    <LineupDetailView
+      kind="choir"
+      org={org}
+      lineup={lineup}
+      assignments={CHOIR_ASSIGNMENTS}
+    />
   );
 }
 

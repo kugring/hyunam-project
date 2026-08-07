@@ -43,12 +43,6 @@
   --color-area-church-text: var(--area-church-text);
   --color-area-jraum-text: var(--area-jraum-text);
   --color-area-worship-text: var(--area-worship-text);
-  --color-area-worship-soft: var(--area-worship-soft);
-  --color-area-worship-chip: var(--area-worship-chip);
-  --color-surface-raised: var(--surface-raised);
-  --color-surface-sunken: var(--surface-sunken);
-  --color-surface-ground: var(--surface-ground);
-  --color-surface-item: var(--surface-item);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -100,6 +94,67 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
+  /* Worship Cobalt Archive — 표면·칩·마크·파트 */
+  --color-worship-surface: var(--worship-surface);
+  --color-worship-panel: var(--worship-panel);
+  --color-worship-item-bg: var(--worship-item-bg);
+  --color-worship-item-border: var(--worship-item-border);
+  --color-worship-item-hover-bg: var(--worship-item-hover-bg);
+  --color-worship-highlight-inset: var(--worship-highlight-inset);
+  --color-worship-hero-from: var(--worship-hero-from);
+  --color-worship-hero-to: var(--worship-hero-to);
+  --color-worship-wash: var(--worship-wash);
+  --color-worship-wash-strong: var(--worship-wash-strong);
+  --color-worship-mark-0-from: var(--worship-mark-0-from);
+  --color-worship-mark-0-to: var(--worship-mark-0-to);
+  --color-worship-mark-0-text: var(--worship-mark-0-text);
+  --color-worship-mark-1-from: var(--worship-mark-1-from);
+  --color-worship-mark-1-to: var(--worship-mark-1-to);
+  --color-worship-mark-1-text: var(--worship-mark-1-text);
+  --color-worship-mark-2-from: var(--worship-mark-2-from);
+  --color-worship-mark-2-to: var(--worship-mark-2-to);
+  --color-worship-mark-2-text: var(--worship-mark-2-text);
+  --color-worship-mark-3-from: var(--worship-mark-3-from);
+  --color-worship-mark-3-to: var(--worship-mark-3-to);
+  --color-worship-mark-3-text: var(--worship-mark-3-text);
+  --color-worship-mark-4-from: var(--worship-mark-4-from);
+  --color-worship-mark-4-to: var(--worship-mark-4-to);
+  --color-worship-mark-4-text: var(--worship-mark-4-text);
+  --color-worship-chip-0-bg: var(--worship-chip-0-bg);
+  --color-worship-chip-0-border: var(--worship-chip-0-border);
+  --color-worship-chip-0-text: var(--worship-chip-0-text);
+  --color-worship-chip-1-bg: var(--worship-chip-1-bg);
+  --color-worship-chip-1-border: var(--worship-chip-1-border);
+  --color-worship-chip-1-text: var(--worship-chip-1-text);
+  --color-worship-chip-2-bg: var(--worship-chip-2-bg);
+  --color-worship-chip-2-border: var(--worship-chip-2-border);
+  --color-worship-chip-2-text: var(--worship-chip-2-text);
+  --color-worship-chip-3-bg: var(--worship-chip-3-bg);
+  --color-worship-chip-3-border: var(--worship-chip-3-border);
+  --color-worship-chip-3-text: var(--worship-chip-3-text);
+  --color-worship-chip-4-bg: var(--worship-chip-4-bg);
+  --color-worship-chip-4-border: var(--worship-chip-4-border);
+  --color-worship-chip-4-text: var(--worship-chip-4-text);
+  --color-worship-key-bg: var(--worship-key-bg);
+  --color-worship-key-border: var(--worship-key-border);
+  --color-worship-key-text: var(--worship-key-text);
+  --color-worship-part-lead: var(--worship-part-lead);
+  --color-worship-part-vocal: var(--worship-part-vocal);
+  --color-worship-part-guitar: var(--worship-part-guitar);
+  --color-worship-part-keys: var(--worship-part-keys);
+  --color-worship-part-bass: var(--worship-part-bass);
+  --color-worship-part-drums: var(--worship-part-drums);
+  --color-worship-part-default: var(--worship-part-default);
+
+  --shadow-worship-item: var(--shadow-worship-item);
+  --shadow-worship-item-hover: var(--shadow-worship-item-hover);
+  --shadow-worship-key-glow: var(--shadow-worship-key-glow);
+
+  /* bg-worship-hero / bg-worship-radial* — color 토큰과 이름 충돌 피함 */
+  --background-image-worship-hero: var(--worship-hero-gradient);
+  --background-image-worship-radial: var(--worship-wash-gradient);
+  --background-image-worship-radial-strong: var(--worship-wash-gradient-strong);
 }
 
 @theme {
@@ -108,6 +163,7 @@
   --font-sans: "Pretendard", system-ui, sans-serif;
   --font-serif: "Noto Serif KR", "Pretendard", serif;
   --font-kiosk: "ONE Mobile POP", "Pretendard", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Noto Sans Mono", monospace;
 
   /*
    * ---- 타이포그래피 (§4.1) ----
@@ -233,11 +289,6 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-/* Worship·도구 진입 — 존재감 있는 fade-up. reduced-motion은 base 레이어에서 1ms */
-@keyframes reveal-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 /* 워크스페이스 행 하이라이트 — 후속 스텝에서 사용. Semantic accent만 */
 @keyframes row-flash {
@@ -288,127 +339,8 @@
   to { opacity: 0; transform: scale(0.96); }
 }
 
-/* P6-38 — 표면 깊이·Worship 채널 워시 (Semantic/domain 토큰만 참조) */
-@utility shadow-raised {
-  box-shadow: var(--shadow-raised);
-}
-@utility shadow-panel {
-  box-shadow: var(--shadow-panel);
-}
-@utility shadow-item {
-  box-shadow: var(--shadow-item);
-}
-@utility shadow-item-hover {
-  box-shadow: var(--shadow-item-hover);
-}
-@utility shadow-mark {
-  box-shadow: var(--shadow-mark);
-}
-@utility shadow-key-glow {
-  box-shadow: var(--shadow-key-glow);
-}
-@utility shadow-dock {
-  box-shadow: var(--shadow-dock);
-}
-@utility bg-worship-wash {
-  background-color: var(--surface-ground);
-  background-image: var(--worship-wash-image);
-}
-@utility bg-worship-hero {
-  background-image: var(--worship-hero-gradient);
-}
-@utility surface-inset-highlight {
-  box-shadow:
-    var(--shadow-item),
-    inset 0 1px 0 var(--surface-highlight);
-}
-@utility animate-reveal-up {
-  animation: reveal-up var(--duration-reveal) var(--ease-out) both;
-}
-@utility animate-stagger-in {
-  animation: stagger-in var(--duration-slow) var(--ease-out) both;
-}
-@utility animate-shimmer {
-  animation: token-shimmer 1.4s var(--ease-out) infinite;
-}
-
-/* 아이템 행 — 집어들 수 있는 표면 */
-@utility worship-item {
-  position: relative;
-  background-color: var(--surface-item);
-  box-shadow: var(--shadow-item);
-  border: 1px solid color-mix(in oklab, var(--border) 70%, var(--area-worship));
-  transition:
-    transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
-}
-@utility worship-item-interactive {
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-item-hover);
-    border-color: color-mix(in oklab, var(--area-worship) 45%, var(--border));
-  }
-  &:hover::before {
-    opacity: 1;
-  }
-  &:active {
-    transform: translateY(0) scale(0.992);
-    box-shadow: var(--shadow-raised);
-  }
-  &:focus-visible {
-    outline: var(--stroke-width) solid var(--ring);
-    outline-offset: 2px;
-  }
-  &::before {
-    content: '';
-    position: absolute;
-    inset-block: 0.55rem;
-    left: 0;
-    width: 3px;
-    border-radius: 999px;
-    background: var(--area-worship);
-    opacity: 0;
-    transition: opacity var(--duration-fast) var(--ease-out);
-  }
-}
-
-/* 키 pill */
-@utility worship-key-pill {
-  background-color: var(--area-worship-chip);
-  color: var(--area-worship-text);
-  box-shadow: var(--shadow-key-glow);
-  border: 1px solid color-mix(in oklab, var(--area-worship) 40%, transparent);
-}
-
-/* 이니셜 마크 톤 */
-@utility mark-tone-0 {
-  background-image: var(--mark-grad-0);
-  color: var(--primary-foreground);
-  box-shadow: var(--shadow-mark);
-}
-@utility mark-tone-1 {
-  background-image: var(--mark-grad-1);
-  color: var(--primary-foreground);
-  box-shadow: var(--shadow-mark);
-}
-@utility mark-tone-2 {
-  background-image: var(--mark-grad-2);
-  color: var(--primary-foreground);
-  box-shadow: var(--shadow-mark);
-}
-@utility mark-tone-3 {
-  background-image: var(--mark-grad-3);
-  color: var(--warning-foreground);
-  box-shadow: var(--shadow-mark);
-}
-@utility mark-tone-4 {
-  background-image: var(--mark-grad-4);
-  color: var(--primary-foreground);
-  box-shadow: var(--shadow-mark);
-}
-
-@keyframes stagger-in {
+/* Worship 곡 아이템 순차 등장 · 스켈레톤 shimmer */
+@keyframes worship-item-in {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -418,7 +350,7 @@
     transform: translateY(0);
   }
 }
-@keyframes token-shimmer {
+@keyframes worship-shimmer {
   0% {
     background-position: 100% 0;
   }
@@ -473,5 +405,133 @@
   .font-kiosk,
   .font-kiosk :is(*) {
     font-weight: 400;
+  }
+
+  /*
+   * Worship 앱 셸(data-shell=worship) — Cobalt Archive 표면.
+   * church 테마 토큰을 유지하되 사이드바·캔버스를 차가운 chalk로 살짝 옮긴다.
+   * 키오스크·공개 교회 랜딩에는 붙이지 않는다.
+   */
+  [data-shell="worship"] {
+    /* 지면 · 패널 · 카드 층 — chalk/cobalt 명도 분리 */
+    --background: var(--chalk-100);
+    --card: var(--warmgray-1);
+    --sidebar: color-mix(in oklab, var(--cobalt-100) 55%, var(--chalk-100));
+    --muted: color-mix(in oklab, var(--cobalt-100) 40%, var(--chalk-100));
+    --border: color-mix(in oklab, var(--cobalt-500) 22%, var(--warmgray-6));
+    --input: color-mix(in oklab, var(--cobalt-500) 24%, var(--warmgray-6));
+    /* 셸 안에서 CTA·포커스를 cobalt로 — 공개 교회 rose와 분리 */
+    --primary: var(--cobalt-700);
+    --primary-foreground: var(--white-a12);
+    --cta: var(--cobalt-700);
+    --cta-foreground: var(--white-a12);
+    --ring: var(--cobalt-700);
+    --secondary: var(--cobalt-100);
+    --secondary-foreground: var(--cobalt-900);
+    --accent: var(--cobalt-100);
+    --accent-foreground: var(--cobalt-900);
+    --sidebar-primary: var(--cobalt-700);
+    --sidebar-primary-foreground: var(--white-a12);
+    --sidebar-accent: var(--cobalt-100);
+    --sidebar-accent-foreground: var(--cobalt-900);
+    --sidebar-border: color-mix(in oklab, var(--cobalt-500) 28%, var(--chalk-200));
+    --sidebar-ring: var(--cobalt-700);
+    --shadow-primary: rgb(37 99 235 / 0.4);
+    --shadow-accent: rgb(37 99 235 / 0.22);
+  }
+
+  .dark[data-shell="worship"],
+  .dark [data-shell="worship"] {
+    /* 깊은 ink 지면 · 패널 부상 · 액센트 발광 */
+    --background: var(--chalk-900);
+    --card: var(--chalk-100);
+    --sidebar: color-mix(in oklab, var(--cobalt-100) 70%, var(--chalk-50));
+    --muted: var(--chalk-200);
+    --border: color-mix(in oklab, var(--cobalt-300) 36%, var(--chalk-200));
+    --input: color-mix(in oklab, var(--cobalt-300) 40%, var(--chalk-200));
+    --primary: var(--cobalt-300);
+    --primary-foreground: var(--black-a12);
+    --cta: var(--cobalt-300);
+    --cta-foreground: var(--black-a12);
+    --ring: var(--cobalt-300);
+    --secondary: var(--cobalt-100);
+    --secondary-foreground: var(--chalk-800);
+    --accent: color-mix(in oklab, var(--cobalt-300) 22%, var(--cobalt-100));
+    --accent-foreground: var(--chalk-800);
+    --sidebar-primary: var(--cobalt-300);
+    --sidebar-primary-foreground: var(--black-a12);
+    --sidebar-accent: var(--cobalt-100);
+    --sidebar-accent-foreground: var(--chalk-800);
+    --sidebar-border: color-mix(in oklab, var(--cobalt-300) 40%, var(--chalk-200));
+    --sidebar-ring: var(--cobalt-300);
+    --shadow-primary: rgb(142 176 239 / 0.45);
+    --shadow-accent: rgb(37 99 235 / 0.35);
+    --area-worship-text: var(--cobalt-700);
+  }
+
+  /* Worship 아이템 모션 — reduced-motion은 상단 base 규칙이 덮음 */
+  [data-shell="worship"] .worship-item-enter {
+    animation: worship-item-in var(--duration-base) var(--ease-out) both;
+    animation-delay: calc(var(--stagger-index, 0) * 45ms);
+  }
+
+  [data-shell="worship"] .worship-shimmer {
+    background-image: linear-gradient(
+      100deg,
+      var(--muted) 20%,
+      color-mix(in oklab, var(--area-worship) 18%, var(--muted)) 40%,
+      var(--muted) 60%
+    );
+    background-size: 200% 100%;
+    animation: worship-shimmer 1.4s var(--ease-out) infinite;
+  }
+
+  /* 이니셜 마크 — 작은 면에서도 덩어리감 (행 높이 불변) */
+  [data-shell="worship"] .worship-mark {
+    box-shadow:
+      inset 0 1px 0 var(--worship-highlight-inset),
+      0 0 0 1px color-mix(in oklab, var(--area-worship) 22%, transparent),
+      0 3px 8px color-mix(in oklab, var(--area-worship) 28%, transparent);
+  }
+  [data-shell="worship"] .worship-mark-0 {
+    background-image: linear-gradient(145deg, var(--worship-mark-0-from), var(--worship-mark-0-to));
+    color: var(--worship-mark-0-text);
+  }
+  [data-shell="worship"] .worship-mark-1 {
+    background-image: linear-gradient(145deg, var(--worship-mark-1-from), var(--worship-mark-1-to));
+    color: var(--worship-mark-1-text);
+  }
+  [data-shell="worship"] .worship-mark-2 {
+    background-image: linear-gradient(145deg, var(--worship-mark-2-from), var(--worship-mark-2-to));
+    color: var(--worship-mark-2-text);
+  }
+  [data-shell="worship"] .worship-mark-3 {
+    background-image: linear-gradient(145deg, var(--worship-mark-3-from), var(--worship-mark-3-to));
+    color: var(--worship-mark-3-text);
+  }
+  [data-shell="worship"] .worship-mark-4 {
+    background-image: linear-gradient(145deg, var(--worship-mark-4-from), var(--worship-mark-4-to));
+    color: var(--worship-mark-4-text);
+  }
+
+  /* 지면 grain — 토큰 색만 쓰는 미세 점 패턴 */
+  [data-shell="worship"] .worship-grain {
+    position: relative;
+  }
+  [data-shell="worship"] .worship-grain::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.045;
+    background-image: radial-gradient(var(--foreground) 0.55px, transparent 0.55px);
+    background-size: 3px 3px;
+    mix-blend-mode: multiply;
+  }
+  .dark[data-shell="worship"] .worship-grain::before,
+  .dark [data-shell="worship"] .worship-grain::before {
+    opacity: 0.07;
+    mix-blend-mode: soft-light;
   }
 }

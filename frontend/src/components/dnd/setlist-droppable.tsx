@@ -26,7 +26,7 @@ export function SetlistDroppable({
       ref={setNodeRef}
       className={cn(
         'min-h-0 flex-1 transition-[background-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-        highlighted && 'bg-area-worship-soft/30',
+        highlighted && 'bg-worship-item-hover-bg/60',
         isOver && highlighted && 'ring-2 ring-inset ring-area-worship/40',
         className,
       )}

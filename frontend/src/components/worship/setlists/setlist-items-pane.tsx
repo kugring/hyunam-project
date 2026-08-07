@@ -1,6 +1,6 @@
 import { useDroppable } from '@dnd-kit/core';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
   CrossListDnd,
   DropIndicator,
@@ -14,12 +14,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EntityMark } from '@/components/worship/entity-mark';
+import { SongKeyPill } from '@/components/worship/songs/song-key-pill';
 import { SetlistSongLibraryPane } from '@/components/worship/setlists/setlist-song-library-pane';
 import {
   formatSetlistDuration,
   formatSetlistDurationSummary,
 } from '@/features/worship/format-setlist-duration';
+import { songMarkTone } from '@/features/worship/song-visual';
 import type { WorkspaceListItem } from '@/features/worship/use-setlist-workspace';
 import { cn } from '@/lib/utils';
 
@@ -54,6 +55,7 @@ function SetlistRowBody({
   displayOrder,
   orderProvisional,
   hideOrder,
+  staggerIndex,
 }: {
   row: WorkspaceListItem;
   selected: boolean;
@@ -61,16 +63,24 @@ function SetlistRowBody({
   rowRefs?: React.MutableRefObject<Map<string, HTMLButtonElement>>;
   leading?: ReactNode;
   trailing?: ReactNode;
-  /** 드래그 미리보기 순번. 없으면 확정 sortOrder */
   displayOrder?: number;
-  /** 미리보기 중이면 번호를 흐리게 */
   orderProvisional?: boolean;
-  /** 고스트 행 — 번호는 오버레이에만 */
   hideOrder?: boolean;
+  staggerIndex?: number;
 }) {
   const order = displayOrder ?? row.sortOrder;
+  const mark = (row.title.trim().charAt(0) || '?').toUpperCase();
+  const tone = songMarkTone(row.title);
+
   return (
-    <div className="flex items-stretch">
+    <div
+      className="worship-item-enter flex items-stretch gap-1 motion-reduce:animate-none"
+      style={
+        staggerIndex != null
+          ? ({ '--stagger-index': Math.min(staggerIndex, 12) } as CSSProperties)
+          : undefined
+      }
+    >
       {leading}
       <button
         type="button"
@@ -82,20 +92,29 @@ function SetlistRowBody({
           else rowRefs.current.delete(row.id);
         }}
         className={cn(
-          'flex min-w-0 flex-1 items-center gap-3 border-l-2 px-3 py-3 text-left transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-          'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+          'group relative grid min-w-0 flex-1 grid-cols-[1.25rem_1.75rem_minmax(0,1fr)_2.5rem_3.75rem] items-center gap-x-2 rounded-lg border border-worship-item-border bg-worship-item-bg px-2 py-1.5 text-left',
+          'shadow-worship-item transition-[transform,box-shadow,background-color,border-color]',
+          'duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           selected
-            ? 'border-l-area-worship bg-area-worship-soft/70'
-            : 'border-l-transparent hover:bg-area-worship-soft/40 active:bg-area-worship-soft/60',
+            ? 'border-area-worship bg-worship-item-hover-bg ring-2 ring-area-worship/35'
+            : 'hover:-translate-y-px hover:border-area-worship/50 hover:bg-worship-item-hover-bg hover:shadow-worship-item-hover active:translate-y-0',
         )}
         onClick={(e) => onSelect(row.id, e.currentTarget)}
       >
         <span
+          aria-hidden
           className={cn(
-            'w-6 shrink-0 text-sm font-medium tabular-nums',
+            'absolute inset-y-1 left-0 w-0.5 rounded-full bg-area-worship transition-opacity duration-[var(--duration-fast)]',
+            selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+          )}
+        />
+        <span
+          className={cn(
+            'pl-0.5 text-xs tabular-nums',
             hideOrder && 'invisible',
             !hideOrder && orderProvisional && 'text-muted-foreground',
-            !hideOrder && !orderProvisional && 'text-area-worship-text',
+            !hideOrder && !orderProvisional && 'text-muted-foreground',
           )}
           aria-hidden={hideOrder || undefined}
           aria-label={
@@ -104,29 +123,38 @@ function SetlistRowBody({
         >
           {order}
         </span>
-        <EntityMark label={row.title} className="size-8 rounded-lg text-xs" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{row.title}</span>
-          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-            {row.keyLabel ? (
-              <span className="inline-flex rounded-md border border-area-worship/30 bg-area-worship-soft px-1.5 py-0.5 font-semibold tabular-nums text-area-worship-text">
-                {row.keyLabel}
-              </span>
-            ) : null}
-            <span className="tabular-nums text-muted-foreground">
-              {formatSetlistDuration(row.durationSeconds)}
-            </span>
-            {row.tempoNote?.trim() ? (
-              <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-muted-foreground">
-                템포 {row.tempoNote.trim()}
-              </span>
-            ) : null}
-            {row.repeatNote?.trim() ? (
-              <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-muted-foreground">
-                {row.repeatNote.trim()}
-              </span>
-            ) : null}
+        <span
+          aria-hidden
+          className={cn(
+            'worship-mark inline-flex size-7 items-center justify-center rounded-md text-xs font-bold',
+            `worship-mark-${tone}`,
+          )}
+        >
+          {mark}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold tracking-tight">
+            {row.title}
           </span>
+          {row.tempoNote || row.repeatNote || row.memo ? (
+            <span className="block truncate text-[11px] text-muted-foreground">
+              {row.tempoNote
+                ? `템포 ${row.tempoNote}`
+                : row.repeatNote
+                  ? `반복 ${row.repeatNote}`
+                  : row.memo}
+            </span>
+          ) : null}
+        </span>
+        <span className="flex justify-center">
+          {row.keyLabel ? (
+            <SongKeyPill value={row.keyLabel} size="sm" />
+          ) : (
+            <span className="text-xs text-muted-foreground">—</span>
+          )}
+        </span>
+        <span className="text-end text-xs tabular-nums text-muted-foreground">
+          {formatSetlistDuration(row.durationSeconds)}
         </span>
       </button>
       {trailing}
@@ -134,29 +162,26 @@ function SetlistRowBody({
   );
 }
 
-function OverlayCard({
-  data,
-  previewOrder,
-}: {
-  data: DragItemData;
-  previewOrder?: number | null;
-}) {
+function OverlayCard({ data }: { data: DragItemData }) {
+  const mark = (data.title.trim().charAt(0) || '?').toUpperCase();
+  const tone = songMarkTone(data.title);
   return (
-    <div className="flex min-w-[16rem] items-center gap-3 px-4 py-3.5">
-      {previewOrder != null ? (
-        <span className="w-6 shrink-0 text-sm font-semibold tabular-nums text-area-worship-text">
-          {previewOrder}
-        </span>
+    <div className="flex min-w-[16rem] items-center gap-3 rounded-lg border border-worship-item-border bg-worship-item-bg px-3 py-2.5 shadow-worship-item-hover">
+      <span
+        aria-hidden
+        className={cn(
+          'worship-mark inline-flex size-8 items-center justify-center rounded-md text-xs font-bold',
+          `worship-mark-${tone}`,
+        )}
+      >
+        {mark}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{data.title}</span>
+      {'defaultKey' in data && data.defaultKey ? (
+        <SongKeyPill value={data.defaultKey} size="sm" />
       ) : null}
-      <EntityMark label={data.title} className="size-8 rounded-lg text-xs shadow-mark" />
-      <span className="truncate font-medium">{data.title}</span>
     </div>
   );
-}
-
-/** 오버레이는 번호 없이 카드만 — 목록 쪽 연속 번호와 겹치지 않게 */
-function OverlayCardWithPreview({ data }: { data: DragItemData }) {
-  return <OverlayCard data={data} previewOrder={null} />;
 }
 
 function SetlistListBody({
@@ -196,7 +221,7 @@ function SetlistListBody({
     activeData?.type === 'setlist' ? activeData.itemId : null;
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col bg-worship-surface">
       {rows.length === 0 ? (
         <div ref={setEmptyRef} className="flex flex-1 items-start px-4 py-8">
           <EmptyState
@@ -222,9 +247,9 @@ function SetlistListBody({
       ) : (
         <SetlistDroppable
           highlighted={isDraggingLibrary}
-          className="min-h-0 flex-1 overflow-y-auto pb-20"
+          className="min-h-0 flex-1 overflow-y-auto p-1.5 pb-20 sm:p-2"
         >
-          <ul className="divide-y divide-border border-b border-border" role="listbox" aria-label="콘티 곡">
+          <ul className="flex flex-col gap-1" role="listbox" aria-label="콘티 곡">
             {rows.map((row, index) => {
               const selected = row.id === selectedId;
               const showBefore =
@@ -248,27 +273,28 @@ function SetlistListBody({
                         displayOrder={previewOrders?.get(row.id)}
                         orderProvisional={orderProvisional}
                         hideOrder={activeSetlistId === row.id}
+                        staggerIndex={index}
                         leading={canManage ? handle : undefined}
                         trailing={
                           canManage ? (
-                            <div className="flex shrink-0 flex-col justify-center gap-0.5 border-l border-border px-1">
+                            <div className="flex shrink-0 flex-col justify-center rounded-lg border border-worship-item-border bg-worship-panel shadow-worship-item">
                               <button
                                 type="button"
                                 aria-label={`${row.title} 위로`}
                                 disabled={index === 0}
-                                className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground active:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground active:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => onMove(row.id, -1)}
                               >
-                                <ChevronUp className="size-4" aria-hidden />
+                                <ChevronUp className="size-3.5" aria-hidden />
                               </button>
                               <button
                                 type="button"
                                 aria-label={`${row.title} 아래로`}
                                 disabled={index === rows.length - 1}
-                                className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground active:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
+                                className="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground active:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 disabled:hover:bg-transparent"
                                 onClick={() => onMove(row.id, 1)}
                               >
-                                <ChevronDown className="size-4" aria-hidden />
+                                <ChevronDown className="size-3.5" aria-hidden />
                               </button>
                             </div>
                           ) : null
@@ -292,7 +318,6 @@ function SetlistListBody({
         </SetlistDroppable>
       )}
 
-      {/* 레이아웃 흐름 밖 — 나타날 때 목록을 밀지 않는다 */}
       <RemoveDropZone active={isDraggingSetlist && canManage} />
     </div>
   );
@@ -328,9 +353,7 @@ export function SetlistItemsPane({
       onReorder={onReorder}
       onInsertFromLibrary={onInsertFromLibrary}
       onRemoveByDrag={onRemoveByDrag}
-      renderOverlay={(data) => (
-        <OverlayCardWithPreview data={data} />
-      )}
+      renderOverlay={(data) => <OverlayCard data={data} />}
     >
       <div
         className={cn(
@@ -344,27 +367,23 @@ export function SetlistItemsPane({
           </div>
         ) : null}
 
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-area-worship-soft/40 px-4 py-3.5">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-worship-surface">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-worship-item-border bg-worship-hero px-4 py-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-area-worship-text">
-                곡 목록
-              </p>
-              <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="text-xl font-semibold tabular-nums tracking-tight text-foreground">
-                  {rows.length}
-                  <span className="ml-0.5 text-sm font-medium text-muted-foreground">곡</span>
-                </span>
-                <span className="text-sm text-muted-foreground">·</span>
-                <span className="text-base font-semibold tabular-nums text-foreground">
+              <p className="text-sm font-medium">곡 목록</p>
+              <p className="mt-0.5 text-lg font-semibold tabular-nums tracking-tight text-foreground">
+                {rows.length}
+                <span className="text-sm font-medium text-muted-foreground">곡</span>
+                <span className="mx-1.5 text-sm font-normal text-muted-foreground">·</span>
+                <span className="text-base font-semibold">
                   {formatSetlistDurationSummary(totalDuration, unknownCount)}
                 </span>
               </p>
             </div>
             {canManage ? (
-              <Button type="button" variant="worship" size="md" className="shadow-raised" onClick={onAdd}>
+              <Button type="button" variant="outline" size="sm" onClick={onAdd}>
                 <Plus className="size-4" aria-hidden />
-                곡 추가
+                추가
               </Button>
             ) : null}
           </div>

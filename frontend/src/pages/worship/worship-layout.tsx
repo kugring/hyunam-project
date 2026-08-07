@@ -1,101 +1,101 @@
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Badge } from '@/components/ui/badge';
-import { SurfacePanel } from '@/components/worship/surface-panel';
 import { cn } from '@/lib/utils';
 
-/** Worship 본문 셸 — 페이지마다 max-width·좌우 패딩을 동일하게 유지 */
-export const WORSHIP_CONTENT_SHELL =
-  'mx-auto flex w-full max-w-5xl animate-reveal-up flex-col p-4 lg:p-6 xl:p-8';
-
+/** 공통 페이지 골격 — 제목·역할 설명·주요 액션·본문 */
 export function WorshipPage({
   title,
   description,
   actions,
   children,
-  eyebrow,
-  fillHeight,
+  wide,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
   children: ReactNode;
-  eyebrow?: string;
-  /** main 높이를 채워 하단 액션 바가 뷰포트 바닥에 붙게 함 */
-  fillHeight?: boolean;
+  wide?: boolean;
 }) {
   return (
     <div
       className={cn(
-        WORSHIP_CONTENT_SHELL,
-        'gap-6 lg:gap-7',
-        fillHeight && 'min-h-full flex-1',
+        'mx-auto flex w-full flex-col gap-5 p-4 lg:gap-6 lg:p-8',
+        wide ? 'max-w-7xl' : 'max-w-5xl',
       )}
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          {eyebrow ? (
-            <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-area-worship-text">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
+      <header
+        className={cn(
+          'relative overflow-hidden rounded-2xl border border-worship-item-border',
+          'bg-worship-hero shadow-worship-item',
+          'px-4 py-4 sm:px-5 sm:py-5',
+          'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between',
+        )}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-8 -top-10 size-40 rounded-full bg-worship-wash-strong blur-2xl"
+        />
+        <div className="relative min-w-0 border-l-4 border-area-worship pl-4">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-area-worship-text uppercase">
+            Worship
+          </p>
+          <h1 className="mt-1 font-sans text-2xl font-semibold tracking-tight text-foreground lg:text-3xl">
             {title}
           </h1>
           {description ? (
-            <p className="mt-1.5 max-w-2xl text-muted-foreground">{description}</p>
+            <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground lg:text-base">
+              {description}
+            </p>
           ) : null}
         </div>
-        {actions}
-      </div>
+        {actions ? (
+          <div className="relative flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        ) : null}
+      </header>
       {children}
     </div>
   );
 }
 
-/** 스캔용 행 — 패널 안에서 면/여백으로 구분 */
+/** 스캔용 행 — 사이드 레일 + 호버면. meta는 본문 쪽, trailing은 우측 고정. */
 export function WorshipListLink({
   to,
   title,
   meta,
   trailing,
-  leading,
 }: {
   to: string;
   title: ReactNode;
   meta?: ReactNode;
   trailing?: ReactNode;
-  leading?: ReactNode;
 }) {
   return (
     <Link
       to={to}
       className={cn(
-        'flex flex-col gap-1 px-4 py-3.5 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-        'hover:bg-area-worship-soft/55 active:bg-area-worship-soft/80',
+        'flex flex-col gap-2 border-l-2 border-transparent py-3.5 pl-3 pr-3',
+        'transition-[background-color,border-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+        'hover:border-area-worship hover:bg-worship-item-hover-bg active:bg-muted/70',
         'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
-        'sm:flex-row sm:items-center sm:justify-between sm:gap-4',
+        'sm:flex-row sm:items-center sm:gap-6',
       )}
     >
-      <span className="flex min-w-0 items-center gap-3 font-medium">
-        {leading}
-        <span className="min-w-0 truncate">{title}</span>
-      </span>
-      {(meta || trailing) && (
-        <span className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
-          {meta}
-          {trailing}
-        </span>
-      )}
+      <span className="min-w-0 flex-1 font-medium text-foreground">{title}</span>
+      {meta ? (
+        <span className="min-w-0 flex-[1.1] text-sm text-muted-foreground sm:max-w-md">{meta}</span>
+      ) : null}
+      {trailing ? (
+        <span className="shrink-0 text-sm tabular-nums sm:ml-auto">{trailing}</span>
+      ) : null}
     </Link>
   );
 }
 
 export function WorshipList({ children }: { children: ReactNode }) {
   return (
-    <SurfacePanel>
-      <ul className="divide-y divide-border/80">{children}</ul>
-    </SurfacePanel>
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-worship-item-border bg-worship-panel shadow-worship-item">
+      {children}
+    </ul>
   );
 }
 
@@ -123,10 +123,7 @@ export function OrgSubNav({
         ];
 
   return (
-    <nav
-      className="flex flex-wrap gap-1 rounded-xl bg-surface-sunken/80 p-1 ring-1 ring-border/60"
-      aria-label="조직 하위"
-    >
+    <nav className="flex flex-wrap gap-1 border-b border-border pb-3" aria-label="조직 하위">
       {links.map((link) => (
         <NavLink
           key={link.to}
@@ -134,11 +131,11 @@ export function OrgSubNav({
           end={link.end}
           className={({ isActive }) =>
             cn(
-              'rounded-lg px-3 py-1.5 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+              'rounded-md px-3 py-1.5 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               isActive
-                ? 'bg-surface-raised font-semibold text-area-worship-text shadow-raised'
-                : 'text-muted-foreground hover:bg-surface-raised/70 hover:text-foreground',
+                ? 'bg-secondary font-semibold text-secondary-foreground shadow-[inset_0_-2px_0_0_var(--area-worship)]'
+                : 'text-muted-foreground hover:bg-worship-item-hover-bg active:bg-muted/80',
             )
           }
         >
@@ -149,19 +146,18 @@ export function OrgSubNav({
   );
 }
 
-/** Lineup.status 전용. 콘티(Setlist)에 status가 없으므로 라벨에 「편성」을 붙인다. */
 export function StatusBadge({ status }: { status: 'DRAFT' | 'CONFIRMED' }) {
   return (
-    <Badge
-      variant={status === 'CONFIRMED' ? 'success' : 'warning'}
-      className={
+    <span
+      className={cn(
+        'inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold',
         status === 'CONFIRMED'
-          ? 'border-success-border bg-success-bg font-semibold text-success-text ring-1 ring-success-solid/30'
-          : 'border-warning-border bg-warning-bg font-semibold text-warning-text ring-1 ring-warning-solid/35'
-      }
+          ? 'border border-worship-chip-0-border bg-worship-chip-0-bg text-worship-chip-0-text shadow-[inset_0_1px_0_0_var(--worship-highlight-inset)]'
+          : 'bg-muted text-muted-foreground',
+      )}
     >
-      {status === 'CONFIRMED' ? '편성 확정' : '편성 초안'}
-    </Badge>
+      {status === 'CONFIRMED' ? '확정' : '초안'}
+    </span>
   );
 }
 
@@ -169,7 +165,7 @@ export function BackToOrg({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="rounded-sm text-sm font-medium text-area-worship-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="rounded-sm text-sm text-area-worship-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {label}
     </Link>

@@ -134,7 +134,7 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
   function renderScore(immersive: boolean) {
     if (scoreError) {
       return (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-sunken px-6 text-center ring-1 ring-border/70">
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-worship-surface px-6 text-center ring-1 ring-worship-item-border">
           <p className="text-base font-medium">악보를 불러오지 못했습니다</p>
           <p className="text-sm text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
           <Button type="button" variant="outline" size="md" onClick={() => setScoreError(false)}>
@@ -265,7 +265,7 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
             <SheetTitle>콘티 곡</SheetTitle>
             <SheetDescription>연습할 곡을 고르세요.</SheetDescription>
           </SheetHeader>
-          <ul className="mt-2 divide-y divide-border/80 overflow-y-auto rounded-xl bg-surface-sunken/60 ring-1 ring-border/60">
+          <ul className="mt-2 flex flex-col gap-1 overflow-y-auto rounded-xl bg-worship-surface p-1.5 ring-1 ring-worship-item-border">
             {room.songs.map((item) => {
               const active = (song?.id ?? room.songs[0]?.id) === item.id;
               const title = item.current_version?.title_snapshot ?? '제목 없음';
@@ -277,11 +277,11 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
                     type="button"
                     onClick={() => selectSong(item.id)}
                     className={cn(
-                      'w-full min-h-12 border-l-2 px-3 py-3 text-left text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-                      'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                      'w-full min-h-12 rounded-lg border border-worship-item-border bg-worship-item-bg px-3 py-3 text-left text-sm shadow-worship-item transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                       active
-                        ? 'border-l-area-worship bg-area-worship-soft/80 text-foreground'
-                        : 'border-l-transparent hover:bg-area-worship-soft/40',
+                        ? 'border-area-worship bg-worship-item-hover-bg ring-2 ring-area-worship/35'
+                        : 'hover:border-area-worship/50 hover:bg-worship-item-hover-bg',
                     )}
                   >
                     <span className="font-medium">{title}</span>

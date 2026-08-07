@@ -19,7 +19,7 @@ export function ScoreMetaBar({ version, className, compact }: ScoreMetaBarProps)
   return (
     <div
       className={cn(
-        'flex flex-col gap-1.5 rounded-xl bg-surface-raised px-3 py-2 ring-1 ring-border/70 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-1.5 rounded-xl bg-worship-panel px-3 py-2 ring-1 ring-worship-item-border sm:flex-row sm:items-center sm:justify-between',
         compact && 'py-1.5',
         className,
       )}
@@ -50,7 +50,7 @@ export function ScoreMetaBar({ version, className, compact }: ScoreMetaBarProps)
         {chips.map((chip) => (
           <span
             key={chip.label}
-            className="inline-flex items-center gap-1 rounded-md bg-area-worship-soft/70 px-2.5 py-1 text-sm text-area-worship-text"
+            className="inline-flex items-center gap-1 rounded-md bg-worship-item-bg px-2.5 py-1 text-sm text-area-worship-text ring-1 ring-worship-item-border"
           >
             <span className="text-xs text-muted-foreground">{chip.label}</span>
             <span className="font-medium tabular-nums">{chip.value}</span>

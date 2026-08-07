@@ -95,13 +95,13 @@ export function ScoreViewer({
   return (
     <div
       className={cn(
-        'relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-surface-sunken',
-        !immersive && 'rounded-2xl ring-1 ring-border/70',
+        'relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-worship-surface',
+        !immersive && 'rounded-2xl ring-1 ring-worship-item-border',
         className,
       )}
     >
       {!immersive ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border/80 bg-surface-raised px-2 py-1.5 sm:px-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-worship-item-border bg-worship-panel px-2 py-1.5 sm:px-3">
           <span className="min-w-[4.5rem] text-center text-sm font-medium tabular-nums">
             {isPdf ? 'PDF' : pageCount > 0 ? `${pageIndex + 1} / ${pageCount}` : '—'}
           </span>
@@ -172,7 +172,7 @@ export function ScoreViewer({
         ref={viewportRef}
         className={cn(
           'relative min-h-0 flex-1 overflow-auto overscroll-contain touch-pan-x touch-pan-y',
-          'bg-[color-mix(in_oklab,var(--color-surface-sunken)_92%,black)]',
+          'bg-[color-mix(in_oklab,var(--color-worship-surface)_92%,black)]',
           immersive ? 'min-h-[calc(100dvh-3.25rem)]' : 'min-h-[min(70dvh,640px)]',
         )}
         role="img"

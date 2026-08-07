@@ -129,8 +129,8 @@ export const ABOUT_NEXT_GEN_SERVICES = [
 export const ABOUT_PEOPLE: ChurchPerson[] = [
   { name: '김현암', role: '담임목사', group: '교역자' },
   { name: '이은혜', role: '교육목사', group: '교역자' },
-  { name: '박지훈', role: '찬양인도', group: '섬김' },
-  { name: '최민호', role: '사무장', group: '섬김' },
+  { name: '조민서', role: '찬양인도', group: '섬김' },
+  { name: '홍지훈', role: '사무장', group: '섬김' },
 ];
 
 export const ABOUT_LOCATION = {

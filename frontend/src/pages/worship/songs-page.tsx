@@ -21,15 +21,17 @@ import {
   type PatchSongBody,
   type Song,
 } from '@/lib/api/resources/songs';
-import { WORSHIP_CONTENT_SHELL } from '@/pages/worship/worship-layout';
-import { cn } from '@/lib/utils';
+import { WorshipPage } from '@/pages/worship/worship-layout';
 
 type ConfirmState =
   | { kind: 'archive'; song: Song }
   | { kind: 'restore'; song: Song }
   | null;
 
-/** 전역 곡 라이브러리 `/worship/songs`. */
+/**
+ * 전역 곡 라이브러리 `/worship/songs`.
+ * WorshipPage(max-w-5xl)를 쓰지 않는다 — 표 폭을 좁히지 않기 위함.
+ */
 export function SongsPage() {
   const {
     q,
@@ -129,7 +131,10 @@ export function SongsPage() {
         ? '조건에 맞는 곡이 없습니다.'
         : '등록된 곡이 없습니다.';
 
-  const countLabel = `${items.length}곡 표시${hasNext ? ' · 더 있음' : ''}`;
+  // total 없음(SongPageInfoDto). 현재까지 불러온 행 수만 말한다.
+  const countLabel = hasNext
+    ? `이 목록 ${items.length}곡 · 더 있음`
+    : `이 목록 ${items.length}곡`;
 
   async function handleFormSubmit(body: CreateSongBody | PatchSongBody) {
     try {
@@ -168,41 +173,32 @@ export function SongsPage() {
   }
 
   return (
-    <div className={cn(WORSHIP_CONTENT_SHELL, 'gap-5')}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-area-worship-text">
-            라이브러리
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">곡 라이브러리</h1>
-          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{countLabel}</p>
-        </div>
-        {canManage ? (
+    <WorshipPage
+      wide
+      title="곡 라이브러리"
+      description={`콘티에 넣을 곡을 찾고 정리합니다. ${countLabel}`}
+      actions={
+        canManage ? (
           <Button
             type="button"
             size="md"
-            variant="worship"
-            className="shadow-raised"
+            variant="cta"
             onClick={() => {
               rememberFocus();
               setEditingSong(null);
               setFormOpen(true);
             }}
           >
-            곡 추가
+            곡 등록
           </Button>
-        ) : null}
-      </div>
-
+        ) : undefined
+      }
+    >
       <Tabs
         value={status === 'ARCHIVED' ? 'archived' : 'active'}
         onValueChange={(value) => setStatus(value === 'archived' ? 'ARCHIVED' : 'ACTIVE')}
       >
-        <TabsList
-          size="sm"
-          aria-label="곡 상태"
-          className="rounded-xl bg-surface-sunken p-1 ring-1 ring-border/60"
-        >
+        <TabsList size="sm" aria-label="곡 상태">
           <TabsTrigger size="sm" value="active">
             곡 목록
           </TabsTrigger>
@@ -212,70 +208,70 @@ export function SongsPage() {
         </TabsList>
       </Tabs>
 
-      <div className="rounded-2xl bg-surface-raised p-3 shadow-panel ring-1 ring-border/70 sm:p-4">
-      <SongsTable
-        rows={items}
-        loading={loading}
-        error={error}
-        status={status}
-        searchDraft={searchDraft}
-        onSearchDraftChange={(value) => {
-          setSearchDraft(value);
-          if (value.trim().length === 0 && q.length > 0) {
-            // 칩 제거·전체 삭제는 즉시 반영한다.
-            setQ('');
+      <div className="min-w-0">
+        <SongsTable
+          rows={items}
+          loading={loading}
+          error={error}
+          status={status}
+          searchDraft={searchDraft}
+          onSearchDraftChange={(value) => {
+            setSearchDraft(value);
+            if (value.trim().length === 0 && q.length > 0) {
+              // 칩 제거·전체 삭제는 즉시 반영한다.
+              setQ('');
+            }
+          }}
+          onCompositionStart={() => {
+            composingRef.current = true;
+            setComposing(true);
+          }}
+          onCompositionEnd={() => {
+            composingRef.current = false;
+            setComposing(false);
+          }}
+          tag={tag}
+          tagOptions={tagOptions}
+          onTagChange={setTag}
+          hiddenColumnKeys={hiddenColumnKeys}
+          onHiddenColumnKeysChange={setHiddenColumnKeys}
+          density={density}
+          onDensityChange={setDensity}
+          canManage={canManage}
+          emptyMessage={emptyMessage}
+          emptyAction={
+            canManage && status === 'ACTIVE' && !hasFilters ? (
+              <Button
+                type="button"
+                size="md"
+                onClick={() => {
+                  rememberFocus();
+                  setEditingSong(null);
+                  setFormOpen(true);
+                }}
+              >
+                곡 등록
+              </Button>
+            ) : undefined
           }
-        }}
-        onCompositionStart={() => {
-          composingRef.current = true;
-          setComposing(true);
-        }}
-        onCompositionEnd={() => {
-          composingRef.current = false;
-          setComposing(false);
-        }}
-        tag={tag}
-        tagOptions={tagOptions}
-        onTagChange={setTag}
-        hiddenColumnKeys={hiddenColumnKeys}
-        onHiddenColumnKeysChange={setHiddenColumnKeys}
-        density={density}
-        onDensityChange={setDensity}
-        canManage={canManage}
-        emptyMessage={emptyMessage}
-        emptyAction={
-          canManage && status === 'ACTIVE' && !hasFilters ? (
-            <Button
-              type="button"
-              size="md"
-              onClick={() => {
-                rememberFocus();
-                setEditingSong(null);
-                setFormOpen(true);
-              }}
-            >
-              곡 등록
-            </Button>
-          ) : undefined
-        }
-        hasNext={hasNext}
-        loadingMore={loadingMore}
-        onLoadMore={loadMore}
-        onEdit={(song) => {
-          rememberFocus();
-          setEditingSong(song);
-          setFormOpen(true);
-        }}
-        onArchive={(song) => {
-          rememberFocus();
-          setConfirm({ kind: 'archive', song });
-        }}
-        onRestore={(song) => {
-          rememberFocus();
-          setConfirm({ kind: 'restore', song });
-        }}
-        confirmedQ={q}
-      />
+          hasNext={hasNext}
+          loadingMore={loadingMore}
+          onLoadMore={loadMore}
+          onEdit={(song) => {
+            rememberFocus();
+            setEditingSong(song);
+            setFormOpen(true);
+          }}
+          onArchive={(song) => {
+            rememberFocus();
+            setConfirm({ kind: 'archive', song });
+          }}
+          onRestore={(song) => {
+            rememberFocus();
+            setConfirm({ kind: 'restore', song });
+          }}
+          confirmedQ={q}
+        />
       </div>
 
       <SongFormDialog
@@ -308,7 +304,7 @@ export function SongsPage() {
         confirmLabel={confirm?.kind === 'restore' ? '복원' : '보관'}
         onConfirm={handleConfirm}
       />
-    </div>
+    </WorshipPage>
   );
 }
 

@@ -14,7 +14,7 @@ export function formatSetlistDuration(seconds: number | null | undefined): strin
   return `${minutes}분 ${remain}초`;
 }
 
-/** 헤더·합계용. 예: 「총 18분 20초 · 미정 1곡」. */
+/** 헤더·합계용. 예: 「총 18분 20초 (미정 1곡)」. */
 export function formatSetlistDurationSummary(
   totalSeconds: number | null | undefined,
   unknownCount: number | null | undefined,
