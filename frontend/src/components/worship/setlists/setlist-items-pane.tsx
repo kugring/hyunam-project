@@ -136,13 +136,11 @@ function SetlistRowBody({
           <span className="block truncate text-sm font-semibold tracking-tight">
             {row.title}
           </span>
-          {row.tempoNote || row.repeatNote || row.memo ? (
+          {row.tempoNote || row.repeatNote ? (
             <span className="block truncate text-[11px] text-muted-foreground">
               {row.tempoNote
                 ? `템포 ${row.tempoNote}`
-                : row.repeatNote
-                  ? `반복 ${row.repeatNote}`
-                  : row.memo}
+                : `반복 ${row.repeatNote}`}
             </span>
           ) : null}
         </span>

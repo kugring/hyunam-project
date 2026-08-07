@@ -1,7 +1,8 @@
 import {
-  assignmentsForLineup,
+  CHOIR_ASSIGNMENTS,
   LINEUPS,
-  lineupLabel,
+  PRAISE_ASSIGNMENTS,
+  type WorshipAssignment,
 } from '@/features/worship/worship-fixtures';
 
 type SetlistLineupReadonlyProps = {
@@ -17,12 +18,14 @@ type SetlistLineupReadonlyProps = {
  * lineup REST 연동은 DEFER — 현재는 같은 팀·예배일의 fixture를 매칭한다.
  */
 export function SetlistLineupReadonly({
+  kind,
   orgId,
   serviceDate,
   showEditHint = true,
 }: SetlistLineupReadonlyProps) {
   const lineup = LINEUPS.find((row) => row.org_id === orgId && row.service_date === serviceDate);
-  const assignments = lineup ? assignmentsForLineup(lineup.id) : [];
+  const assignments: WorshipAssignment[] =
+    kind === 'praise' ? PRAISE_ASSIGNMENTS : CHOIR_ASSIGNMENTS;
 
   return (
     <section className="flex flex-col gap-2" aria-label="담당 편성">
@@ -32,10 +35,10 @@ export function SetlistLineupReadonly({
       ) : (
         <>
           <p className="text-sm">
-            <span className="font-medium">{lineupLabel(lineup.service_date)}</span>
+            <span className="font-medium">{lineup.title}</span>
             <span className="text-muted-foreground">
               {' '}
-              · {lineup.status === 'CONFIRMED' ? '편성 확정' : '편성 초안'}
+              · {lineup.status === 'CONFIRMED' ? '확정' : '초안'}
             </span>
           </p>
           <ul className="divide-y divide-border border-y border-border">
@@ -47,9 +50,7 @@ export function SetlistLineupReadonly({
             ))}
           </ul>
           {showEditHint ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              편성 수정은 편성 화면에서 합니다.
-            </p>
+            <p className="text-xs text-muted-foreground">편성 수정은 편성 화면에서 합니다.</p>
           ) : null}
         </>
       )}
