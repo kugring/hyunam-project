@@ -68,9 +68,6 @@
   --cta-foreground: var(--white-a12);
   --highlight: var(--gold-500);
   --highlight-foreground: var(--ink-1000);
-  /* 미디어 스크림·밝은 글자 (Mode에 뒤집히지 않음) */
-  --inverse: var(--ink-1000);
-  --inverse-foreground: var(--white-a12);
 
   --area-church: var(--rose-9);
   --area-jraum: var(--roast-500);
@@ -107,22 +104,19 @@
   --popover-foreground: var(--warmgray-12);
   --second-foreground: var(--warmgray-11);
 
-  /* interactive solid: rose/9 + 어두운 전경(AA). white/12는 2.45:1 미달 */
-  --primary: var(--rose-9);
-  --primary-foreground: var(--black-a12);
+  /* interactive solid: rose/11+white(AA). rose/9+white는 2.45:1로 미달 */
+  --primary: var(--rose-11);
+  --primary-foreground: var(--white-a12);
   --secondary: var(--rose-3);
   --secondary-foreground: var(--warmgray-12);
-  --ring: var(--rose-9);
+  --ring: var(--rose-11);
   --accent: var(--rose-4);
   --accent-foreground: var(--warmgray-12);
 
-  --cta: var(--rose-9);
-  --cta-foreground: var(--black-a12);
+  --cta: var(--rose-11);
+  --cta-foreground: var(--white-a12);
   --highlight: var(--gold-500);
   --highlight-foreground: var(--warmgray-12);
-  /* 미디어 스크림·밝은 글자 (Mode에 뒤집히지 않음) */
-  --inverse: var(--ink-1000);
-  --inverse-foreground: var(--white-a12);
 
   --area-church: var(--rose-9);
   --area-jraum: var(--roast-500);
@@ -143,9 +137,9 @@
   --sidebar-accent: var(--warmgray-3);
   --sidebar-accent-foreground: var(--warmgray-12);
   --sidebar-border: var(--warmgray-7);
-  --sidebar-ring: var(--rose-9);
+  --sidebar-ring: var(--rose-11);
 
-  --shadow-primary: rgb(202 148 154 / 0.35); /* rose-9 */
-  --shadow-accent: rgb(147 97 103 / 0.35); /* rose-11 — primary와 구분 */
+  --shadow-primary: rgb(147 97 103 / 0.35); /* rose-11 */
+  --shadow-accent: rgb(202 148 154 / 0.35); /* rose-9 */
   --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
 }

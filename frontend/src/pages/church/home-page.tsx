@@ -118,9 +118,9 @@ function ServiceRows({
       {items.map((item) => (
         <li key={item.name} className="grid gap-0.5 text-[15px] sm:grid-cols-[1fr_auto] sm:gap-4">
           <span className="font-medium tracking-tight">{item.name}</span>
-          <span className="text-background/75 sm:text-right">
+          <span className="text-primary-foreground/75 sm:text-right">
             {item.time}
-            <span className="text-background/55"> ({item.place})</span>
+            <span className="text-primary-foreground/55"> ({item.place})</span>
           </span>
         </li>
       ))}
@@ -159,7 +159,7 @@ export function ChurchHomePage() {
               heroReady ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0',
             )}
           />
-          <div className="absolute inset-0 bg-inverse/45" aria-hidden />
+          <div className="absolute inset-0 bg-foreground/45" aria-hidden />
           <div
             className={cn(
               'relative z-10 mx-auto flex h-full w-full max-w-[96rem] items-center px-6 pb-24 pt-28 lg:px-16 lg:pb-32',
@@ -167,26 +167,26 @@ export function ChurchHomePage() {
               heroReady ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
             )}
           >
-            <div className="max-w-xl text-inverse-foreground lg:ml-[min(10vw,10rem)]">
-              <p className="text-sm font-semibold tracking-[0.2em] text-inverse-foreground/85">
+            <div className="max-w-xl lg:ml-[min(10vw,10rem)]">
+              <p className="text-sm font-semibold tracking-[0.2em] text-primary-foreground/85">
                 {HERO_COPY.brand}
               </p>
-              <h1 className="mt-6 text-4xl font-semibold tracking-tight lg:text-[3.5rem] lg:leading-[1.2]">
+              <h1 className="mt-6 text-4xl font-semibold tracking-tight text-primary-foreground lg:text-[3.5rem] lg:leading-[1.2]">
                 <span className="block">{HERO_COPY.line1}</span>
                 <span className="mt-3 flex items-center gap-5">
-                  <span className="hidden h-px w-12 shrink-0 bg-inverse-foreground sm:block" aria-hidden />
+                  <span className="hidden h-px w-12 shrink-0 bg-primary-foreground sm:block" aria-hidden />
                   {HERO_COPY.line2}
                 </span>
               </h1>
               <div className="mt-12">
-                <p className="text-sm font-semibold">{ABOUT_MOTTO.label}</p>
-                <p className="mt-3 font-serif text-2xl font-semibold tracking-tight lg:text-[1.75rem]">
+                <p className="text-sm font-semibold text-primary-foreground">{ABOUT_MOTTO.label}</p>
+                <p className="mt-3 font-serif text-2xl font-semibold tracking-tight text-primary-foreground lg:text-[1.75rem]">
                   {ABOUT_MOTTO.title}
-                  <span className="ml-2 font-sans text-sm font-normal text-inverse-foreground/65">
+                  <span className="ml-2 font-sans text-sm font-normal text-primary-foreground/65">
                     {ABOUT_MOTTO.verse_ref}
                   </span>
                 </p>
-                <p className="mt-3 font-serif text-base text-inverse-foreground/90 lg:text-lg">
+                <p className="mt-3 font-serif text-base text-primary-foreground/90 lg:text-lg">
                   {ABOUT_MOTTO.verse}
                 </p>
               </div>
@@ -293,7 +293,7 @@ export function ChurchHomePage() {
 
             <Reveal
               variant="fade-right"
-              className="relative min-h-[20rem] overflow-hidden rounded-[13px] bg-foreground p-[50px] text-background"
+              className="relative min-h-[20rem] overflow-hidden rounded-[13px] bg-foreground p-[50px] text-primary-foreground"
             >
               <img alt=""
                 src={HOME_IMAGES.worship}
@@ -302,20 +302,20 @@ export function ChurchHomePage() {
               />
               <div className="relative z-10">
                 <div className="flex items-baseline justify-between gap-4">
-                  <span className="inline-flex rounded-full border border-background/40 px-3.5 py-1 text-sm font-medium">
+                  <span className="inline-flex rounded-full border border-primary-foreground/40 px-3.5 py-1 text-sm font-medium">
                     장년예배
                   </span>
                   <Link
                     to="/church/about/services"
-                    className="shrink-0 text-sm font-medium text-background/80 underline-offset-4 hover:underline"
+                    className="shrink-0 text-sm font-medium text-primary-foreground/80 underline-offset-4 hover:underline"
                   >
                     상세
                   </Link>
                 </div>
                 <ServiceRows items={ABOUT_SERVICES} />
 
-                <div className="mt-8 border-t border-background/20 pt-7">
-                  <span className="inline-flex rounded-full border border-background/40 px-3.5 py-1 text-sm font-medium">
+                <div className="mt-8 border-t border-primary-foreground/20 pt-7">
+                  <span className="inline-flex rounded-full border border-primary-foreground/40 px-3.5 py-1 text-sm font-medium">
                     다음세대
                   </span>
                   <ServiceRows items={ABOUT_NEXT_GEN_SERVICES} />
@@ -380,10 +380,10 @@ export function ChurchHomePage() {
                       src={album.cover_src ?? HOME_IMAGES.welcomeBg}
                       className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
-                      <div className="absolute inset-0 bg-inverse/35" aria-hidden />
-                      <div className="relative z-10 p-5 text-inverse-foreground">
+                      <div className="absolute inset-0 bg-foreground/35" aria-hidden />
+                      <div className="relative z-10 p-5 text-primary-foreground">
                         <p className="font-medium tracking-tight">{album.title}</p>
-                        <p className="mt-1 text-sm text-inverse-foreground/75">
+                        <p className="mt-1 text-sm text-primary-foreground/75">
                           {formatChurchDate(`${album.event_date}T00:00:00+09:00`)} · 사진 {album.photo_count}장
                         </p>
                       </div>
@@ -408,15 +408,15 @@ export function ChurchHomePage() {
         <div className="absolute inset-0 bg-foreground/80" aria-hidden />
         <Reveal
           variant="fade-up"
-          className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 py-[150px] text-background lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:pb-[150px] lg:pt-[250px]"
+          className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 py-[150px] text-primary-foreground lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:pb-[150px] lg:pt-[250px]"
         >
           <div className="max-w-xl">
-            <p className="text-sm font-medium text-background/70">오시는길</p>
+            <p className="text-sm font-medium text-primary-foreground/70">오시는길</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">함께 예배하러 오세요</h2>
-            <span className="mt-5 block h-px w-12 bg-background/70" aria-hidden />
+            <span className="mt-5 block h-px w-12 bg-primary-foreground/70" aria-hidden />
             <p className="mt-5 text-xl font-medium tracking-tight">{ABOUT_LOCATION.address}</p>
-            <p className="mt-3 text-background/75">{ABOUT_LOCATION.transport}</p>
-            <p className="mt-2 text-sm text-background/65">{ABOUT_LOCATION.parking}</p>
+            <p className="mt-3 text-primary-foreground/75">{ABOUT_LOCATION.transport}</p>
+            <p className="mt-2 text-sm text-primary-foreground/65">{ABOUT_LOCATION.parking}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -430,7 +430,7 @@ export function ChurchHomePage() {
               asChild
               variant="outline"
               size="lg"
-              className="rounded-full border-background/35 bg-transparent text-background hover:bg-background/10"
+              className="rounded-full border-primary-foreground/35 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
             >
               <Link to="/church/about/services">예배 시간</Link>
             </Button>

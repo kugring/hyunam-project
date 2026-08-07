@@ -72,7 +72,7 @@ P6-12에서 확정한 Church Primitive(`rose`·`warmgray` 12-step)를 `palette.c
 - Jraum/Worship Primitive 재선정·전면 교체
 - P7 live API·DB 명령·migration
 - `_legacy-reference`·`src-legacy` 참조
-- 문서·지시서에 없는 Semantic 남발 금지. `inverse`/`inverse-foreground`(미디어 밝은 글자)는 보정에서 최소 추가·문서화
+- 문서에 없는 Semantic 이름 추가(`--on-media`·`inverse*` 등). 필요하면 DEFER
 - 산출물 밖 파일 수정
 
 ### 완료 조건
@@ -92,7 +92,7 @@ npm run gate
 | 항목 | 값 | 근거 |
 |---|---|---|
 | CSS alias | `warmgray` (하이픈 없음) | `verify:tokens`가 `[a-z]+` 단일 단어만 파싱 |
-| Church `primary-foreground` | `black/12` (보정) | rose/9 solid AA. 히어로 밝은 글자는 `inverse-foreground` |
+| Church `primary-foreground` | `white/12` | 히어로·미디어·solid 버튼이 밝은 전경을 공유. rose/9 면색은 AA 미달로 `rose/11` |
 | Noto 로드 | Google Fonts link (`index.html`) | Pretendard와 같이 패키지 미등록 패턴 유지 |
 | mist/teal 유지 | palette에 잔존 | Jraum semantic·차트·area 일부가 아직 참조 |
 
@@ -150,20 +150,18 @@ npm run gate                             통과
 
 ---
 
-## 보정 구현 보고 (Codex, 2026-08-07) — rose/9 + 어두운 전경
+## 보정 철회 보고 (Codex, 2026-08-07) — 밝은 전경 원복
 
 ### 배경
 
-사용자 요청: interactive solid를 `rose/9` 면색으로 쓰고 AA 통과. `rose/9`+`white/12`는 2.45:1 미달 → 전경을 Mode 고정 어두운 잉크로 바꾸고, 히어로·갤러리 밝은 글자는 별도 Semantic.
+rose/9+어두운 전경·`inverse*` 분리 전략을 적용했으나 사용자 피드백(“폰트 색상이 이전께 더 좋다”)으로 **철회**. Church interactive를 P6-13 gate 통과 직후 계약(`rose/11`+`white/12`)으로 되돌림.
 
-### 산출물 (보정)
+### 원복 내용
 
-- `frontend/src/styles/tokens/semantic.css` — Church `primary`/`cta`/`ring`/`sidebar-ring`=`rose/9`, foreground=`black/12`, `inverse`/`inverse-foreground`, shadow-primary=`rose/9`
-- `frontend/src/styles/tokens/theme.css` — `--color-inverse`, `--color-inverse-foreground`
-- `docs/현암교회-디자인토큰.md` — §2.3·§2.4·§2.6 재동기화
-- `frontend/src/pages/church/home-page.tsx` — 히어로·갤러리=`inverse*`, 예배·오시는길 밴드=`text-background`, 설교 카드=`primary-foreground`(어두운 글자)
-- `docs/현암교회-구현진행.md` — 확정 결정 갱신
-- `docs/작업지시/P6-13-church-token-css.md` — 본 보정 보고
+- `semantic.css` Church: `primary`/`cta`/`ring`/`sidebar-ring`=`rose/11`, foreground=`white/12`. `inverse`/`inverse-foreground` 제거
+- `theme.css`: `--color-inverse*` 제거
+- `home-page.tsx`: 히어로·갤러리·예배·오시는길 다시 `text-primary-foreground` / `bg-foreground/*`
+- 디자인토큰 §2.3·§2.4·§2.6 · 구현진행 확정 결정 정정
 
 ### 게이트
 
@@ -172,10 +170,6 @@ npm --prefix frontend run verify:tokens
 npm run gate
 ```
 
-(보정 후 재실행·통과 기록)
+### 판정
 
-### 자체 검토
-
-- BLOCKER: 없음
-- FIX: `warmgray/12`를 primary-foreground로 쓰지 않음(`.dark`에서 밝아져 대비 재실패)
-- DEFER: 없음(히어로 전략은 본 보정에서 닫음)
+- 어두운 전경 전략 폐기. 현재 계약 = `rose/11` + `white/12`
