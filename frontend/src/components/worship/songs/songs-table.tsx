@@ -142,7 +142,7 @@ export function SongsTable({
                 <button
                   type="button"
                   aria-label={density === 'compact' ? '넓은 행 간격으로 전환' : '좁은 행 간격으로 전환'}
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-card-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted hover:text-foreground active:bg-muted/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   onClick={() => onDensityChange(density === 'compact' ? 'comfortable' : 'compact')}
                 >
                   {density === 'compact' ? (

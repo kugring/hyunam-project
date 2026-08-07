@@ -98,7 +98,7 @@ function Reveal({
       ref={ref}
       style={{ ...style, transitionDelay: visible ? `${delayMs}ms` : '0ms' }}
       className={cn(
-        'transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+        'transition-[opacity,transform] duration-[var(--duration-reveal)] ease-[var(--ease-out)]',
         visible ? 'translate-x-0 translate-y-0 opacity-100' : hidden,
         className,
       )}
@@ -118,7 +118,7 @@ function ServiceRows({
       {items.map((item) => (
         <li key={item.name} className="grid gap-0.5 text-[15px] sm:grid-cols-[1fr_auto] sm:gap-4">
           <span className="font-medium tracking-tight">{item.name}</span>
-          <span className="text-primary-foreground/75 sm:text-right">
+          <span className="tabular-nums text-primary-foreground/75 sm:text-right">
             {item.time}
             <span className="text-primary-foreground/55"> ({item.place})</span>
           </span>
@@ -155,7 +155,7 @@ export function ChurchHomePage() {
           <img alt="현암교회 예배당 전경"
             src={HOME_IMAGES.hero}
             className={cn(
-              'absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-1000 ease-out',
+              'absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-[var(--duration-reveal)] ease-[var(--ease-out)]',
               heroReady ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0',
             )}
           />
@@ -163,7 +163,7 @@ export function ChurchHomePage() {
           <div
             className={cn(
               'relative z-10 mx-auto flex h-full w-full max-w-[96rem] items-center px-6 pb-24 pt-28 lg:px-16 lg:pb-32',
-              'transition-[opacity,transform] duration-1000 ease-out',
+              'transition-[opacity,transform] duration-[var(--duration-reveal)] ease-[var(--ease-out)]',
               heroReady ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
             )}
           >
@@ -235,7 +235,13 @@ export function ChurchHomePage() {
                     <li key={item.to}>
                       <Link
                         to={item.to}
-                        className="flex size-40 flex-col items-center justify-center gap-3 rounded-[13px] border border-border bg-background text-foreground transition-transform duration-300 ease-out hover:-translate-y-1"
+                        className={cn(
+                          'flex size-40 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-background text-foreground',
+                          'transition-[transform,border-color,background-color] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                          'hover:-translate-y-0.5 hover:border-ring/35 hover:bg-muted/40',
+                          'active:translate-y-0 active:scale-[0.98]',
+                          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                        )}
                       >
                         <Icon className="size-9 stroke-[1.25] text-second-foreground" aria-hidden />
                         <span className="text-[15px] font-medium">{item.label}</span>

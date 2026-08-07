@@ -27,7 +27,7 @@ export function ListFilters({
       role="search"
       aria-label={label}
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-border bg-card p-3 lg:flex-row lg:items-end lg:justify-between',
+        'flex flex-col gap-3 rounded-xl border border-border bg-card px-3 py-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4 lg:px-4',
         className,
       )}
       {...props}
@@ -47,7 +47,11 @@ export function ListFilterField({
   ...props
 }: ComponentProps<'div'> & { label: string }) {
   return (
-    <div data-slot="list-filter-field" className={cn('flex min-w-40 flex-col gap-1.5', className)} {...props}>
+    <div
+      data-slot="list-filter-field"
+      className={cn('flex min-w-36 flex-1 flex-col gap-1.5 sm:max-w-xs', className)}
+      {...props}
+    >
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
       {children}
     </div>

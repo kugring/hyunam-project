@@ -1,21 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import {
   findLineup,
   findPraise,
-  findSetlist,
   formatServiceDate,
   lineupsFor,
   PRAISE_ASSIGNMENTS,
   PRAISE_MEMBERS,
-  SETLIST_ITEMS,
   setlistsFor,
 } from '@/features/worship/worship-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Form,
   FormControl,
@@ -33,6 +32,8 @@ import {
   WorshipListLink,
   WorshipPage,
 } from '@/pages/worship/worship-layout';
+import { createPraiseSetlist } from '@/lib/api/resources/praise-setlists';
+import { PraiseSetlistWorkspacePage } from '@/pages/worship/setlist-workspace-page';
 
 function MissingOrg() {
   return (
@@ -62,11 +63,11 @@ export function PraiseDetailPage() {
       <dl className="grid max-w-xl gap-2 text-sm">
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">구성원</dt>
-          <dd>{org.member_count}명</dd>
+          <dd className="tabular-nums">{org.member_count}명</dd>
         </div>
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">다음 예배</dt>
-          <dd>{formatServiceDate(org.next_service)}</dd>
+          <dd className="tabular-nums">{formatServiceDate(org.next_service)}</dd>
         </div>
       </dl>
       <div className="flex flex-wrap gap-2">
@@ -101,55 +102,41 @@ export function PraiseSetlistsPage() {
       }
     >
       <OrgSubNav base={base} kind="praise" />
-      <WorshipList>
-        {rows.map((item) => (
-          <li key={item.id}>
-            <WorshipListLink
-              to={`${base}/setlists/${item.id}`}
-              title={
-                <>
-                  {item.title}
-                  <StatusBadge status={item.status} />
-                </>
-              }
-              meta={`${formatServiceDate(item.service_date)} · ${item.item_count}곡`}
-            />
-          </li>
-        ))}
-      </WorshipList>
+      {rows.length === 0 ? (
+        <EmptyState
+          title="콘티가 없습니다"
+          description="새 콘티를 만들어 예배 순서를 잡으세요."
+          action={
+            <Button asChild size="md">
+              <Link to={`${base}/setlists/new`}>콘티 생성</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <WorshipList>
+          {rows.map((item) => (
+            <li key={item.id}>
+              <WorshipListLink
+                to={`${base}/setlists/${item.id}`}
+                title={item.title}
+                meta={`${formatServiceDate(item.service_date)} · ${item.item_count}곡`}
+              />
+            </li>
+          ))}
+        </WorshipList>
+      )}
     </WorshipPage>
   );
 }
 
 export function PraiseSetlistDetailPage() {
-  const { id, setlistId } = useParams();
-  const org = findPraise(id);
-  const setlist = findSetlist(setlistId);
-  if (!org || !setlist || setlist.org_id !== org.id) return <MissingOrg />;
-  const base = `/worship/praises/${org.id}`;
+  return <PraiseSetlistWorkspacePage />;
+}
 
-  return (
-    <WorshipPage title={setlist.title} description={formatServiceDate(setlist.service_date)}>
-      <OrgSubNav base={base} kind="praise" />
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status={setlist.status} />
-        <Button asChild size="sm" variant="outline">
-          <Link to={`${base}/setlists/${setlist.id}/edit`}>편집</Link>
-        </Button>
-      </div>
-      <ol className="divide-y divide-border border-y border-border">
-        {SETLIST_ITEMS.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-            <span>
-              {item.sort_order}. {item.title}
-            </span>
-            <span className="text-muted-foreground">Key {item.key_label}</span>
-          </li>
-        ))}
-      </ol>
-      <BackToOrg to={`${base}/setlists`} label="콘티 목록" />
-    </WorshipPage>
-  );
+export function PraiseSetlistEditPage() {
+  const { id, setlistId } = useParams();
+  if (!id || !setlistId) return <MissingOrg />;
+  return <Navigate to={`/worship/praises/${id}/setlists/${setlistId}`} replace />;
 }
 
 const setlistFormSchema = z.object({
@@ -159,34 +146,40 @@ const setlistFormSchema = z.object({
 
 type SetlistFormValues = z.infer<typeof setlistFormSchema>;
 
-function SetlistFormPage({ mode }: { mode: 'new' | 'edit' }) {
-  const { id, setlistId } = useParams();
+function SetlistFormPage() {
+  const { id } = useParams();
   const org = findPraise(id);
-  const existing = mode === 'edit' ? findSetlist(setlistId) : undefined;
   const navigate = useNavigate();
   const form = useForm<SetlistFormValues>({
     resolver: zodResolver(setlistFormSchema),
     defaultValues: {
-      title: existing?.title ?? '',
-      service_date: existing?.service_date ?? '',
+      title: '',
+      service_date: '',
     },
   });
 
-  if (!org || (mode === 'edit' && (!existing || existing.org_id !== org.id))) {
+  if (!org) {
     return <MissingOrg />;
   }
   const base = `/worship/praises/${org.id}`;
 
   return (
-    <WorshipPage title={mode === 'new' ? '콘티 생성' : '콘티 편집'} description={org.name}>
+    <WorshipPage title="콘티 생성" description={org.name}>
       <OrgSubNav base={base} kind="praise" />
       <Form {...form}>
         <form
           className="flex max-w-lg flex-col gap-4"
-          onSubmit={form.handleSubmit((values) => {
-            toast.success(mode === 'new' ? '콘티를 만들었습니다(미리보기).' : '콘티를 저장했습니다(미리보기).');
-            navigate(`${base}/setlists`);
-            void values;
+          onSubmit={form.handleSubmit(async (values) => {
+            try {
+              const created = await createPraiseSetlist(org.id, {
+                title: values.title,
+                service_date: values.service_date,
+              });
+              toast.success('콘티를 만들었습니다.');
+              navigate(`${base}/setlists/${created.data.id}`);
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : '콘티를 만들지 못했습니다.');
+            }
           })}
         >
           <FormField
@@ -228,11 +221,7 @@ function SetlistFormPage({ mode }: { mode: 'new' | 'edit' }) {
 }
 
 export function PraiseSetlistNewPage() {
-  return <SetlistFormPage mode="new" />;
-}
-
-export function PraiseSetlistEditPage() {
-  return <SetlistFormPage mode="edit" />;
+  return <SetlistFormPage />;
 }
 
 export function PraiseLineupsPage() {
@@ -245,22 +234,26 @@ export function PraiseLineupsPage() {
   return (
     <WorshipPage title={`${org.name} · 편성`}>
       <OrgSubNav base={base} kind="praise" />
-      <WorshipList>
-        {rows.map((item) => (
-          <li key={item.id}>
-            <WorshipListLink
-              to={`${base}/lineups/${item.id}`}
-              title={
-                <>
-                  {item.title}
-                  <StatusBadge status={item.status} />
-                </>
-              }
-              meta={formatServiceDate(item.service_date)}
-            />
-          </li>
-        ))}
-      </WorshipList>
+      {rows.length === 0 ? (
+        <EmptyState title="편성이 없습니다" description="예배 담당 편성을 추가하면 여기에 표시됩니다." />
+      ) : (
+        <WorshipList>
+          {rows.map((item) => (
+            <li key={item.id}>
+              <WorshipListLink
+                to={`${base}/lineups/${item.id}`}
+                title={
+                  <>
+                    {item.title}
+                    <StatusBadge status={item.status} />
+                  </>
+                }
+                meta={formatServiceDate(item.service_date)}
+              />
+            </li>
+          ))}
+        </WorshipList>
+      )}
     </WorshipPage>
   );
 }

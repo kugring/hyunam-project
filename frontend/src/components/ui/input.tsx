@@ -24,6 +24,8 @@ export function Input({ className, type = 'text', invalid, ...props }: InputProp
       className={cn(
         'flex h-11 w-full rounded-md border bg-card px-3 text-base text-card-foreground lg:h-14 lg:px-4',
         'placeholder:text-muted-foreground',
+        'transition-[border-color,background-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+        'focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         'disabled:cursor-not-allowed disabled:opacity-50',
         invalid ? 'border-destructive-border' : 'border-input',
         className,

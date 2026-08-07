@@ -40,6 +40,7 @@ export function PaymentMethodCard({
             'flex min-h-20 items-center justify-center rounded-2xl bg-cta px-4 py-5 text-2xl font-semibold text-cta-foreground transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-out)] lg:min-h-24 lg:text-3xl',
             'hover:opacity-95 active:scale-[0.98]',
             'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
+            'disabled:pointer-events-none disabled:opacity-40',
           )}
         >
           현금 결제
@@ -51,6 +52,7 @@ export function PaymentMethodCard({
             'flex min-h-20 items-center justify-center rounded-2xl bg-cta px-4 py-5 text-2xl font-semibold text-cta-foreground transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-out)] lg:min-h-24 lg:text-3xl',
             'hover:opacity-95 active:scale-[0.98]',
             'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring',
+            'disabled:pointer-events-none disabled:opacity-40',
           )}
         >
           포인트 결제

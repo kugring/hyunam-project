@@ -14,6 +14,8 @@ export const duration = {
   base: 200,
   /** 화면·셸 전환, 복합 등장 */
   slow: 320,
+  /** Church 랜딩 히어로·스크롤 Reveal 전용. 일반 UI·키오스크는 slow 이하 */
+  reveal: 640,
 } as const;
 
 /** 이징 — §5.2 */

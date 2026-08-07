@@ -7,12 +7,12 @@ export type WorshipOrg = {
   next_service: string;
 };
 
+/** Setlist에는 status가 없다. status는 Lineup만 가진다. */
 export type WorshipSetlist = {
   id: string;
   org_id: string;
   title: string;
   service_date: string;
-  status: 'DRAFT' | 'CONFIRMED';
   item_count: number;
 };
 
@@ -87,7 +87,6 @@ export const SETLISTS: WorshipSetlist[] = [
     org_id: 'p1',
     title: '8월 10일 주일 콘티',
     service_date: '2026-08-10',
-    status: 'CONFIRMED',
     item_count: 5,
   },
   {
@@ -95,7 +94,6 @@ export const SETLISTS: WorshipSetlist[] = [
     org_id: 'p1',
     title: '8월 17일 초안',
     service_date: '2026-08-17',
-    status: 'DRAFT',
     item_count: 3,
   },
   {
@@ -103,7 +101,6 @@ export const SETLISTS: WorshipSetlist[] = [
     org_id: 'c1',
     title: '8월 10일 성가',
     service_date: '2026-08-10',
-    status: 'CONFIRMED',
     item_count: 2,
   },
 ];

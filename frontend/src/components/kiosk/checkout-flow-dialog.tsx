@@ -232,7 +232,7 @@ export function CheckoutFlowDialog({
               className="relative flex size-24 items-center justify-center rounded-full bg-area-jraum/15"
               aria-hidden
             >
-              <span className="absolute inset-0 animate-ping rounded-full bg-area-jraum/20 [animation-duration:1.6s] motion-reduce:animate-none" />
+              <span className="absolute inset-0 rounded-full bg-area-jraum/25 [animation:soft-pulse_1.4s_var(--ease-out)_infinite] motion-reduce:animate-none" />
               <span className="relative size-14 rounded-full bg-area-jraum" />
             </div>
             <div className="flex flex-col gap-2">

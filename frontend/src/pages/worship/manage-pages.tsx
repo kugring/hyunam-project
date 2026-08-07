@@ -17,7 +17,12 @@ const columns: Column<OrgRow>[] = [
       </Link>
     ),
   },
-  { key: 'members', header: '구성원', numeric: true, render: (r) => r.member_count },
+  {
+    key: 'members',
+    header: '구성원',
+    numeric: true,
+    render: (r) => <span className="tabular-nums">{r.member_count}</span>,
+  },
 ];
 
 export function WorshipManagePraisesPage() {

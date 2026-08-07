@@ -226,15 +226,17 @@ export function CartPanel({
       )}
 
       {listEmpty ? (
-        <p
+        <div
+          role="status"
           className={cn(
-            'flex flex-1 items-center justify-center p-6 text-center text-lg text-muted-foreground',
+            'flex flex-1 flex-col items-center justify-center gap-1 px-6 py-10 text-center',
             empty &&
               '[animation:fade-in_var(--duration-base)_var(--ease-out)_both] motion-reduce:animate-none',
           )}
         >
-          메뉴를 선택하면 여기에 담깁니다.
-        </p>
+          <p className="text-lg text-foreground">장바구니가 비어 있습니다</p>
+          <p className="text-base text-muted-foreground">메뉴를 선택하면 여기에 담깁니다.</p>
+        </div>
       ) : (
         <ul className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
           {presence.map(({ item, entering, exiting }) => (
@@ -263,11 +265,18 @@ export function CartPanel({
           disabled={empty || blocked || (needsCharge && !onCharge)}
           className={cn(
             'w-full rounded-2xl bg-cta py-5 text-3xl text-cta-foreground transition-[opacity,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-            'hover:opacity-90 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40',
+            'hover:opacity-90 active:scale-[0.98]',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+            'disabled:pointer-events-none disabled:opacity-40',
           )}
         >
           {needsCharge ? '충전하기' : '결제하기'}
         </button>
+        {empty && (
+          <p role="status" className="text-sm text-muted-foreground">
+            메뉴를 담은 뒤 결제할 수 있습니다.
+          </p>
+        )}
         {needsCharge && (
           <p role="status" className="text-sm text-destructive-text">
             보유 포인트가 부족합니다. 충전 후 주문해 주세요.

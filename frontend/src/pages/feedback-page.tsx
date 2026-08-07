@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { ForbiddenState } from '@/components/ui/forbidden-state';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonStack } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/sonner';
 import { Section } from '@/pages/section';
 
@@ -23,9 +23,12 @@ export function FeedbackPage() {
   return (
     <div className="flex flex-col gap-10 font-sans">
       <Section title="Skeleton">
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-8 w-40" />
-          <Skeleton className="h-20 w-full max-w-xl" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-20 w-full max-w-xl" />
+          </div>
+          <SkeletonStack rows={2} />
         </div>
       </Section>
 

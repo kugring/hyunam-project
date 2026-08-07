@@ -29,9 +29,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
 import { FilterChip } from '@/components/ui/filter-chip';
+import { ForbiddenState } from '@/components/ui/forbidden-state';
 import { FormDialog } from '@/components/ui/form-dialog';
 import { Input } from '@/components/ui/input';
+import { Skeleton, SkeletonStack } from '@/components/ui/skeleton';
 import {
   Pagination,
   PaginationContent,
@@ -155,6 +159,50 @@ export function ComponentsPage() {
           <Badge variant="warning">수납 대기</Badge>
           <Badge variant="info">차가움</Badge>
           <Badge variant="destructive">취소됨</Badge>
+        </div>
+      </Section>
+
+      <Section
+        title="상태 · 스켈레톤"
+        note="dashed 카드 벽을 쓰지 않는다. 좌측 액센트 + 아이콘·문구. 목록 로딩은 SkeletonStack."
+      >
+        <div className="grid gap-4 lg:grid-cols-3">
+          <EmptyState
+            title="검색 결과가 없습니다"
+            description="다른 키워드로 다시 찾아 보세요."
+            action={
+              <Button type="button" variant="outline" size="md">
+                필터 초기화
+              </Button>
+            }
+          />
+          <ErrorState
+            title="네트워크 오류"
+            description="연결을 확인한 뒤 다시 시도해 주세요."
+            action={
+              <Button type="button" variant="destructive" size="md">
+                다시 시도
+              </Button>
+            }
+          />
+          <ForbiddenState
+            action={
+              <Button type="button" variant="secondary" size="md">
+                홈으로
+              </Button>
+            }
+          />
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">Skeleton</p>
+            <Skeleton className="h-8 w-40" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">SkeletonStack (목록 밀도)</p>
+            <SkeletonStack rows={2} />
+          </div>
         </div>
       </Section>
 

@@ -14,23 +14,23 @@ export function ManageDashboardPage() {
   const activeUsers = MANAGE_USERS.filter((u) => u.deleted_at === null).length;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <ManagePageHeader
         title="교회 관리"
         description="사용자·콘텐츠·조직 상태를 바로 확인합니다."
       />
-      <dl className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-border px-4 py-3">
+      <dl className="grid gap-6 border-y border-border py-5 sm:grid-cols-3">
+        <div>
           <dt className="text-sm text-muted-foreground">활성 사용자</dt>
-          <dd className="mt-1 text-3xl font-semibold tabular-nums">{activeUsers}</dd>
+          <dd className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{activeUsers}</dd>
         </div>
-        <div className="rounded-lg border border-border px-4 py-3">
+        <div>
           <dt className="text-sm text-muted-foreground">보관 사용자</dt>
-          <dd className="mt-1 text-3xl font-semibold tabular-nums">
+          <dd className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">
             {MANAGE_USERS.length - activeUsers}
           </dd>
         </div>
-        <div className="rounded-lg border border-border px-4 py-3">
+        <div>
           <dt className="text-sm text-muted-foreground">최근 감사</dt>
           <dd className="mt-2 text-sm font-medium">{MANAGE_AUDIT[0]?.action ?? '—'}</dd>
         </div>
@@ -42,7 +42,7 @@ export function ManageDashboardPage() {
             <li key={item.to}>
               <Link
                 to={item.to}
-                className="flex items-center justify-between py-3 text-sm transition-colors hover:bg-muted/40"
+                className="flex items-center justify-between py-3 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
               >
                 <span className="font-medium">{item.label}</span>
                 <span className="tabular-nums text-muted-foreground">{item.count}</span>

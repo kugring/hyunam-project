@@ -8,6 +8,7 @@ import { SongFormDialog } from '@/components/worship/songs/song-form-dialog';
 import { SongsTable } from '@/components/worship/songs/songs-table';
 import { useSongListUrlState } from '@/features/worship/use-song-list-url-state';
 import { useSongSearch } from '@/features/worship/use-song-search';
+import { hasOrgManagePermission } from '@/lib/auth/org-manage';
 import { ApiClientError } from '@/lib/api/envelope';
 import { getAuthMe } from '@/lib/api/resources/auth';
 import {
@@ -111,7 +112,7 @@ export function SongsPage() {
       try {
         const response = await getAuthMe();
         if (cancelled) return;
-        setCanManage(resolveCanManage(response.data));
+        setCanManage(hasOrgManagePermission(response.data));
       } catch {
         if (!cancelled) setCanManage(false);
       }
@@ -172,7 +173,7 @@ export function SongsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">곡 라이브러리</h1>
-          <p className="text-sm text-muted-foreground">{countLabel}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">{countLabel}</p>
         </div>
         {canManage ? (
           <Button
@@ -298,22 +299,6 @@ export function SongsPage() {
         onConfirm={handleConfirm}
       />
     </div>
-  );
-}
-
-/**
- * ORG_MANAGE 보유 여부. permissions가 없거나 배열이 아니면 fail-closed(권한 없음).
- * 공통 권한 유틸이 아직 없어 이 화면 범위에서만 판정한다.
- */
-function resolveCanManage(me: unknown): boolean {
-  if (!me || typeof me !== 'object') return false;
-  const permissions = (me as { permissions?: unknown }).permissions;
-  if (!Array.isArray(permissions)) return false;
-  return permissions.some(
-    (item) =>
-      !!item &&
-      typeof item === 'object' &&
-      (item as { permission_code?: string }).permission_code === 'ORG_MANAGE',
   );
 }
 

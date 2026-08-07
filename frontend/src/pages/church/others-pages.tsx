@@ -48,11 +48,11 @@ export function ChurchOtherDetailPage() {
       <p className="text-sm text-muted-foreground">모임장 {org.leader_name}</p>
       <section>
         <h2 className="mb-2 text-lg font-semibold">구성원</h2>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {org.members.map((member) => (
-            <li key={member.name} className="rounded-lg border border-border px-4 py-3 text-sm">
+            <li key={member.name} className="flex items-baseline justify-between gap-4 py-3 text-sm">
               <p className="font-medium">{member.name}</p>
-              <p className="text-muted-foreground">
+              <p className="shrink-0 text-muted-foreground">
                 {member.role}
                 {member.is_leader ? ' · 리더' : ''}
               </p>

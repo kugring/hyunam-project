@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { ForbiddenState } from '@/components/ui/forbidden-state';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonStack } from '@/components/ui/skeleton';
 
 export type PageStatusKind = 'loading' | 'empty' | 'error' | 'forbidden' | 'ready';
 
@@ -40,15 +40,7 @@ export function PageStatus({
   forbiddenAction,
 }: PageStatusProps) {
   if (status === 'loading') {
-    return (
-      loading ?? (
-        <div className="flex flex-col gap-3" aria-busy="true" aria-live="polite">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      )
-    );
+    return loading ?? <SkeletonStack rows={3} />;
   }
 
   if (status === 'empty') {

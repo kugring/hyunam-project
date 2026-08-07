@@ -70,8 +70,9 @@ export function ChurchBulletinViewerPage() {
         downloadUrl={`#bulletin-${bulletin.id}`}
         downloadLabel="원본 내려받기(미리보기)"
       >
-        <div className="flex min-h-72 items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-          주보 미리보기 영역 ({bulletin.page_count}페이지)
+        <div className="flex min-h-72 items-center justify-center rounded-xl bg-muted px-6 py-10 text-center text-sm text-muted-foreground">
+          주보 미리보기 영역 (
+          <span className="tabular-nums">{bulletin.page_count}</span>페이지)
         </div>
       </ViewerDialog>
     </ContentLayout>

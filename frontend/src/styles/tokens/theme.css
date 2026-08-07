@@ -152,6 +152,8 @@
   --duration-fast: 120ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
+  /* Church 랜딩 히어로·스크롤 Reveal 전용. 일반 UI는 slow 이하 (§5.1) */
+  --duration-reveal: 640ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
@@ -250,6 +252,19 @@
   0% { transform: scale(1); }
   45% { transform: scale(1.06); }
   100% { transform: scale(1); }
+}
+
+/* 키오스크 결제 처리 중 — ping/glow 대신 절제된 호흡 */
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.05);
+  }
 }
 
 /* 레거시 이름 — Dialog/Popover가 분리된 뒤에도 외부 참조 대비 */

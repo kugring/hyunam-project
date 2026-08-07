@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { findPracticeRoom } from '@/features/worship/practice-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 import { WorshipPage } from '@/pages/worship/worship-layout';
 
@@ -67,32 +68,36 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
         </div>
       }
     >
-      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)_200px]">
-        <aside className="flex flex-col gap-3 rounded-lg border border-border p-3">
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)_200px]">
+        <aside className="flex flex-col gap-3 border-r border-border pr-0 lg:pr-4">
           <h2 className="text-sm font-semibold">콘티 곡</h2>
-          <ul className="flex flex-col gap-1">
-            {room.songs.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedSongId(item.id)}
-                  className={cn(
-                    'w-full rounded-md px-2 py-2 text-left text-sm transition-colors',
-                    (song?.id ?? room.songs[0]?.id) === item.id
-                      ? 'bg-secondary text-secondary-foreground'
-                      : 'hover:bg-muted',
-                  )}
-                >
-                  <span className="font-medium">{item.title}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    v{item.current_version}
-                    {item.has_source_change ? ' · 원본 변경' : ''}
-                    {item.newly_added ? ' · 새 곡' : ''}
-                    {item.missing_from_setlist ? ' · 빠진 곡' : ''}
-                  </span>
-                </button>
-              </li>
-            ))}
+          <ul className="divide-y divide-border border-y border-border">
+            {room.songs.map((item) => {
+              const active = (song?.id ?? room.songs[0]?.id) === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSongId(item.id)}
+                    className={cn(
+                      'w-full px-2 py-2.5 text-left text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                      'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                      active
+                        ? 'bg-secondary text-secondary-foreground'
+                        : 'hover:bg-muted/40 active:bg-muted/60',
+                    )}
+                  >
+                    <span className="font-medium">{item.title}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
+                      v{item.current_version}
+                      {item.has_source_change ? ' · 원본 변경' : ''}
+                      {item.newly_added ? ' · 새 곡' : ''}
+                      {item.missing_from_setlist ? ' · 빠진 곡' : ''}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </aside>
 
@@ -110,20 +115,22 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
                 value={penWidth}
                 onChange={(e) => setPenWidth(Number(e.target.value))}
                 aria-label="펜 굵기"
+                className="accent-primary"
               />
+              <span className="tabular-nums text-foreground">{penWidth}</span>
             </label>
           </div>
 
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-            <p className="font-medium text-foreground">{song?.title ?? '곡 선택'}</p>
-            <p className="mt-2">악보 캔버스 자리 · 주석은 PracticeItemVersion에 저장</p>
-            <p className="mt-1">도구: {tool} · 굵기 {penWidth} · cursor/presence는 P8</p>
-          </div>
+          <EmptyState
+            className="min-h-[280px] flex-1 justify-center"
+            title={song?.title ?? '곡 선택'}
+            description={`악보 캔버스 자리 · 주석은 PracticeItemVersion에 저장. 도구: ${tool} · 굵기 ${penWidth} · cursor/presence는 P8`}
+          />
 
           {song?.has_source_change ? (
-            <div className="rounded-lg border border-border p-3 text-sm">
-              <p className="font-medium">원본 콘티 변경이 있습니다</p>
-              <p className="mt-1 text-muted-foreground">
+            <div className="border-l-4 border-warning-border bg-warning-bg px-4 py-3 text-sm">
+              <p className="font-medium text-warning-text">원본 콘티 변경이 있습니다</p>
+              <p className="mt-1 text-warning-text/90">
                 자동 반영하지 않습니다. 미리보기 후 명시적으로 가져오세요.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -148,12 +155,12 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
           ) : null}
         </section>
 
-        <aside className="flex flex-col gap-4">
-          <div className="rounded-lg border border-border p-3">
+        <aside className="flex flex-col gap-6">
+          <div>
             <h2 className="text-sm font-semibold">참가자</h2>
-            <ul className="mt-2 flex flex-col gap-1 text-sm">
+            <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
               {room.participants.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-2">
+                <li key={p.id} className="flex items-center justify-between gap-2 py-2">
                   <span>{p.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {p.presence === 'online' ? '접속' : '자리비움'}
@@ -162,12 +169,12 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
               ))}
             </ul>
           </div>
-          <div className="rounded-lg border border-border p-3">
+          <div>
             <h2 className="text-sm font-semibold">버전 이력</h2>
-            <ul className="mt-2 flex flex-col gap-1 text-sm">
+            <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
               {(song ? room.versions : []).map((v) => (
-                <li key={v.version} className="flex justify-between gap-2">
-                  <span>v{v.version}</span>
+                <li key={v.version} className="flex justify-between gap-2 py-2">
+                  <span className="tabular-nums">v{v.version}</span>
                   <span className="text-xs text-muted-foreground">{v.label}</span>
                 </li>
               ))}

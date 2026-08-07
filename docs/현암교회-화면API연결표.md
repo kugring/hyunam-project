@@ -57,7 +57,8 @@
 |---|---|---|---|---|
 | Worship 홈 | `/worship` | `GET /worship/praises` · `GET /worship/choirs` · setlists/lineups 목록 | JWT + Praise/ChoirAccess | — |
 | Praise/Choir 상세·멤버 | `.../praises/:id`, `.../choirs/:id`, `.../members` | `/worship/praises/*` · `/worship/choirs/*` · members | PraiseAccess / ChoirAccess / ORG_MANAGE | — |
-| 콘티 | `.../setlists` | Praise/Choir setlists·items/pieces · `POST .../items\|pieces/reorder` | 열람 Access / 편집 ORG_MANAGE | — |
+| 콘티 목록 | `.../setlists` | `GET .../praises\|choirs/{id}/setlists` | 열람 Access | — |
+| 콘티 워크스페이스 | `.../setlists/:setlistId` | get/patch setlist · items/pieces CRUD · `POST .../items\|pieces/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 Access / 편집 ORG_MANAGE | — |
 | 편성 | `.../lineups` | Praise/Choir lineups·assignments | 열람 Access / 편집 ORG_MANAGE | — |
 | 곡 라이브러리 | `/worship/songs` | `GET|POST|PATCH /worship/songs`(`q`·`status`·`tag`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
 | 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes | PracticeRoomGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · leave |

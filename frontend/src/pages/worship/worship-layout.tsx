@@ -42,11 +42,16 @@ export function WorshipListLink({
   return (
     <Link
       to={to}
-      className="flex flex-col gap-0.5 py-3.5 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      className={cn(
+        'flex flex-col gap-0.5 py-3.5 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+        'hover:bg-muted/40 active:bg-muted/60',
+        'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+        'sm:flex-row sm:items-center sm:justify-between sm:gap-4',
+      )}
     >
       <span className="flex items-center gap-2 font-medium">{title}</span>
       {(meta || trailing) && (
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
           {meta}
           {trailing}
         </span>
@@ -91,8 +96,11 @@ export function OrgSubNav({
           end={link.end}
           className={({ isActive }) =>
             cn(
-              'rounded-md px-3 py-1.5 text-sm transition-colors',
-              isActive ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground hover:bg-muted',
+              'rounded-md px-3 py-1.5 text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              isActive
+                ? 'bg-secondary text-secondary-foreground'
+                : 'text-muted-foreground hover:bg-muted active:bg-muted/80',
             )
           }
         >
@@ -113,7 +121,10 @@ export function StatusBadge({ status }: { status: 'DRAFT' | 'CONFIRMED' }) {
 
 export function BackToOrg({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} className="text-sm text-primary underline-offset-4 hover:underline">
+    <Link
+      to={to}
+      className="rounded-sm text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
       {label}
     </Link>
   );

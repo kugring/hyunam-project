@@ -57,16 +57,19 @@ export function ChurchGalleryDetailPage() {
       title={gallery.title}
       description={`${formatChurchDate(`${gallery.event_date}T00:00:00+09:00`)} · ${gallery.description}`}
     >
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {GALLERY_PHOTOS.map((photo) => (
           <button
             key={photo.id}
             type="button"
             onClick={() => setActive(photo)}
-            className="flex aspect-square flex-col justify-end rounded-lg border border-border bg-muted/40 p-3 text-left text-sm transition-colors hover:bg-muted"
+            className="group relative aspect-square overflow-hidden rounded-xl bg-muted text-left transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:opacity-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <span className="font-medium">{photo.caption}</span>
-            <span className="text-xs text-muted-foreground">미리보기</span>
+            <span className="absolute inset-0 bg-foreground/10 transition-colors duration-[var(--duration-fast)] group-hover:bg-foreground/20" />
+            <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-foreground/55 px-3 py-2.5 text-primary-foreground">
+              <span className="text-sm font-medium">{photo.caption}</span>
+              <span className="text-xs text-primary-foreground/80">미리보기</span>
+            </span>
           </button>
         ))}
       </div>
@@ -81,7 +84,7 @@ export function ChurchGalleryDetailPage() {
         alt={active ? `${gallery.title} ${active.caption} 사진 대체 설명` : gallery.title}
         downloadUrl={active ? `#gallery-${gallery.id}-${active.id}` : `#gallery-${gallery.id}`}
       >
-        <div className="flex min-h-72 items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground">
+        <div className="flex min-h-72 items-center justify-center rounded-xl bg-muted px-6 py-10 text-center text-sm text-muted-foreground">
           {active ? `${active.caption} 라이트박스` : '사진'}
         </div>
       </ViewerDialog>

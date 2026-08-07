@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 type ContentLayoutProps = {
@@ -65,16 +66,14 @@ export function PostListItem({ to, title, summary, meta, badge, imageUrl }: Post
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            {badge ? (
-              <span className="text-xs font-semibold tracking-wide text-secondary-foreground uppercase">
-                {badge}
-              </span>
-            ) : null}
-            <h2 className="text-xl font-medium tracking-tight group-hover:text-primary lg:text-2xl">{title}</h2>
+            {badge ? <Badge variant="brand">{badge}</Badge> : null}
+            <h2 className="text-xl font-medium tracking-tight group-hover:text-primary lg:text-2xl">
+              {title}
+            </h2>
           </div>
-          <p className="mt-2 text-muted-foreground">{summary}</p>
+          <p className="mt-2 line-clamp-2 text-muted-foreground">{summary}</p>
         </div>
-        <p className="shrink-0 text-sm text-muted-foreground">{meta}</p>
+        <p className="shrink-0 text-sm tabular-nums text-muted-foreground">{meta}</p>
       </div>
     </Link>
   );
@@ -89,7 +88,7 @@ export function DetailMeta({ author, dateLabel }: DetailMetaProps) {
   return (
     <p className="text-sm tracking-wide text-muted-foreground">
       {author ? <span>{author} · </span> : null}
-      <time>{dateLabel}</time>
+      <time className="tabular-nums">{dateLabel}</time>
     </p>
   );
 }

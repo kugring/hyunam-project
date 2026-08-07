@@ -38,7 +38,10 @@ export function WorshipLayout() {
         {workspace ? (
           <div className="flex h-14 w-full items-center justify-between gap-3 px-4 lg:px-6">
             <div className="flex min-w-0 items-center gap-3">
-              <Link to="/worship" className="shrink-0 text-lg font-semibold tracking-tight hover:opacity-80">
+              <Link
+                to="/worship"
+                className="shrink-0 rounded-sm text-lg font-semibold tracking-tight hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
                 Worship
               </Link>
               <nav className="flex flex-wrap gap-1" aria-label="Worship 주요">
@@ -71,7 +74,10 @@ export function WorshipLayout() {
         ) : (
           <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 lg:px-6 lg:py-3.5">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <Link to="/worship" className="text-lg font-semibold tracking-tight hover:opacity-80">
+              <Link
+                to="/worship"
+                className="rounded-sm text-lg font-semibold tracking-tight hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
                 Worship
               </Link>
               <nav className="flex flex-wrap gap-1" aria-label="Worship 주요">
@@ -84,7 +90,11 @@ export function WorshipLayout() {
             </div>
             <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground" aria-label="Worship 부가">
               {SECONDARY.map((link) => (
-                <Link key={link.to} to={link.to} className="hover:text-foreground">
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
                   {link.label}
                 </Link>
               ))}

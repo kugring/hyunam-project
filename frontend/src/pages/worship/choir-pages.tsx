@@ -1,18 +1,17 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   CHOIR_ASSIGNMENTS,
   CHOIR_MEMBERS,
   findChoir,
   findLineup,
-  findSetlist,
   formatServiceDate,
   lineupsFor,
-  SETLIST_ITEMS,
   setlistsFor,
 } from '@/features/worship/worship-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   BackToOrg,
   OrgSubNav,
@@ -21,6 +20,7 @@ import {
   WorshipListLink,
   WorshipPage,
 } from '@/pages/worship/worship-layout';
+import { ChoirSetlistWorkspacePage } from '@/pages/worship/setlist-workspace-page';
 
 function MissingOrg() {
   return (
@@ -50,11 +50,11 @@ export function ChoirDetailPage() {
       <dl className="grid max-w-xl gap-2 text-sm">
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">구성원</dt>
-          <dd>{org.member_count}명</dd>
+          <dd className="tabular-nums">{org.member_count}명</dd>
         </div>
         <div className="flex justify-between gap-4 border-b border-border py-2">
           <dt className="text-muted-foreground">다음 예배</dt>
-          <dd>{formatServiceDate(org.next_service)}</dd>
+          <dd className="tabular-nums">{formatServiceDate(org.next_service)}</dd>
         </div>
       </dl>
       <div className="flex flex-wrap gap-2">
@@ -82,74 +82,33 @@ export function ChoirSetlistsPage() {
   return (
     <WorshipPage title={`${org.name} · 콘티`}>
       <OrgSubNav base={base} kind="choir" />
-      <WorshipList>
-        {rows.map((item) => (
-          <li key={item.id}>
-            <WorshipListLink
-              to={`${base}/setlists/${item.id}`}
-              title={
-                <>
-                  {item.title}
-                  <StatusBadge status={item.status} />
-                </>
-              }
-              meta={`${formatServiceDate(item.service_date)} · ${item.item_count}곡`}
-            />
-          </li>
-        ))}
-      </WorshipList>
+      {rows.length === 0 ? (
+        <EmptyState title="콘티가 없습니다" description="콘티를 만들면 예배 순서를 여기서 관리합니다." />
+      ) : (
+        <WorshipList>
+          {rows.map((item) => (
+            <li key={item.id}>
+              <WorshipListLink
+                to={`${base}/setlists/${item.id}`}
+                title={item.title}
+                meta={`${formatServiceDate(item.service_date)} · ${item.item_count}곡`}
+              />
+            </li>
+          ))}
+        </WorshipList>
+      )}
     </WorshipPage>
   );
 }
 
 export function ChoirSetlistDetailPage() {
-  const { id, setlistId } = useParams();
-  const org = findChoir(id);
-  const setlist = findSetlist(setlistId);
-  if (!org || !setlist || setlist.org_id !== org.id) return <MissingOrg />;
-  const base = `/worship/choirs/${org.id}`;
-
-  return (
-    <WorshipPage title={setlist.title} description={formatServiceDate(setlist.service_date)}>
-      <OrgSubNav base={base} kind="choir" />
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status={setlist.status} />
-        <Button asChild size="sm" variant="outline">
-          <Link to={`${base}/setlists/${setlist.id}/edit`}>편집</Link>
-        </Button>
-      </div>
-      <ol className="divide-y divide-border border-y border-border">
-        {SETLIST_ITEMS.slice(0, 2).map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-            <span>
-              {item.sort_order}. {item.title}
-            </span>
-            <span className="text-muted-foreground">합창 악보</span>
-          </li>
-        ))}
-      </ol>
-      <BackToOrg to={`${base}/setlists`} label="콘티 목록" />
-    </WorshipPage>
-  );
+  return <ChoirSetlistWorkspacePage />;
 }
 
 export function ChoirSetlistEditPage() {
   const { id, setlistId } = useParams();
-  const org = findChoir(id);
-  const setlist = findSetlist(setlistId);
-  if (!org || !setlist || setlist.org_id !== org.id) return <MissingOrg />;
-  const base = `/worship/choirs/${org.id}`;
-
-  return (
-    <WorshipPage title="성가대 콘티 편집" description={setlist.title}>
-      <OrgSubNav base={base} kind="choir" />
-      <p className="text-sm text-muted-foreground">곡목 순서·제목 편집 골격입니다. 저장은 P7 연동.</p>
-      <Button type="button" onClick={() => toast.success('콘티를 저장했습니다(미리보기).')}>
-        저장
-      </Button>
-      <BackToOrg to={`${base}/setlists/${setlist.id}`} label="상세로" />
-    </WorshipPage>
-  );
+  if (!id || !setlistId) return <MissingOrg />;
+  return <Navigate to={`/worship/choirs/${id}/setlists/${setlistId}`} replace />;
 }
 
 export function ChoirLineupsPage() {
@@ -162,22 +121,26 @@ export function ChoirLineupsPage() {
   return (
     <WorshipPage title={`${org.name} · 편성`}>
       <OrgSubNav base={base} kind="choir" />
-      <WorshipList>
-        {rows.map((item) => (
-          <li key={item.id}>
-            <WorshipListLink
-              to={`${base}/lineups/${item.id}`}
-              title={
-                <>
-                  {item.title}
-                  <StatusBadge status={item.status} />
-                </>
-              }
-              meta={formatServiceDate(item.service_date)}
-            />
-          </li>
-        ))}
-      </WorshipList>
+      {rows.length === 0 ? (
+        <EmptyState title="편성이 없습니다" description="성가대 편성을 추가하면 여기에 표시됩니다." />
+      ) : (
+        <WorshipList>
+          {rows.map((item) => (
+            <li key={item.id}>
+              <WorshipListLink
+                to={`${base}/lineups/${item.id}`}
+                title={
+                  <>
+                    {item.title}
+                    <StatusBadge status={item.status} />
+                  </>
+                }
+                meta={formatServiceDate(item.service_date)}
+              />
+            </li>
+          ))}
+        </WorshipList>
+      )}
     </WorshipPage>
   );
 }
