@@ -33,6 +33,38 @@ async function main() {
   const live = page.locator('[aria-live="polite"]');
   ok('reorder aria-live', await live.count() >= 1);
 
+  // 콘티 행 제목이 실제로 보이고 폭이 0이 아닌지 (레이아웃 눌림 회귀 방지)
+  const titleVisibility = await page.evaluate(() => {
+    const listbox = document.querySelector('[role="listbox"][aria-label="콘티 곡"]');
+    if (!listbox) return { ok: false, reason: 'no listbox' };
+    const titles = [...listbox.querySelectorAll('[data-setlist-title]')];
+    if (titles.length === 0) return { ok: false, reason: 'no title nodes' };
+    const samples = titles.slice(0, 5).map((el) => {
+      const r = el.getBoundingClientRect();
+      const text = (el.textContent ?? '').trim();
+      const style = getComputedStyle(el);
+      return {
+        text,
+        width: r.width,
+        height: r.height,
+        visible:
+          text.length > 0 &&
+          r.width >= 24 &&
+          r.height >= 10 &&
+          style.visibility !== 'hidden' &&
+          style.display !== 'none' &&
+          Number(style.opacity || '1') > 0,
+      };
+    });
+    const allVisible = samples.every((s) => s.visible);
+    return { ok: allVisible, count: titles.length, samples };
+  });
+  ok(
+    'setlist titles visible with width',
+    titleVisibility.ok,
+    JSON.stringify(titleVisibility),
+  );
+
   // keyboard move down on first item if up/down buttons exist
   const downBtn = page.getByRole('button', { name: /아래로/ }).first();
   if (await downBtn.count()) {
@@ -66,6 +98,31 @@ async function main() {
   await focus.click();
   await page.waitForTimeout(300);
   ok('focus dialog', await page.getByRole('dialog', { name: /집중 모드/ }).count() > 0);
+  // 집중 모드 페이지 번호는 UI 알약 1개만 (SVG 내장 번호와 겹치지 않게)
+  const focusPageIndicators = await page.evaluate(async () => {
+    const dialog = document.querySelector('[role="dialog"][aria-label*="집중"]');
+    if (!dialog) return { ok: false, reason: 'no dialog' };
+    const pills = [...dialog.querySelectorAll('.rounded-full')].filter((el) =>
+      /\d+\s*\/\s*\d+/.test(el.textContent ?? ''),
+    );
+    const img = dialog.querySelector('img[src*="practice-scores"]');
+    let svgHasPage = false;
+    if (img?.src) {
+      try {
+        const text = await (await fetch(img.currentSrc || img.src)).text();
+        svgHasPage = /y="1520"/.test(text);
+      } catch {
+        svgHasPage = true;
+      }
+    }
+    return {
+      ok: pills.length === 1 && !svgHasPage,
+      pillCount: pills.length,
+      svgHasPage,
+      texts: pills.map((p) => p.textContent?.replace(/\s+/g, ' ').trim()),
+    };
+  });
+  ok('focus single page indicator', focusPageIndicators.ok, JSON.stringify(focusPageIndicators));
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(200);
   await page.keyboard.press('Escape');

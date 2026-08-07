@@ -77,13 +77,13 @@ export function WorkspaceLayout({
           isLg &&
             showInspectorPane &&
             (metaCollapsed
-              ? 'lg:grid lg:grid-cols-[3rem_minmax(0,1fr)_24rem]'
-              : 'lg:grid lg:grid-cols-[16rem_minmax(0,1fr)_24rem]'),
+              ? 'lg:grid lg:grid-cols-[3rem_minmax(0,1fr)_18rem]'
+              : 'lg:grid lg:grid-cols-[14rem_minmax(0,1fr)_18rem]'),
           isLg &&
             !showInspectorPane &&
             (metaCollapsed
               ? 'lg:grid lg:grid-cols-[3rem_minmax(0,1fr)]'
-              : 'lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]'),
+              : 'lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]'),
           !isLg && 'flex-row',
         )}
       >
@@ -91,7 +91,7 @@ export function WorkspaceLayout({
           aria-label={metaRailLabel}
           className={cn(
             'flex min-h-0 shrink-0 flex-col overflow-y-auto border-r border-border',
-            metaCollapsed ? 'w-12' : 'w-64',
+            metaCollapsed ? 'w-12' : 'w-56',
             isLg && 'lg:w-auto',
           )}
         >

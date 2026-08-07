@@ -12,6 +12,8 @@ type SortableItemProps = {
   disabled?: boolean;
   flash?: boolean;
   className?: string;
+  /** 좁은 콘티 패널 등에서 핸들 터치 목표를 줄일 때 */
+  handleClassName?: string;
   children: (ctx: {
     handle: ReactNode;
     isDragging: boolean;
@@ -28,6 +30,7 @@ export function SortableItem({
   disabled,
   flash,
   className,
+  handleClassName,
   children,
 }: SortableItemProps) {
   const data: SetlistDragData = { type: 'setlist', itemId: id, title };
@@ -61,6 +64,7 @@ export function SortableItem({
       listeners={listeners}
       attributes={attributes}
       disabled={disabled}
+      className={handleClassName}
     />
   );
 

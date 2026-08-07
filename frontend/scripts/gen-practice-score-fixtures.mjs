@@ -1,7 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const dir = path.resolve('public/fixtures/practice-scores');
+const dir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../public/fixtures/practice-scores',
+);
 
 function staff(noteYs) {
   return noteYs
@@ -12,7 +16,8 @@ function staff(noteYs) {
     .join('');
 }
 
-function page(title, subtitle, key, pageLabel, rows) {
+/** 페이지 번호는 ScoreViewer UI가 표시한다. SVG에 넣으면 집중 모드에서 이중으로 보인다. */
+function page(title, subtitle, key, rows) {
   const staves = rows
     .map((ys, idx) => {
       const y = 220 + idx * 140;
@@ -33,30 +38,29 @@ function page(title, subtitle, key, pageLabel, rows) {
   <g stroke="#1c1917" stroke-width="2" fill="none">
 ${staves}
   </g>
-  <text x="600" y="1520" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#78716c">${pageLabel}</text>
 </svg>
 `;
 }
 
 const files = {
-  'ju-bosigie-p1.svg': page('Ju Bosigie', 'Key of G - q=72', 'G', '1 / 2', [
+  'ju-bosigie-p1.svg': page('Ju Bosigie', 'Key of G - q=72', 'G', [
     [48, 32, 16, 32, 48, 40, 24, 16],
     [56, 40, 24, 40, 32, 16, 32, 48],
     [24, 16, 32, 48, 40, 24, 16, 32],
     [48, 32, 16, 32, 24, 40, 56, 40],
     [32, 16, 24, 40, 48, 32, 16, 32],
   ]),
-  'ju-bosigie-p2.svg': page('Ju Bosigie - Chorus', 'Repeat to coda', 'G', '2 / 2', [
+  'ju-bosigie-p2.svg': page('Ju Bosigie - Chorus', 'Repeat to coda', 'G', [
     [16, 8, 16, 32, 24, 8, 16, 40],
     [40, 24, 16, 32, 48, 32, 16, 24],
     [32, 16, 8, 24, 40, 48, 32, 16],
   ]),
-  'eunhyeroman-p1.svg': page('Eunhyeroman', 'Key of D - q=68', 'D', '1 / 1', [
+  'eunhyeroman-p1.svg': page('Eunhyeroman', 'Key of D - q=68', 'D', [
     [48, 32, 24, 40, 56, 40, 24, 32],
     [24, 16, 32, 48, 32, 16, 24, 40],
     [40, 24, 16, 32, 48, 32, 16, 24],
   ]),
-  'mam-bateusoseo-p1.svg': page('Naui Mam Bateusoseo', 'Key of C - q=76', 'C', '1 / 1', [
+  'mam-bateusoseo-p1.svg': page('Naui Mam Bateusoseo', 'Key of C - q=76', 'C', [
     [56, 40, 24, 32, 16, 32, 48, 40],
     [32, 16, 24, 40, 48, 32, 16, 24],
   ]),
