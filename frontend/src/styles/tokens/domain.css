@@ -55,6 +55,15 @@
   /* 사진 위에서 배지 윤곽을 만드는 테두리 */
   --temp-badge-border: var(--background);
 
+  /*
+   * 사진·영상 위 가독 스크림.
+   * `foreground/α`는 dark에서 전경이 밝아지며 스크림이 같이 밝아져 흰 글자가 죽는다.
+   * black-a 는 Light/Dark에서 뒤집히지 않는다(temp-*-text 와 동일 이유).
+   */
+  --media-scrim: var(--black-a6);
+  --media-scrim-strong: var(--black-a8);
+  --media-band: var(--black-a12);
+
   /* ---- 2. 원장 증감 표시 ----
    * 시안 ④의 포인트 내역에서 `+10,000 P`(충전)와 `-4,500 P`(사용)입니다.
    * 포인트는 불변 복식 원장이 단일 진실 원천이라, 이 색은 '차변/대변'을

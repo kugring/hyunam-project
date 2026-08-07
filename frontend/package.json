@@ -9,10 +9,11 @@
     "preview": "vite preview",
     "verify:tokens": "tsx scripts/verify-tokens.ts",
     "verify:a11y": "tsx scripts/verify-a11y.ts",
+    "verify:render-contrast": "node scripts/verify-render-contrast.mjs",
     "generate:api": "tsx scripts/generate-api-types.ts",
     "verify:api": "tsx scripts/verify-api-types.ts",
     "verify:routes": "tsx scripts/verify-routes.ts",
-    "verify": "npm run verify:tokens && npm run verify:a11y && npm run verify:api && npm run verify:routes",
+    "verify": "npm run verify:tokens && npm run verify:a11y && npm run verify:api && npm run verify:routes && npm run verify:render-contrast",
     "gate": "npm run verify && npm run build",
     "postinstall": "npm --prefix tools/openapi-codegen ci --omit=dev || npm --prefix tools/openapi-codegen install"
   },

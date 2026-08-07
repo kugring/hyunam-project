@@ -303,6 +303,25 @@ const PAIRS: { fg: string; bg: string; min: number }[] = [
   { fg: 'info-text', bg: 'info-bg', min: 3 },
 ];
 
+/** theme.css worship 셸 오버레이 — 단순 `var(--x)` 선언만 수집한다. */
+function worshipShellOverlay(mode: 'light' | 'dark'): Map<string, string> {
+  const out = new Map<string, string>();
+  const re =
+    mode === 'light'
+      ? /\[data-shell="worship"\]\s*\{([\s\S]*?)\n  \}/
+      : /\.dark \[data-shell="worship"\]\s*\{([\s\S]*?)\n  \}/;
+  const m = themeCss.match(re);
+  if (!m) {
+    problems.push(`worship 셸 블록을 찾지 못했습니다: ${mode}`);
+    return out;
+  }
+  const body = m[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const d of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    out.set(d[1].slice(2), d[2].trim());
+  }
+  return out;
+}
+
 function checkContrast() {
   const prim = loadPrimitives();
 
@@ -312,15 +331,21 @@ function checkContrast() {
    * 도메인 토큰은 Semantic을 한 겹 더 감싸므로(`--temp-hot-bg: var(--destructive)`)
    * Primitive에 닿을 때까지 따라간다. 순환 참조로 멈추지 않도록 깊이를 제한한다.
    */
-  const resolve = (token: string, theme: Theme, mode: 'light' | 'dark'): Rgba | null => {
+  const resolve = (
+    token: string,
+    theme: Theme,
+    mode: 'light' | 'dark',
+    overlay?: Map<string, string>,
+  ): Rgba | null => {
     let name = token;
-    for (let depth = 0; depth < 5; depth++) {
-      const raw = byTheme[theme].get(name) ?? shared.get(name) ?? domain.get(name);
+    for (let depth = 0; depth < 8; depth++) {
+      const raw =
+        overlay?.get(name) ?? byTheme[theme].get(name) ?? shared.get(name) ?? domain.get(name);
       if (!raw) return prim[mode].get(name) ?? null;
       const literal = parseColorLiteral(raw);
       if (literal) return literal;
       const ref = raw.match(/^var\(--([\w-]+)\)$/);
-      if (!ref) return null;
+      if (!ref) return null; // color-mix 등은 셸 전용 검사에서 건너뛴다
       name = ref[1];
     }
     problems.push(`토큰 참조가 너무 깊습니다: --${token}`);
@@ -351,6 +376,55 @@ function checkContrast() {
         if (r >= pair.min) continue;
         problems.push(
           `대비 미달: [${theme}-${mode}] ${pair.fg} on ${pair.bg} = ${r}:1 (기준 ${pair.min})`,
+        );
+      }
+    }
+  }
+
+  /*
+   * Worship 셸은 church 시맨틱 위에 chalk/cobalt를 덮는다.
+   * 기본 PAIRS는 셸 오버레이를 모르므로, 여기서 핵심 표면 쌍을 다시 잰다.
+   * (회귀: dark에서 --background: chalk-900 → 뒤집힌 밝은 지면 + 밝은 foreground)
+   */
+  const worshipPairs: { fg: string; bg: string; min: number }[] = [
+    { fg: 'foreground', bg: 'background', min: 4.5 },
+    { fg: 'muted-foreground', bg: 'background', min: 4.5 },
+    { fg: 'card-foreground', bg: 'card', min: 4.5 },
+    { fg: 'secondary-foreground', bg: 'secondary', min: 3 },
+    { fg: 'area-worship-text', bg: 'background', min: 4.5 },
+    { fg: 'sidebar-foreground', bg: 'sidebar', min: 4.5 },
+  ];
+  for (const mode of ['light', 'dark'] as const) {
+    const overlay = worshipShellOverlay(mode);
+    for (const pair of worshipPairs) {
+      const fg = resolve(pair.fg, 'church', mode, overlay);
+      const bg = resolve(pair.bg, 'church', mode, overlay);
+      if (!fg || !bg) {
+        /* color-mix 배경(sidebar 등)은 정적 해석 불가 — 렌더 검사가 담당 */
+        if (overlay.get(pair.bg)?.includes('color-mix') || overlay.get(pair.fg)?.includes('color-mix')) {
+          continue;
+        }
+        problems.push(`대비 계산 불가: [worship-${mode}] ${pair.fg} / ${pair.bg}`);
+        continue;
+      }
+      const r = contrast(fg, bg);
+      if (r < pair.min) {
+        problems.push(
+          `대비 미달: [worship-${mode}] ${pair.fg} on ${pair.bg} = ${r}:1 (기준 ${pair.min})`,
+        );
+      }
+    }
+    const bg = resolve('background', 'church', mode, overlay);
+    if (bg) {
+      const L = relLum(bg);
+      if (mode === 'dark' && L > 0.25) {
+        problems.push(
+          `worship dark 지면이 너무 밝습니다: background L=${L.toFixed(3)} (chalk 뒤집힘 오용 의)`,
+        );
+      }
+      if (mode === 'light' && L < 0.7) {
+        problems.push(
+          `worship light 지면이 너무 어둡습니다: background L=${L.toFixed(3)}`,
         );
       }
     }
@@ -442,7 +516,9 @@ for (const m of shellScoped) {
 checkContrast();
 auditHardcoding();
 
-notes.push(`문서 색상 토큰 ${expected.size}개 · radius ${expectedRadius.size}개 대조, 대비 ${PAIRS.length}쌍 × 4모드 검사.`);
+notes.push(
+  `문서 색상 토큰 ${expected.size}개 · radius ${expectedRadius.size}개 대조, 대비 ${PAIRS.length}쌍 × 4모드 + worship 셸 검사.`,
+);
 
 /* ------------------------------------------------------------------ */
 

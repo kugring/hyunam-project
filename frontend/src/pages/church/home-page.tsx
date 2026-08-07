@@ -159,7 +159,7 @@ export function ChurchHomePage() {
               heroReady ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0',
             )}
           />
-          <div className="absolute inset-0 bg-foreground/45" aria-hidden />
+          <div className="absolute inset-0 bg-media-scrim" aria-hidden />
           <div
             className={cn(
               'relative z-10 mx-auto flex h-full w-full max-w-[96rem] items-center px-6 pb-24 pt-28 lg:px-16 lg:pb-32',
@@ -288,7 +288,7 @@ export function ChurchHomePage() {
                 <Button
                   asChild
                   size="lg"
-                  className="rounded-full border-0 bg-foreground/25 text-primary-foreground backdrop-blur-sm hover:bg-foreground/35"
+                  className="rounded-full border-0 bg-media-scrim text-primary-foreground backdrop-blur-sm hover:bg-media-scrim-strong"
                 >
                   <Link to={featuredSermon ? `/church/sermons/${featuredSermon.id}` : '/church/sermons'}>
                     전체설교 보기
@@ -386,7 +386,7 @@ export function ChurchHomePage() {
                       src={album.cover_src ?? HOME_IMAGES.welcomeBg}
                       className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
-                      <div className="absolute inset-0 bg-foreground/35" aria-hidden />
+                      <div className="absolute inset-0 bg-media-scrim" aria-hidden />
                       <div className="relative z-10 p-5 text-primary-foreground">
                         <p className="font-medium tracking-tight">{album.title}</p>
                         <p className="mt-1 text-sm text-primary-foreground/75">
@@ -404,14 +404,14 @@ export function ChurchHomePage() {
 
       {/* 3 — 오시는길 마감: ellipse(100% 100% at 50% 100%) */}
       <section
-        className="relative overflow-hidden bg-foreground"
+        className="relative overflow-hidden bg-media-band"
         style={{ clipPath: 'ellipse(120% 80% at 50% 100%)' }}
       >
         <img alt=""
           src={HOME_IMAGES.location}
           className="absolute inset-0 size-full object-cover object-center opacity-45"
         />
-        <div className="absolute inset-0 bg-foreground/80" aria-hidden />
+        <div className="absolute inset-0 bg-media-scrim-strong" aria-hidden />
         <Reveal
           variant="fade-up"
           className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 py-[150px] text-primary-foreground lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:pb-[150px] lg:pt-[250px]"

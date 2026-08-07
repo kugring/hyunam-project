@@ -86,6 +86,9 @@
   --color-temp-cold-bg: var(--temp-cold-bg);
   --color-temp-cold-text: var(--temp-cold-text);
   --color-temp-badge-border: var(--temp-badge-border);
+  --color-media-scrim: var(--media-scrim);
+  --color-media-scrim-strong: var(--media-scrim-strong);
+  --color-media-band: var(--media-band);
   --color-ledger-credit: var(--ledger-credit);
   --color-ledger-debit: var(--ledger-debit);
 
@@ -442,10 +445,14 @@
 
   .dark[data-shell="worship"],
   .dark [data-shell="worship"] {
-    /* 깊은 ink 지면 · 패널 부상 · 액센트 발광 */
-    --background: var(--chalk-900);
+    /*
+     * chalk 스케일은 .dark에서 뒤집힌다(50=잉크, 900=밝은 지면).
+     * 깊은 ink 지면은 chalk-50/100을 쓴다. chalk-900을 쓰면 밝은 캔버스가 되어
+     * church foreground(밝은 글자)와 대비가 붕괴한다.
+     */
+    --background: var(--chalk-50);
     --card: var(--chalk-100);
-    --sidebar: color-mix(in oklab, var(--cobalt-100) 70%, var(--chalk-50));
+    --sidebar: color-mix(in oklab, var(--cobalt-100) 55%, var(--chalk-50));
     --muted: var(--chalk-200);
     --border: color-mix(in oklab, var(--cobalt-300) 36%, var(--chalk-200));
     --input: color-mix(in oklab, var(--cobalt-300) 40%, var(--chalk-200));
