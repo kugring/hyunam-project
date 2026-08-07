@@ -25,7 +25,7 @@ export function formatSetlistDurationSummary(
       : `총 ${formatSetlistDuration(totalSeconds)}`;
   const unknown = unknownCount ?? 0;
   if (unknown <= 0) return totalLabel;
-  return `${totalLabel} · 미정 ${unknown}곡`;
+  return `${totalLabel} (미정 ${unknown}곡)`;
 }
 
 /** mm:ss 입력 파싱. 빈 문자열 → null. 1~36000만 유효. */

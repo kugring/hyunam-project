@@ -61,7 +61,7 @@
 | 콘티 워크스페이스 | `.../setlists/:setlistId` | get/patch setlist · items/pieces CRUD · `POST .../items\|pieces/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 Access / 편집 ORG_MANAGE | — |
 | 편성 | `.../lineups` | Praise/Choir lineups·assignments | 열람 Access / 편집 ORG_MANAGE | — |
 | 곡 라이브러리 | `/worship/songs` | `GET|POST|PATCH /worship/songs`(`q`·`status`·`tag`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
-| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes | PracticeRoomGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · leave |
+| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · leave |
 | 예배 회차(관리) | (관리 화면) | `/worship/service-occurrences` | JWT · 레벨 80+ | — |
 
 연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `roomItem*`·`itemVersionCreated`·`setlistChangesImported` 소켓 발행은 HTTP/Outbox 후속(DEFER).

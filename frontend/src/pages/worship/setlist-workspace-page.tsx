@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { AddSetlistItemDialog } from '@/components/worship/setlists/add-setlist-item-dialog';
@@ -145,8 +145,15 @@ export function SetlistWorkspacePage({ kind }: SetlistWorkspacePageProps) {
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-base font-semibold lg:text-lg">{workspace.title}</h1>
               <p className="truncate text-xs text-muted-foreground tabular-nums">
-                {formatServiceDate(workspace.serviceDate)} ·{' '}
-                {formatSetlistDurationSummary(workspace.totalDuration, workspace.unknownCount)}
+                {formatServiceDate(workspace.serviceDate)}
+                <span className="mx-1.5 text-border">·</span>
+                <span className="font-medium text-foreground">
+                  {workspace.rows.length}곡
+                </span>
+                <span className="mx-1.5 text-border">·</span>
+                <span className="font-medium text-foreground">
+                  {formatSetlistDurationSummary(workspace.totalDuration, workspace.unknownCount)}
+                </span>
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -163,22 +170,28 @@ export function SetlistWorkspacePage({ kind }: SetlistWorkspacePageProps) {
           </div>
         }
         meta={
-          <div className="flex flex-col gap-4">
-            {!workspace.canManage ? (
-              <ReadOnlyNotice
-                variant="block"
-                reason="이 콘티는 읽기 전용입니다."
-                requirement="편집·순서 변경·항목 추가는 ORG_MANAGE 권한이 필요합니다."
+          <div className="-m-3 flex h-[calc(100dvh-10.25rem)] max-h-[calc(100dvh-10.25rem)] flex-col">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
+              {!workspace.canManage ? (
+                <ReadOnlyNotice
+                  variant="block"
+                  reason="이 콘티는 읽기 전용입니다."
+                  requirement="편집·순서 변경·항목 추가는 ORG_MANAGE 권한이 필요합니다."
+                />
+              ) : null}
+              <SetlistMetaPane
+                kind={kind}
+                orgId={orgId}
+                canManage={workspace.canManage}
+                praise={workspace.praise}
+                choir={workspace.choir}
+                onSave={workspace.saveMeta}
+                showLineupEditHint={false}
               />
-            ) : null}
-            <SetlistMetaPane
-              kind={kind}
-              orgId={orgId}
-              canManage={workspace.canManage}
-              praise={workspace.praise}
-              choir={workspace.choir}
-              onSave={workspace.saveMeta}
-            />
+            </div>
+            <p className="shrink-0 border-t border-border bg-background px-3 py-3 text-xs leading-5 text-muted-foreground">
+              편성 수정은 편성 화면에서 합니다.
+            </p>
           </div>
         }
         metaRailLabel="메타"
@@ -201,14 +214,19 @@ export function SetlistWorkspacePage({ kind }: SetlistWorkspacePageProps) {
         inspectorReturnFocusRef={returnFocusRef}
       >
         <SetlistItemsPane
+          kind={kind}
           rows={workspace.rows}
           selectedId={workspace.selectedId}
           canManage={workspace.canManage}
           totalDuration={workspace.totalDuration}
           unknownCount={workspace.unknownCount}
           reorderAnnouncement={workspace.reorderAnnouncement}
+          flashId={workspace.flashId}
           onSelect={openInspector}
           onMove={(id, dir) => void workspace.moveItem(id, dir)}
+          onReorder={(orderedIds, context) => void workspace.reorderItems(orderedIds, context)}
+          onInsertFromLibrary={(event) => void workspace.insertFromLibrary(event)}
+          onRemoveByDrag={(id) => void workspace.removeItem(id)}
           onAdd={() => {
             returnFocusRef.current = document.activeElement as HTMLElement | null;
             setAddOpen(true);

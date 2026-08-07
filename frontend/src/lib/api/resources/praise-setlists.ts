@@ -138,7 +138,7 @@ export async function addPraiseSetlistItem(
 export async function reorderPraiseSetlistItems(
   setlistId: string,
   body: ReorderPraiseSetlistItemsBody,
-  options?: { signal?: AbortSignal },
+  options?: { signal?: AbortSignal; idempotencyKey?: string },
 ): Promise<ApiSuccess<PraiseSetlist>> {
   const config = getApiConfig();
   if (!config.live) return reorderPraiseSetlistItemsFixture(setlistId, body);
@@ -147,6 +147,7 @@ export async function reorderPraiseSetlistItems(
     path: `/worship/praise-setlists/${setlistId}/items/reorder`,
     body,
     signal: options?.signal,
+    idempotencyKey: options?.idempotencyKey,
     config,
   });
 }

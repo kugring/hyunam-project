@@ -111,7 +111,9 @@
   --gold-700: #6b5410;
 
   --cobalt-100: #d8e4f0;
+  --cobalt-200: #c2d6e8;
   --cobalt-300: #8aadc8;
+  --cobalt-400: #5f8fb5;
   --cobalt-500: #3d6f94;
   --cobalt-700: #234a68;
   --cobalt-900: #142c40;
@@ -207,5 +209,7 @@
   --wine-700: #ebd6dc;
 
   --cobalt-100: #142c40;
+  --cobalt-200: #1a3850;
+  --cobalt-400: #6fa3c4;
   --cobalt-700: #d8e4f0;
 }

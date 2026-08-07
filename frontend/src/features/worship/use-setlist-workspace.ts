@@ -11,6 +11,7 @@ import {
   patchPraiseSetlist,
   patchPraiseSetlistItem,
   reorderPraiseSetlistItems,
+  restorePraiseSetlistItem,
   type CreatePraiseSetlistItemBody,
   type PatchPraiseSetlistBody,
   type PatchPraiseSetlistItemBody,
@@ -24,6 +25,7 @@ import {
   patchChoirSetlist,
   patchChoirSetlistPiece,
   reorderChoirSetlistPieces,
+  restoreChoirSetlistPiece,
   type ChoirSetlist,
   type ChoirSetlistPiece,
   type CreateChoirSetlistPieceBody,
@@ -40,7 +42,19 @@ export type WorkspaceListItem = {
   title: string;
   keyLabel: string | null;
   durationSeconds: number | null;
-  memo: string | null;
+  /** PraiseSetlistItemDto.tempo_note · Choir는 null */
+  tempoNote: string | null;
+  /** PraiseSetlistItemDto.repeat_note · Choir는 piece.note */
+  repeatNote: string | null;
+  /** Praise만 — 중복 곡 안내용 Song.id. Choir는 null */
+  songId: string | null;
+};
+
+export type InsertFromLibraryInput = {
+  songId: string;
+  title: string;
+  defaultKey: string | null;
+  index: number;
 };
 
 function toErrorMessage(error: unknown, fallback: string): string {
@@ -83,7 +97,9 @@ function praiseRows(items: PraiseSetlistItem[], titles: Map<string, string>): Wo
       title: titles.get(item.song_id) ?? `곡 #${item.song_id}`,
       keyLabel: item.performance_key,
       durationSeconds: item.duration_seconds,
-      memo: item.repeat_note ?? item.tempo_note,
+      tempoNote: item.tempo_note,
+      repeatNote: item.repeat_note,
+      songId: item.song_id,
     }));
 }
 
@@ -97,7 +113,9 @@ function choirRows(pieces: ChoirSetlistPiece[]): WorkspaceListItem[] {
       title: piece.title,
       keyLabel: null,
       durationSeconds: piece.duration_seconds,
-      memo: piece.note,
+      tempoNote: null,
+      repeatNote: piece.note,
+      songId: null,
     }));
 }
 
@@ -117,8 +135,12 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle' });
   const [reorderAnnouncement, setReorderAnnouncement] = useState('');
+  const [flashId, setFlashId] = useState<string | null>(null);
   const savedTimerRef = useRef<number | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
   const loadSeq = useRef(0);
+  const mutateChainRef = useRef<Promise<void>>(Promise.resolve());
+  const mutateLockedRef = useRef(false);
 
   const markSaved = useCallback(() => {
     if (savedTimerRef.current != null) window.clearTimeout(savedTimerRef.current);
@@ -131,6 +153,34 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
 
   const markError = useCallback((message: string, onRetry?: () => void) => {
     setSaveState({ kind: 'error', message, onRetry });
+  }, []);
+
+  const flashRow = useCallback((id: string) => {
+    if (flashTimerRef.current != null) window.clearTimeout(flashTimerRef.current);
+    setFlashId(id);
+    flashTimerRef.current = window.setTimeout(() => {
+      setFlashId(null);
+      flashTimerRef.current = null;
+    }, 320);
+  }, []);
+
+  const runExclusive = useCallback(async (task: () => Promise<void>) => {
+    const previous = mutateChainRef.current;
+    let release!: () => void;
+    mutateChainRef.current = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous.catch(() => undefined);
+    if (mutateLockedRef.current) {
+      // 직전 작업이 아직 표시상 잠금이면 대기 체인만으로 충분
+    }
+    mutateLockedRef.current = true;
+    try {
+      await task();
+    } finally {
+      mutateLockedRef.current = false;
+      release();
+    }
   }, []);
 
   const reload = useCallback(async () => {
@@ -265,22 +315,8 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
     [applyChoir, applyPraise, canManage, choir?.pieces, kind, markError, markSaved, praise?.items, setlistId],
   );
 
-  const moveItem = useCallback(
-    async (itemId: string, direction: -1 | 1) => {
-      if (!setlistId || !canManage) return;
-      const currentIds = rows.map((row) => row.id);
-      const index = currentIds.indexOf(itemId);
-      const target = index + direction;
-      if (index < 0 || target < 0 || target >= currentIds.length) return;
-
-      const orderedIds = currentIds.slice();
-      const [removed] = orderedIds.splice(index, 1);
-      orderedIds.splice(target, 0, removed!);
-
-      const snapshotPraise = praise;
-      const snapshotChoir = choir;
-
-      // 낙관적 로컬 순서
+  const applyOptimisticOrder = useCallback(
+    (orderedIds: string[]) => {
       if (kind === 'praise' && praise) {
         const byId = new Map((praise.items ?? []).map((item) => [item.id, item]));
         const nextItems = orderedIds.map((id, i) => ({
@@ -296,58 +332,125 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
         }));
         setChoir({ ...choir, pieces: nextPieces });
       }
+    },
+    [choir, kind, praise],
+  );
 
-      setReorderAnnouncement(`${target + 1}번으로 이동했습니다.`);
+  const persistReorder = useCallback(
+    async (orderedIds: string[], options?: { announceIndex?: number; flashItemId?: string }) => {
+      if (!setlistId || !canManage) return;
+      const snapshotPraise = praise;
+      const snapshotChoir = choir;
+      applyOptimisticOrder(orderedIds);
+      if (options?.announceIndex != null) {
+        setReorderAnnouncement(`${options.announceIndex + 1}번째 위치로 이동했습니다.`);
+      }
+      if (options?.flashItemId) flashRow(options.flashItemId);
       setSaveState({ kind: 'saving' });
 
-      try {
-        if (kind === 'praise') {
-          const res = await reorderPraiseSetlistItems(setlistId, {
-            ordered_ids: orderedIds,
-            expected_item_count: orderedIds.length,
-          });
-          const items = res.data.items ?? [];
-          const titles = await loadSongTitles(items.map((item) => item.song_id));
-          applyPraise(res.data, titles);
-        } else {
-          const res = await reorderChoirSetlistPieces(setlistId, {
-            ordered_ids: orderedIds,
-            expected_item_count: orderedIds.length,
-          });
-          applyChoir(res.data);
-        }
-        markSaved();
-      } catch (err) {
-        if (snapshotPraise) setPraise(snapshotPraise);
-        if (snapshotChoir) setChoir(snapshotChoir);
-        const message = toErrorMessage(err, '순서를 바꾸지 못했습니다.');
-        if (isConflict(err)) {
-          toast.error(message);
+      await runExclusive(async () => {
+        try {
+          const idempotencyKey = crypto.randomUUID();
+          if (kind === 'praise') {
+            const res = await reorderPraiseSetlistItems(
+              setlistId,
+              {
+                ordered_ids: orderedIds,
+                expected_item_count: orderedIds.length,
+              },
+              { idempotencyKey },
+            );
+            const items = res.data.items ?? [];
+            const titles = await loadSongTitles(items.map((item) => item.song_id));
+            applyPraise(res.data, titles);
+          } else {
+            const res = await reorderChoirSetlistPieces(
+              setlistId,
+              {
+                ordered_ids: orderedIds,
+                expected_item_count: orderedIds.length,
+              },
+              { idempotencyKey },
+            );
+            applyChoir(res.data);
+          }
+          markSaved();
+        } catch (err) {
+          if (snapshotPraise) setPraise(snapshotPraise);
+          if (snapshotChoir) setChoir(snapshotChoir);
+          if (isConflict(err)) {
+            const message =
+              '다른 사람이 콘티를 먼저 바꿨습니다. 최신 목록을 다시 불러왔습니다.';
+            toast.error(message);
+            markError(message, () => {
+              void reload();
+            });
+            await reload();
+            return;
+          }
+          const message = toErrorMessage(err, '순서를 바꾸지 못했습니다.');
           markError(message, () => {
-            void reload();
+            void persistReorder(orderedIds, options);
           });
-          await reload();
-          return;
+          toast.error(message);
         }
-        markError(message, () => {
-          void moveItem(itemId, direction);
-        });
-        toast.error(message);
-      }
+      });
     },
     [
       applyChoir,
+      applyOptimisticOrder,
       applyPraise,
       canManage,
       choir,
+      flashRow,
       kind,
       markError,
       markSaved,
       praise,
       reload,
-      rows,
+      runExclusive,
       setlistId,
     ],
+  );
+
+  const reorderItems = useCallback(
+    async (
+      orderedIds: string[],
+      context?: { itemId: string; fromIndex: number; toIndex: number },
+    ) => {
+      if (!canManage) return;
+      const current = rows.map((row) => row.id);
+      if (
+        orderedIds.length !== current.length ||
+        orderedIds.every((id, i) => id === current[i])
+      ) {
+        return;
+      }
+      const movedId =
+        context?.itemId ?? orderedIds.find((id, i) => id !== current[i]) ?? orderedIds[0];
+      const announceIndex =
+        context?.toIndex ?? (movedId ? orderedIds.indexOf(movedId) : 0);
+      await persistReorder(orderedIds, {
+        announceIndex,
+        flashItemId: movedId,
+      });
+    },
+    [canManage, persistReorder, rows],
+  );
+
+  const moveItem = useCallback(
+    async (itemId: string, direction: -1 | 1) => {
+      if (!canManage) return;
+      const currentIds = rows.map((row) => row.id);
+      const index = currentIds.indexOf(itemId);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= currentIds.length) return;
+      const orderedIds = currentIds.slice();
+      const [removed] = orderedIds.splice(index, 1);
+      orderedIds.splice(target, 0, removed!);
+      await persistReorder(orderedIds, { announceIndex: target, flashItemId: itemId });
+    },
+    [canManage, persistReorder, rows],
   );
 
   const saveItem = useCallback(
@@ -362,7 +465,6 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
               item.id === itemId ? res.data : item,
             );
             const titles = await loadSongTitles(nextItems.map((item) => item.song_id));
-            // duration 합은 서버 상세에만 있으므로 재조회가 정확하다
             await reload();
             setSongTitles(titles);
           }
@@ -383,24 +485,55 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
     [canManage, kind, markError, markSaved, praise, reload],
   );
 
+  const undoRemove = useCallback(
+    async (itemId: string) => {
+      setSaveState({ kind: 'saving' });
+      try {
+        if (kind === 'praise') await restorePraiseSetlistItem(itemId);
+        else await restoreChoirSetlistPiece(itemId);
+        await reload();
+        setSelectedId(itemId);
+        flashRow(itemId);
+        markSaved();
+        toast.success('목록에 다시 넣었습니다.');
+      } catch (err) {
+        const message = toErrorMessage(err, '되돌리지 못했습니다.');
+        markError(message);
+        toast.error(message);
+      }
+    },
+    [flashRow, kind, markError, markSaved, reload],
+  );
+
   const removeItem = useCallback(
     async (itemId: string) => {
       if (!canManage) return;
+      const title = rows.find((row) => row.id === itemId)?.title ?? '항목';
       setSaveState({ kind: 'saving' });
-      try {
-        if (kind === 'praise') await archivePraiseSetlistItem(itemId);
-        else await archiveChoirSetlistPiece(itemId);
-        await reload();
-        markSaved();
-        toast.success('항목을 목록에서 뺐습니다.');
-      } catch (err) {
-        const message = toErrorMessage(err, '항목을 삭제하지 못했습니다.');
-        markError(message);
-        toast.error(message);
-        throw err;
-      }
+      await runExclusive(async () => {
+        try {
+          if (kind === 'praise') await archivePraiseSetlistItem(itemId);
+          else await archiveChoirSetlistPiece(itemId);
+          await reload();
+          markSaved();
+          setReorderAnnouncement(`${title}을 콘티에서 뺐습니다.`);
+          toast.success(`${title}을 목록에서 뺐습니다.`, {
+            action: {
+              label: '되돌리기',
+              onClick: () => {
+                void undoRemove(itemId);
+              },
+            },
+          });
+        } catch (err) {
+          const message = toErrorMessage(err, '항목을 삭제하지 못했습니다.');
+          markError(message);
+          toast.error(message);
+          throw err;
+        }
+      });
     },
-    [canManage, kind, markError, markSaved, reload],
+    [canManage, kind, markError, markSaved, reload, rows, runExclusive, undoRemove],
   );
 
   const addItem = useCallback(
@@ -412,10 +545,12 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
           const created = await addPraiseSetlistItem(setlistId, body as CreatePraiseSetlistItemBody);
           await reload();
           setSelectedId(created.data.id);
+          flashRow(created.data.id);
         } else {
           const created = await addChoirSetlistPiece(setlistId, body as CreateChoirSetlistPieceBody);
           await reload();
           setSelectedId(created.data.id);
+          flashRow(created.data.id);
         }
         markSaved();
         toast.success('항목을 추가했습니다.');
@@ -426,8 +561,95 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
         throw err;
       }
     },
-    [canManage, kind, markError, markSaved, reload, setlistId],
+    [canManage, flashRow, kind, markError, markSaved, reload, setlistId],
   );
+
+  /**
+   * 라이브러리 → 콘티 삽입.
+   * sort_order 유일 제약 때문에 끝에 추가한 뒤 배치 재정렬로 원하는 칸에 넣는다.
+   * 같은 song_id 중복은 API가 허용하므로 막지 않는다(키·메모가 다른 재등장 허용).
+   */
+  const insertFromLibrary = useCallback(
+    async (input: InsertFromLibraryInput) => {
+      if (!setlistId || !canManage || kind !== 'praise') return;
+      const duplicateCount = rows.filter((row) => row.songId === input.songId).length;
+      const index = Math.max(0, Math.min(input.index, rows.length));
+      setSaveState({ kind: 'saving' });
+
+      await runExclusive(async () => {
+        try {
+          const created = await addPraiseSetlistItem(setlistId, {
+            song_id: input.songId,
+            sort_order: rows.length + 1,
+            performance_key: input.defaultKey,
+          });
+          const withoutNew = rows.map((row) => row.id);
+          const orderedIds = [
+            ...withoutNew.slice(0, index),
+            created.data.id,
+            ...withoutNew.slice(index),
+          ];
+          const idempotencyKey = crypto.randomUUID();
+          const res = await reorderPraiseSetlistItems(
+            setlistId,
+            {
+              ordered_ids: orderedIds,
+              expected_item_count: orderedIds.length,
+            },
+            { idempotencyKey },
+          );
+          const items = res.data.items ?? [];
+          const titles = await loadSongTitles(items.map((item) => item.song_id));
+          titles.set(input.songId, input.title);
+          applyPraise(res.data, titles);
+          setSelectedId(created.data.id);
+          flashRow(created.data.id);
+          setReorderAnnouncement(`${input.title}을 ${index + 1}번째 위치에 넣었습니다.`);
+          markSaved();
+          if (duplicateCount > 0) {
+            toast.message(`${input.title}을 다시 넣었습니다.`, {
+              description: '같은 곡이 콘티에 두 번 이상 있을 수 있습니다.',
+            });
+          } else {
+            toast.success(`${input.title}을 콘티에 넣었습니다.`);
+          }
+        } catch (err) {
+          if (isConflict(err)) {
+            const message =
+              '다른 사람이 콘티를 먼저 바꿨습니다. 최신 목록을 다시 불러왔습니다.';
+            toast.error(message);
+            markError(message, () => {
+              void reload();
+            });
+            await reload();
+            return;
+          }
+          const message = toErrorMessage(err, '곡을 넣지 못했습니다.');
+          markError(message);
+          toast.error(message);
+          await reload();
+        }
+      });
+    },
+    [
+      applyPraise,
+      canManage,
+      flashRow,
+      kind,
+      markError,
+      markSaved,
+      reload,
+      rows,
+      runExclusive,
+      setlistId,
+    ],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current != null) window.clearTimeout(flashTimerRef.current);
+    };
+  }, []);
 
   return {
     kind,
@@ -450,10 +672,13 @@ export function useSetlistWorkspace({ kind, setlistId, orgId }: UseSetlistWorksp
     saveState,
     saveMeta,
     moveItem,
+    reorderItems,
+    insertFromLibrary,
     saveItem,
     removeItem,
     addItem,
     reorderAnnouncement,
+    flashId,
   };
 }
 

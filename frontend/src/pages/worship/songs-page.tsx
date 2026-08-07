@@ -21,16 +21,15 @@ import {
   type PatchSongBody,
   type Song,
 } from '@/lib/api/resources/songs';
+import { WORSHIP_CONTENT_SHELL } from '@/pages/worship/worship-layout';
+import { cn } from '@/lib/utils';
 
 type ConfirmState =
   | { kind: 'archive'; song: Song }
   | { kind: 'restore'; song: Song }
   | null;
 
-/**
- * 전역 곡 라이브러리 `/worship/songs`.
- * WorshipPage(max-w-5xl)를 쓰지 않는다 — 표 폭을 좁히지 않기 위함.
- */
+/** 전역 곡 라이브러리 `/worship/songs`. */
 export function SongsPage() {
   const {
     q,
@@ -169,23 +168,28 @@ export function SongsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full flex-col gap-5 p-4 lg:p-8">
+    <div className={cn(WORSHIP_CONTENT_SHELL, 'gap-5')}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="min-w-0">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-area-worship-text">
+            라이브러리
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">곡 라이브러리</h1>
-          <p className="text-sm text-muted-foreground tabular-nums">{countLabel}</p>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">{countLabel}</p>
         </div>
         {canManage ? (
           <Button
             type="button"
             size="md"
+            variant="worship"
+            className="shadow-raised"
             onClick={() => {
               rememberFocus();
               setEditingSong(null);
               setFormOpen(true);
             }}
           >
-            곡 등록
+            곡 추가
           </Button>
         ) : null}
       </div>
@@ -194,7 +198,11 @@ export function SongsPage() {
         value={status === 'ARCHIVED' ? 'archived' : 'active'}
         onValueChange={(value) => setStatus(value === 'archived' ? 'ARCHIVED' : 'ACTIVE')}
       >
-        <TabsList size="sm" aria-label="곡 상태">
+        <TabsList
+          size="sm"
+          aria-label="곡 상태"
+          className="rounded-xl bg-surface-sunken p-1 ring-1 ring-border/60"
+        >
           <TabsTrigger size="sm" value="active">
             곡 목록
           </TabsTrigger>
@@ -204,6 +212,7 @@ export function SongsPage() {
         </TabsList>
       </Tabs>
 
+      <div className="rounded-2xl bg-surface-raised p-3 shadow-panel ring-1 ring-border/70 sm:p-4">
       <SongsTable
         rows={items}
         loading={loading}
@@ -267,6 +276,7 @@ export function SongsPage() {
         }}
         confirmedQ={q}
       />
+      </div>
 
       <SongFormDialog
         open={formOpen}

@@ -74,7 +74,7 @@ const INITIAL_SONGS: SongFixture[] = [
     tags: ['예배'],
     note: '더 이상 쓰지 않음',
     deleted_at: '2026-05-01T00:00:00.000Z',
-    last_scheduled_at: '2025-12-01',
+    last_scheduled_at: '2026-04-13',
     setlist_use_count: 0,
   },
   {
@@ -174,7 +174,7 @@ const INITIAL_SONGS: SongFixture[] = [
     tags: ['예배'],
     note: null,
     deleted_at: null,
-    last_scheduled_at: '2025-12-28',
+    last_scheduled_at: '2026-05-18',
     setlist_use_count: 3,
   },
   {
@@ -196,7 +196,7 @@ const INITIAL_SONGS: SongFixture[] = [
     tags: ['빠른', '클로징'],
     note: null,
     deleted_at: null,
-    last_scheduled_at: '2025-11-10',
+    last_scheduled_at: '2026-05-04',
     setlist_use_count: 2,
   },
   {
@@ -218,7 +218,7 @@ const INITIAL_SONGS: SongFixture[] = [
     tags: ['예배'],
     note: '간주 후 반복',
     deleted_at: null,
-    last_scheduled_at: '2025-10-05',
+    last_scheduled_at: '2026-03-22',
     setlist_use_count: 1,
   },
   {
@@ -240,7 +240,7 @@ const INITIAL_SONGS: SongFixture[] = [
     tags: ['빠른'],
     note: null,
     deleted_at: null,
-    last_scheduled_at: '2025-09-14',
+    last_scheduled_at: '2026-02-08',
     setlist_use_count: 4,
   },
   {

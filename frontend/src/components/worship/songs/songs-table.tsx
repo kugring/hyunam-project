@@ -1,13 +1,20 @@
 import type { ReactNode } from 'react';
-import { List, Rows3 } from 'lucide-react';
+import { List, MoreHorizontal, Rows3 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EntityMark } from '@/components/worship/entity-mark';
 import {
   ColumnVisibilityMenu,
   type ColumnVisibilityOption,
 } from '@/components/ui/column-visibility-menu';
 import { DataTable, type Column, type DataTableDensity } from '@/components/ui/data-table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { Input } from '@/components/ui/input';
 import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
@@ -20,6 +27,8 @@ import {
 } from '@/components/ui/select';
 import type { Song, SongListStatus } from '@/lib/api/resources/songs';
 import { SONG_HIDABLE_COLUMN_KEYS } from '@/features/worship/use-song-list-url-state';
+import { tagToneClass } from '@/features/worship/tag-tone';
+import { cn } from '@/lib/utils';
 
 const ALL_TAGS_VALUE = '__all__';
 
@@ -112,8 +121,7 @@ export function SongsTable({
   return (
     <DataTable
       caption={status === 'ARCHIVED' ? '보관한 곡 목록' : '곡 목록'}
-      className="max-h-[min(70vh,40rem)]"
-      stickyHeader
+      appearance="items"
       density={density}
       columns={columns}
       rows={rows}
@@ -280,30 +288,51 @@ function buildColumns(options: {
       alwaysVisible: true,
       widthClassName: 'min-w-[14rem]',
       render: (row) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium">{row.title}</p>
-          <p className="truncate text-xs text-muted-foreground">{row.artist?.trim() || '—'}</p>
-          {status === 'ARCHIVED' && row.deleted_at ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              보관 {formatAbsoluteDate(row.deleted_at)}
-            </p>
-          ) : null}
+        <div className="flex min-w-0 items-center gap-3">
+          <EntityMark label={row.title} className="size-9 rounded-xl" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold tracking-tight">{row.title}</p>
+            <p className="truncate text-xs text-muted-foreground">{row.artist?.trim() || '—'}</p>
+            {status === 'ARCHIVED' && row.deleted_at ? (
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                보관 {formatAbsoluteDate(row.deleted_at)}
+              </p>
+            ) : null}
+          </div>
         </div>
       ),
     },
     {
       key: 'default_key',
       header: '키',
-      widthClassName: 'w-20',
-      render: (row) => row.default_key?.trim() || '—',
+      widthClassName: 'w-24',
+      render: (row) => {
+        const key = row.default_key?.trim();
+        if (!key) return <span className="text-muted-foreground">—</span>;
+        return (
+          <span
+            className={cn(
+              'worship-key-pill inline-flex min-w-[2.25rem] items-center justify-center rounded-md',
+              'px-2 py-0.5 text-sm font-semibold tabular-nums',
+            )}
+          >
+            {key}
+          </span>
+        );
+      },
     },
     {
       key: 'last_scheduled_at',
       header: '최근 편성',
-      widthClassName: 'w-32',
+      widthClassName: 'w-36',
       render: (row) =>
         row.last_scheduled_at ? (
-          <span className="tabular-nums">{row.last_scheduled_at}</span>
+          <span className="flex flex-col leading-tight">
+            <span className="font-medium tabular-nums text-foreground">
+              {row.last_scheduled_at}
+            </span>
+            <span className="text-xs text-muted-foreground">마지막 편성일</span>
+          </span>
         ) : (
           <span className="text-muted-foreground">미편성</span>
         ),
@@ -312,22 +341,28 @@ function buildColumns(options: {
       key: 'setlist_use_count',
       header: '사용',
       numeric: true,
-      widthClassName: 'w-20',
+      widthClassName: 'w-24',
       render: (row) =>
         row.setlist_use_count === 0 ? (
           <span className="text-muted-foreground">미사용</span>
         ) : (
-          <span className="tabular-nums">{row.setlist_use_count}회</span>
+          <span className="flex flex-col items-end leading-tight">
+            <span className="text-base font-semibold tabular-nums text-foreground">
+              {row.setlist_use_count}
+              <span className="ml-0.5 text-xs font-medium text-muted-foreground">회</span>
+            </span>
+            <span className="text-xs text-muted-foreground">콘티 사용</span>
+          </span>
         ),
     },
     {
       key: 'tags',
       header: '태그',
-      widthClassName: 'min-w-[10rem]',
+      widthClassName: 'min-w-[12rem]',
       render: (row) => {
         const tags = row.tags ?? [];
         if (tags.length === 0) return <span className="text-muted-foreground">—</span>;
-        const visible = tags.slice(0, 3);
+        const visible = tags.slice(0, 4);
         const rest = tags.length - visible.length;
         return (
           <div className="flex flex-wrap gap-1">
@@ -341,7 +376,12 @@ function buildColumns(options: {
                   currentTag === item ? `${item} 태그 필터 해제` : `${item} 태그로 필터`
                 }
               >
-                <Badge variant={currentTag === item ? 'brand' : 'neutral'}>{item}</Badge>
+                <Badge
+                  variant={currentTag === item ? 'worship' : 'neutral'}
+                  className={currentTag === item ? undefined : tagToneClass(item)}
+                >
+                  {item}
+                </Badge>
               </button>
             ))}
             {rest > 0 ? (
@@ -360,22 +400,32 @@ function buildColumns(options: {
       key: 'actions',
       header: '작업',
       alwaysVisible: true,
-      widthClassName: 'w-28',
-      render: (row) =>
-        status === 'ARCHIVED' ? (
-          <Button type="button" variant="outline" size="sm" onClick={() => onRestore(row)}>
-            복원
-          </Button>
-        ) : (
-          <div className="flex flex-wrap gap-1">
-            <Button type="button" variant="outline" size="sm" onClick={() => onEdit(row)}>
-              수정
+      widthClassName: 'w-14',
+      render: (row) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="size-9 px-0"
+              aria-label={`${row.title} 작업 메뉴`}
+            >
+              <MoreHorizontal className="size-5" aria-hidden />
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => onArchive(row)}>
-              보관
-            </Button>
-          </div>
-        ),
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {status === 'ARCHIVED' ? (
+              <DropdownMenuItem onSelect={() => onRestore(row)}>복원</DropdownMenuItem>
+            ) : (
+              <>
+                <DropdownMenuItem onSelect={() => onEdit(row)}>수정</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onArchive(row)}>보관</DropdownMenuItem>
+              </>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
     });
   } else {
     // alwaysVisible actions 열은 권한 없을 때 숨긴다(설계: 행 액션 숨김).

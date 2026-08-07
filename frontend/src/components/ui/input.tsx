@@ -22,7 +22,8 @@ export function Input({ className, type = 'text', invalid, ...props }: InputProp
       data-slot="input"
       aria-invalid={invalid || undefined}
       className={cn(
-        'flex h-11 w-full rounded-md border bg-card px-3 text-base text-card-foreground lg:h-14 lg:px-4',
+        // px 대신 pl/pr — 호출부의 pl-*·pr-*가 twMerge로 덮이도록(아이콘 필드 겹침 방지)
+        'flex h-11 w-full rounded-md border bg-card pl-3 pr-3 text-base text-card-foreground lg:h-14 lg:pl-4 lg:pr-4',
         'placeholder:text-muted-foreground',
         'transition-[border-color,background-color,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
         'focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',

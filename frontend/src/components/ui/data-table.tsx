@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -13,6 +13,9 @@ import { cn } from '@/lib/utils';
  * 필수 prop을 하나라도 추가하면 전 화면을 동시에 고쳐야 한다.
  * 정렬은 넣지 않는다. 곡 목록 API에 정렬 파라미터가 없어 클라이언트 정렬은
  * 현재 페이지만 정렬하는 거짓 UI가 된다.
+ *
+ * appearance=items 는 <tr> 그림자가 브라우저에서 거의 먹지 않아
+ * div 카드 목록으로 렌더한다 (Worship 곡 라이브러리).
  */
 
 export type Column<T> = {
@@ -61,7 +64,43 @@ export type DataTableProps<T> = {
   onExpandedChange?: (keys: string[]) => void;
   /** 토글 버튼 접근 이름. 기본 '행 상세 열기' */
   expandLabel?: (row: T) => string;
+  /**
+   * items — Worship 곡 목록처럼 행을 떠 있는 아이템으로 보이게 한다.
+   * 기본 plain은 기존 표 스타일(키오스크·관리 화면 유지).
+   */
+  appearance?: 'plain' | 'items';
 };
+
+/** 헤더·카드가 같은 track을 쓰도록 열 key 기준으로 폭을 고정한다. */
+function itemsColumnTrack(col: Column<unknown>): string {
+  switch (col.key) {
+    case 'title':
+      return 'minmax(14rem, 1.8fr)';
+    case 'default_key':
+      return '4.5rem';
+    case 'last_scheduled_at':
+      return 'minmax(7.5rem, 0.95fr)';
+    case 'setlist_use_count':
+      return '5.5rem';
+    case 'tags':
+      return 'minmax(8rem, 1.15fr)';
+    case 'actions':
+      return '3rem';
+    default:
+      return col.numeric ? '5.5rem' : 'minmax(5rem, 1fr)';
+  }
+}
+
+function itemsGridStyle(
+  columns: Column<unknown>[],
+  expandable: boolean,
+): CSSProperties {
+  const cols = [
+    ...(expandable ? ['2rem'] : []),
+    ...columns.map((col) => itemsColumnTrack(col)),
+  ];
+  return { gridTemplateColumns: cols.join(' ') };
+}
 
 export function DataTable<T>({
   columns,
@@ -81,10 +120,12 @@ export function DataTable<T>({
   expandedKeys,
   onExpandedChange,
   expandLabel,
+  appearance = 'plain',
 }: DataTableProps<T>) {
   const message = error ?? (loading ? null : rows.length === 0 ? emptyMessage : null);
   const baseId = useId();
   const [internalExpanded, setInternalExpanded] = useState<string[]>([]);
+  const items = appearance === 'items';
 
   const visibleColumns = columns.filter(
     (col) => col.alwaysVisible || !hiddenColumnKeys?.includes(col.key),
@@ -92,10 +133,6 @@ export function DataTable<T>({
   const expandable = Boolean(renderExpanded);
   const colSpan = visibleColumns.length + (expandable ? 1 : 0);
 
-  /*
-   * 밀도는 3상태다. undefined는 기존 화면의 클래스 문자열을 글자 그대로 유지한다.
-   * comfortable을 기본값으로 삼으면 14개 화면의 행 높이가 한꺼번에 바뀐다.
-   */
   const headClass = density === 'compact' ? 'px-3 py-2' : 'px-3 py-2.5';
   const cellClass =
     density === undefined ? 'px-3 py-3' : density === 'compact' ? 'px-3 py-2' : 'px-3 py-3.5';
@@ -110,13 +147,159 @@ export function DataTable<T>({
     onExpandedChange?.(next);
   }
 
+  if (items) {
+    /* 헤더·카드 공통: 동일 패딩·갭·그리드 track. 헤더만 투명 1px 보더로 카드 보더 폭을 맞춤 */
+    const gridStyle = itemsGridStyle(
+      visibleColumns as Column<unknown>[],
+      expandable,
+    );
+    const itemsGridClass = 'grid w-full items-center gap-x-2 px-3 box-border';
+    return (
+      <div className={cn('flex flex-col gap-3', className)}>
+        {toolbar}
+        <div className="flex flex-col gap-2.5" role="table" aria-label={caption}>
+          <div
+            role="row"
+            className={cn(
+              itemsGridClass,
+              'border border-transparent py-2 text-xs font-semibold text-muted-foreground',
+              stickyHeader && 'sticky top-0 z-10 bg-surface-ground/95 backdrop-blur-sm',
+            )}
+            style={gridStyle}
+          >
+            {expandable ? (
+              <div role="columnheader" className="min-w-0" aria-hidden={false}>
+                {/* sr-only를 셀 자체에 두면 absolute로 그리드 track이 무너진다 */}
+                <span className="sr-only">상세</span>
+              </div>
+            ) : null}
+            {visibleColumns.map((col) => (
+              <div
+                key={col.key}
+                role="columnheader"
+                className={cn('min-w-0', col.numeric && 'text-right')}
+              >
+                {col.header}
+              </div>
+            ))}
+          </div>
+
+          {loading
+            ? Array.from({ length: 4 }, (_, i) => (
+                <div
+                  key={`skeleton-${i}`}
+                  className={cn(
+                    'worship-item animate-shimmer rounded-xl py-3.5',
+                    itemsGridClass,
+                  )}
+                  style={{
+                    ...gridStyle,
+                    animationDelay: `${i * 80}ms`,
+                    backgroundImage:
+                      'linear-gradient(90deg, var(--surface-item) 0%, var(--area-worship-chip) 45%, var(--surface-item) 100%)',
+                    backgroundSize: '200% 100%',
+                  }}
+                  aria-hidden
+                >
+                  {expandable ? <span /> : null}
+                  {visibleColumns.map((col) => (
+                    <span key={col.key} className="block h-4 rounded-xs bg-muted/80" />
+                  ))}
+                </div>
+              ))
+            : null}
+
+          {!loading &&
+            rows.map((row, rowIndex) => {
+              const key = rowKey(row);
+              const detail = renderExpanded ? renderExpanded(row) : null;
+              const open = detail !== null && expanded.includes(key);
+              const detailId = `${baseId}-detail-${key}`;
+
+              return (
+                <Fragment key={key}>
+                  <div
+                    role="row"
+                    className={cn(
+                      'worship-item worship-item-interactive animate-stagger-in rounded-xl py-3',
+                      itemsGridClass,
+                    )}
+                    style={{
+                      ...gridStyle,
+                      animationDelay: `${Math.min(rowIndex, 12) * 45}ms`,
+                    }}
+                  >
+                    {expandable ? (
+                      <div role="cell" className="flex justify-center">
+                        {detail !== null ? (
+                          <button
+                            type="button"
+                            aria-label={expandLabel ? expandLabel(row) : '행 상세 열기'}
+                            aria-expanded={open}
+                            aria-controls={detailId}
+                            className="flex size-6 items-center justify-center rounded-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            onClick={() => toggleExpanded(key)}
+                          >
+                            <ChevronRight
+                              className={cn(
+                                'size-4 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                                open && 'rotate-90',
+                              )}
+                            />
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {visibleColumns.map((col) => (
+                      <div
+                        key={col.key}
+                        role="cell"
+                        className={cn(
+                          'min-w-0 text-sm',
+                          col.numeric && 'text-right tabular-nums',
+                        )}
+                      >
+                        {col.render(row)}
+                      </div>
+                    ))}
+                  </div>
+                  {open ? (
+                    <div
+                      id={detailId}
+                      role="row"
+                      className="rounded-xl bg-surface-sunken px-4 py-3 text-sm text-muted-foreground ring-1 ring-border/50"
+                    >
+                      <div role="cell">{detail}</div>
+                    </div>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+
+          {message ? (
+            <div
+              className="rounded-xl bg-surface-item px-3 py-10 text-center shadow-item ring-1 ring-border/60"
+              role="status"
+            >
+              <p
+                className={
+                  error ? 'text-base text-destructive-text' : 'text-base text-muted-foreground'
+                }
+                role={error ? 'alert' : undefined}
+              >
+                {message}
+              </p>
+            </div>
+          ) : null}
+        </div>
+        {footer}
+      </div>
+    );
+  }
+
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       {toolbar}
-      {/*
-        stickyHeader일 때만 세로 스크롤 박스로 바꾼다. min-h-0이 없으면 flex 자식이
-        줄어들지 않아 호출부의 max-h가 먹지 않고, 그러면 고정 헤더가 무의미해진다.
-      */}
       <div
         className={cn(
           'overflow-x-auto rounded-lg border border-border',

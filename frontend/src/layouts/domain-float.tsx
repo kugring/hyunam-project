@@ -32,10 +32,20 @@ const DOMAINS = [
   },
 ] as const;
 
-/** 비프로덕션에서만 도메인 플로팅을 켠다. */
+/**
+ * 도메인 플로팅 — 기본 OFF.
+ * 본문과 겹치는 제품 UI로 오해되지 않게, 명시적 opt-in만 표시한다.
+ * - `VITE_SHOW_DOMAIN_FLOAT=true`
+ * - 또는 localStorage `hyunam.domainFloat=1`
+ */
 export function shouldShowDomainFloat(): boolean {
-  if (import.meta.env.DEV) return true;
-  return import.meta.env.VITE_SHOW_DOMAIN_FLOAT === 'true';
+  if (import.meta.env.VITE_SHOW_DOMAIN_FLOAT === 'true') return true;
+  if (import.meta.env.VITE_SHOW_DOMAIN_FLOAT === 'false') return false;
+  try {
+    return globalThis.localStorage?.getItem('hyunam.domainFloat') === '1';
+  } catch {
+    return false;
+  }
 }
 
 function activeDomain(pathname: string): (typeof DOMAINS)[number] | null {
@@ -59,7 +69,11 @@ export function DomainFloat() {
   const rootRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const current = activeDomain(pathname);
-  const triggerLabel = current?.label ?? '도메인';
+  // 제품 UI처럼 보이지 않게 — 현재 도메인명이 아니라 개발 전용임을 드러낸다.
+  const triggerLabel = '개발';
+  const triggerTitle = current
+    ? `사이트·채널 전환 (개발 전용) · 현재 ${current.label}`
+    : '사이트·채널 전환 (개발 전용)';
 
   useEffect(() => {
     if (!enabled) return;
@@ -146,12 +160,14 @@ export function DomainFloat() {
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
+          aria-label={triggerTitle}
+          title={triggerTitle}
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-border bg-card/95 px-3.5 py-2',
-            'text-sm font-semibold text-foreground shadow-sm backdrop-blur-sm',
+            'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-dashed border-muted-foreground/45 bg-card/95 px-3.5 py-2',
+            'text-sm font-semibold text-muted-foreground shadow-sm backdrop-blur-sm',
             'transition-[background-color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
-            'hover:bg-muted active:scale-[0.98]',
+            'hover:bg-muted hover:text-foreground active:scale-[0.98]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           )}
         >
@@ -159,7 +175,7 @@ export function DomainFloat() {
           <span
             aria-hidden
             className={cn(
-              'text-muted-foreground transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+              'transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
               open && 'rotate-180',
             )}
           >

@@ -1,24 +1,28 @@
 import {
-  CHOIR_ASSIGNMENTS,
+  assignmentsForLineup,
   LINEUPS,
-  PRAISE_ASSIGNMENTS,
-  type WorshipAssignment,
+  lineupLabel,
 } from '@/features/worship/worship-fixtures';
 
 type SetlistLineupReadonlyProps = {
   kind: 'praise' | 'choir';
   orgId: string;
   serviceDate: string;
+  /** false면 하단 안내 문구를 렌더하지 않는다(패널 푸터로 분리할 때). */
+  showEditHint?: boolean;
 };
 
 /**
  * 담당(편성)은 Lineup 소속이다. 콘티 워크스페이스에서는 읽기 전용으로만 보여 준다.
  * lineup REST 연동은 DEFER — 현재는 같은 팀·예배일의 fixture를 매칭한다.
  */
-export function SetlistLineupReadonly({ kind, orgId, serviceDate }: SetlistLineupReadonlyProps) {
+export function SetlistLineupReadonly({
+  orgId,
+  serviceDate,
+  showEditHint = true,
+}: SetlistLineupReadonlyProps) {
   const lineup = LINEUPS.find((row) => row.org_id === orgId && row.service_date === serviceDate);
-  const assignments: WorshipAssignment[] =
-    kind === 'praise' ? PRAISE_ASSIGNMENTS : CHOIR_ASSIGNMENTS;
+  const assignments = lineup ? assignmentsForLineup(lineup.id) : [];
 
   return (
     <section className="flex flex-col gap-2" aria-label="담당 편성">
@@ -28,10 +32,10 @@ export function SetlistLineupReadonly({ kind, orgId, serviceDate }: SetlistLineu
       ) : (
         <>
           <p className="text-sm">
-            <span className="font-medium">{lineup.title}</span>
+            <span className="font-medium">{lineupLabel(lineup.service_date)}</span>
             <span className="text-muted-foreground">
               {' '}
-              · {lineup.status === 'CONFIRMED' ? '확정' : '초안'}
+              · {lineup.status === 'CONFIRMED' ? '편성 확정' : '편성 초안'}
             </span>
           </p>
           <ul className="divide-y divide-border border-y border-border">
@@ -42,7 +46,11 @@ export function SetlistLineupReadonly({ kind, orgId, serviceDate }: SetlistLineu
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">편성 수정은 편성 화면에서 합니다.</p>
+          {showEditHint ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              편성 수정은 편성 화면에서 합니다.
+            </p>
+          ) : null}
         </>
       )}
     </section>

@@ -138,7 +138,7 @@ export async function addChoirSetlistPiece(
 export async function reorderChoirSetlistPieces(
   setlistId: string,
   body: ReorderChoirSetlistPiecesBody,
-  options?: { signal?: AbortSignal },
+  options?: { signal?: AbortSignal; idempotencyKey?: string },
 ): Promise<ApiSuccess<ChoirSetlist>> {
   const config = getApiConfig();
   if (!config.live) return reorderChoirSetlistPiecesFixture(setlistId, body);
@@ -147,6 +147,7 @@ export async function reorderChoirSetlistPieces(
     path: `/worship/choir-setlists/${setlistId}/pieces/reorder`,
     body,
     signal: options?.signal,
+    idempotencyKey: options?.idempotencyKey,
     config,
   });
 }

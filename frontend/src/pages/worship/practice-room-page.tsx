@@ -1,30 +1,89 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Expand, ListMusic, Minimize2, Users } from 'lucide-react';
 import { toast } from 'sonner';
-import { findPracticeRoom } from '@/features/worship/practice-fixtures';
+import {
+  findPracticeRoom,
+  type PracticeScorePage,
+  type PracticeVersionFixture,
+} from '@/features/worship/practice-fixtures';
+import {
+  practiceSongStatusLine,
+  practiceVersionSourceLabel,
+} from '@/features/worship/practice-labels';
+import { practiceFileDownloadUrl } from '@/features/worship/practice-file-url';
 import { PageStatus } from '@/components/feedback/page-status';
+import { ScoreEmptyState } from '@/components/worship/practice/score-empty-state';
+import { ScoreMetaBar } from '@/components/worship/practice/score-meta-bar';
+import { ScoreViewer } from '@/components/worship/practice/score-viewer';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { WorshipPage } from '@/pages/worship/worship-layout';
 
-type Tool = 'pen' | 'eraser' | 'note';
+type ScoreOverride = {
+  source_file_id: string;
+  score_mime_type: string;
+  score_pages: PracticeScorePage[];
+};
 
 export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
   const { id, practiceRoomId } = useParams();
   const room = findPracticeRoom(practiceRoomId);
   const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
-  const [tool, setTool] = useState<Tool>('pen');
-  const [penWidth, setPenWidth] = useState(3);
+  const [overrides, setOverrides] = useState<Record<string, ScoreOverride>>({});
+  const [scoreError, setScoreError] = useState(false);
+  const [songsOpen, setSongsOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
 
   const song = useMemo(() => {
     if (!room) return undefined;
     return room.songs.find((s) => s.id === (selectedSongId ?? room.songs[0]?.id));
   }, [room, selectedSongId]);
 
+  const displayVersion = useMemo(() => {
+    if (!song?.current_version) return null;
+    const override = overrides[song.id];
+    if (!override) return song.current_version;
+    return {
+      ...song.current_version,
+      source_file_id: override.source_file_id,
+      score_mime_type: override.score_mime_type,
+      score_pages: override.score_pages,
+    } satisfies PracticeVersionFixture;
+  }, [song, overrides]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' && focusMode) {
+        event.preventDefault();
+        setFocusMode(false);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focusMode]);
+
+  useEffect(() => {
+    if (!focusMode) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [focusMode]);
+
   if (!room || room.org_kind !== orgKind) {
     return (
-      <WorshipPage title="연습방을 찾을 수 없습니다">
+      <div className="flex flex-1 flex-col gap-4 p-4 lg:p-6">
+        <h1 className="text-2xl font-semibold">연습방을 찾을 수 없습니다</h1>
         <PageStatus
           status="empty"
           emptyTitle="없는 연습방입니다"
@@ -36,179 +95,317 @@ export function PracticeRoomPage({ orgKind }: { orgKind: 'PRAISE' | 'CHOIR' }) {
             </Button>
           }
         />
-      </WorshipPage>
+      </div>
     );
   }
 
   const orgHref =
     orgKind === 'PRAISE' ? `/worship/praises/${id}` : `/worship/choirs/${id}`;
 
-  return (
-    <WorshipPage
-      title={room.title}
-      description={`${room.org_name} · 상태 ${room.status === 'OPEN' ? '열림' : '종료'} · 실시간은 P8`}
-      actions={
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => toast.message('중간 합성 요청은 P7/P8에서 연결합니다.')}
-          >
-            중간 합성
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => toast.message('방 종료·최종 합성은 P7에서 연결합니다.')}
-          >
-            방 종료
+  const hasScore =
+    Boolean(displayVersion?.source_file_id) &&
+    ((displayVersion?.score_pages.length ?? 0) > 0 ||
+      Boolean(practiceFileDownloadUrl(displayVersion?.source_file_id)));
+
+  const downloadUrl =
+    practiceFileDownloadUrl(displayVersion?.source_file_id) ??
+    displayVersion?.score_pages[0]?.image_url ??
+    null;
+
+  function selectSong(nextId: string) {
+    setSelectedSongId(nextId);
+    setScoreError(false);
+    setSongsOpen(false);
+  }
+
+  function onFixtureUpload(pages: PracticeScorePage[], mimeType: string) {
+    if (!song) return;
+    setOverrides((prev) => ({
+      ...prev,
+      [song.id]: {
+        source_file_id: `local-${song.id}`,
+        score_mime_type: mimeType,
+        score_pages: pages,
+      },
+    }));
+    setScoreError(false);
+  }
+
+  function renderScore(immersive: boolean) {
+    if (scoreError) {
+      return (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-sunken px-6 text-center ring-1 ring-border/70">
+          <p className="text-base font-medium">악보를 불러오지 못했습니다</p>
+          <p className="text-sm text-muted-foreground">잠시 후 다시 시도해 주세요.</p>
+          <Button type="button" variant="outline" size="md" onClick={() => setScoreError(false)}>
+            다시 시도
           </Button>
         </div>
-      }
-    >
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)_200px]">
-        <aside className="flex flex-col gap-3 border-r border-border pr-0 lg:pr-4">
-          <h2 className="text-sm font-semibold">콘티 곡</h2>
-          <ul className="divide-y divide-border border-y border-border">
+      );
+    }
+    if (hasScore && displayVersion) {
+      return (
+        <ScoreViewer
+          title={displayVersion.title_snapshot}
+          pages={displayVersion.score_pages}
+          mimeType={displayVersion.score_mime_type}
+          downloadUrl={downloadUrl}
+          className="min-h-0 flex-1"
+          immersive={immersive}
+        />
+      );
+    }
+    if (displayVersion) {
+      return (
+        <ScoreEmptyState
+          title={displayVersion.title_snapshot}
+          onFixtureUpload={onFixtureUpload}
+        />
+      );
+    }
+    return <PageStatus status="empty" emptyTitle="곡을 선택하세요" />;
+  }
+
+  return (
+    <>
+      {/* max-w 셸을 쓰지 않음 — 악보가 본문 폭을 거의 전부 사용 */}
+      <div
+        className={cn(
+          'flex h-full min-h-0 flex-1 flex-col gap-2 p-2 sm:p-3 lg:gap-3 lg:p-4',
+          focusMode && 'pointer-events-none invisible absolute inset-0 -z-10 h-0 overflow-hidden p-0',
+        )}
+        aria-hidden={focusMode || undefined}
+      >
+        <header className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-area-worship-text">
+              연습방
+            </p>
+            <h1 className="truncate text-xl font-semibold tracking-tight sm:text-2xl">
+              {room.title}
+            </h1>
+            <p className="truncate text-sm text-muted-foreground">
+              {room.org_name} · {room.participants.length}명 · {room.songs.length}곡
+            </p>
+          </div>
+          <Badge variant={room.status === 'OPEN' ? 'success' : 'warning'}>
+            {room.status === 'OPEN' ? '열림' : '종료'}
+          </Badge>
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            className="min-h-11 gap-1.5"
+            onClick={() => setSongsOpen(true)}
+          >
+            <ListMusic />
+            <span className="hidden sm:inline">곡 목록</span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            className="min-h-11 gap-1.5"
+            onClick={() => setSessionOpen(true)}
+          >
+            <Users />
+            <span className="hidden sm:inline">참가자</span>
+          </Button>
+          <Button
+            type="button"
+            variant="worship"
+            size="md"
+            className="min-h-11 gap-1.5"
+            onClick={() => setFocusMode(true)}
+            disabled={!hasScore}
+          >
+            <Expand />
+            집중 모드
+          </Button>
+          <Button asChild variant="ghost" size="md" className="min-h-11">
+            <Link to={orgHref}>나가기</Link>
+          </Button>
+        </header>
+
+        {displayVersion ? <ScoreMetaBar version={displayVersion} compact /> : null}
+
+        {song?.has_source_change ? (
+          <div className="shrink-0 border-l-4 border-warning-border bg-warning-bg px-3 py-2 text-sm">
+            <p className="font-medium text-warning-text">콘티 원본이 바뀌었습니다</p>
+            <p className="text-warning-text/90">자동으로 반영하지 않습니다. 확인 후 가져오세요.</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => toast.message('원본 변경 미리보기(연결 예정).')}
+              >
+                변경 보기
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={() => toast.success('콘티 변경을 반영했습니다(미리보기).')}
+              >
+                가져오기
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {renderScore(false)}
+        </section>
+      </div>
+
+      <Sheet open={songsOpen} onOpenChange={setSongsOpen}>
+        <SheetContent side="left" className="w-[min(100%,22rem)]">
+          <SheetHeader>
+            <SheetTitle>콘티 곡</SheetTitle>
+            <SheetDescription>연습할 곡을 고르세요.</SheetDescription>
+          </SheetHeader>
+          <ul className="mt-2 divide-y divide-border/80 overflow-y-auto rounded-xl bg-surface-sunken/60 ring-1 ring-border/60">
             {room.songs.map((item) => {
               const active = (song?.id ?? room.songs[0]?.id) === item.id;
+              const title = item.current_version?.title_snapshot ?? '제목 없음';
+              const scoreMissing =
+                !overrides[item.id] && !item.current_version?.source_file_id;
               return (
                 <li key={item.id}>
                   <button
                     type="button"
-                    onClick={() => setSelectedSongId(item.id)}
+                    onClick={() => selectSong(item.id)}
                     className={cn(
-                      'w-full px-2 py-2.5 text-left text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                      'w-full min-h-12 border-l-2 px-3 py-3 text-left text-sm transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
                       'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
                       active
-                        ? 'bg-secondary text-secondary-foreground'
-                        : 'hover:bg-muted/40 active:bg-muted/60',
+                        ? 'border-l-area-worship bg-area-worship-soft/80 text-foreground'
+                        : 'border-l-transparent hover:bg-area-worship-soft/40',
                     )}
                   >
-                    <span className="font-medium">{item.title}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
-                      v{item.current_version}
-                      {item.has_source_change ? ' · 원본 변경' : ''}
-                      {item.newly_added ? ' · 새 곡' : ''}
-                      {item.missing_from_setlist ? ' · 빠진 곡' : ''}
+                    <span className="font-medium">{title}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      {practiceSongStatusLine({
+                        versionNumber: item.current_version?.version_number ?? 0,
+                        scoreMissing,
+                        newly_added: item.newly_added,
+                        missing_from_setlist: item.missing_from_setlist,
+                        has_source_change: item.has_source_change,
+                      })}
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
-        </aside>
+        </SheetContent>
+      </Sheet>
 
-        <section className="flex min-h-[420px] flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <ToolButton active={tool === 'pen'} onClick={() => setTool('pen')} label="펜" />
-            <ToolButton active={tool === 'eraser'} onClick={() => setTool('eraser')} label="지우개" />
-            <ToolButton active={tool === 'note'} onClick={() => setTool('note')} label="메모" />
-            <label className="ml-2 flex items-center gap-2 text-sm text-muted-foreground">
-              굵기
-              <input
-                type="range"
-                min={1}
-                max={12}
-                value={penWidth}
-                onChange={(e) => setPenWidth(Number(e.target.value))}
-                aria-label="펜 굵기"
-                className="accent-primary"
-              />
-              <span className="tabular-nums text-foreground">{penWidth}</span>
-            </label>
-          </div>
-
-          <EmptyState
-            className="min-h-[280px] flex-1 justify-center"
-            title={song?.title ?? '곡 선택'}
-            description={`악보 캔버스 자리 · 주석은 PracticeItemVersion에 저장. 도구: ${tool} · 굵기 ${penWidth} · cursor/presence는 P8`}
-          />
-
-          {song?.has_source_change ? (
-            <div className="border-l-4 border-warning-border bg-warning-bg px-4 py-3 text-sm">
-              <p className="font-medium text-warning-text">원본 콘티 변경이 있습니다</p>
-              <p className="mt-1 text-warning-text/90">
-                자동 반영하지 않습니다. 미리보기 후 명시적으로 가져오세요.
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => toast.message('원본 변경 diff 미리보기(fixture).')}
-                >
-                  diff 보기
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  onClick={() => toast.success('원본 변경을 가져왔습니다(미리보기).')}
-                >
-                  가져오기
-                </Button>
-              </div>
+      <Sheet open={sessionOpen} onOpenChange={setSessionOpen}>
+        <SheetContent side="right" className="w-[min(100%,22rem)]">
+          <SheetHeader>
+            <SheetTitle>참가자 · 버전</SheetTitle>
+            <SheetDescription>연습방 참석자와 선택 곡 버전 이력입니다.</SheetDescription>
+          </SheetHeader>
+          <div className="mt-2 flex flex-col gap-5 overflow-y-auto">
+            <div>
+              <h3 className="text-sm font-semibold">참가자</h3>
+              <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
+                {room.participants.map((p) => (
+                  <li key={p.id} className="flex min-h-11 items-center justify-between gap-2 py-2">
+                    <span>{p.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {p.presence === 'online' ? '접속' : '자리비움'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ) : null}
-        </section>
-
-        <aside className="flex flex-col gap-6">
-          <div>
-            <h2 className="text-sm font-semibold">참가자</h2>
-            <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
-              {room.participants.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-2 py-2">
-                  <span>{p.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {p.presence === 'online' ? '접속' : '자리비움'}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h3 className="text-sm font-semibold">버전 이력</h3>
+              <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
+                {(song ? song.versions : []).map((v) => (
+                  <li key={v.id} className="flex justify-between gap-2 py-2.5">
+                    <span className="tabular-nums">버전 {v.version_number}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {practiceVersionSourceLabel(v.version_source)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={() => toast.message('중간 합성은 곧 연결됩니다.')}
+              >
+                중간 합성
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={() => toast.message('방 종료는 곧 연결됩니다.')}
+              >
+                방 종료
+              </Button>
+              <Button asChild variant="ghost" size="md">
+                <Link to={orgHref}>조직으로</Link>
+              </Button>
+            </div>
           </div>
-          <div>
-            <h2 className="text-sm font-semibold">버전 이력</h2>
-            <ul className="mt-2 divide-y divide-border border-y border-border text-sm">
-              {(song ? room.versions : []).map((v) => (
-                <li key={v.version} className="flex justify-between gap-2 py-2">
-                  <span className="tabular-nums">v{v.version}</span>
-                  <span className="text-xs text-muted-foreground">{v.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to={orgHref}>조직으로</Link>
-          </Button>
-        </aside>
-      </div>
-    </WorshipPage>
-  );
-}
+        </SheetContent>
+      </Sheet>
 
-function ToolButton({
-  active,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-}) {
-  if (active) {
-    return (
-      <Button type="button" size="md" variant="primary" onClick={onClick}>
-        {label}
-      </Button>
-    );
-  }
-  return (
-    <Button type="button" size="sm" variant="outline" onClick={onClick}>
-      {label}
-    </Button>
+      {/* 집중 모드: 셸·상단·패널을 덮고 악보만 */}
+      {focusMode && hasScore && displayVersion ? (
+        <div
+          className="fixed inset-0 z-[100] flex flex-col bg-background"
+          role="dialog"
+          aria-modal="true"
+          aria-label="악보 집중 모드"
+        >
+          <div className="flex shrink-0 items-center gap-2 px-2 py-1.5 sm:px-3">
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">
+              {displayVersion.title_snapshot}
+              {displayVersion.performance_key
+                ? ` · 키 ${displayVersion.performance_key}`
+                : ''}
+              {displayVersion.tempo_note ? ` · ${displayVersion.tempo_note}` : ''}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="md"
+              className="min-h-11 gap-1.5"
+              onClick={() => setSongsOpen(true)}
+            >
+              <ListMusic />
+              <span className="sr-only sm:not-sr-only sm:inline">곡</span>
+            </Button>
+            <Button
+              type="button"
+              variant="worship"
+              size="md"
+              className="min-h-11 gap-1.5"
+              onClick={() => setFocusMode(false)}
+            >
+              <Minimize2 />
+              나가기
+            </Button>
+          </div>
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            {renderScore(true)}
+          </div>
+          <p className="sr-only">
+            좌우 가장자리 버튼 또는 화살표 키로 페이지를 넘기고, Esc로 집중 모드를 끝냅니다.
+          </p>
+        </div>
+      ) : null}
+    </>
   );
 }
 

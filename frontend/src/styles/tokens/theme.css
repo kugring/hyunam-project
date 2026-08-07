@@ -43,6 +43,12 @@
   --color-area-church-text: var(--area-church-text);
   --color-area-jraum-text: var(--area-jraum-text);
   --color-area-worship-text: var(--area-worship-text);
+  --color-area-worship-soft: var(--area-worship-soft);
+  --color-area-worship-chip: var(--area-worship-chip);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-ground: var(--surface-ground);
+  --color-surface-item: var(--surface-item);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -227,6 +233,11 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* Worship·도구 진입 — 존재감 있는 fade-up. reduced-motion은 base 레이어에서 1ms */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
 /* 워크스페이스 행 하이라이트 — 후속 스텝에서 사용. Semantic accent만 */
 @keyframes row-flash {
@@ -275,6 +286,145 @@
 @keyframes content-out {
   from { opacity: 1; transform: scale(1); }
   to { opacity: 0; transform: scale(0.96); }
+}
+
+/* P6-38 — 표면 깊이·Worship 채널 워시 (Semantic/domain 토큰만 참조) */
+@utility shadow-raised {
+  box-shadow: var(--shadow-raised);
+}
+@utility shadow-panel {
+  box-shadow: var(--shadow-panel);
+}
+@utility shadow-item {
+  box-shadow: var(--shadow-item);
+}
+@utility shadow-item-hover {
+  box-shadow: var(--shadow-item-hover);
+}
+@utility shadow-mark {
+  box-shadow: var(--shadow-mark);
+}
+@utility shadow-key-glow {
+  box-shadow: var(--shadow-key-glow);
+}
+@utility shadow-dock {
+  box-shadow: var(--shadow-dock);
+}
+@utility bg-worship-wash {
+  background-color: var(--surface-ground);
+  background-image: var(--worship-wash-image);
+}
+@utility bg-worship-hero {
+  background-image: var(--worship-hero-gradient);
+}
+@utility surface-inset-highlight {
+  box-shadow:
+    var(--shadow-item),
+    inset 0 1px 0 var(--surface-highlight);
+}
+@utility animate-reveal-up {
+  animation: reveal-up var(--duration-reveal) var(--ease-out) both;
+}
+@utility animate-stagger-in {
+  animation: stagger-in var(--duration-slow) var(--ease-out) both;
+}
+@utility animate-shimmer {
+  animation: token-shimmer 1.4s var(--ease-out) infinite;
+}
+
+/* 아이템 행 — 집어들 수 있는 표면 */
+@utility worship-item {
+  position: relative;
+  background-color: var(--surface-item);
+  box-shadow: var(--shadow-item);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, var(--area-worship));
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+@utility worship-item-interactive {
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-item-hover);
+    border-color: color-mix(in oklab, var(--area-worship) 45%, var(--border));
+  }
+  &:hover::before {
+    opacity: 1;
+  }
+  &:active {
+    transform: translateY(0) scale(0.992);
+    box-shadow: var(--shadow-raised);
+  }
+  &:focus-visible {
+    outline: var(--stroke-width) solid var(--ring);
+    outline-offset: 2px;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.55rem;
+    left: 0;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--area-worship);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+}
+
+/* 키 pill */
+@utility worship-key-pill {
+  background-color: var(--area-worship-chip);
+  color: var(--area-worship-text);
+  box-shadow: var(--shadow-key-glow);
+  border: 1px solid color-mix(in oklab, var(--area-worship) 40%, transparent);
+}
+
+/* 이니셜 마크 톤 */
+@utility mark-tone-0 {
+  background-image: var(--mark-grad-0);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-mark);
+}
+@utility mark-tone-1 {
+  background-image: var(--mark-grad-1);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-mark);
+}
+@utility mark-tone-2 {
+  background-image: var(--mark-grad-2);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-mark);
+}
+@utility mark-tone-3 {
+  background-image: var(--mark-grad-3);
+  color: var(--warning-foreground);
+  box-shadow: var(--shadow-mark);
+}
+@utility mark-tone-4 {
+  background-image: var(--mark-grad-4);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-mark);
+}
+
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes token-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 @layer base {

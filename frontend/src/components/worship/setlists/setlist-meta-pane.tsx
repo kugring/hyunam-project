@@ -16,6 +16,8 @@ type SetlistMetaPaneProps = {
   praise: PraiseSetlist | null;
   choir: ChoirSetlist | null;
   onSave: (body: PatchPraiseSetlistBody | PatchChoirSetlistBody) => Promise<void>;
+  /** 담당 안내 문구를 메타 패널 푸터로 빼는 경우 false */
+  showLineupEditHint?: boolean;
 };
 
 export function SetlistMetaPane({
@@ -25,6 +27,7 @@ export function SetlistMetaPane({
   praise,
   choir,
   onSave,
+  showLineupEditHint = true,
 }: SetlistMetaPaneProps) {
   const source = kind === 'praise' ? praise : choir;
   const [title, setTitle] = useState('');
@@ -177,7 +180,12 @@ export function SetlistMetaPane({
         )}
       </section>
 
-      <SetlistLineupReadonly kind={kind} orgId={orgId} serviceDate={source.service_date} />
+      <SetlistLineupReadonly
+        kind={kind}
+        orgId={orgId}
+        serviceDate={source.service_date}
+        showEditHint={showLineupEditHint}
+      />
     </div>
   );
 }

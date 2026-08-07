@@ -64,10 +64,11 @@ export function WorkspaceLayout({
       data-template="T-WorkspaceTriPane"
       className={cn(
         'flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden bg-background text-foreground',
+        /* 3.5rem = WorshipTopBar h-14. 사이드바는 셸이 담당 */
         className,
       )}
     >
-      <div className="flex h-14 shrink-0 items-center border-b border-border px-3 lg:px-4">
+      <div className="flex h-14 shrink-0 items-center border-b border-border bg-area-worship-soft/35 px-3 lg:px-4">
         {header}
       </div>
 

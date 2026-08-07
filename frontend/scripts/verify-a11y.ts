@@ -87,9 +87,19 @@ for (const file of walk(SRC)) {
       });
     }
 
-    // 3) img에 alt 없음
+    // 3) img에 alt 없음 — JSX에서 속성이 다음 줄에 올 수 있으므로 열린 태그 블록을 본다
     if (/<img\b/.test(line) && !/\balt=/.test(line)) {
-      findings.push({ file: rel, line: at, rule: 'img-alt', detail: 'img에 alt가 없습니다. 장식이면 alt=""를 명시합니다.' });
+      const window = lines.slice(i, i + 12).join('\n');
+      const selfClosing = /<img\b[\s\S]*?\/>/.exec(window);
+      const block = selfClosing?.[0] ?? window;
+      if (!/\balt=/.test(block)) {
+        findings.push({
+          file: rel,
+          line: at,
+          rule: 'img-alt',
+          detail: 'img에 alt가 없습니다. 장식이면 alt=""를 명시합니다.',
+        });
+      }
     }
   });
 

@@ -238,7 +238,11 @@ export const appRoutes: RouteObject[] = [
       { path: 'praises/:id/lineups/:lineupId', element: <PraiseLineupDetailPage /> },
       { path: 'praises/:id/members', element: <PraiseMembersPage /> },
       { path: 'praises/:id/songs', element: <Navigate to="/worship/songs" replace /> },
-      { path: 'praises/:id/practice/:practiceRoomId', element: <PraisePracticeRoomPage /> },
+      {
+        path: 'praises/:id/practice/:practiceRoomId',
+        element: <PraisePracticeRoomPage />,
+        handle: { chrome: 'workspace' } satisfies RouteChrome,
+      },
       { path: 'choirs/:id', element: <ChoirDetailPage /> },
       { path: 'choirs/:id/setlists', element: <ChoirSetlistsPage /> },
       {
@@ -253,7 +257,11 @@ export const appRoutes: RouteObject[] = [
       { path: 'choirs/:id/lineups', element: <ChoirLineupsPage /> },
       { path: 'choirs/:id/lineups/:lineupId', element: <ChoirLineupDetailPage /> },
       { path: 'choirs/:id/members', element: <ChoirMembersPage /> },
-      { path: 'choirs/:id/practice/:practiceRoomId', element: <ChoirPracticeRoomPage /> },
+      {
+        path: 'choirs/:id/practice/:practiceRoomId',
+        element: <ChoirPracticeRoomPage />,
+        handle: { chrome: 'workspace' } satisfies RouteChrome,
+      },
     ],
   },
 

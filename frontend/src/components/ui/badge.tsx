@@ -26,6 +26,8 @@ const badgeVariants = cva(
       variant: {
         neutral: 'border-border bg-muted text-muted-foreground',
         brand: 'border-transparent bg-secondary text-secondary-foreground',
+        worship:
+          'border-area-worship/50 bg-area-worship-chip text-area-worship-text shadow-key-glow',
         success: 'border-success-border bg-success-bg text-success-text',
         warning: 'border-warning-border bg-warning-bg text-warning-text',
         info: 'border-info-border bg-info-bg text-info-text',
