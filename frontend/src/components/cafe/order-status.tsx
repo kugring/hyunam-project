@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 export type OrderStatus = 'WAITING' | 'COMPLETED' | 'CANCELLED' | 'REFUNDED';
 
 const STATUS_META: Record<OrderStatus, { label: string; variant: 'warning' | 'success' | 'neutral' | 'info'; Icon: typeof Clock }> = {
-  WAITING: { label: '대기', variant: 'warning', Icon: Clock },
+  WAITING: { label: '제조 대기', variant: 'warning', Icon: Clock },
   COMPLETED: { label: '제공 완료', variant: 'success', Icon: Check },
   CANCELLED: { label: '취소됨', variant: 'neutral', Icon: X },
   REFUNDED: { label: '환불됨', variant: 'info', Icon: RotateCcw },

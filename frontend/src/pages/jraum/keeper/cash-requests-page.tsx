@@ -9,7 +9,7 @@ import {
   KEEPER_CASH_REQUESTS,
   type CashRequestStatus,
   type KeeperCashRequest,
-} from '@/jraum/keeper-fixtures';
+} from '@/features/jraum/keeper-fixtures';
 
 const STATUS_VARIANT: Record<CashRequestStatus, 'warning' | 'success' | 'neutral' | 'destructive'> = {
   WAITING: 'warning',
@@ -34,7 +34,7 @@ export function KeeperCashRequestsPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold">현금 요청</h1>
+        <h1 className="text-2xl font-semibold">현금 확인</h1>
         <p className="mt-1 text-muted-foreground">5분 가격 보장 · 수납 확인 후에만 주문 확정</p>
       </div>
 

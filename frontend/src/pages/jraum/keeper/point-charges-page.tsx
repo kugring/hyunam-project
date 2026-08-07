@@ -19,7 +19,7 @@ import {
   KEEPER_POINT_CHARGES,
   type KeeperPointCharge,
   type PointChargeStatus,
-} from '@/jraum/keeper-fixtures';
+} from '@/features/jraum/keeper-fixtures';
 
 const VARIANT: Record<PointChargeStatus, 'warning' | 'success' | 'neutral' | 'destructive'> = {
   WAITING: 'warning',

@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { formatWon } from '@/lib/format';
-import { KEEPER_OPTION_GROUPS } from '@/jraum/keeper-catalog-fixtures';
+import { KEEPER_OPTION_GROUPS } from '@/features/jraum/keeper-catalog-fixtures';
 
 export function KeeperOptionsPage() {
   return (

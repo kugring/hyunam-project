@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 const PROVIDERS = [
   { id: 'kakao', label: '카카오로 계속' },
@@ -9,7 +9,7 @@ const PROVIDERS = [
 ] as const;
 
 export function LoginPage() {
-  useShellTheme('church');
+  useLayoutTheme('church');
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-8 p-6 font-sans">

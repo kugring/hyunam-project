@@ -5,7 +5,7 @@ import type { OrderAction } from '@/components/cafe/order-status';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { findKeeperOrder, type KeeperOrder } from '@/jraum/keeper-fixtures';
+import { findKeeperOrder, type KeeperOrder } from '@/features/jraum/keeper-fixtures';
 
 export function KeeperOrderDetailPage() {
   const { id } = useParams();

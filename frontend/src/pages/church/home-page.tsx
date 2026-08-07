@@ -21,7 +21,7 @@ import {
   MEDIA_ITEMS,
   NOTICE_POSTS,
   formatChurchDate,
-} from '@/church/content-fixtures';
+} from '@/features/church/content-fixtures';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 

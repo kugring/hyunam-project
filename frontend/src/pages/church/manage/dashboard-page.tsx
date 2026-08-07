@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MANAGE_AUDIT, MANAGE_USERS } from '@/church/manage-fixtures';
+import { MANAGE_AUDIT, MANAGE_USERS } from '@/features/church/manage-fixtures';
 import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';
 
 const LINKS = [

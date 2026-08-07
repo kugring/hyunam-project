@@ -172,8 +172,8 @@ export function CartPanel({
           onClick={onCheckout}
           disabled={empty || blocked}
           className={cn(
-            'w-full rounded-xl bg-primary py-5 text-3xl text-primary-foreground transition-opacity',
-            'hover:opacity-90 disabled:pointer-events-none disabled:opacity-40',
+            'w-full rounded-2xl bg-cta py-5 text-3xl text-cta-foreground shadow-xs transition-[opacity,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+            'hover:opacity-90 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40',
           )}
         >
           결제하기

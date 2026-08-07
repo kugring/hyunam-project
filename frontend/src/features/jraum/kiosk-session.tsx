@@ -7,7 +7,7 @@ import {
 } from 'react';
 import type { CartLineItem } from '@/components/kiosk/cart-panel';
 import type { PaymentMethod } from '@/components/kiosk/payment-method-card';
-import { INITIAL_CART } from '@/jraum/kiosk-fixtures';
+import { INITIAL_CART } from '@/features/jraum/kiosk-fixtures';
 
 const STORAGE_KEY = 'hyunam.kiosk.session.v1';
 
@@ -68,23 +68,29 @@ export function KioskSessionProvider({ children }: { children: ReactNode }) {
   );
 
   const api = useMemo<KioskSessionApi>(() => {
-    const commit = (next: KioskSessionState) => {
-      setState(next);
-      save(next);
+    // 같은 이벤트에서 setter를 연속 호출해도 이전 값이 덮이지 않도록
+    // 항상 최신 prev 기준으로 커밋한다.
+    const commit = (updater: (prev: KioskSessionState) => KioskSessionState) => {
+      setState((prev) => {
+        const next = updater(prev);
+        save(next);
+        return next;
+      });
     };
 
     return {
       ...state,
-      setPaymentMethod: (paymentMethod) => commit({ ...state, paymentMethod }),
-      setAccount: (account) => commit({ ...state, account }),
-      setLines: (lines) => {
-        const nextLines = typeof lines === 'function' ? lines(state.lines) : lines;
-        commit({ ...state, lines: nextLines });
-      },
-      setCallName: (callName) => commit({ ...state, callName }),
-      setCashRequestId: (cashRequestId) => commit({ ...state, cashRequestId }),
-      setOrderNumber: (orderNumber) => commit({ ...state, orderNumber }),
-      reset: () => commit({ ...DEFAULT, lines: [] }),
+      setPaymentMethod: (paymentMethod) => commit((prev) => ({ ...prev, paymentMethod })),
+      setAccount: (account) => commit((prev) => ({ ...prev, account })),
+      setLines: (lines) =>
+        commit((prev) => ({
+          ...prev,
+          lines: typeof lines === 'function' ? lines(prev.lines) : lines,
+        })),
+      setCallName: (callName) => commit((prev) => ({ ...prev, callName })),
+      setCashRequestId: (cashRequestId) => commit((prev) => ({ ...prev, cashRequestId })),
+      setOrderNumber: (orderNumber) => commit((prev) => ({ ...prev, orderNumber })),
+      reset: () => commit(() => ({ ...DEFAULT, lines: [] })),
     };
   }, [state]);
 

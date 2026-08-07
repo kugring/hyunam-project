@@ -1,5 +1,5 @@
 /**
- * backend/openapi.json → frontend/src/api/schema.d.ts
+ * backend/openapi.json → frontend/src/lib/api/schema.d.ts
  *
  * openapi-typescript는 TypeScript 5 peer를 요구하므로
  * tools/openapi-codegen 전용 node_modules로 실행한다.
@@ -14,7 +14,7 @@ const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const TOOLS = join(ROOT, 'tools', 'openapi-codegen');
 const BIN = join(TOOLS, 'node_modules', 'openapi-typescript', 'bin', 'cli.js');
 const OPENAPI = join(ROOT, '..', 'backend', 'openapi.json');
-const OUT = join(ROOT, 'src', 'api', 'schema.d.ts');
+const OUT = join(ROOT, 'src', 'lib', 'api', 'schema.d.ts');
 
 function ensureTooling() {
   if (existsSync(BIN)) return;

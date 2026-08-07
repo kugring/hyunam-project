@@ -4,7 +4,7 @@ import {
   formatChurchDate,
   MEDIA_ITEMS,
   type ChurchMedia,
-} from '@/church/content-fixtures';
+} from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { BackLink, ContentLayout, DetailLead, PostListItem } from '@/pages/church/content-layout';

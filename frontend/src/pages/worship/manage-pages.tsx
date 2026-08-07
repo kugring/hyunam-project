@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { CHOIRS, PRAISES } from '@/worship/worship-fixtures';
+import { CHOIRS, PRAISES } from '@/features/worship/worship-fixtures';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { WorshipPage } from '@/pages/worship/worship-layout';

@@ -1,6 +1,6 @@
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { formatKstDateTime } from '@/lib/format';
-import { KEEPER_AUDIT, type AuditRow } from '@/jraum/keeper-catalog-fixtures';
+import { KEEPER_AUDIT, type AuditRow } from '@/features/jraum/keeper-catalog-fixtures';
 
 const columns: Column<AuditRow>[] = [
   {

@@ -7,7 +7,7 @@ import {
   MANAGE_NOTICES,
   MANAGE_RESOURCES,
   type ManageContentRow,
-} from '@/church/manage-fixtures';
+} from '@/features/church/manage-fixtures';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { formatKstDateTime } from '@/lib/format';

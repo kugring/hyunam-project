@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { findManageUser, MANAGE_USERS, type ManageUser } from '@/church/manage-fixtures';
+import { findManageUser, MANAGE_USERS, type ManageUser } from '@/features/church/manage-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';

@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { CAFE_SETTINGS, type CafeSettingRow } from '@/jraum/keeper-catalog-fixtures';
+import { CAFE_SETTINGS, type CafeSettingRow } from '@/features/jraum/keeper-catalog-fixtures';
 
 export function KeeperSettingsPage() {
   const [rows, setRows] = useState<CafeSettingRow[]>(CAFE_SETTINGS);

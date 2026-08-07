@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { findResource, formatChurchDate, RESOURCES } from '@/church/content-fixtures';
+import { findResource, formatChurchDate, RESOURCES } from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';

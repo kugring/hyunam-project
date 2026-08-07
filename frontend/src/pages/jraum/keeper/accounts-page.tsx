@@ -15,7 +15,7 @@ import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatPoint } from '@/lib/format';
 import { toast } from 'sonner';
-import { KEEPER_ACCOUNTS, type KeeperAccount } from '@/jraum/keeper-fixtures';
+import { KEEPER_ACCOUNTS, type KeeperAccount } from '@/features/jraum/keeper-fixtures';
 
 type KindFilter = 'ALL' | 'PERSONAL' | 'GROUP' | 'DELETED';
 

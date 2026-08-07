@@ -1,4 +1,4 @@
-import { MANAGE_AUDIT, type ManageAuditRow } from '@/church/manage-fixtures';
+import { MANAGE_AUDIT, type ManageAuditRow } from '@/features/church/manage-fixtures';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { formatKstDateTime } from '@/lib/format';
 import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';

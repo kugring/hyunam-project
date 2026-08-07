@@ -102,11 +102,11 @@ import {
   PraisePracticeRoomPage,
 } from '@/pages/worship/practice-room-page';
 import { NotFoundPage } from '@/pages/not-found-page';
-import { ChurchShell } from '@/shells/church-shell';
-import { KeeperShell } from '@/shells/keeper-shell';
-import { KioskShell } from '@/shells/kiosk-shell';
-import { ManageShell } from '@/shells/manage-shell';
-import { WorshipShell } from '@/shells/worship-shell';
+import { ChurchLayout } from '@/layouts/church-layout';
+import { KeeperLayout } from '@/layouts/keeper-layout';
+import { KioskLayout } from '@/layouts/kiosk-layout';
+import { ManageLayout } from '@/layouts/manage-layout';
+import { WorshipLayout } from '@/layouts/worship-layout';
 
 /**
  * 화면목록·계층구조 경로 등록.
@@ -152,7 +152,7 @@ export const appRoutes: RouteObject[] = [
 
   {
     path: '/church/manage',
-    element: <ManageShell />,
+    element: <ManageLayout />,
     children: [
       { index: true, element: <ManageDashboardPage /> },
       { path: 'users', element: <ManageUsersPage /> },
@@ -173,7 +173,7 @@ export const appRoutes: RouteObject[] = [
 
   {
     path: '/church',
-    element: <ChurchShell />,
+    element: <ChurchLayout />,
     children: [
       { index: true, element: <ChurchHomePage /> },
       {
@@ -212,7 +212,7 @@ export const appRoutes: RouteObject[] = [
 
   {
     path: '/worship',
-    element: <WorshipShell />,
+    element: <WorshipLayout />,
     children: [
       { index: true, element: <WorshipHomePage /> },
       { path: 'manage/praises', element: <WorshipManagePraisesPage /> },
@@ -240,7 +240,7 @@ export const appRoutes: RouteObject[] = [
 
   {
     path: '/jraum/keeper',
-    element: <KeeperShell />,
+    element: <KeeperLayout />,
     children: [
       { index: true, element: <KeeperDashboardPage /> },
       { path: 'login', element: <KeeperLoginPage /> },
@@ -260,7 +260,7 @@ export const appRoutes: RouteObject[] = [
 
   {
     path: '/jraum',
-    element: <KioskShell />,
+    element: <KioskLayout />,
     children: [
       { index: true, element: <Navigate to="start" replace /> },
       { path: 'start', element: <JraumStartPage /> },

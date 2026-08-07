@@ -76,6 +76,8 @@ export const HOME_IMAGES = {
 export type ChurchPerson = {
   name: string;
   role: string;
+  /** 소개 people 페이지 역할 그룹 라벨 */
+  group: string;
 };
 
 export const ABOUT_INTRO = {
@@ -125,10 +127,10 @@ export const ABOUT_NEXT_GEN_SERVICES = [
 ] as const;
 
 export const ABOUT_PEOPLE: ChurchPerson[] = [
-  { name: '김현암', role: '담임목사' },
-  { name: '이은혜', role: '교육목사' },
-  { name: '박찬양', role: '찬양인도' },
-  { name: '최섬김', role: '사무장' },
+  { name: '김현암', role: '담임목사', group: '교역자' },
+  { name: '이은혜', role: '교육목사', group: '교역자' },
+  { name: '박찬양', role: '찬양인도', group: '섬김' },
+  { name: '최섬김', role: '사무장', group: '섬김' },
 ];
 
 export const ABOUT_LOCATION = {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { findPracticeRoom } from '@/worship/practice-fixtures';
+import { findPracticeRoom } from '@/features/worship/practice-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

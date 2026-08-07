@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { KEEPER_ORDERS, type KeeperOrder } from '@/jraum/keeper-fixtures';
+import { KEEPER_ORDERS, type KeeperOrder } from '@/features/jraum/keeper-fixtures';
 
 type StatusFilter = 'ALL' | OrderStatus;
 
@@ -40,7 +40,7 @@ export function KeeperOrdersPage() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-2xl font-semibold">주문</h1>
-        <p className="mt-1 text-muted-foreground">WAITING · COMPLETED · CANCELLED · REFUNDED</p>
+        <p className="mt-1 text-muted-foreground">제조 대기 · 제공 완료 · 취소 · 환불</p>
       </div>
 
       <ListFilters

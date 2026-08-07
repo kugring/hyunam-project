@@ -10,13 +10,15 @@ import {
   lineupsFor,
   SETLIST_ITEMS,
   setlistsFor,
-} from '@/worship/worship-fixtures';
+} from '@/features/worship/worship-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import {
   BackToOrg,
   OrgSubNav,
   StatusBadge,
+  WorshipList,
+  WorshipListLink,
   WorshipPage,
 } from '@/pages/worship/worship-layout';
 
@@ -80,24 +82,22 @@ export function ChoirSetlistsPage() {
   return (
     <WorshipPage title={`${org.name} · 콘티`}>
       <OrgSubNav base={base} kind="choir" />
-      <ul className="flex flex-col gap-2">
+      <WorshipList>
         {rows.map((item) => (
           <li key={item.id}>
-            <Link
+            <WorshipListLink
               to={`${base}/setlists/${item.id}`}
-              className="flex flex-col gap-1 rounded-lg border border-border px-4 py-3 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span className="flex items-center gap-2 font-medium">
-                {item.title}
-                <StatusBadge status={item.status} />
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {formatServiceDate(item.service_date)} · {item.item_count}곡
-              </span>
-            </Link>
+              title={
+                <>
+                  {item.title}
+                  <StatusBadge status={item.status} />
+                </>
+              }
+              meta={`${formatServiceDate(item.service_date)} · ${item.item_count}곡`}
+            />
           </li>
         ))}
-      </ul>
+      </WorshipList>
     </WorshipPage>
   );
 }
@@ -118,12 +118,9 @@ export function ChoirSetlistDetailPage() {
           <Link to={`${base}/setlists/${setlist.id}/edit`}>편집</Link>
         </Button>
       </div>
-      <ol className="flex flex-col gap-2">
+      <ol className="divide-y divide-border border-y border-border">
         {SETLIST_ITEMS.slice(0, 2).map((item) => (
-          <li
-            key={item.id}
-            className="flex items-center justify-between rounded-lg border border-border px-4 py-3 text-sm"
-          >
+          <li key={item.id} className="flex items-center justify-between gap-4 py-3 text-sm">
             <span>
               {item.sort_order}. {item.title}
             </span>
@@ -165,22 +162,22 @@ export function ChoirLineupsPage() {
   return (
     <WorshipPage title={`${org.name} · 편성`}>
       <OrgSubNav base={base} kind="choir" />
-      <ul className="flex flex-col gap-2">
+      <WorshipList>
         {rows.map((item) => (
           <li key={item.id}>
-            <Link
+            <WorshipListLink
               to={`${base}/lineups/${item.id}`}
-              className="flex flex-col gap-1 rounded-lg border border-border px-4 py-3 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span className="flex items-center gap-2 font-medium">
-                {item.title}
-                <StatusBadge status={item.status} />
-              </span>
-              <span className="text-xs text-muted-foreground">{formatServiceDate(item.service_date)}</span>
-            </Link>
+              title={
+                <>
+                  {item.title}
+                  <StatusBadge status={item.status} />
+                </>
+              }
+              meta={formatServiceDate(item.service_date)}
+            />
           </li>
         ))}
-      </ul>
+      </WorshipList>
     </WorshipPage>
   );
 }
@@ -196,9 +193,9 @@ export function ChoirLineupDetailPage() {
     <WorshipPage title={lineup.title} description="SATB·지휘·반주 배정">
       <OrgSubNav base={base} kind="choir" />
       <StatusBadge status={lineup.status} />
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="divide-y divide-border border-y border-border">
         {CHOIR_ASSIGNMENTS.map((a) => (
-          <li key={a.id} className="rounded-lg border border-border px-4 py-3 text-sm">
+          <li key={a.id} className="flex items-center justify-between gap-4 py-3 text-sm">
             <p className="font-medium">{a.person}</p>
             <p className="text-muted-foreground">{a.part}</p>
           </li>
@@ -226,9 +223,9 @@ export function ChoirMembersPage() {
   return (
     <WorshipPage title={`${org.name} · 구성원`}>
       <OrgSubNav base={base} kind="choir" />
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className="divide-y divide-border border-y border-border">
         {CHOIR_MEMBERS.map((m) => (
-          <li key={m.id} className="rounded-lg border border-border px-4 py-3 text-sm">
+          <li key={m.id} className="flex items-center justify-between gap-4 py-3 text-sm">
             <p className="font-medium">{m.name}</p>
             <p className="text-muted-foreground">
               {m.role}

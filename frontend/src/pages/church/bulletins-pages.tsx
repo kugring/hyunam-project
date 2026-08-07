@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { BULLETINS, findBulletin, formatChurchDate } from '@/church/content-fixtures';
+import { BULLETINS, findBulletin, formatChurchDate } from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { ViewerDialog } from '@/components/ui/viewer-dialog';

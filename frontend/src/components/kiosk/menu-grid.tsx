@@ -32,13 +32,16 @@ export function MenuCard({ item, onSelect }: { item: MenuItem; onSelect: (item: 
       type="button"
       onClick={() => onSelect(item)}
       className={cn(
-        'group flex flex-col items-stretch rounded-2xl text-left transition-transform',
+        'group flex flex-col items-stretch rounded-3xl text-left transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]',
         'active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2',
       )}
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-md bg-muted">
+      <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-muted shadow-xs">
         {item.imageUrl ? (
-          <img src={item.imageUrl} alt="" className="size-full object-cover" />
+          <img alt=""
+            src={item.imageUrl}
+            className="size-full object-cover transition-transform duration-[var(--duration-slow)] ease-[var(--ease-out)] group-hover:scale-[1.03]"
+          />
         ) : (
           <span className="flex size-full items-center justify-center text-sm text-muted-foreground">
             이미지 없음
@@ -47,9 +50,9 @@ export function MenuCard({ item, onSelect }: { item: MenuItem; onSelect: (item: 
         {item.temperature && <TemperatureBadge temperature={item.temperature} className="absolute top-3 left-3" />}
       </div>
 
-      <div className="flex flex-col gap-1 py-3">
+      <div className="flex flex-col gap-1.5 px-1 py-3.5">
         <span className="text-xl text-foreground">{item.name}</span>
-        <span className="text-xl text-secondary-foreground">{formatWon(item.price)}</span>
+        <span className="text-xl font-medium text-area-jraum">{formatWon(item.price)}</span>
       </div>
     </button>
   );

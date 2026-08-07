@@ -3,7 +3,7 @@ import { MenuAvailabilityAction } from '@/components/cafe/menu-availability-acti
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { formatWon } from '@/lib/format';
 import { toast } from 'sonner';
-import { KEEPER_MENUS, type KeeperMenu } from '@/jraum/keeper-catalog-fixtures';
+import { KEEPER_MENUS, type KeeperMenu } from '@/features/jraum/keeper-catalog-fixtures';
 
 export function KeeperMenusPage() {
   const [menus, setMenus] = useState<KeeperMenu[]>(KEEPER_MENUS);

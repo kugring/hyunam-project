@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ErrorState } from '@/components/ui/error-state';
 import { Button } from '@/components/ui/button';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 export function ErrorPage() {
-  useShellTheme('church');
+  useLayoutTheme('church');
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center p-6 font-sans">

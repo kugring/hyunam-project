@@ -51,43 +51,55 @@ export function OrderResultPanel({
   const Icon = ok ? CheckCircle2 : XCircle;
 
   return (
-    <section className={cn('flex flex-col items-center gap-6 p-6 lg:p-10', className)}>
-      <Icon
-        className={cn('size-16 lg:size-20', ok ? 'text-success-text' : 'text-destructive-text')}
-        aria-hidden="true"
-      />
-      <h1 className="text-xl font-semibold lg:text-2xl">
-        {ok ? '주문이 완료되었습니다' : '주문을 완료하지 못했습니다'}
-      </h1>
-
-      {ok && typeof queueAhead === 'number' && (
-        <p className="text-md text-second-foreground lg:text-lg">
-          {queueAhead === 0 ? '바로 제조를 시작합니다' : `앞에 ${queueAhead}팀이 기다리고 있습니다`}
-        </p>
+    <section
+      className={cn(
+        'flex flex-col items-center gap-8 rounded-3xl bg-muted/40 p-8 shadow-xs lg:gap-10 lg:p-12',
+        className,
       )}
+    >
+      <p className="text-md font-medium text-area-jraum lg:text-lg">현암교회 · 제이라움</p>
+      <span
+        className={cn(
+          'flex size-20 items-center justify-center rounded-full lg:size-24',
+          ok ? 'bg-success-bg text-success-text' : 'bg-destructive-bg text-destructive-text',
+        )}
+      >
+        <Icon className="size-12 lg:size-14" aria-hidden="true" />
+      </span>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight lg:text-4xl">
+          {ok ? '제조를 기다리고 있어요' : '주문을 완료하지 못했습니다'}
+        </h1>
+        <span className="h-1.5 w-16 rounded-full bg-cta" aria-hidden />
+        {ok && typeof queueAhead === 'number' && (
+          <p className="text-2xl text-foreground lg:text-3xl">
+            {queueAhead === 0 ? '바로 제조를 시작합니다' : `앞에 ${queueAhead}팀`}
+          </p>
+        )}
+      </div>
 
       {ok && (
-        <div className="flex w-full max-w-md flex-col gap-2 rounded-lg border border-border bg-card p-4 text-card-foreground">
+        <div className="flex w-full max-w-md flex-col gap-3 rounded-2xl bg-background/80 px-5 py-5 text-foreground">
           {lines.map((line) => (
-            <div key={line.name} className="flex items-center justify-between text-base">
+            <div key={line.name} className="flex items-center justify-between text-lg">
               <span>{line.name}</span>
-              <span className="text-muted-foreground">x {line.quantity}</span>
+              <span className="text-muted-foreground">× {line.quantity}</span>
             </div>
           ))}
           <Separator />
           <div className="flex items-center justify-between">
-            <span className="text-md font-semibold">총 결제 금액</span>
-            <strong className="text-lg font-semibold">{formatWon(total)}</strong>
+            <span className="text-lg font-semibold">총 결제 금액</span>
+            <strong className="text-xl font-semibold text-area-jraum">{formatWon(total)}</strong>
           </div>
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-2">
-        <Button size="lg" onClick={onReturn}>
-          처음으로 돌아가기 ({remaining})
+      <div className="flex flex-col items-center gap-3">
+        <Button variant="cta" size="lg" onClick={onReturn}>
+          처음으로 ({remaining})
         </Button>
         {!paused && (
-          <Button variant="ghost" size="sm" onClick={() => setPaused(true)}>
+          <Button variant="ghost" size="md" onClick={() => setPaused(true)}>
             잠시 더 보기
           </Button>
         )}

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { OrderScreen } from '@/components/kiosk/order-screen';
-import { KIOSK_CATEGORIES, KIOSK_MENUS } from '@/jraum/kiosk-fixtures';
-import { useKioskSession } from '@/jraum/kiosk-session';
+import { KIOSK_CATEGORIES, KIOSK_MENUS } from '@/features/jraum/kiosk-fixtures';
+import { useKioskSession } from '@/features/jraum/kiosk-session';
 
 export function JraumMenuPage() {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function JraumMenuPage() {
   );
 
   return (
-    <div className="h-[calc(100dvh-5rem)]">
+    <div className="h-dvh">
       <OrderScreen
         categories={KIOSK_CATEGORIES}
         activeCategoryId={activeCategoryId}

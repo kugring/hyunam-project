@@ -1,9 +1,9 @@
-import { assertLiveAllowed, getApiConfig, type ApiConfig } from '@/api/config';
+import { assertLiveAllowed, getApiConfig, type ApiConfig } from '@/lib/api/config';
 import {
   ApiClientError,
   isApiErrorBody,
   type ApiSuccess,
-} from '@/api/envelope';
+} from '@/lib/api/envelope';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 

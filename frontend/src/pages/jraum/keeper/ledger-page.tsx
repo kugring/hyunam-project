@@ -4,7 +4,7 @@ import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatKstDateTime } from '@/lib/format';
 import { useMemo, useState } from 'react';
-import { KEEPER_LEDGER, type LedgerRow } from '@/jraum/keeper-fixtures';
+import { KEEPER_LEDGER, type LedgerRow } from '@/features/jraum/keeper-fixtures';
 
 type SourceFilter = 'ALL' | string;
 

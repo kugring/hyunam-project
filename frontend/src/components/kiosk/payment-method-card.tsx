@@ -2,7 +2,7 @@ import { Banknote, Wallet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /*
- * PaymentMethodCard — 시안 ①의 결제 방식 선택
+ * PaymentMethodCard — 결제 방식 선택
  *
  * 흐름 규칙 (현암교회-컴포넌트.md §2, 화면조립계획.md §5)
  *   대기 화면 다음에 결제수단을 **먼저** 고른다. 주문자 유형 선택이나
@@ -12,9 +12,27 @@ import { cn } from '@/lib/utils';
 
 export type PaymentMethod = 'point' | 'cash';
 
-const METHODS: { value: PaymentMethod; label: string; hint: string; Icon: typeof Wallet }[] = [
-  { value: 'point', label: '포인트 결제', hint: 'PIN 번호로 계정을 확인합니다', Icon: Wallet },
-  { value: 'cash', label: '현금 결제', hint: '주문 후 카페지기에게 결제합니다', Icon: Banknote },
+const METHODS: {
+  value: PaymentMethod;
+  label: string;
+  hint: string;
+  Icon: typeof Wallet;
+  accent: 'primary' | 'cta';
+}[] = [
+  {
+    value: 'point',
+    label: '포인트 결제',
+    hint: 'PIN으로 로그인하고 포인트 사용',
+    Icon: Wallet,
+    accent: 'primary',
+  },
+  {
+    value: 'cash',
+    label: '현금 결제',
+    hint: '주문 후 카운터에서 현금 결제',
+    Icon: Banknote,
+    accent: 'cta',
+  },
 ];
 
 export function PaymentMethodCard({
@@ -25,20 +43,31 @@ export function PaymentMethodCard({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-4 lg:flex-row', className)} role="group" aria-label="결제 방식 선택">
-      {METHODS.map(({ value, label, hint, Icon }) => (
+    <div className={cn('flex flex-col gap-5 lg:flex-row lg:gap-7', className)} role="group" aria-label="결제 방식 선택">
+      {METHODS.map(({ value, label, hint, Icon, accent }) => (
         <button
           key={value}
           type="button"
           onClick={() => onSelect(value)}
           className={cn(
-            'flex min-h-11 flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-6 text-card-foreground transition-colors lg:min-h-56 lg:gap-3 lg:p-10',
-            'hover:bg-muted active:bg-secondary',
+            'flex min-h-16 flex-1 flex-col items-center justify-center gap-4 rounded-3xl bg-muted/60 p-8 text-foreground shadow-xs transition-[background-color,transform,box-shadow] duration-[var(--duration-base)] ease-[var(--ease-out)] lg:min-h-72 lg:gap-5 lg:p-12',
+            accent === 'primary'
+              ? 'ring-2 ring-area-jraum/25 hover:bg-muted hover:ring-area-jraum/55'
+              : 'ring-2 ring-cta/25 hover:bg-muted hover:ring-cta/55',
+            'active:scale-[0.99] active:bg-secondary',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
           )}
         >
-          <Icon className="size-8 lg:size-12" aria-hidden="true" />
-          <span className="text-lg font-semibold lg:text-2xl">{label}</span>
-          <span className="text-sm text-muted-foreground lg:text-base">{hint}</span>
+          <span
+            className={cn(
+              'flex size-16 items-center justify-center rounded-2xl lg:size-20',
+              accent === 'primary' ? 'bg-area-jraum/12 text-area-jraum' : 'bg-cta/12 text-cta',
+            )}
+          >
+            <Icon className="size-9 lg:size-11" aria-hidden="true" />
+          </span>
+          <span className="text-xl font-semibold lg:text-3xl">{label}</span>
+          <span className="max-w-xs text-center text-base text-muted-foreground lg:text-lg">{hint}</span>
         </button>
       ))}
     </div>

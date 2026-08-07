@@ -6,7 +6,7 @@ import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatKstDateTime } from '@/lib/format';
 import { toast } from 'sonner';
-import { KEEPER_PROMOTIONS, type KeeperPromotion } from '@/jraum/keeper-catalog-fixtures';
+import { KEEPER_PROMOTIONS, type KeeperPromotion } from '@/features/jraum/keeper-catalog-fixtures';
 
 type Filter = 'ACTIVE' | 'DELETED' | 'ALL';
 

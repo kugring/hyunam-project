@@ -13,8 +13,8 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AUTH_ME_FIXTURE } from '@/api/fixtures';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { AUTH_ME_FIXTURE } from '@/lib/api/fixtures';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 const schema = z.object({
   name: z.string().trim().min(1, '이름을 입력해 주세요.'),
@@ -26,7 +26,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export function MePage() {
-  useShellTheme('church');
+  useLayoutTheme('church');
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {

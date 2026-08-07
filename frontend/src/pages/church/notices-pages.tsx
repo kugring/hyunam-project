@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { findNotice, formatChurchDate, NOTICE_POSTS, teaser } from '@/church/content-fixtures';
+import { findNotice, formatChurchDate, NOTICE_POSTS, teaser } from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

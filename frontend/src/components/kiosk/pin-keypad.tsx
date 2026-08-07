@@ -38,9 +38,9 @@ export function PinKeypad({
   };
 
   return (
-    <div className={cn('flex flex-col items-center gap-6', className)}>
+    <div className={cn('flex flex-col items-center gap-7', className)}>
       <div
-        className="flex gap-3"
+        className="flex gap-3.5"
         role="status"
         aria-label={`PIN ${length}자리 중 ${value.length}자리 입력됨`}
       >
@@ -48,26 +48,26 @@ export function PinKeypad({
           <span
             key={i}
             className={cn(
-              'size-4 rounded-full border-2',
-              i < value.length ? 'border-primary bg-primary' : 'border-border bg-transparent',
-              error && 'border-destructive-border',
+              'size-4 rounded-full border-2 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+              i < value.length ? 'border-area-jraum bg-area-jraum' : 'border-border bg-muted/40',
+              error && 'border-destructive-border bg-transparent',
             )}
           />
         ))}
       </div>
 
       {error && (
-        <p role="alert" className="text-base text-destructive-text">
+        <p role="alert" className="text-lg text-destructive-text">
           {error}
         </p>
       )}
       {locked && (
-        <p role="alert" className="text-base text-destructive-text">
+        <p role="alert" className="text-lg text-destructive-text">
           입력 시도가 많아 잠겼습니다. 카페지기에게 문의해 주세요.
         </p>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-3.5 lg:gap-4">
         {KEYS.map((key, i) =>
           key === '' ? (
             <span key={`gap-${i}`} />
@@ -79,8 +79,9 @@ export function PinKeypad({
               disabled={locked}
               aria-label={key === 'del' ? '한 자리 지우기' : `숫자 ${key}`}
               className={cn(
-                'flex size-16 items-center justify-center rounded-full bg-card text-2xl text-card-foreground transition-colors lg:size-20 lg:text-3xl',
-                'hover:bg-muted active:bg-secondary disabled:pointer-events-none disabled:opacity-40',
+                'flex size-16 min-h-14 min-w-14 items-center justify-center rounded-2xl bg-muted/70 text-2xl text-foreground shadow-xs transition-[background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] lg:size-20 lg:text-3xl',
+                'hover:bg-muted active:scale-[0.97] active:bg-secondary disabled:pointer-events-none disabled:opacity-40',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               )}
             >
               {key === 'del' ? <Delete className="size-6" /> : key}

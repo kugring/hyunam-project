@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 export function NotFoundPage() {
-  useShellTheme('church');
+  useLayoutTheme('church');
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">

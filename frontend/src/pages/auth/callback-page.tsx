@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 export function AuthCallbackPage() {
-  useShellTheme('church');
+  useLayoutTheme('church');
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const provider = params.get('provider') ?? 'oauth';

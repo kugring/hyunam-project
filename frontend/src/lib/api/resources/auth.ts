@@ -1,7 +1,7 @@
-import { apiRequest } from '@/api/client';
-import { getApiConfig } from '@/api/config';
-import type { ApiSuccess } from '@/api/envelope';
-import { AUTH_ME_FIXTURE, fixtureOk, type AuthMeFixture } from '@/api/fixtures';
+import { apiRequest } from '@/lib/api/client';
+import { getApiConfig } from '@/lib/api/config';
+import type { ApiSuccess } from '@/lib/api/envelope';
+import { AUTH_ME_FIXTURE, fixtureOk, type AuthMeFixture } from '@/lib/api/fixtures';
 
 /**
  * 현재 사용자. live off면 fixture.

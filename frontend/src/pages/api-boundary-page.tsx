@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getApiConfig, getAuthMe, listNotices, listOrders } from '@/api';
+import { getApiConfig, getAuthMe, listNotices, listOrders } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Section } from '@/pages/section';

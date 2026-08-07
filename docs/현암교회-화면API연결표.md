@@ -3,7 +3,7 @@
 > 기준일: 2026-08-06
 > 화면: [현암교회-화면목록.md](현암교회-화면목록.md)
 > API·Socket: [현암교회-기술스펙.md](현암교회-기술스펙.md)
-> OpenAPI: `backend/openapi.json` · 타입: `frontend/src/api/schema.d.ts`
+> OpenAPI: `backend/openapi.json` · 타입: `frontend/src/lib/api/schema.d.ts`
 
 화면 경로별로 쓰는 HTTP·권한·실시간 이벤트를 묶는다. Method 세부·DTO는 기술스펙·OpenAPI가 진실 원천이다.
 

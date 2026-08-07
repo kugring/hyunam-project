@@ -9,7 +9,7 @@ import {
   findCommunityPost,
   formatChurchDate,
   teaser,
-} from '@/church/content-fixtures';
+} from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import {

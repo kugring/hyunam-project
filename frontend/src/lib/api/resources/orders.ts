@@ -1,7 +1,7 @@
-import { apiRequest } from '@/api/client';
-import { getApiConfig } from '@/api/config';
-import type { ApiSuccess, ListData } from '@/api/envelope';
-import { fixtureList, ORDER_FIXTURES, type OrderFixture } from '@/api/fixtures';
+import { apiRequest } from '@/lib/api/client';
+import { getApiConfig } from '@/lib/api/config';
+import type { ApiSuccess, ListData } from '@/lib/api/envelope';
+import { fixtureList, ORDER_FIXTURES, type OrderFixture } from '@/lib/api/fixtures';
 
 /**
  * 주문 목록. live off면 fixture.

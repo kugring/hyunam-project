@@ -14,7 +14,7 @@ export function WorshipPage({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 lg:p-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 lg:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl">{title}</h1>
@@ -25,6 +25,38 @@ export function WorshipPage({
       {children}
     </div>
   );
+}
+
+/** 스캔용 행 — border 카드 대신 구분선 */
+export function WorshipListLink({
+  to,
+  title,
+  meta,
+  trailing,
+}: {
+  to: string;
+  title: ReactNode;
+  meta?: ReactNode;
+  trailing?: ReactNode;
+}) {
+  return (
+    <Link
+      to={to}
+      className="flex flex-col gap-0.5 py-3.5 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+    >
+      <span className="flex items-center gap-2 font-medium">{title}</span>
+      {(meta || trailing) && (
+        <span className="flex items-center gap-2 text-sm text-muted-foreground">
+          {meta}
+          {trailing}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export function WorshipList({ children }: { children: ReactNode }) {
+  return <ul className="divide-y divide-border border-y border-border">{children}</ul>;
 }
 
 export function OrgSubNav({

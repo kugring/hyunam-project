@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowUp, Coffee, Music2, Settings2, Store } from 'lucide-react';
-import { ABOUT_LOCATION } from '@/church/content-fixtures';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { ABOUT_LOCATION } from '@/features/church/content-fixtures';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 import { cn } from '@/lib/utils';
 
 type NavChild = { to: string; label: string };
@@ -214,8 +214,8 @@ function ChurchQuickDock({ visible }: { visible: boolean }) {
  * - mouseleave → 반대로 slideUp(300) / fadeOut(200)
  * @see https://associate1013.shiningcorp.com/index.php?device=pc&designkits=1
  */
-export function ChurchShell() {
-  useShellTheme('church');
+export function ChurchLayout() {
+  useLayoutTheme('church');
   const { pathname } = useLocation();
   const isHome = pathname === '/church' || pathname === '/church/';
   const [scrolled, setScrolled] = useState(false);

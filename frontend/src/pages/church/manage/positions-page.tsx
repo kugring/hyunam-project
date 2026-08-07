@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { MANAGE_POSITIONS, type ManagePosition } from '@/church/manage-fixtures';
+import { MANAGE_POSITIONS, type ManagePosition } from '@/features/church/manage-fixtures';
 import { Button } from '@/components/ui/button';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';

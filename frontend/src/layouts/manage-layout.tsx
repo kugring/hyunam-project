@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar, SidebarNav, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { ShellNavLink } from '@/shells/shell-nav-link';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { LayoutNavLink } from '@/layouts/layout-nav-link';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 const LINKS = [
   { to: '/church/manage', label: '대시보드', end: true },
@@ -19,8 +19,8 @@ const LINKS = [
   { to: '/church/manage/audit', label: '감사' },
 ] as const;
 
-export function ManageShell() {
-  useShellTheme('church');
+export function ManageLayout() {
+  useLayoutTheme('church');
 
   return (
     <SidebarProvider>
@@ -33,9 +33,9 @@ export function ManageShell() {
           <Sidebar title="교회 관리">
             <SidebarNav aria-label="교회 관리">
               {LINKS.map((link) => (
-                <ShellNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
+                <LayoutNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
                   {link.label}
-                </ShellNavLink>
+                </LayoutNavLink>
               ))}
             </SidebarNav>
           </Sidebar>

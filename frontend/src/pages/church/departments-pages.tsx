@@ -5,7 +5,7 @@ import {
   DEPARTMENTS,
   findDepartment,
   type DepartmentCategory,
-} from '@/church/org-fixtures';
+} from '@/features/church/org-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { ListFilterField, ListFilters } from '@/components/ui/list-filters';

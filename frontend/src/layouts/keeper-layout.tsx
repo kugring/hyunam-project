@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar, SidebarNav, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { ShellNavLink } from '@/shells/shell-nav-link';
-import { useShellTheme } from '@/shells/use-shell-theme';
+import { LayoutNavLink } from '@/layouts/layout-nav-link';
+import { useLayoutTheme } from '@/layouts/use-layout-theme';
 
 const LINKS = [
   { to: '/jraum/keeper', label: '대시보드', end: true },
@@ -17,8 +17,8 @@ const LINKS = [
   { to: '/jraum/keeper/audit', label: '감사' },
 ] as const;
 
-export function KeeperShell() {
-  useShellTheme('jraum');
+export function KeeperLayout() {
+  useLayoutTheme('jraum');
 
   return (
     <SidebarProvider>
@@ -31,9 +31,9 @@ export function KeeperShell() {
           <Sidebar title="카페지기">
             <SidebarNav aria-label="카페지기">
               {LINKS.map((link) => (
-                <ShellNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
+                <LayoutNavLink key={link.to} to={link.to} end={'end' in link ? link.end : false}>
                   {link.label}
-                </ShellNavLink>
+                </LayoutNavLink>
               ))}
             </SidebarNav>
           </Sidebar>

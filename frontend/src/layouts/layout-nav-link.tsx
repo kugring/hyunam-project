@@ -2,13 +2,13 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
-type ShellNavLinkProps = {
+type LayoutNavLinkProps = {
   to: string;
   children: ReactNode;
   end?: boolean;
 };
 
-export function ShellNavLink({ to, children, end }: ShellNavLinkProps) {
+export function LayoutNavLink({ to, children, end }: LayoutNavLinkProps) {
   return (
     <NavLink
       to={to}

@@ -1,4 +1,4 @@
-import type { ApiSuccess, ListData } from '@/api/envelope';
+import type { ApiSuccess, ListData } from '@/lib/api/envelope';
 
 /** fixture 응답에 붙이는 공통 meta */
 export function fixtureMeta(requestId = 'fixture'): ApiSuccess<never>['meta'] {

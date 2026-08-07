@@ -1,7 +1,7 @@
-import { apiRequest } from '@/api/client';
-import { getApiConfig } from '@/api/config';
-import type { ApiSuccess, ListData } from '@/api/envelope';
-import { fixtureList, NOTICE_FIXTURES, type NoticeFixture } from '@/api/fixtures';
+import { apiRequest } from '@/lib/api/client';
+import { getApiConfig } from '@/lib/api/config';
+import type { ApiSuccess, ListData } from '@/lib/api/envelope';
+import { fixtureList, NOTICE_FIXTURES, type NoticeFixture } from '@/lib/api/fixtures';
 
 /**
  * 공지 목록. live off면 fixture.

@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { findOther, OTHERS } from '@/church/org-fixtures';
+import { findOther, OTHERS } from '@/features/church/org-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';

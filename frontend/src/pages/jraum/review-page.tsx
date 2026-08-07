@@ -4,8 +4,8 @@ import { CashCallNameField } from '@/components/kiosk/cash-call-name-field';
 import { PricingSummary } from '@/components/kiosk/pricing-summary';
 import { WalletBalanceChip } from '@/components/kiosk/wallet-balance-chip';
 import { Button } from '@/components/ui/button';
-import { quoteFixture } from '@/jraum/kiosk-fixtures';
-import { useKioskSession } from '@/jraum/kiosk-session';
+import { quoteFixture } from '@/features/jraum/kiosk-fixtures';
+import { useKioskSession } from '@/features/jraum/kiosk-session';
 
 export function JraumReviewPage() {
   const navigate = useNavigate();
@@ -28,6 +28,7 @@ export function JraumReviewPage() {
   const quote = quoteFixture(lines);
   const insufficient =
     paymentMethod === 'point' && account != null && account.balance < quote.total;
+  const isCash = paymentMethod === 'cash';
 
   function submitPoint() {
     if (insufficient) return;
@@ -49,17 +50,23 @@ export function JraumReviewPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-5rem)] max-w-lg flex-col gap-6 p-6">
+    <div className="mx-auto flex min-h-dvh max-w-lg flex-col gap-7 p-6 lg:p-10">
       <div>
-        <h1 className="text-3xl font-semibold">주문 확인</h1>
-        <p className="mt-1 text-muted-foreground">
-          {paymentMethod === 'point' ? '포인트로 결제합니다' : '현금 수납 요청을 보냅니다'}
+        <p className="text-md font-medium text-area-jraum lg:text-lg">
+          {isCash ? '현금 결제' : '포인트 결제'}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight lg:text-4xl">
+          {isCash ? '카운터에서 결제할 금액을 확인해 주세요' : '포인트 주문을 확인해 주세요'}
+        </h1>
+        <span className="mt-4 block h-1.5 w-16 rounded-full bg-cta" aria-hidden />
+        <p className="mt-3 text-lg text-muted-foreground">
+          {isCash ? '주문 후 5분 동안 이 가격이 보장됩니다' : '포인트로 결제합니다'}
         </p>
       </div>
 
-      <ul className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+      <ul className="flex flex-col gap-3 rounded-2xl bg-muted/50 px-5 py-5">
         {lines.map((l) => (
-          <li key={l.id} className="flex justify-between gap-3 text-base">
+          <li key={l.id} className="flex justify-between gap-3 text-lg">
             <span>
               {l.name} × {l.quantity}
             </span>
@@ -79,28 +86,33 @@ export function JraumReviewPage() {
         <div className="flex flex-col gap-2">
           <WalletBalanceChip balance={account.balance} insufficient={insufficient} />
           {insufficient && (
-            <p role="alert" className="text-base text-destructive-text">
+            <p role="alert" className="text-lg text-destructive-text">
               잔액이 부족합니다. 충전 후 다시 시도하거나 현금으로 주문해 주세요.
             </p>
           )}
         </div>
       )}
 
-      {paymentMethod === 'cash' && (
-        <CashCallNameField value={callName} onChange={setCallName} error={callError} />
+      {isCash && (
+        <>
+          <CashCallNameField value={callName} onChange={setCallName} error={callError} />
+          <p className="text-base text-muted-foreground">
+            카페지기가 현금을 받은 뒤에만 제조 주문이 시작됩니다.
+          </p>
+        </>
       )}
 
-      <div className="mt-auto flex flex-col gap-2">
+      <div className="mt-auto flex flex-col gap-3 pt-4">
         {paymentMethod === 'point' ? (
-          <Button size="lg" disabled={insufficient} onClick={submitPoint}>
-            포인트 결제
+          <Button variant="cta" size="lg" disabled={insufficient} onClick={submitPoint}>
+            포인트로 주문하기
           </Button>
         ) : (
-          <Button size="lg" onClick={submitCash}>
-            현금 주문 요청
+          <Button variant="cta" size="lg" onClick={submitCash}>
+            현금으로 주문하기
           </Button>
         )}
-        <Button variant="outline" size="md" onClick={() => navigate('/jraum/menu')}>
+        <Button variant="outline" size="lg" onClick={() => navigate('/jraum/menu')}>
           메뉴로 돌아가기
         </Button>
       </div>
