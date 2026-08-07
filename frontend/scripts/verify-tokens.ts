@@ -85,9 +85,16 @@ function parseDoc(): { colors: Expected; radius: Map<string, string> } {
       colors.set(`${status}-foreground`, { shared: fg });
     }
 
-    // §2.6 차트 — | `chart-1`–`chart-5` | `blue/8`–`blue/12` | ... |
-    if (section === '2.6' && /chart-1/.test(c[0] ?? '')) {
-      for (let i = 1; i <= 5; i++) colors.set(`chart-${i}`, { shared: `blue/${i + 7}` });
+    // §2.6 차트 — 개별 행 `| \`chart-n\` | \`hue/step\` |` 또는 구형 범위 행
+    if (section === '2.6' && c.length >= 2) {
+      const name = ticked(c[0])[0];
+      const alias = ticked(c[1])[0];
+      if (name?.startsWith('chart-') && alias?.includes('/')) {
+        colors.set(name, { shared: alias });
+      } else if (/chart-1/.test(c[0] ?? '') && /–|-/.test(c[1] ?? '')) {
+        const charts = ['teal/700', 'gold/500', 'coral/500', 'cobalt/500', 'wine/500'];
+        for (let i = 1; i <= 5; i++) colors.set(`chart-${i}`, { shared: charts[i - 1] });
+      }
     }
 
     // §3.1 Radius — | `radius-md` | 8px |
@@ -104,7 +111,7 @@ function parseDoc(): { colors: Expected; radius: Map<string, string> } {
  * CSS 파싱
  * ------------------------------------------------------------------ */
 
-/** `var(--orange-12)` -> `orange/12`, `var(--white-a12)` -> `white/12` */
+/** `var(--orange-12)` -> `orange/12`, `var(--white-a12)` -> `white/12`, `var(--teal-700)` -> `teal/700` */
 function toAlias(value: string): string {
   const m = value.trim().match(/^var\(--([a-z]+)-a?(\d+)\)$/);
   return m ? `${m[1]}/${m[2]}` : value.trim();
@@ -154,7 +161,7 @@ function auditHardcoding() {
       if (/\b(rgba?|hsla?)\(/.test(line)) problems.push(`${at} 색상 하드코딩(함수): ${line.trim()}`);
       // Primitive 직접 참조 — Semantic을 거치지 않은 사용 (§1.1)
       const prim = line.match(
-        /var\(--(orange|sky|sand|slate|grass|bronze|brown|red|green|amber|blue|white|black)-a?\d+\)/,
+        /var\(--(orange|sky|sand|slate|grass|bronze|brown|red|green|amber|blue|white|black|mist|chalk|teal|roast|coral|gold|cobalt|wine|leaf|lichen|ink)-a?\d+\)/,
       );
       if (prim) problems.push(`${at} Primitive 직접 참조: ${prim[0]}`);
     });
@@ -204,6 +211,30 @@ function loadPrimitives(): { light: Map<string, Rgba>; dark: Map<string, Rgba> }
       if (c) target.set(name, c);
     }
   }
+
+  // curated palette.css — :root = light, .dark = overlays
+  const palettePath = join(TOKENS_DIR, 'palette.css');
+  try {
+    const palette = readFileSync(palettePath, 'utf8');
+    const root = palette.match(/:root\s*\{([\s\S]*?)\n\}/);
+    const darkBlock = palette.match(/\.dark\s*\{([\s\S]*?)\n\}/);
+    if (root) {
+      for (const m of root[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+        const c = parseColorLiteral(m[2].trim());
+        if (c) light.set(m[1].slice(2), c);
+      }
+    }
+    for (const [k, v] of light) if (!dark.has(k)) dark.set(k, v);
+    if (darkBlock) {
+      for (const m of darkBlock[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+        const c = parseColorLiteral(m[2].trim());
+        if (c) dark.set(m[1].slice(2), c);
+      }
+    }
+  } catch {
+    problems.push('palette.css를 읽지 못했습니다');
+  }
+
   // 알파 스케일은 dark 파일이 없으므로 light 값을 그대로 쓴다
   for (const [k, v] of light) if (!dark.has(k)) dark.set(k, v);
   return { light, dark };

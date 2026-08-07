@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 const buttonVariants = cva(
   [
     'inline-flex items-center justify-center gap-2 whitespace-nowrap',
-    'rounded-md border-0 transition-colors',
+    'rounded-lg border-0 transition-[colors,opacity,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
     'disabled:pointer-events-none disabled:opacity-50',
     "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5 [&_svg]:shrink-0",
   ],
@@ -28,6 +28,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-primary text-primary-foreground hover:opacity-90',
+        cta: 'bg-cta text-cta-foreground hover:opacity-90',
         destructive: 'bg-destructive text-destructive-foreground hover:opacity-90',
         secondary: 'bg-secondary text-secondary-foreground hover:opacity-90',
         outline: 'border border-border bg-card text-card-foreground hover:bg-muted',
@@ -53,7 +54,7 @@ const buttonVariants = cva(
 );
 
 /** solid 배경이라 라벨 대비가 대형 텍스트 기준에서만 성립하는 variant */
-type SolidVariant = 'primary' | 'destructive';
+type SolidVariant = 'primary' | 'cta' | 'destructive';
 /** 배경 대비가 충분해 모든 크기를 쓸 수 있는 variant */
 type SubtleVariant = 'secondary' | 'outline' | 'ghost' | 'link';
 

@@ -1,0 +1,143 @@
+/*
+ * Hyunam curated primitives — Figma Hyunam Design
+ * Church: rose / warmgray (node 9:88, 12-step)
+ * Jraum·기타: mist/chalk/roast 등 — 후속 재설계 전까지 유지
+ * 표면 soft는 .dark에서 뒤집힌다. rose/9·10·11은 고정(AA solid).
+ */
+
+:root {
+  /* ---- Church (Figma 9:88 solid) ---- */
+  --rose-1: #fefcfd;
+  --rose-2: #fdf8f8;
+  --rose-3: #f9eced;
+  --rose-4: #f9e0e2;
+  --rose-5: #f3d4d6;
+  --rose-6: #ebc6c9;
+  --rose-7: #e0b4b8;
+  --rose-8: #d39da3;
+  --rose-9: #ca949a;
+  --rose-10: #be898f;
+  --rose-11: #936167;
+  --rose-12: #55292f;
+
+  --warmgray-1: #fffcfc;
+  --warmgray-2: #fbf8f8;
+  --warmgray-3: #f4efef;
+  --warmgray-4: #eee7e7;
+  --warmgray-5: #e7dfdf;
+  --warmgray-6: #e1d6d7;
+  --warmgray-7: #d8cbcb;
+  --warmgray-8: #c7b6b7;
+  --warmgray-9: #9a8788;
+  --warmgray-10: #8f7d7e;
+  --warmgray-11: #6d5f5f;
+  --warmgray-12: #281d1d;
+
+  /* ---- Legacy / Jraum·Worship (후속 재설계 전까지 유지) ---- */
+  --mist-50: #f3f6f4;
+  --mist-100: #e6ebe8;
+  --mist-200: #d0d9d4;
+  --mist-400: #8a9a93;
+  --mist-600: #4a5a54;
+  --mist-800: #24302c;
+
+  --chalk-50: #f7f8fa;
+  --chalk-100: #ebeef2;
+  --chalk-200: #d2d8e0;
+  --chalk-400: #8b95a3;
+  --chalk-600: #4a5563;
+  --chalk-800: #1f2933;
+  --chalk-900: #121820;
+
+  --ink-1000: #0e1a18;
+
+  --teal-100: #dceae9;
+  --teal-300: #a8c9c8;
+  --teal-500: #2a7a7c;
+  --teal-700: #145a5c;
+  --teal-900: #0c2f30;
+
+  --roast-100: #f3e6d4;
+  --roast-300: #e2c19a;
+  --roast-500: #b06d2e;
+  --roast-700: #5c3a22;
+  --roast-900: #2a1c12;
+
+  --coral-100: #f8d9d2;
+  --coral-300: #e89a86;
+  --coral-500: #d45a3c;
+  --coral-700: #9a3420;
+
+  --gold-100: #f3e8c8;
+  --gold-300: #e0c57a;
+  --gold-500: #c9a227;
+  --gold-700: #6b5410;
+
+  --cobalt-100: #d8e4f0;
+  --cobalt-300: #8aadc8;
+  --cobalt-500: #3d6f94;
+  --cobalt-700: #234a68;
+  --cobalt-900: #142c40;
+
+  --wine-100: #ebd6dc;
+  --wine-300: #c48a9a;
+  --wine-500: #8e3f56;
+  --wine-700: #5c2436;
+
+  --leaf-100: #dcebcc;
+  --leaf-300: #a3c47a;
+  --leaf-500: #5f8a32;
+  --leaf-700: #3a561c;
+
+  --lichen-200: #d4e0d1;
+  --lichen-500: #7d9b76;
+}
+
+.dark {
+  /* Church 표면 soft 뒤집기 · rose/9·10·11 고정 */
+  --rose-1: #1f1416;
+  --rose-2: #2a1a1c;
+  --rose-3: #3d2428;
+  --rose-4: #4a2c30;
+  --rose-5: #5c383c;
+  --rose-6: #6d454a;
+  --rose-7: #8a5a60;
+  --rose-8: #a07076;
+  --rose-12: #f9eced;
+
+  --warmgray-1: #1a1414;
+  --warmgray-2: #221a1a;
+  --warmgray-3: #2e2424;
+  --warmgray-4: #3a2e2e;
+  --warmgray-5: #463838;
+  --warmgray-6: #544545;
+  --warmgray-7: #6a5858;
+  --warmgray-8: #8a7576;
+  --warmgray-11: #e1d6d7;
+  --warmgray-12: #fbf8f8;
+
+  --mist-50: #0e1a18;
+  --mist-100: #1a2824;
+  --mist-200: #2f3f3a;
+  --mist-600: #a8b5af;
+  --mist-800: #e6ebe8;
+
+  --chalk-50: #121820;
+  --chalk-100: #1f2933;
+  --chalk-200: #334155;
+  --chalk-600: #94a3b8;
+  --chalk-800: #e2e8f0;
+  --chalk-900: #f1f5f9;
+
+  --gold-100: #5c4a12;
+  --gold-700: #f3e8c8;
+
+  --leaf-100: #2a3d14;
+  --leaf-700: #dcebcc;
+
+  --wine-100: #3d1824;
+  --wine-700: #ebd6dc;
+
+  --cobalt-100: #142c40;
+  --cobalt-700: #d8e4f0;
+}

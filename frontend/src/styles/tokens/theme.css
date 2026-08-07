@@ -31,6 +31,16 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-area-church: var(--area-church);
+  --color-area-jraum: var(--area-jraum);
+  --color-area-worship: var(--area-worship);
+  --color-area-tools: var(--area-tools);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -88,6 +98,7 @@
   /* ---- 글꼴 (§4.2) ---- */
   --font-*: initial;
   --font-sans: "Pretendard", system-ui, sans-serif;
+  --font-serif: "Noto Serif KR", "Pretendard", serif;
   --font-kiosk: "ONE Mobile POP", "Pretendard", system-ui, sans-serif;
 
   /*

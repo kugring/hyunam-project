@@ -97,13 +97,21 @@ export function TokensPage() {
         </div>
       </Section>
 
-      <Section title="타이포그래피" note="크기 클래스는 하나다. 글꼴만 셸 루트에서 바꾸고 크기·줄높이는 같다.">
-        <div className="grid gap-3 md:grid-cols-2">
+      <Section title="타이포그래피" note="크기 클래스는 하나다. 글꼴만 셸 루트에서 바꾸고 크기·줄높이는 같다. 말씀·표어는 font-serif.">
+        <div className="grid gap-3 md:grid-cols-3">
           <div className="rounded-md border border-border bg-card p-4">
             <p className="mb-2 text-xs text-muted-foreground">Pretendard · font-sans</p>
             {SIZES.map((s) => (
               <p key={s.label} className={cn('text-foreground', s.cls)}>
                 {s.label} · 따뜻한 아메리카노
+              </p>
+            ))}
+          </div>
+          <div className="rounded-md border border-border bg-card p-4 font-serif">
+            <p className="mb-2 font-sans text-xs text-muted-foreground">Noto Serif KR · font-serif</p>
+            {SIZES.map((s) => (
+              <p key={s.label} className={cn('text-foreground', s.cls)}>
+                {s.label} · 말씀과 예배
               </p>
             ))}
           </div>

@@ -3,19 +3,15 @@
  * 기준 문서: 현암교회-디자인토큰.md §2, §3, §4
  *
  * 규칙
- * - 화면·컴포넌트는 이 파일의 이름만 사용한다. `--orange-9` 같은 Primitive를 직접 쓰지 않는다.
- * - Light/Dark는 여기서 다루지 않는다. Radix가 `.dark`에서 같은 이름의 값을 바꾼다.
- *   따라서 `[data-theme]`와 `.dark`는 반드시 같은 요소(`<html>`)에 둔다.
- * - 같은 의미의 별칭을 만들지 않는다 (§2.2).
+ * - 화면·컴포넌트는 이 파일의 이름만 사용한다. Primitive를 직접 쓰지 않는다.
+ * - 표면 Primitive는 palette.css의 .dark에서 뒤집힌다.
+ * - `[data-theme]`와 `.dark`는 반드시 같은 요소(`<html>`)에 둔다.
  *
  * 검증: `npm run verify:tokens`
  */
 
-/* ------------------------------------------------------------------ *
- * 브랜드·모드와 무관한 값
- * ------------------------------------------------------------------ */
 :root {
-  /* 상태 (§2.5) — 네 모드에서 같은 hue를 사용한다 */
+  /* 상태 (§2.5) — Radix hue 유지, 네 모드 공통 */
   --destructive-bg: var(--red-3);
   --destructive-border: var(--red-7);
   --destructive-text: var(--red-11);
@@ -32,11 +28,6 @@
   --warning-border: var(--amber-7);
   --warning-text: var(--amber-11);
   --warning-solid: var(--amber-9);
-  /*
-   * amber/9는 두 모드에서 값이 같은데 amber/12는 뒤집힌다. 그래서 전경을
-   * amber/12로 두면 다크에서 밝은 글씨 위 밝은 배경이 되어 1.30:1로 무너진다.
-   * solid 전경은 모드에 따라 뒤집히지 않는 흑/백 알파로만 고정한다.
-   */
   --warning-foreground: var(--black-a12);
 
   --info-bg: var(--blue-3);
@@ -45,112 +36,116 @@
   --info-solid: var(--blue-9);
   --info-foreground: var(--white-a12);
 
-  /* 차트 (§2.6) — 테마 공통, 순서대로 사용 */
-  --chart-1: var(--blue-8);
-  --chart-2: var(--blue-9);
-  --chart-3: var(--blue-10);
-  --chart-4: var(--blue-11);
-  --chart-5: var(--blue-12);
+  /* 차트 (§2.6) — 의도된 다색 */
+  --chart-1: var(--rose-9);
+  --chart-2: var(--gold-500);
+  --chart-3: var(--coral-500);
+  --chart-4: var(--cobalt-500);
+  --chart-5: var(--wine-500);
 
-  /*
-   * Radius는 theme.css의 `@theme`에 둔다. Tailwind가 `rounded-*` 유틸리티와
-   * `:root` 커스텀 속성을 함께 만들어 주므로 여기에 다시 쓰면 중복 정의가 된다.
-   */
-
-  /* 선 두께 (§3.1) */
   --border-width: 1px;
   --stroke-width: 2px;
 }
 
 /* ------------------------------------------------------------------ *
- * Jraum — 밀알의 성장 (orange 중심, grass 보조, sand 중립)
+ * Jraum — 로스팅 앰버 + 뉴트럴 chalk 표면 (크림 parchment 축소)
  * ------------------------------------------------------------------ */
 [data-theme="jraum"] {
-  /* 브랜드 (§2.3) */
-  --foreground: var(--orange-12);
-  --card-foreground: var(--orange-12);
-  --popover-foreground: var(--orange-12);
-  --second-foreground: var(--brown-11);
-  /*
-   * primary는 Radix의 solid 배경 단계(step 9)를 쓴다. step 9는 Light/Dark에서
-   * 값이 같아 전경을 한 번만 정하면 두 모드가 함께 맞는다.
-   * orange/9는 밝은 색이라 흰 글씨로는 2.82:1에 그치고, 검정 글씨로 6.61:1이 된다.
-   */
-  --primary: var(--orange-9);
+  --foreground: var(--chalk-800);
+  --card-foreground: var(--chalk-800);
+  --popover-foreground: var(--chalk-800);
+  --second-foreground: var(--chalk-600);
+
+  --primary: var(--roast-500);
   --primary-foreground: var(--black-a12);
-  --secondary: var(--orange-4);
-  --secondary-foreground: var(--orange-11);
-  --ring: var(--orange-8);
-  --accent: var(--grass-4);
-  --accent-foreground: var(--grass-12);
+  --secondary: var(--cobalt-100);
+  --secondary-foreground: var(--cobalt-700);
+  --ring: var(--roast-500);
+  --accent: var(--leaf-100);
+  --accent-foreground: var(--leaf-700);
 
-  /* 표면·구조 (§2.4) */
-  --background: var(--sand-1);
-  --card: var(--sand-1);
-  --popover: var(--sand-1);
-  --muted: var(--sand-3);
-  --muted-foreground: var(--sand-11);
-  --border: var(--sand-6);
-  --input: var(--sand-6);
-  --sidebar: var(--sand-2);
-  --sidebar-foreground: var(--sand-12);
-  --sidebar-primary: var(--sand-12);
-  --sidebar-primary-foreground: var(--sand-1);
-  --sidebar-accent: var(--sand-4);
-  --sidebar-accent-foreground: var(--sand-12);
-  --sidebar-border: var(--sand-6);
-  --sidebar-ring: var(--sand-8);
+  --cta: var(--coral-500);
+  --cta-foreground: var(--white-a12);
+  --highlight: var(--gold-500);
+  --highlight-foreground: var(--ink-1000);
+  /* 미디어 스크림·밝은 글자 (Mode에 뒤집히지 않음) */
+  --inverse: var(--ink-1000);
+  --inverse-foreground: var(--white-a12);
 
-  /*
-   * 컬러 그림자 (§2.6)
-   * Figma와 동일하게 Light 모드 원시값을 리터럴 RGBA로 고정한다.
-   * Dark에서 그림자까지 밝아지면 떠 보이기 때문에 의도적으로 고정한 값이다.
-   */
-  --shadow-primary: rgb(204 78 0 / 0.35); /* orange-11 #cc4e00 */
-  --shadow-accent: rgb(42 126 59 / 0.35); /* grass-11  #2a7e3b */
-  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 #ce2c31 */
+  --area-church: var(--rose-9);
+  --area-jraum: var(--roast-500);
+  --area-worship: var(--cobalt-500);
+  --area-tools: var(--chalk-600);
+
+  --background: var(--chalk-50);
+  --card: var(--chalk-50);
+  --popover: var(--chalk-50);
+  --muted: var(--chalk-100);
+  --muted-foreground: var(--chalk-600);
+  --border: var(--chalk-200);
+  --input: var(--chalk-200);
+  --sidebar: var(--chalk-100);
+  --sidebar-foreground: var(--chalk-800);
+  --sidebar-primary: var(--chalk-800);
+  --sidebar-primary-foreground: var(--chalk-50);
+  --sidebar-accent: var(--chalk-100);
+  --sidebar-accent-foreground: var(--chalk-800);
+  --sidebar-border: var(--chalk-200);
+  --sidebar-ring: var(--roast-500);
+
+  --shadow-primary: rgb(176 109 46 / 0.35); /* roast-500 */
+  --shadow-accent: rgb(95 138 50 / 0.35); /* leaf-500 */
+  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
 }
 
 /* ------------------------------------------------------------------ *
- * Church — 은혜의 들녘 (sky 중심, bronze 보조, slate 중립)
+ * Church — 더스트 로즈 + warmgray 표면 (Figma 9:88)
  * ------------------------------------------------------------------ */
 [data-theme="church"] {
-  /* 브랜드 (§2.3) */
-  --foreground: var(--sky-12);
-  --card-foreground: var(--sky-12);
-  --popover-foreground: var(--sky-12);
-  --second-foreground: var(--sky-12);
-  /*
-   * sky/11은 텍스트 단계라 Light/Dark에서 뒤집힌다. 배경으로 쓰면 Light에서만
-   * 흰 글씨가 맞고 Dark에서 1.82:1로 무너져 step 9로 바꿨다.
-   */
-  --primary: var(--sky-9);
+  --foreground: var(--warmgray-12);
+  --card-foreground: var(--warmgray-12);
+  --popover-foreground: var(--warmgray-12);
+  --second-foreground: var(--warmgray-11);
+
+  /* interactive solid: rose/9 + 어두운 전경(AA). white/12는 2.45:1 미달 */
+  --primary: var(--rose-9);
   --primary-foreground: var(--black-a12);
-  --secondary: var(--sky-4);
-  --secondary-foreground: var(--sky-12);
-  --ring: var(--sky-8);
-  --accent: var(--bronze-4);
-  --accent-foreground: var(--bronze-12);
+  --secondary: var(--rose-3);
+  --secondary-foreground: var(--warmgray-12);
+  --ring: var(--rose-9);
+  --accent: var(--rose-4);
+  --accent-foreground: var(--warmgray-12);
 
-  /* 표면·구조 (§2.4) */
-  --background: var(--slate-1);
-  --card: var(--slate-1);
-  --popover: var(--slate-1);
-  --muted: var(--slate-3);
-  --muted-foreground: var(--slate-11);
-  --border: var(--slate-6);
-  --input: var(--slate-6);
-  --sidebar: var(--slate-2);
-  --sidebar-foreground: var(--slate-12);
-  --sidebar-primary: var(--slate-12);
-  --sidebar-primary-foreground: var(--slate-1);
-  --sidebar-accent: var(--slate-4);
-  --sidebar-accent-foreground: var(--slate-12);
-  --sidebar-border: var(--slate-6);
-  --sidebar-ring: var(--slate-8);
+  --cta: var(--rose-9);
+  --cta-foreground: var(--black-a12);
+  --highlight: var(--gold-500);
+  --highlight-foreground: var(--warmgray-12);
+  /* 미디어 스크림·밝은 글자 (Mode에 뒤집히지 않음) */
+  --inverse: var(--ink-1000);
+  --inverse-foreground: var(--white-a12);
 
-  /* 컬러 그림자 (§2.6) */
-  --shadow-primary: rgb(29 62 86 / 0.35); /* sky-12    #1d3e56 */
-  --shadow-accent: rgb(125 94 84 / 0.35); /* bronze-11 #7d5e54 */
-  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 #ce2c31 */
+  --area-church: var(--rose-9);
+  --area-jraum: var(--roast-500);
+  --area-worship: var(--cobalt-500);
+  --area-tools: var(--warmgray-11);
+
+  --background: var(--warmgray-1);
+  --card: var(--warmgray-1);
+  --popover: var(--warmgray-1);
+  --muted: var(--warmgray-2);
+  --muted-foreground: var(--warmgray-11);
+  --border: var(--warmgray-7);
+  --input: var(--warmgray-7);
+  --sidebar: var(--warmgray-2);
+  --sidebar-foreground: var(--warmgray-12);
+  --sidebar-primary: var(--warmgray-12);
+  --sidebar-primary-foreground: var(--warmgray-1);
+  --sidebar-accent: var(--warmgray-3);
+  --sidebar-accent-foreground: var(--warmgray-12);
+  --sidebar-border: var(--warmgray-7);
+  --sidebar-ring: var(--rose-9);
+
+  --shadow-primary: rgb(202 148 154 / 0.35); /* rose-9 */
+  --shadow-accent: rgb(147 97 103 / 0.35); /* rose-11 — primary와 구분 */
+  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
 }

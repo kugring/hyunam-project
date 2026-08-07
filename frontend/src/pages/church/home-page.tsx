@@ -1,74 +1,442 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+  type SVGProps,
+} from 'react';
 import { Link } from 'react-router-dom';
-import { ABOUT_INTRO, NOTICE_POSTS, formatChurchDate } from '@/church/content-fixtures';
-import { ContentLayout } from '@/pages/church/content-layout';
+import { BookOpen, Church, MapPin, ScrollText, UserPlus } from 'lucide-react';
+import {
+  ABOUT_INTRO,
+  ABOUT_LOCATION,
+  ABOUT_MOTTO,
+  ABOUT_NEXT_GEN_SERVICES,
+  ABOUT_SERVICES,
+  GALLERIES,
+  HOME_IMAGES,
+  HOME_QUICK_LINKS,
+  MEDIA_ITEMS,
+  NOTICE_POSTS,
+  formatChurchDate,
+} from '@/church/content-fixtures';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-const SHORTCUTS = [
-  { to: '/church/about', label: '교회 소개' },
-  { to: '/church/notices', label: '공지' },
-  { to: '/church/bulletins', label: '주보' },
-  { to: '/church/sermons', label: '설교' },
-  { to: '/church/galleries', label: '갤러리' },
-  { to: '/church/resources', label: '자료실' },
-] as const;
+const HERO_COPY = {
+  brand: '현암교회',
+  line1: '말씀과 예배,',
+  line2: '공동체로 함께합니다',
+} as const;
 
-export function ChurchHomePage() {
-  const latest = NOTICE_POSTS.slice(0, 3);
+const QUICK_ICONS: Record<
+  (typeof HOME_QUICK_LINKS)[number]['to'],
+  ComponentType<SVGProps<SVGSVGElement>>
+> = {
+  '/church/about': Church,
+  '/church/resources': UserPlus,
+  '/church/bulletins': ScrollText,
+  '/church/about/services': BookOpen,
+  '/church/about/location': MapPin,
+};
+
+type RevealVariant = 'fade-up' | 'fade-left' | 'fade-right' | 'fade-in';
+
+/** 레퍼런스 AOS: opacity+transform 1s, y/x 50 */
+function Reveal({
+  children,
+  className,
+  style,
+  variant = 'fade-up',
+  delayMs = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+  variant?: RevealVariant;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      setVisible(true);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const hidden =
+    variant === 'fade-up'
+      ? 'translate-y-[50px] opacity-0'
+      : variant === 'fade-left'
+        ? 'translate-x-[-50px] opacity-0'
+        : variant === 'fade-right'
+          ? 'translate-x-[50px] opacity-0'
+          : 'opacity-0';
 
   return (
-    <ContentLayout title="현암교회" description={ABOUT_INTRO.lead}>
-      <section className="rounded-xl border border-border bg-card p-5 lg:p-7">
-        <h2 className="text-lg font-semibold">환영합니다</h2>
-        <p className="mt-2 max-w-3xl text-muted-foreground">{ABOUT_INTRO.body}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button asChild>
-            <Link to="/church/about">소개 보기</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/church/about/services">예배 안내</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/church/about/location">오시는 길</Link>
-          </Button>
+    <div
+      ref={ref}
+      style={{ ...style, transitionDelay: visible ? `${delayMs}ms` : '0ms' }}
+      className={cn(
+        'transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+        visible ? 'translate-x-0 translate-y-0 opacity-100' : hidden,
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+function ServiceRows({
+  items,
+}: {
+  items: readonly { name: string; time: string; place: string }[];
+}) {
+  return (
+    <ul className="mt-4 space-y-3">
+      {items.map((item) => (
+        <li key={item.name} className="grid gap-0.5 text-[15px] sm:grid-cols-[1fr_auto] sm:gap-4">
+          <span className="font-medium tracking-tight">{item.name}</span>
+          <span className="text-background/75 sm:text-right">
+            {item.time}
+            <span className="text-background/55"> ({item.place})</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ChurchHomePage() {
+  const [heroReady, setHeroReady] = useState(false);
+  const featuredSermon = MEDIA_ITEMS.find((item) => item.media_type === 'SERMON') ?? MEDIA_ITEMS[0];
+  const latestNotices = NOTICE_POSTS.slice(0, 5);
+  const galleryPreview = GALLERIES.slice(0, 2);
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      setHeroReady(true);
+      return;
+    }
+    const id = window.requestAnimationFrame(() => setHeroReady(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  return (
+    <div className="bg-background text-foreground">
+      {/* 0 — Hero: 레퍼런스와 동일 ellipse(100% 100% at 50% 0) */}
+      <section className="relative overflow-hidden">
+        <div
+          className="relative h-[min(100dvh,51.875rem)] lg:h-[51.875rem]"
+          style={{ clipPath: 'ellipse(100% 100% at 50% 0px)' }}
+        >
+          <img alt="현암교회 예배당 전경"
+            src={HOME_IMAGES.hero}
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover object-center transition-[opacity,transform] duration-1000 ease-out',
+              heroReady ? 'scale-100 opacity-100' : 'scale-[1.04] opacity-0',
+            )}
+          />
+          <div className="absolute inset-0 bg-inverse/45" aria-hidden />
+          <div
+            className={cn(
+              'relative z-10 mx-auto flex h-full w-full max-w-[96rem] items-center px-6 pb-24 pt-28 lg:px-16 lg:pb-32',
+              'transition-[opacity,transform] duration-1000 ease-out',
+              heroReady ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
+            )}
+          >
+            <div className="max-w-xl text-inverse-foreground lg:ml-[min(10vw,10rem)]">
+              <p className="text-sm font-semibold tracking-[0.2em] text-inverse-foreground/85">
+                {HERO_COPY.brand}
+              </p>
+              <h1 className="mt-6 text-4xl font-semibold tracking-tight lg:text-[3.5rem] lg:leading-[1.2]">
+                <span className="block">{HERO_COPY.line1}</span>
+                <span className="mt-3 flex items-center gap-5">
+                  <span className="hidden h-px w-12 shrink-0 bg-inverse-foreground sm:block" aria-hidden />
+                  {HERO_COPY.line2}
+                </span>
+              </h1>
+              <div className="mt-12">
+                <p className="text-sm font-semibold">{ABOUT_MOTTO.label}</p>
+                <p className="mt-3 font-serif text-2xl font-semibold tracking-tight lg:text-[1.75rem]">
+                  {ABOUT_MOTTO.title}
+                  <span className="ml-2 font-sans text-sm font-normal text-inverse-foreground/65">
+                    {ABOUT_MOTTO.verse_ref}
+                  </span>
+                </p>
+                <p className="mt-3 font-serif text-base text-inverse-foreground/90 lg:text-lg">
+                  {ABOUT_MOTTO.verse}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">바로가기</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {SHORTCUTS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="rounded-lg border border-border px-4 py-3 text-sm font-medium transition-colors hover:bg-muted/40"
+      {/* 1+2 — 환영·퀵·설교|예배 */}
+      <section className="relative overflow-hidden">
+        <img alt=""
+          src={HOME_IMAGES.welcomeBg}
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-0 h-[min(70%,48rem)] w-[min(140%,90rem)] max-w-none -translate-x-1/2 object-cover opacity-[0.2] brightness-125 contrast-75 saturate-50"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/35 via-background/72 to-background"
+          aria-hidden
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-[96rem] px-6 py-24 lg:px-16 lg:py-[200px]">
+          <Reveal variant="fade-up" className="flex flex-col items-center text-center">
+            <h2 className="text-[1.75rem] font-semibold tracking-tight text-foreground lg:text-[2.25rem]">
+              <span className="block text-xl font-medium lg:text-2xl">할렐루야!</span>
+              <span className="mt-3 block">
+                <b className="text-primary">현암교회</b>에 오신 것을 환영합니다.
+              </span>
+            </h2>
+            <p className="mt-5 max-w-xl text-[15px] text-muted-foreground">{ABOUT_INTRO.lead}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="cta" size="lg" className="rounded-full">
+                <Link to="/church/about/services">예배 안내</Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="rounded-full">
+                <Link to="/church/about/location">오시는길</Link>
+              </Button>
+            </div>
+          </Reveal>
+
+          <Reveal variant="fade-up" delayMs={80} className="mt-16 lg:mt-20">
+            <nav aria-label="바로가기">
+              <ul className="flex flex-wrap justify-center gap-5">
+                {HOME_QUICK_LINKS.map((item) => {
+                  const Icon = QUICK_ICONS[item.to];
+                  return (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className="flex size-40 flex-col items-center justify-center gap-3 rounded-[13px] border border-border bg-background text-foreground transition-transform duration-300 ease-out hover:-translate-y-1"
+                      >
+                        <Icon className="size-9 stroke-[1.25] text-second-foreground" aria-hidden />
+                        <span className="text-[15px] font-medium">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </Reveal>
+
+          <div className="mt-20 grid gap-[50px] lg:mt-[100px] lg:grid-cols-2">
+            <Reveal
+              variant="fade-left"
+              className="relative flex min-h-[20rem] flex-col justify-between overflow-hidden rounded-[13px] bg-primary p-[50px] text-primary-foreground"
             >
-              {item.label}
-            </Link>
-          ))}
+              <img alt=""
+                src={HOME_IMAGES.sermon}
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 object-cover opacity-40 mix-blend-soft-light"
+              />
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[15px] font-medium text-primary-foreground/85">금주의 주일설교</p>
+                  {featuredSermon ? (
+                    <span className="text-sm text-primary-foreground/70">
+                      {formatChurchDate(`${featuredSermon.service_date}T00:00:00+09:00`)}
+                    </span>
+                  ) : null}
+                </div>
+                {featuredSermon ? (
+                  <>
+                    <h2 className="mt-6 font-serif text-[1.75rem] font-semibold tracking-tight lg:text-[2rem]">
+                      {featuredSermon.title}
+                    </h2>
+                    <ul className="mt-5 space-y-1.5 text-[15px] text-primary-foreground/85">
+                      <li>{featuredSermon.description}</li>
+                      <li>{featuredSermon.preacher}</li>
+                    </ul>
+                  </>
+                ) : null}
+              </div>
+              <div className="relative z-10 mt-10">
+                <Button
+                  asChild
+                  size="lg"
+                  className="rounded-full border-0 bg-foreground/25 text-primary-foreground backdrop-blur-sm hover:bg-foreground/35"
+                >
+                  <Link to={featuredSermon ? `/church/sermons/${featuredSermon.id}` : '/church/sermons'}>
+                    전체설교 보기
+                  </Link>
+                </Button>
+              </div>
+            </Reveal>
+
+            <Reveal
+              variant="fade-right"
+              className="relative min-h-[20rem] overflow-hidden rounded-[13px] bg-foreground p-[50px] text-background"
+            >
+              <img alt=""
+                src={HOME_IMAGES.worship}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 size-full object-cover opacity-25 saturate-50"
+              />
+              <div className="relative z-10">
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="inline-flex rounded-full border border-background/40 px-3.5 py-1 text-sm font-medium">
+                    장년예배
+                  </span>
+                  <Link
+                    to="/church/about/services"
+                    className="shrink-0 text-sm font-medium text-background/80 underline-offset-4 hover:underline"
+                  >
+                    상세
+                  </Link>
+                </div>
+                <ServiceRows items={ABOUT_SERVICES} />
+
+                <div className="mt-8 border-t border-background/20 pt-7">
+                  <span className="inline-flex rounded-full border border-background/40 px-3.5 py-1 text-sm font-medium">
+                    다음세대
+                  </span>
+                  <ServiceRows items={ABOUT_NEXT_GEN_SERVICES} />
+                </div>
+              </div>
+            </Reveal>
+          </div>
+
+          {/* 소식 | 갤러리 */}
+          <div className="mt-20 grid gap-16 lg:mt-[100px] lg:grid-cols-2 lg:gap-[50px]">
+            <Reveal variant="fade-left">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-[1.75rem] font-semibold tracking-tight text-foreground">
+                  <b className="text-primary">현암교회</b> 새로운 소식
+                </h2>
+                <Link
+                  to="/church/notices"
+                  className="shrink-0 rounded-full border border-border px-4 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-background"
+                >
+                  더보기
+                </Link>
+              </div>
+              <ul className="mt-8 divide-y divide-border border-border">
+                {latestNotices.map((post) => (
+                  <li key={post.id} className="border-t border-border">
+                    <Link
+                      to={`/church/notices/${post.id}`}
+                      className="group flex flex-col gap-1 py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                    >
+                      <span className="text-[15px] font-medium tracking-tight text-foreground transition-opacity group-hover:opacity-70">
+                        {post.title}
+                      </span>
+                      <time dateTime={post.created_at} className="shrink-0 text-sm text-muted-foreground">
+                        {formatChurchDate(post.created_at)}
+                      </time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal variant="fade-right">
+              <div className="flex items-baseline justify-between gap-4">
+                <h2 className="text-[1.75rem] font-semibold tracking-tight text-foreground">
+                  <b className="text-primary">현암교회</b> 갤러리
+                </h2>
+                <Link
+                  to="/church/galleries"
+                  className="shrink-0 rounded-full border border-border px-4 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-background"
+                >
+                  더보기
+                </Link>
+              </div>
+              <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+                {galleryPreview.map((album) => (
+                  <li key={album.id}>
+                    <Link
+                      to={`/church/galleries/${album.id}`}
+                      className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-[13px]"
+                    >
+                    <img alt=""
+                      src={album.cover_src ?? HOME_IMAGES.welcomeBg}
+                      className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                      <div className="absolute inset-0 bg-inverse/35" aria-hidden />
+                      <div className="relative z-10 p-5 text-inverse-foreground">
+                        <p className="font-medium tracking-tight">{album.title}</p>
+                        <p className="mt-1 text-sm text-inverse-foreground/75">
+                          {formatChurchDate(`${album.event_date}T00:00:00+09:00`)} · 사진 {album.photo_count}장
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
         </div>
       </section>
 
-      <section>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">최근 공지</h2>
-          <Link to="/church/notices" className="text-sm text-primary underline-offset-4 hover:underline">
-            전체 보기
-          </Link>
-        </div>
-        <ul className="flex flex-col gap-2">
-          {latest.map((post) => (
-            <li key={post.id}>
-              <Link
-                to={`/church/notices/${post.id}`}
-                className="flex flex-col gap-1 rounded-lg border border-border px-4 py-3 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span className="font-medium">{post.title}</span>
-                <span className="text-xs text-muted-foreground">{formatChurchDate(post.published_at)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* 3 — 오시는길 마감: ellipse(100% 100% at 50% 100%) */}
+      <section
+        className="relative overflow-hidden bg-foreground"
+        style={{ clipPath: 'ellipse(100% 100% at 50% 100%)' }}
+      >
+        <img alt=""
+          src={HOME_IMAGES.location}
+          className="absolute inset-0 size-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-foreground/80" aria-hidden />
+        <Reveal
+          variant="fade-up"
+          className="relative z-10 mx-auto flex w-full max-w-[96rem] flex-col gap-10 px-6 py-[150px] text-background lg:flex-row lg:items-end lg:justify-between lg:px-16 lg:pb-[150px] lg:pt-[250px]"
+        >
+          <div className="max-w-xl">
+            <p className="text-sm font-medium text-background/70">오시는길</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight lg:text-4xl">함께 예배하러 오세요</h2>
+            <span className="mt-5 block h-px w-12 bg-background/70" aria-hidden />
+            <p className="mt-5 text-xl font-medium tracking-tight">{ABOUT_LOCATION.address}</p>
+            <p className="mt-3 text-background/75">{ABOUT_LOCATION.transport}</p>
+            <p className="mt-2 text-sm text-background/65">{ABOUT_LOCATION.parking}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="rounded-full border-0 bg-background text-foreground hover:bg-background/90"
+            >
+              <Link to="/church/about/location">오시는길 자세히</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="rounded-full border-background/35 bg-transparent text-background hover:bg-background/10"
+            >
+              <Link to="/church/about/services">예배 시간</Link>
+            </Button>
+          </div>
+        </Reveal>
       </section>
-    </ContentLayout>
+    </div>
   );
 }
