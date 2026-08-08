@@ -307,3 +307,70 @@ export const PRAISE_COMMENTS_FIXTURE: PraiseCommentFixture[] = [
     created_at: '2026-08-06T10:00:00.000Z',
   },
 ];
+
+export interface AvailabilityFixture {
+  id: string;
+  user_id: string;
+  user_name: string | null;
+  target_date: string;
+  status: 'AVAILABLE' | 'UNAVAILABLE' | 'MAYBE';
+  note: string | null;
+}
+
+/** `user_id: 41`은 AUTH_ME_FIXTURE와 같은 사람이다 — "내 일정" 화면이 비지 않게 맞춘다. */
+export const AVAILABILITY_FIXTURE: AvailabilityFixture[] = [
+  {
+    id: '120',
+    user_id: '41',
+    user_name: '임재혁',
+    target_date: '2026-08-09',
+    status: 'AVAILABLE',
+    note: null,
+  },
+  {
+    id: '124',
+    user_id: '41',
+    user_name: '임재혁',
+    target_date: '2026-08-23',
+    status: 'UNAVAILABLE',
+    note: '가족 여행',
+  },
+  {
+    id: '121',
+    user_id: '11',
+    user_name: '임재혁',
+    target_date: '2026-08-09',
+    status: 'AVAILABLE',
+    note: null,
+  },
+  {
+    id: '122',
+    user_id: '22',
+    user_name: '김현우',
+    target_date: '2026-08-09',
+    status: 'MAYBE',
+    note: '시험기간이라 늦게 도착',
+  },
+  {
+    id: '123',
+    user_id: '22',
+    user_name: '김현우',
+    target_date: '2026-08-16',
+    status: 'UNAVAILABLE',
+    note: '가족 행사',
+  },
+];
+
+export interface SessionRoleFixture {
+  id: string;
+  name: string;
+  category: string;
+  sort_order: number;
+}
+
+export const SESSION_ROLES_FIXTURE: SessionRoleFixture[] = [
+  { id: '41', name: '메인 건반', category: 'INSTRUMENT', sort_order: 1 },
+  { id: '42', name: '드럼', category: 'INSTRUMENT', sort_order: 2 },
+  { id: '43', name: '베이스', category: 'INSTRUMENT', sort_order: 3 },
+  { id: '44', name: '인도', category: 'LEAD', sort_order: 4 },
+];

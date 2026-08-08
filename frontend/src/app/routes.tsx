@@ -3,6 +3,8 @@ import { WorshipLayout } from '@/layouts/worship-layout';
 import { WorshipHomePage } from '@/pages/worship/home-page';
 import { WorshipPraiseDetailPage } from '@/pages/worship/praise-detail-page';
 import { WorshipSetListEditPage } from '@/pages/worship/setlist-edit-page';
+import { WorshipLineupEditPage } from '@/pages/worship/lineup-edit-page';
+import { WorshipMySchedulePage } from '@/pages/worship/my-schedule-page';
 import { DesignGalleryPage } from '@/pages/dev/design-gallery-page';
 import { JraumCartPage } from '@/pages/jraum/cart-page';
 import { JraumCashRequestPage } from '@/pages/jraum/cash-request-page';
@@ -202,6 +204,11 @@ export const appRoutes: RouteObject[] = [
         path: 'teams/:teamId/praises/:praiseId/setlist',
         element: <WorshipSetListEditPage />,
       },
+      {
+        path: 'teams/:teamId/praises/:praiseId/lineup',
+        element: <WorshipLineupEditPage />,
+      },
+      { path: 'me/schedule', element: <WorshipMySchedulePage /> },
     ],
   },
 

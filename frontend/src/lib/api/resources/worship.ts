@@ -6,8 +6,12 @@ import {
   LINEUPS_FIXTURE,
   PRAISES_FIXTURE,
   WORSHIP_TEAMS_FIXTURE,
+  AVAILABILITY_FIXTURE,
+  SESSION_ROLES_FIXTURE,
   PRAISE_COMMENTS_FIXTURE,
   SETLIST_FIXTURE,
+  type AvailabilityFixture,
+  type SessionRoleFixture,
   type LineupFixture,
   type PraiseCommentFixture,
   type PraiseFixture,
@@ -168,6 +172,84 @@ export async function reorderCues(
     path: `/worship/setlists/${setListId}/cues/reorder`,
     method: 'POST',
     body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+export type Availability = AvailabilityFixture;
+export type SessionRole = SessionRoleFixture;
+
+/** 팀 월별 가용성. OpenAPI `GET /worship/teams/{id}/availability` */
+export async function listAvailability(
+  worshipTeamId: string,
+  params: { year: number; month: number },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: Availability[] }>> {
+  const config = getApiConfig();
+  const prefix = `${params.year}-${String(params.month).padStart(2, '0')}`;
+  if (!config.live) {
+    return fixtureOk(
+      { items: AVAILABILITY_FIXTURE.filter((a) => a.target_date.startsWith(prefix)) },
+      'fixture-availability',
+    );
+  }
+  return apiRequest<{ items: Availability[] }>({
+    path: `/worship/teams/${worshipTeamId}/availability?year=${params.year}&month=${params.month}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 본인 가용성 월 단위 교체. **본인만** 쓸 수 있고 서버가 그걸 판정한다.
+ * OpenAPI `PUT /worship/teams/{id}/availability`
+ */
+export async function replaceAvailability(
+  worshipTeamId: string,
+  body: {
+    year: number;
+    month: number;
+    entries: Array<{ date: string; status: Availability['status']; note?: string | null }>;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: Availability[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        items: body.entries.map((entry, index) => ({
+          id: `local-${index}`,
+          user_id: '11',
+          user_name: '나',
+          target_date: entry.date,
+          status: entry.status,
+          note: entry.note ?? null,
+        })),
+      },
+      'fixture-availability-put',
+    );
+  }
+  return apiRequest<{ items: Availability[] }>({
+    path: `/worship/teams/${worshipTeamId}/availability`,
+    method: 'PUT',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 세션 역할 목록. OpenAPI `GET /worship/teams/{id}/session-roles` */
+export async function listSessionRoles(
+  worshipTeamId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: SessionRole[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ items: SESSION_ROLES_FIXTURE }, 'fixture-session-roles');
+  }
+  return apiRequest<{ items: SessionRole[] }>({
+    path: `/worship/teams/${worshipTeamId}/session-roles`,
     signal: options?.signal,
     config,
   });
