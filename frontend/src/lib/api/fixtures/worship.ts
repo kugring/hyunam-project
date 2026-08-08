@@ -647,3 +647,67 @@ export const PRACTICE_COMMENTS_FIXTURE: Record<string, PracticeCommentFixture[]>
     },
   ],
 };
+
+export interface MyAssignmentFixture {
+  praise_id: string;
+  worship_team_id: string;
+  worship_team_name: string;
+  title: string;
+  scheduled_at: string;
+  theme: string | null;
+  scripture_reference: string | null;
+  set_list_id: string | null;
+  cue_count: number;
+  lineup_status: 'DRAFT' | 'CONFIRMED' | null;
+  unassigned_count: number;
+  my_roles: string[];
+  warning_slots: Array<{
+    session_role_name: string;
+    user_id: string | null;
+    user_name: string | null;
+    availability_status: 'AVAILABLE' | 'UNAVAILABLE' | 'MAYBE' | null;
+    availability_note: string | null;
+  }>;
+}
+
+/** 홈이 한 번에 받는 할 일. 서버 집계와 같은 모양이라 화면 코드가 갈리지 않는다. */
+export const MY_ASSIGNMENTS_FIXTURE: MyAssignmentFixture[] = [
+  {
+    praise_id: '51',
+    worship_team_id: '31',
+    worship_team_name: '청년부 찬양팀',
+    title: '주일 3부',
+    scheduled_at: '2026-08-09T02:00:00.000Z',
+    theme: '은혜',
+    scripture_reference: '롬 5:8',
+    set_list_id: '71',
+    cue_count: 6,
+    lineup_status: 'CONFIRMED',
+    unassigned_count: 0,
+    my_roles: ['인도'],
+    warning_slots: [
+      {
+        session_role_name: '드럼',
+        user_id: '23',
+        user_name: '박지혜',
+        availability_status: 'MAYBE',
+        availability_note: '시험기간이라 늦게 도착',
+      },
+    ],
+  },
+  {
+    praise_id: '52',
+    worship_team_id: '31',
+    worship_team_name: '청년부 찬양팀',
+    title: '주일 3부',
+    scheduled_at: '2026-08-16T02:00:00.000Z',
+    theme: null,
+    scripture_reference: null,
+    set_list_id: null,
+    cue_count: 0,
+    lineup_status: 'DRAFT',
+    unassigned_count: 2,
+    my_roles: [],
+    warning_slots: [],
+  },
+];

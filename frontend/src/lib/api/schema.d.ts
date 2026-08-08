@@ -1698,6 +1698,23 @@ export interface paths {
         patch: operations["PraisesController_patchComment"];
         trace?: never;
     };
+    "/worship/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 홈 할 일 — 다가오는 예배·내 자리·경고를 한 번에 */
+        get: operations["PraisesController_listMyAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/praises/{praiseId}/setlist": {
         parameters: {
             query?: never;
@@ -3635,6 +3652,43 @@ export interface components {
         };
         PatchPraiseCommentBodyDto: {
             content: string;
+        };
+        MyAssignmentSlotDto: {
+            session_role_name: string;
+            /** @example 41 */
+            user_id: string | null;
+            user_name: string | null;
+            /** @enum {string|null} */
+            availability_status: "AVAILABLE" | "UNAVAILABLE" | "MAYBE" | null;
+            availability_note: string | null;
+        };
+        MyAssignmentDto: {
+            /** @example 41 */
+            praise_id: string;
+            /** @example 41 */
+            worship_team_id: string;
+            worship_team_name: string;
+            title: string;
+            /** @description ISO 8601 */
+            scheduled_at: string;
+            theme: string | null;
+            scripture_reference: string | null;
+            /**
+             * @description 콘티가 없으면 NULL
+             * @example 41
+             */
+            set_list_id: string | null;
+            cue_count: number;
+            /** @enum {string|null} */
+            lineup_status: "DRAFT" | "CONFIRMED" | null;
+            unassigned_count: number;
+            /** @description 내가 맡은 자리 */
+            my_roles: string[];
+            /** @description 가용성이 걸린 자리만 */
+            warning_slots: components["schemas"]["MyAssignmentSlotDto"][];
+        };
+        MyAssignmentListResponseDto: {
+            items: components["schemas"]["MyAssignmentDto"][];
         };
         TrackStepDto: {
             /** @example 41 */
@@ -7291,6 +7345,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PraiseCommentListResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_listMyAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignmentListResponseDto"];
                 };
             };
         };

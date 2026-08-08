@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AvailabilityStatus, LineupStatus } from '@prisma/client';
 import { IsISO8601, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
@@ -162,4 +163,67 @@ export class PraiseCommentDto {
 export class PraiseCommentListResponseDto {
   @ApiProperty({ type: [PraiseCommentDto] })
   items!: PraiseCommentDto[];
+}
+
+export class MyAssignmentSlotDto {
+  @ApiProperty()
+  session_role_name!: string;
+
+  @ApiIdProperty({ nullable: true })
+  user_id!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  user_name!: string | null;
+
+  @ApiProperty({ enum: AvailabilityStatus, nullable: true })
+  availability_status!: AvailabilityStatus | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  availability_note!: string | null;
+}
+
+export class MyAssignmentDto {
+  @ApiIdProperty()
+  praise_id!: string;
+
+  @ApiIdProperty()
+  worship_team_id!: string;
+
+  @ApiProperty()
+  worship_team_name!: string;
+
+  @ApiProperty()
+  title!: string;
+
+  @ApiProperty({ description: 'ISO 8601' })
+  scheduled_at!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  theme!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  scripture_reference!: string | null;
+
+  @ApiIdProperty({ nullable: true, description: '콘티가 없으면 NULL' })
+  set_list_id!: string | null;
+
+  @ApiProperty()
+  cue_count!: number;
+
+  @ApiProperty({ enum: LineupStatus, nullable: true })
+  lineup_status!: LineupStatus | null;
+
+  @ApiProperty()
+  unassigned_count!: number;
+
+  @ApiProperty({ type: [String], description: '내가 맡은 자리' })
+  my_roles!: string[];
+
+  @ApiProperty({ type: [MyAssignmentSlotDto], description: '가용성이 걸린 자리만' })
+  warning_slots!: MyAssignmentSlotDto[];
+}
+
+export class MyAssignmentListResponseDto {
+  @ApiProperty({ type: [MyAssignmentDto] })
+  items!: MyAssignmentDto[];
 }

@@ -33,9 +33,11 @@ import {
   PraiseCommentListResponseDto,
   PraiseDto,
   PraiseIdParamDto,
+  MyAssignmentListResponseDto,
   PraiseListResponseDto,
   SetPraiseWordBodyDto,
 } from './dto/praises.dto';
+import { MyAssignmentQueryService } from './my-assignment-query.service';
 import { PraiseQueryService } from './praise-query.service';
 import { PraiseService } from './praise.service';
 
@@ -48,6 +50,7 @@ export class PraisesController {
     private readonly queryService: PraiseQueryService,
     private readonly praiseService: PraiseService,
     private readonly commentService: PraiseCommentService,
+    private readonly myAssignmentQueryService: MyAssignmentQueryService,
   ) {}
 
   @Get('teams/:id/praises')
@@ -241,4 +244,34 @@ export class PraisesController {
     );
     return { deleted: true };
   }
+  /**
+   * 홈 할 일 카드.
+   *
+   * 팀 목록 → 팀별 예배 → 예배별 편성을 화면이 따로 부르면 팀·예배 수만큼 호출이 는다.
+   * 여기서 한 번에 모으고 **경고에 필요한 것까지 함께 싣는다** — 빈 자리 수와 불가·애매인
+   * 사람. 카드마다 다시 묻지 않게.
+   *
+   * Guard를 걸지 않는다. 내 것만 보는 라우트라 조직 ID가 경로에 없고, 볼 수 있는 팀은
+   * 서비스가 `listTeams`와 같은 기준으로 판정한다.
+   */
+  @Get('me/assignments')
+  @ApiOperation({ summary: '홈 할 일 — 다가오는 예배·내 자리·경고를 한 번에' })
+  @ApiOkResponse({ type: MyAssignmentListResponseDto })
+  listMyAssignments(
+    @CurrentPrincipal() principal: AuthPrincipal,
+  ): Promise<MyAssignmentListResponseDto> {
+    return this.myAssignmentQueryService.listUpcoming({
+      actorUserId: principal.userId,
+      // 오늘 예배는 아직 할 일이다. 자정 기준으로 자른다.
+      from: startOfSeoulDay(new Date()),
+    }) as Promise<MyAssignmentListResponseDto>;
+  }
+}
+
+/** 서울 기준 오늘 자정(UTC 순간). 오늘 낮 예배가 목록에서 빠지지 않게 한다. */
+function startOfSeoulDay(now: Date): Date {
+  const seoul = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return new Date(
+    Date.UTC(seoul.getUTCFullYear(), seoul.getUTCMonth(), seoul.getUTCDate()) - 9 * 60 * 60 * 1000,
+  );
 }

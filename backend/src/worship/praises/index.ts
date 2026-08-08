@@ -20,3 +20,7 @@ export {
   type PraiseView,
 } from './praise-query.service';
 export { PraisesController } from './praises.controller';
+export {
+  MyAssignmentQueryService,
+  type MyAssignmentView,
+} from './my-assignment-query.service';

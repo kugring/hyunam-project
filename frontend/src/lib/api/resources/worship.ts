@@ -9,6 +9,8 @@ import {
   AVAILABILITY_FIXTURE,
   PRACTICE_ROOM_FIXTURE,
   PRACTICE_COMMENTS_FIXTURE,
+  MY_ASSIGNMENTS_FIXTURE,
+  type MyAssignmentFixture,
   SONGS_FIXTURE,
   SONG_DETAIL_FIXTURE,
   SONG_USAGES_FIXTURE,
@@ -47,6 +49,28 @@ export async function listWorshipTeams(options?: {
   }
   return apiRequest<{ items: WorshipTeam[] }>({
     path: '/worship/teams',
+    signal: options?.signal,
+    config,
+  });
+}
+
+export type MyAssignment = MyAssignmentFixture;
+
+/**
+ * 홈 할 일. OpenAPI `GET /worship/me/assignments`
+ *
+ * 팀·예배·편성·가용성을 서버가 한 번에 모아 준다. 예전에는 화면이 세 겹으로 불러
+ * 팀 2개·예배 4개면 11번이었다.
+ */
+export async function listMyAssignments(options?: {
+  signal?: AbortSignal;
+}): Promise<ApiSuccess<{ items: MyAssignment[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ items: MY_ASSIGNMENTS_FIXTURE }, 'fixture-my-assignments');
+  }
+  return apiRequest<{ items: MyAssignment[] }>({
+    path: '/worship/me/assignments',
     signal: options?.signal,
     config,
   });
