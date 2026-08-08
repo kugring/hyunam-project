@@ -22,6 +22,7 @@ const LARGE_AA = 3.0;
 /** @type {{ name: string; path: string; theme: 'church' | 'jraum' }[]} */
 const SCREENS = [
   { name: 'worship-home', path: '/worship', theme: 'church' },
+  { name: 'worship-teams', path: '/worship/teams', theme: 'church' },
   { name: 'worship-team-home', path: '/worship/teams/31', theme: 'church' },
   { name: 'worship-team-templates', path: '/worship/teams/31/templates', theme: 'church' },
   { name: 'worship-team-settings', path: '/worship/teams/31/settings', theme: 'church' },

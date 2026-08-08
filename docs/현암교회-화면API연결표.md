@@ -57,17 +57,17 @@
 
 | 화면 | 경로 | HTTP | 권한 | Socket |
 |---|---|---|---|---|
-| Worship 홈 | `/worship` | `GET /worship/teams` · `GET /worship/teams/{id}/praises` · `GET /worship/praises/{id}/lineup` | JWT | — |
+| Worship 홈 | `/worship` | `GET /worship/teams` · `GET /worship/teams/{id}/praises` · `GET /worship/praises/{praiseId}/lineup` | JWT | — |
 | 팀 고르기 | `/worship/teams` | `GET /worship/teams` (1팀이면 팀 홈으로 바로 이동) | JWT | — |
 | 내 일정 | `/worship/me/schedule` | `GET\|PUT /worship/teams/{id}/availability`(월 단위 일괄) | JWT + TeamAccess | — |
 | 팀 홈·예배 목록 | `.../teams/:teamId` | `GET /worship/teams/{id}` · `GET .../praises`(월 범위) · `GET .../members` | TeamAccess | — |
-| 예배 상세 | `.../praises/:praiseId` | `GET\|PATCH /worship/praises/{id}` · comments CRUD | 열람 TeamAccess / 주제·말씀 쓰기 Leader 또는 레벨 90+ | — |
+| 예배 상세 | `.../praises/:praiseId` | `GET\|PATCH /worship/praises/{praiseId}` · comments CRUD | 열람 TeamAccess / 주제·말씀 쓰기 Leader 또는 레벨 90+ | — |
 | 콘티 편집 | `.../praises/:praiseId/setlist` | setlist get/patch · cues CRUD · trackSteps CRUD · `POST .../cues/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 TeamAccess / 편집 **Leader** | — |
 | 편성 배정 | `.../praises/:praiseId/lineup` | lineup get/patch · slots CRUD · 가용성 조회 병합 | 열람 TeamAccess / 편집 **Leader** | — |
-| 콘티 템플릿 | `.../teams/:teamId/templates` | `GET /worship/teams/{id}/setlist-templates`(`praise_id`가 NULL) · `POST /worship/setlists/{id}/copy`(깊은 복사) | 열람 TeamAccess / 가져오기 **Leader** | — |
+| 콘티 템플릿 | `.../teams/:teamId/templates` | `GET /worship/teams/{id}/setlist-templates`(`praise_id`가 NULL) · `POST /worship/setlists/{setlistId}/copy`(깊은 복사) | 열람 TeamAccess / 가져오기 **Leader** | — |
 | 팀 설정 | `.../teams/:teamId/settings` | session-roles CRUD · members CRUD | **Leader** 또는 ORG_MANAGE | — |
-| 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
-| 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{id}` · aliases · renditions · scores · parts CRUD · `GET .../{id}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
+| 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST /worship/songs/{songId}/restore` · `DELETE /worship/songs/{songId}` | JWT · ORG_MANAGE(쓰기·복원) | — |
+| 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{songId}` · aliases · renditions · scores · parts CRUD · `GET /worship/songs/{songId}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
 | 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · follow · leave |
 | 찬양팀 관리 | `/worship/manage/teams` | `/worship/teams` CRUD | ORG_MANAGE | — |
 
