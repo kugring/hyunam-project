@@ -5,9 +5,18 @@ import { IdentityModule } from '@/identity';
 
 import { AvailabilityService } from './availability';
 import { PraiseCommentService } from './comments';
-import { LineupService, LineupSlotService } from './lineups';
+import {
+  LineupQueryService,
+  LineupService,
+  LineupSlotService,
+  LineupsController,
+} from './lineups';
 import { PracticeRoomGuard, WorshipLeaderGuard, WorshipTeamAccessGuard } from './access';
-import { PracticeRoomService } from './practice';
+import {
+  PracticeQueryService,
+  PracticeRoomService,
+  PracticeRoomsController,
+} from './practice';
 import { PraiseQueryService, PraiseService, PraisesController } from './praises';
 import { RenditionService, SongService } from './songs';
 import {
@@ -26,11 +35,11 @@ import { WorshipDomainErrorRegistration } from './worship-domain-errors';
 
 const WORSHIP_GUARDS = [WorshipTeamAccessGuard, WorshipLeaderGuard, PracticeRoomGuard];
 
-const WORSHIP_SERVICES = [SessionRoleService, WorshipTeamQueryService, PraiseService, PraiseQueryService, CueService, SetListService, SetListQueryService, TrackStepService, LineupService, LineupSlotService, AvailabilityService, PraiseCommentService, SongService, RenditionService, PracticeRoomService];
+const WORSHIP_SERVICES = [SessionRoleService, WorshipTeamQueryService, PraiseService, PraiseQueryService, CueService, SetListService, SetListQueryService, TrackStepService, LineupService, LineupSlotService, LineupQueryService, AvailabilityService, PraiseCommentService, SongService, RenditionService, PracticeRoomService, PracticeQueryService];
 
 @Module({
   imports: [IdentityModule, ChurchModule],
-  controllers: [WorshipTeamsController, PraisesController, SetListsController],
+  controllers: [WorshipTeamsController, PraisesController, SetListsController, LineupsController, PracticeRoomsController],
   providers: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS, WorshipDomainErrorRegistration],
   exports: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
 })

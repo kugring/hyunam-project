@@ -1835,6 +1835,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/praises/{praiseId}/lineup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 편성 조회. 슬롯마다 그날 가용성을 함께 싣는다 */
+        get: operations["LineupsController_getByPraise"];
+        put?: never;
+        /** 편성 생성 (인도자). 예배 1개당 1개 */
+        post: operations["LineupsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/lineups/{lineupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 편성 상태·메모 수정 (인도자) */
+        patch: operations["LineupsController_patch"];
+        trace?: never;
+    };
+    "/worship/lineups/{lineupId}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 편성 자리 추가 (인도자). user_id를 비우면 미정 */
+        post: operations["LineupsController_addSlot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/lineups/{lineupId}/slots/{slotId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 편성 자리 제외 (인도자) */
+        delete: operations["LineupsController_removeSlot"];
+        options?: never;
+        head?: never;
+        /** 자리에 사람 배정·해제 (인도자). 가용성은 경고일 뿐 막지 않는다 */
+        patch: operations["LineupsController_assignSlot"];
+        trace?: never;
+    };
+    "/worship/teams/{id}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 팀 월별 가용성 (인도자가 편성 짤 때 본다) */
+        get: operations["LineupsController_listAvailability"];
+        /** 본인 가용성 월 단위 교체 (본인만) */
+        put: operations["LineupsController_replaceAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 연습방 열기 (인도자). kind=TRACK인 Cue만 스냅샷한다 */
+        post: operations["PracticeRoomsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-rooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 연습방 상세 (팀 구성원 참가) */
+        get: operations["PracticeRoomsController_getOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-rooms/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 연습방 닫기 (인도자) */
+        post: operations["PracticeRoomsController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3178,6 +3317,115 @@ export interface components {
         };
         SetListTemplateListResponseDto: {
             items: components["schemas"]["SetListTemplateDto"][];
+        };
+        LineupSlotDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            session_role_id: string;
+            session_role_name: string;
+            /** @description null이면 아직 미정 */
+            user_id: string | null;
+            user_name: string | null;
+            note: string | null;
+            /**
+             * @description 경고 대상일 때만. AVAILABLE·미입력은 null
+             * @enum {string|null}
+             */
+            availability_status: "AVAILABLE" | "UNAVAILABLE" | "MAYBE" | null;
+            availability_note: string | null;
+        };
+        LineupDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            praise_id: string;
+            /** @enum {string} */
+            status: "DRAFT" | "CONFIRMED";
+            note: string | null;
+            slots: components["schemas"]["LineupSlotDto"][];
+            /** @description 사람이 안 정해진 자리 수 */
+            unassigned_count: number;
+        };
+        PatchLineupBodyDto: {
+            /**
+             * @description 양방향 전이. 확정은 잠금이 아니다
+             * @enum {string}
+             */
+            status?: "DRAFT" | "CONFIRMED";
+            note?: string | null;
+        };
+        AddLineupSlotBodyDto: {
+            /** @example 41 */
+            session_role_id: string;
+            /** @description 비우면 아직 미정 */
+            user_id?: string | null;
+            note?: string | null;
+        };
+        AssignLineupSlotBodyDto: {
+            /** @description null이면 다시 미정으로 되돌린다 */
+            user_id: string | null;
+            note?: string | null;
+        };
+        AvailabilityDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            user_id: string;
+            user_name: string | null;
+            /** @description YYYY-MM-DD */
+            target_date: string;
+            /** @enum {string} */
+            status: "AVAILABLE" | "UNAVAILABLE" | "MAYBE";
+            note: string | null;
+        };
+        AvailabilityListResponseDto: {
+            items: components["schemas"]["AvailabilityDto"][];
+        };
+        AvailabilityEntryBodyDto: {
+            /** @description YYYY-MM-DD (Asia/Seoul 기준 날짜) */
+            date: string;
+            /** @enum {string} */
+            status: "AVAILABLE" | "UNAVAILABLE" | "MAYBE";
+            note?: string | null;
+        };
+        ReplaceMonthAvailabilityBodyDto: {
+            year: number;
+            month: number;
+            entries: components["schemas"]["AvailabilityEntryBodyDto"][];
+        };
+        OpenPracticeRoomBodyDto: {
+            /**
+             * @description 연습할 콘티. 이 값으로 팀과 권한을 유도한다
+             * @example 41
+             */
+            set_list_id: string;
+        };
+        PracticeRoomItemDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            cue_id: string;
+            current_version_id: string | null;
+            title_snapshot: string;
+            artist_snapshot: string | null;
+            sort_order: number;
+            performance_key: string | null;
+            item_note: string | null;
+            /** @description 악보 바이트는 /files/:id/download */
+            source_file_id: string | null;
+        };
+        PracticeRoomDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            set_list_id: string;
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED" | "ARCHIVED";
+            /** @description ISO 8601 */
+            opened_at: string;
+            closed_at: string | null;
+            items: components["schemas"]["PracticeRoomItemDto"][];
         };
     };
     responses: never;
@@ -6618,6 +6866,260 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetListTemplateListResponseDto"];
+                };
+            };
+        };
+    };
+    LineupsController_getByPraise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupDto"];
+                };
+            };
+        };
+    };
+    LineupsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupDto"];
+                };
+            };
+        };
+    };
+    LineupsController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchLineupBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupDto"];
+                };
+            };
+        };
+    };
+    LineupsController_addSlot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddLineupSlotBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupDto"];
+                };
+            };
+        };
+    };
+    LineupsController_removeSlot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineupId: string;
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    LineupsController_assignSlot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineupId: string;
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignLineupSlotBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LineupDto"];
+                };
+            };
+        };
+    };
+    LineupsController_listAvailability: {
+        parameters: {
+            query: {
+                year: number;
+                month: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityListResponseDto"];
+                };
+            };
+        };
+    };
+    LineupsController_replaceAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceMonthAvailabilityBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityListResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeRoomsController_open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenPracticeRoomBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeRoomDto"];
+                };
+            };
+        };
+    };
+    PracticeRoomsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeRoomDto"];
+                };
+            };
+        };
+    };
+    PracticeRoomsController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
                 };
             };
         };

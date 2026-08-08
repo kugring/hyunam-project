@@ -6400,6 +6400,497 @@
           }
         ]
       }
+    },
+    "/worship/praises/{praiseId}/lineup": {
+      "get": {
+        "operationId": "LineupsController_getByPraise",
+        "summary": "편성 조회. 슬롯마다 그날 가용성을 함께 싣는다",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "LineupsController_create",
+        "summary": "편성 생성 (인도자). 예배 1개당 1개",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/lineups/{lineupId}": {
+      "patch": {
+        "operationId": "LineupsController_patch",
+        "summary": "편성 상태·메모 수정 (인도자)",
+        "parameters": [
+          {
+            "name": "lineupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchLineupBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/lineups/{lineupId}/slots": {
+      "post": {
+        "operationId": "LineupsController_addSlot",
+        "summary": "편성 자리 추가 (인도자). user_id를 비우면 미정",
+        "parameters": [
+          {
+            "name": "lineupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLineupSlotBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/lineups/{lineupId}/slots/{slotId}": {
+      "patch": {
+        "operationId": "LineupsController_assignSlot",
+        "summary": "자리에 사람 배정·해제 (인도자). 가용성은 경고일 뿐 막지 않는다",
+        "parameters": [
+          {
+            "name": "lineupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "slotId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignLineupSlotBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineupDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "LineupsController_removeSlot",
+        "summary": "편성 자리 제외 (인도자)",
+        "parameters": [
+          {
+            "name": "lineupId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "slotId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/teams/{id}/availability": {
+      "get": {
+        "operationId": "LineupsController_listAvailability",
+        "summary": "팀 월별 가용성 (인도자가 편성 짤 때 본다)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "LineupsController_replaceAvailability",
+        "summary": "본인 가용성 월 단위 교체 (본인만)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceMonthAvailabilityBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-lineups"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms": {
+      "post": {
+        "operationId": "PracticeRoomsController_open",
+        "summary": "연습방 열기 (인도자). kind=TRACK인 Cue만 스냅샷한다",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenPracticeRoomBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRoomDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}": {
+      "get": {
+        "operationId": "PracticeRoomsController_getOne",
+        "summary": "연습방 상세 (팀 구성원 참가)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRoomDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}/close": {
+      "post": {
+        "operationId": "PracticeRoomsController_close",
+        "summary": "연습방 닫기 (인도자)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -11291,6 +11782,384 @@
           }
         },
         "required": [
+          "items"
+        ]
+      },
+      "LineupSlotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "session_role_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "session_role_name": {
+            "type": "string"
+          },
+          "user_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "null이면 아직 미정"
+          },
+          "user_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "availability_status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "MAYBE"
+            ],
+            "nullable": true,
+            "description": "경고 대상일 때만. AVAILABLE·미입력은 null"
+          },
+          "availability_note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "session_role_id",
+          "session_role_name",
+          "user_id",
+          "user_name",
+          "note",
+          "availability_status",
+          "availability_note"
+        ]
+      },
+      "LineupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineupSlotDto"
+            }
+          },
+          "unassigned_count": {
+            "type": "number",
+            "description": "사람이 안 정해진 자리 수"
+          }
+        },
+        "required": [
+          "id",
+          "praise_id",
+          "status",
+          "note",
+          "slots",
+          "unassigned_count"
+        ]
+      },
+      "PatchLineupBodyDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "CONFIRMED"
+            ],
+            "description": "양방향 전이. 확정은 잠금이 아니다"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AddLineupSlotBodyDto": {
+        "type": "object",
+        "properties": {
+          "session_role_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "비우면 아직 미정"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "session_role_id"
+        ]
+      },
+      "AssignLineupSlotBodyDto": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "null이면 다시 미정으로 되돌린다"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "user_id"
+        ]
+      },
+      "AvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "user_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "target_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "MAYBE"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "user_name",
+          "target_date",
+          "status",
+          "note"
+        ]
+      },
+      "AvailabilityListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AvailabilityEntryBodyDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD (Asia/Seoul 기준 날짜)"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "UNAVAILABLE",
+              "MAYBE"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "date",
+          "status"
+        ]
+      },
+      "ReplaceMonthAvailabilityBodyDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "month": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityEntryBodyDto"
+            }
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "entries"
+        ]
+      },
+      "OpenPracticeRoomBodyDto": {
+        "type": "object",
+        "properties": {
+          "set_list_id": {
+            "type": "string",
+            "example": "41",
+            "description": "연습할 콘티. 이 값으로 팀과 권한을 유도한다",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "set_list_id"
+        ]
+      },
+      "PracticeRoomItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "cue_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "current_version_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "title_snapshot": {
+            "type": "string"
+          },
+          "artist_snapshot": {
+            "type": "string",
+            "nullable": true
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "performance_key": {
+            "type": "string",
+            "nullable": true
+          },
+          "item_note": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_file_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "악보 바이트는 /files/:id/download"
+          }
+        },
+        "required": [
+          "id",
+          "cue_id",
+          "current_version_id",
+          "title_snapshot",
+          "artist_snapshot",
+          "sort_order",
+          "performance_key",
+          "item_note",
+          "source_file_id"
+        ]
+      },
+      "PracticeRoomDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "set_list_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED",
+              "ARCHIVED"
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "closed_at": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeRoomItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "set_list_id",
+          "status",
+          "opened_at",
+          "closed_at",
           "items"
         ]
       }

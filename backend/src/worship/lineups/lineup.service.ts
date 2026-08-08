@@ -122,6 +122,16 @@ export class LineupService {
     );
   }
 
+  /** 편성이 속한 예배 ID. 컨트롤러가 응답을 예배 기준으로 다시 읽을 때 쓴다. */
+  async praiseIdOf(lineupId: bigint): Promise<bigint> {
+    const lineup = await this.prisma.lineup.findFirst({
+      where: { id: lineupId, deleted_at: null },
+      select: { praise_id: true },
+    });
+    if (lineup === null) throw new LineupNotFoundError('편성을 찾을 수 없습니다.');
+    return lineup.praise_id;
+  }
+
   private async requireLeaderForLineup(
     transaction: Prisma.TransactionClient,
     actorUserId: bigint,

@@ -16,3 +16,11 @@ export {
   type AssignLineupSlotInput,
   type AvailabilityWarning,
 } from './lineup-slot.service';
+export * from './dto/lineups.dto';
+export {
+  LineupQueryService,
+  type AvailabilityView,
+  type LineupSlotView,
+  type LineupView,
+} from './lineup-query.service';
+export { LineupsController } from './lineups.controller';

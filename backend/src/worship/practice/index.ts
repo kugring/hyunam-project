@@ -12,3 +12,10 @@ export {
   PracticeInputError,
   PracticeNotFoundError,
 } from './practice.errors';
+export * from './dto/practice.dto';
+export {
+  PracticeQueryService,
+  type PracticeRoomItemView,
+  type PracticeRoomView,
+} from './practice-query.service';
+export { PracticeRoomsController } from './practice-rooms.controller';
