@@ -1,3 +1,4 @@
+export * from './access';
 export * from './availability';
 export * from './comments';
 export * from './lineups';
