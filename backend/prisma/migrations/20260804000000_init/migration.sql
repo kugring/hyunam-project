@@ -1107,6 +1107,21 @@ CREATE TABLE `practice_annotations` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `practice_comments` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `practice_room_item_id` BIGINT NOT NULL,
+    `author_user_id` BIGINT NOT NULL,
+    `content` TEXT NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `practice_comments_practice_room_item_id_deleted_at_idx`(`practice_room_item_id`, `deleted_at`),
+    INDEX `practice_comments_author_user_id_idx`(`author_user_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `practice_renders` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `practice_item_version_id` BIGINT NOT NULL,
@@ -1464,6 +1479,12 @@ ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_practice
 
 -- AddForeignKey
 ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_practice_room_item_id_fkey` FOREIGN KEY (`practice_room_item_id`) REFERENCES `practice_room_items`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_practice_item_version_id_fkey` FOREIGN KEY (`practice_item_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

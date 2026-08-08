@@ -614,3 +614,34 @@ export const PRACTICE_ROOM_FIXTURE: PracticeRoomFixture = {
     },
   ],
 };
+
+export interface PracticeCommentFixture {
+  id: string;
+  practice_room_item_id: string;
+  author_user_id: string;
+  author_name: string | null;
+  content: string;
+  created_at: string;
+}
+
+/** 연습방 곡별 나눔. 키는 `PracticeRoomItem.id`다. */
+export const PRACTICE_COMMENTS_FIXTURE: Record<string, PracticeCommentFixture[]> = {
+  '311': [
+    {
+      id: '601',
+      practice_room_item_id: '311',
+      author_user_id: '22',
+      author_name: '김현우',
+      content: 'B파트 2회차부터 드럼 들어가는 거 맞죠?',
+      created_at: '2026-08-07T11:10:00.000Z',
+    },
+    {
+      id: '602',
+      practice_room_item_id: '311',
+      author_user_id: '41',
+      author_name: '임재혁',
+      content: '네. 1회차는 건반만 갑니다.',
+      created_at: '2026-08-07T11:12:00.000Z',
+    },
+  ],
+};

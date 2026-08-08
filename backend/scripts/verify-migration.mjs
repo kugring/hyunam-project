@@ -172,7 +172,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
   const schemaSet = new Set(schemaTables);
   const migrationSet = new Set(migrationTables);
 
-  if (schemaTables.length !== 63) {
+  if (schemaTables.length !== 64) {
     errors.push(`Prisma table 수 불일치: ${schemaTables.length}`);
   }
 
@@ -203,7 +203,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 613) {
+  if (physicalColumnCount !== 620) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 

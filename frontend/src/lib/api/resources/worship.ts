@@ -8,6 +8,7 @@ import {
   WORSHIP_TEAMS_FIXTURE,
   AVAILABILITY_FIXTURE,
   PRACTICE_ROOM_FIXTURE,
+  PRACTICE_COMMENTS_FIXTURE,
   SONGS_FIXTURE,
   SONG_DETAIL_FIXTURE,
   SONG_USAGES_FIXTURE,
@@ -666,6 +667,78 @@ export async function closePracticeRoom(
   return apiRequest<{ deleted: boolean }>({
     path: `/worship/practice-rooms/${practiceRoomId}/close`,
     method: 'POST',
+    signal: options?.signal,
+    config,
+  });
+}
+
+export type PracticeComment = {
+  id: string;
+  practice_room_item_id: string;
+  author_user_id: string;
+  author_name: string | null;
+  content: string;
+  created_at: string;
+};
+
+/** 연습방 곡 나눔. OpenAPI `GET /worship/practice-room-items/{itemId}/comments` */
+export async function listPracticeComments(
+  practiceRoomItemId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: PracticeComment[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { items: PRACTICE_COMMENTS_FIXTURE[practiceRoomItemId] ?? [] },
+      'fixture-practice-comments',
+    );
+  }
+  return apiRequest<{ items: PracticeComment[] }>({
+    path: `/worship/practice-room-items/${practiceRoomItemId}/comments`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 나눔 작성. 방에 들어올 수 있으면 쓸 수 있다. */
+export async function createPracticeComment(
+  practiceRoomItemId: string,
+  body: { content: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<PracticeComment>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        id: `c${Date.now()}`,
+        practice_room_item_id: practiceRoomItemId,
+        author_user_id: '41',
+        author_name: '임재혁',
+        content: body.content,
+        created_at: new Date().toISOString(),
+      },
+      'fixture-practice-comment-create',
+    );
+  }
+  return apiRequest<PracticeComment>({
+    path: `/worship/practice-room-items/${practiceRoomItemId}/comments`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 나눔 삭제. 작성자 또는 인도자. */
+export async function deletePracticeComment(
+  commentId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-practice-comment-delete');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/practice-comments/${commentId}`,
+    method: 'DELETE',
     signal: options?.signal,
     config,
   });

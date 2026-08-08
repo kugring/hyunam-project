@@ -30,5 +30,9 @@ export {
   type PracticeAnnotationView,
   type PracticeRenderView,
 } from './practice-annotation.service';
+export {
+  PracticeCommentService,
+  type PracticeCommentView,
+} from './practice-comment.service';
 export { PracticeRoomsController } from './practice-rooms.controller';
 export { PracticeAnnotationsController } from './practice-annotations.controller';

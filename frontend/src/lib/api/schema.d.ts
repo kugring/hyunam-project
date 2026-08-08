@@ -2061,6 +2061,41 @@ export interface paths {
         patch: operations["PracticeAnnotationsController_updateNote"];
         trace?: never;
     };
+    "/worship/practice-room-items/{itemId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 연습방 곡 나눔 목록 */
+        get: operations["PracticeAnnotationsController_listComments"];
+        put?: never;
+        /** 연습방 곡 나눔 작성 (방에 들어올 수 있으면 쓸 수 있다) */
+        post: operations["PracticeAnnotationsController_createComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 나눔 삭제 (작성자 또는 인도자) */
+        delete: operations["PracticeAnnotationsController_removeComment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/songs": {
         parameters: {
             query?: never;
@@ -3864,6 +3899,24 @@ export interface components {
             /** @example 41 */
             id: string;
             text: string;
+        };
+        PracticeCommentDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            practice_room_item_id: string;
+            /** @example 41 */
+            author_user_id: string;
+            author_name: string | null;
+            content: string;
+            /** @description ISO 8601 */
+            created_at: string;
+        };
+        PracticeCommentListResponseDto: {
+            items: components["schemas"]["PracticeCommentDto"][];
+        };
+        CreatePracticeCommentBodyDto: {
+            content: string;
         };
         TagDto: {
             name: string;
@@ -7782,6 +7835,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PracticeAnnotationNoteDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeCommentListResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_createComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePracticeCommentBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeCommentDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_removeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
                 };
             };
         };

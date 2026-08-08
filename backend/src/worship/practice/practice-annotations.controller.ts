@@ -7,15 +7,21 @@ import { CurrentPrincipal, JwtAuthGuard, type AuthPrincipal } from '@/identity/a
 import { PracticeRoomGuard, RequirePracticeRoomAccess } from '../access';
 import { DeleteWorshipResponseDto } from '../teams';
 import {
+  CreatePracticeCommentBodyDto,
   PracticeAnnotationIdParamDto,
   PracticeAnnotationListResponseDto,
   PracticeAnnotationNoteDto,
+  PracticeCommentDto,
+  PracticeCommentIdParamDto,
+  PracticeCommentListResponseDto,
   PracticeItemVersionIdParamDto,
   PracticeRenderListResponseDto,
+  PracticeRoomItemIdParamDto,
   RequestRenderResponseDto,
   UpdateAnnotationNoteBodyDto,
 } from './dto/practice.dto';
 import { PracticeAnnotationService } from './practice-annotation.service';
+import { PracticeCommentService } from './practice-comment.service';
 
 /**
  * 주석·합성.
@@ -29,7 +35,10 @@ import { PracticeAnnotationService } from './practice-annotation.service';
 @UseGuards(JwtAuthGuard)
 @Controller('worship')
 export class PracticeAnnotationsController {
-  constructor(private readonly annotationService: PracticeAnnotationService) {}
+  constructor(
+    private readonly annotationService: PracticeAnnotationService,
+    private readonly commentService: PracticeCommentService,
+  ) {}
 
   @Get('practice-item-versions/:id/annotations')
   @UseGuards(PracticeRoomGuard)
@@ -108,6 +117,55 @@ export class PracticeAnnotationsController {
   ): Promise<DeleteWorshipResponseDto> {
     await this.annotationService.remove(
       { actorUserId: principal.userId, annotationId: parseIdString(params.id, 'id') },
+      new Date(),
+    );
+    return { deleted: true };
+  }
+
+  /**
+   * 나눔 목록·작성.
+   *
+   * Guard를 걸지 않는다. 경로가 연습방 곡 ID라 팀을 알려면 곡→방→콘티를 타야 하고,
+   * 서비스가 그 질의를 이미 한다. 통과 기준은 방 참가와 같다.
+   */
+  @Get('practice-room-items/:itemId/comments')
+  @ApiOperation({ summary: '연습방 곡 나눔 목록' })
+  @ApiOkResponse({ type: PracticeCommentListResponseDto })
+  listComments(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: PracticeRoomItemIdParamDto,
+  ): Promise<PracticeCommentListResponseDto> {
+    return this.commentService.list(
+      principal.userId,
+      parseIdString(params.itemId, 'itemId'),
+    ) as Promise<PracticeCommentListResponseDto>;
+  }
+
+  @Post('practice-room-items/:itemId/comments')
+  @ApiOperation({ summary: '연습방 곡 나눔 작성 (방에 들어올 수 있으면 쓸 수 있다)' })
+  @ApiOkResponse({ type: PracticeCommentDto })
+  createComment(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: PracticeRoomItemIdParamDto,
+    @Body() body: CreatePracticeCommentBodyDto,
+  ): Promise<PracticeCommentDto> {
+    return this.commentService.create({
+      actorUserId: principal.userId,
+      practiceRoomItemId: parseIdString(params.itemId, 'itemId'),
+      content: body.content,
+    }) as Promise<PracticeCommentDto>;
+  }
+
+  @Delete('practice-comments/:id')
+  @HttpCode(200)
+  @ApiOperation({ summary: '나눔 삭제 (작성자 또는 인도자)' })
+  @ApiOkResponse({ type: DeleteWorshipResponseDto })
+  async removeComment(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: PracticeCommentIdParamDto,
+  ): Promise<DeleteWorshipResponseDto> {
+    await this.commentService.remove(
+      { actorUserId: principal.userId, commentId: parseIdString(params.id, 'id') },
       new Date(),
     );
     return { deleted: true };

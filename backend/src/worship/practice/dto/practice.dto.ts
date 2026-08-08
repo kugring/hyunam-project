@@ -117,6 +117,50 @@ export class UpdateAnnotationNoteBodyDto {
   text!: string;
 }
 
+export class PracticeRoomItemIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  itemId!: string;
+}
+
+export class PracticeCommentIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  id!: string;
+}
+
+export class PracticeCommentDto {
+  @ApiIdProperty()
+  id!: string;
+
+  @ApiIdProperty()
+  practice_room_item_id!: string;
+
+  @ApiIdProperty()
+  author_user_id!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  author_name!: string | null;
+
+  @ApiProperty()
+  content!: string;
+
+  @ApiProperty({ description: 'ISO 8601' })
+  created_at!: string;
+}
+
+export class PracticeCommentListResponseDto {
+  @ApiProperty({ type: [PracticeCommentDto] })
+  items!: PracticeCommentDto[];
+}
+
+export class CreatePracticeCommentBodyDto {
+  @ApiProperty({ maxLength: 2000 })
+  @IsString()
+  @Length(1, 2000)
+  content!: string;
+}
+
 export class PracticeRenderDto {
   @ApiIdProperty()
   id!: string;

@@ -734,11 +734,13 @@ erDiagram
   PracticeItemVersion o|--o{ PracticeItemVersion : precedes
   PracticeItemVersion ||--o{ PracticeAnnotation : annotates
   PracticeItemVersion ||--o{ PracticeRender : renders
+  PracticeRoomItem ||--o{ PracticeComment : discusses
   FileObject ||--o{ PracticeItemVersion : sources
   FileObject ||--o{ PracticeRender : stores
   User ||--o{ PracticeRoom : opens
   User ||--o{ PracticeItemVersion : creates
   User ||--o{ PracticeAnnotation : authors
+  User ||--o{ PracticeComment : writes
   User ||--o{ PracticeRender : requests
 
   PracticeRoom {
@@ -787,6 +789,13 @@ erDiagram
     decimal x
     decimal y
     text text
+  }
+
+  PracticeComment {
+    bigint id PK
+    bigint practice_room_item_id FK
+    bigint author_user_id FK
+    text content
   }
 
   PracticeRender {

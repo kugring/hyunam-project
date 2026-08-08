@@ -7174,6 +7174,128 @@
         ]
       }
     },
+    "/worship/practice-room-items/{itemId}/comments": {
+      "get": {
+        "operationId": "PracticeAnnotationsController_listComments",
+        "summary": "연습방 곡 나눔 목록",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeCommentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PracticeAnnotationsController_createComment",
+        "summary": "연습방 곡 나눔 작성 (방에 들어올 수 있으면 쓸 수 있다)",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePracticeCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeCommentDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-comments/{id}": {
+      "delete": {
+        "operationId": "PracticeAnnotationsController_removeComment",
+        "summary": "나눔 삭제 (작성자 또는 인도자)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/songs": {
       "get": {
         "operationId": "SongsController_list",
@@ -13421,6 +13543,71 @@
         "required": [
           "id",
           "text"
+        ]
+      },
+      "PracticeCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "practice_room_item_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "author_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "author_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "practice_room_item_id",
+          "author_user_id",
+          "author_name",
+          "content",
+          "created_at"
+        ]
+      },
+      "PracticeCommentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeCommentDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePracticeCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "content"
         ]
       },
       "TagDto": {

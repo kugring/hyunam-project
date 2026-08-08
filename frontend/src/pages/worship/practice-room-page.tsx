@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { SkeletonStack } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 import { PenPicker, ScoreCanvas, PEN_COLORS, type Stroke } from '@/components/worship/score-canvas';
+import { formatSeoulDateTime } from '@/features/worship/d-day';
 import {
+  createPracticeComment,
   getPracticeRoom,
+  listPracticeComments,
   scoreFileUrl,
+  type PracticeComment,
   type PracticeRoom,
   type PracticeRoomItem,
 } from '@/lib/api/resources/worship';
@@ -152,6 +158,9 @@ export function WorshipPracticeRoomPage() {
               </div>
 
               <ScoreSurface item={selected} strokes={strokes} color={color} onStroke={addStroke} />
+
+              {/* 나눔은 악보 아래에 둔다. 악보를 가리면 연습이 끊긴다. */}
+              <CommentPanel item={selected} />
             </>
           )}
         </div>
@@ -241,5 +250,97 @@ function ScoreSurface({
         <ScoreCanvas strokes={strokes} color={color} onStrokeEnd={onStroke} />
       </div>
     </div>
+  );
+}
+
+/**
+ * 곡별 나눔.
+ *
+ * 예배 게시판과 다른 표(`PracticeComment`)를 쓴다. 게시판은 콘티를 짜기 전
+ * "이 곡 어떨까요"이고 여기는 연습 중 "여기 이렇게 가요"다. 섞이면 예배 상세
+ * 게시판에 연습 중 대화가 그대로 뜬다.
+ *
+ * 곡을 바꾸면 그 곡의 나눔으로 갈아탄다 — 목록이 곡에 매달려 있어야
+ * "몇 번째 곡 얘기였지"를 되묻지 않는다.
+ */
+function CommentPanel({ item }: { item: PracticeRoomItem }) {
+  const [comments, setComments] = useState<PracticeComment[]>([]);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setDraft('');
+    listPracticeComments(item.id, { signal: controller.signal })
+      .then((response) => setComments(response.data.items))
+      .catch(() => {
+        if (!controller.signal.aborted) setComments([]);
+      });
+    return () => controller.abort();
+  }, [item.id]);
+
+  async function send() {
+    const content = draft.trim();
+    if (content === '' || sending) return;
+    setSending(true);
+    try {
+      const created = await createPracticeComment(item.id, { content });
+      setComments((prev) => [...prev, created.data]);
+      setDraft('');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '남기지 못했습니다.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <section className="rounded-xl border border-[var(--worship-item-border)] bg-[var(--worship-panel)] p-4">
+      <h2 className="text-sm font-semibold">
+        나눔 <span className="font-normal text-muted-foreground">· {item.title_snapshot}</span>
+      </h2>
+
+      <ul className="mt-3 flex flex-col gap-2" aria-live="polite">
+        {comments.length === 0 && (
+          <li className="text-sm text-muted-foreground">
+            아직 없습니다. 이 곡에서 맞춰야 할 걸 남겨 주세요.
+          </li>
+        )}
+        {comments.map((comment) => (
+          <li key={comment.id} className="text-sm">
+            <span className="font-medium">{comment.author_name ?? '(이름 없음)'}</span>
+            <span className="ml-2 text-xs text-muted-foreground">
+              {formatSeoulDateTime(comment.created_at)}
+            </span>
+            <p className="mt-0.5 whitespace-pre-wrap">{comment.content}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-3 flex items-end gap-2">
+        <div className="flex-1">
+          <label htmlFor="practice-comment" className="sr-only">
+            나눔 남기기
+          </label>
+          <Textarea
+            id="practice-comment"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            rows={2}
+            placeholder="예: B파트 2회차부터 드럼"
+            // 악기 잡은 손으로 치므로 Enter로 보내고 줄바꿈은 Shift+Enter다.
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                void send();
+              }
+            }}
+          />
+        </div>
+        <Button type="button" size="md" onClick={() => void send()} disabled={draft.trim() === ''}>
+          남기기
+        </Button>
+      </div>
+    </section>
   );
 }

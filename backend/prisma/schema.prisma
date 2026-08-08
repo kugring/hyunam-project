@@ -241,6 +241,7 @@ model User {
   practiceRoomsOpened         PracticeRoom[]
   practiceItemVersionsCreated PracticeItemVersion[]
   practiceAnnotationsAuthored PracticeAnnotation[]
+  practiceCommentsAuthored    PracticeComment[]
   practiceRendersRequested    PracticeRender[]
 
   @@index([position_id, deleted_at])
@@ -1437,6 +1438,7 @@ model PracticeRoomItem {
   cue            Cue                   @relation(fields: [cue_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   currentVersion PracticeItemVersion?  @relation("CurrentPracticeItemVersion", fields: [current_version_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   versions       PracticeItemVersion[] @relation("PracticeItemVersions")
+  comments       PracticeComment[]
 
   @@index([practice_room_id, deleted_at])
   @@index([cue_id, deleted_at])
@@ -1501,6 +1503,23 @@ model PracticeAnnotation {
   @@index([practice_item_version_id, page_number, deleted_at])
   @@index([author_user_id])
   @@map("practice_annotations")
+}
+
+model PracticeComment {
+  id                    BigInt    @id @default(autoincrement())
+  practice_room_item_id BigInt
+  author_user_id        BigInt
+  content               String    @db.Text
+  created_at            DateTime  @default(now()) @db.DateTime(3)
+  updated_at            DateTime  @updatedAt @db.DateTime(3)
+  deleted_at            DateTime? @db.DateTime(3)
+
+  practiceRoomItem PracticeRoomItem @relation(fields: [practice_room_item_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  author           User             @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([practice_room_item_id, deleted_at])
+  @@index([author_user_id])
+  @@map("practice_comments")
 }
 
 model PracticeRender {
