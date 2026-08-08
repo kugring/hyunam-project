@@ -1,4 +1,5 @@
 export * from './praises';
+export * from './setlists';
 export * from './teams';
 export { WorshipDomainErrorRegistration } from './worship-domain-errors';
 export { WorshipModule } from './worship.module';

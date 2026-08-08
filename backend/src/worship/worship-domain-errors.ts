@@ -8,6 +8,12 @@ import {
   PraiseNotFoundError,
 } from './praises/praise.errors';
 import {
+  SetListConflictError,
+  SetListForbiddenError,
+  SetListInputError,
+  SetListNotFoundError,
+} from './setlists/setlist.errors';
+import {
   SessionRoleConflictError,
   SessionRoleForbiddenError,
   SessionRoleInputError,
@@ -27,6 +33,10 @@ export class WorshipDomainErrorRegistration implements OnModuleInit {
       { error: PraiseInputError, status: HttpStatus.BAD_REQUEST },
       { error: PraiseForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: PraiseNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: SetListInputError, status: HttpStatus.BAD_REQUEST },
+      { error: SetListForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: SetListNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: SetListConflictError, status: HttpStatus.CONFLICT },
     ]);
   }
 }
