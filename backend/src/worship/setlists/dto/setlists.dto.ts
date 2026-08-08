@@ -276,3 +276,51 @@ export class SetListTemplateListResponseDto {
   @ApiProperty({ type: [SetListTemplateDto] })
   items!: SetListTemplateDto[];
 }
+
+export class TrackStepIdParamDto extends CueIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  stepId!: string;
+}
+
+/** 진행 한 줄. 구간(`part_id`)이나 직접 쓴 라벨 중 하나는 있어야 한다. */
+export class AddTrackStepBodyDto {
+  @ApiIdProperty({ nullable: true, required: false, description: '곡 구간. 없으면 label 필수' })
+  @IsOptional()
+  @IsIdString()
+  part_id?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  label?: string | null;
+
+  @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 99, default: 1 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(99)
+  repeat_count?: number;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  note?: string | null;
+}
+
+export class PatchTrackStepBodyDto extends AddTrackStepBodyDto {}
+
+export class ReorderTrackStepsBodyDto {
+  @ApiProperty({ type: [String], description: '바꾼 순서의 전체 TrackStep id' })
+  @IsArray()
+  @IsIdString({ each: true })
+  ordered_ids!: string[];
+
+  @ApiProperty({ description: '보낸 시점의 활성 줄 개수. 어긋나면 409' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  expected_item_count!: number;
+}

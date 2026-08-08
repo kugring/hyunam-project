@@ -1835,6 +1835,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 진행표 줄 추가 (인도자) */
+        post: operations["SetListsController_addTrackStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps/{stepId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 진행표 줄 삭제 (인도자) */
+        delete: operations["SetListsController_deleteTrackStep"];
+        options?: never;
+        head?: never;
+        /** 진행표 줄 수정 (인도자) */
+        patch: operations["SetListsController_patchTrackStep"];
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 진행표 일괄 재배열 (인도자). 어긋나면 409 */
+        post: operations["SetListsController_reorderTrackSteps"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/praises/{praiseId}/lineup": {
         parameters: {
             query?: never;
@@ -3692,6 +3744,34 @@ export interface components {
         };
         SetListTemplateListResponseDto: {
             items: components["schemas"]["SetListTemplateDto"][];
+        };
+        AddTrackStepBodyDto: {
+            /**
+             * @description 곡 구간. 없으면 label 필수
+             * @example 41
+             */
+            part_id?: string | null;
+            label?: string | null;
+            /** @default 1 */
+            repeat_count: number;
+            note?: string | null;
+        };
+        PatchTrackStepBodyDto: {
+            /**
+             * @description 곡 구간. 없으면 label 필수
+             * @example 41
+             */
+            part_id?: string | null;
+            label?: string | null;
+            /** @default 1 */
+            repeat_count: number;
+            note?: string | null;
+        };
+        ReorderTrackStepsBodyDto: {
+            /** @description 바꾼 순서의 전체 TrackStep id */
+            ordered_ids: string[];
+            /** @description 보낸 시점의 활성 줄 개수. 어긋나면 409 */
+            expected_item_count: number;
         };
         LineupSlotDto: {
             /** @example 41 */
@@ -7426,6 +7506,108 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetListTemplateListResponseDto"];
+                };
+            };
+        };
+    };
+    SetListsController_addTrackStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddTrackStepBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_deleteTrackStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_patchTrackStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchTrackStepBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_reorderTrackSteps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderTrackStepsBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
                 };
             };
         };

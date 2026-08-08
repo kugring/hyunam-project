@@ -19,7 +19,9 @@ import { useCueReorder } from '@/features/worship/use-cue-reorder';
 import {
   addMomentCue,
   addTrackCue,
+  addTrackStep,
   deleteCue,
+  deleteTrackStep,
   getSetListByPraise,
   listSongs,
   type Cue,
@@ -147,6 +149,8 @@ export function WorshipSetListEditPage() {
                 busy={status === 'saving'}
                 onMoveUp={() => void move(cue.id, -1)}
                 onMoveDown={() => void move(cue.id, 1)}
+                setListId={state.setList.id}
+                onChanged={applySetList}
                 onRemove={async () => {
                   try {
                     await deleteCue(state.setList.id, cue.id);
@@ -173,6 +177,8 @@ function EditableCueRow({
   onMoveUp,
   onMoveDown,
   onRemove,
+  setListId,
+  onChanged,
 }: {
   cue: Cue;
   no: number;
@@ -181,6 +187,8 @@ function EditableCueRow({
   onMoveUp: () => void;
   onMoveDown: () => void;
   onRemove: () => void;
+  setListId: string;
+  onChanged: (next: SetList) => void;
 }) {
   const isTrack = cue.kind === 'TRACK';
   const isSection = cue.moment_type === 'SECTION';
@@ -252,10 +260,14 @@ function EditableCueRow({
           </Button>
         </div>
 
-        {cue.track_steps.length > 0 && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            {cue.track_steps.map(formatTrackStep).join(' → ')}
-          </p>
+        {/* 진행표는 곡에만 붙는다. 멘트에는 구간이 없다. */}
+        {isTrack && (
+          <TrackStepEditor
+            cue={cue}
+            setListId={setListId}
+            busy={busy}
+            onChanged={onChanged}
+          />
         )}
 
         {cue.exit_type !== 'STOP' && (
@@ -484,5 +496,128 @@ function AddMomentDialog({
         </div>
       </div>
     </FormDialog>
+  );
+}
+
+/**
+ * 곡 안의 진행표.
+ *
+ * "INTRO ×1 → A ×1 → B ×2" 같은 줄이다. 연습 때 "몇 번 반복하죠?"를 없애는 게 목적이라
+ * **한 줄 추가가 두 번 클릭 안에** 끝나야 한다 — 모달을 띄우면 대여섯 줄 넣는 데 지친다.
+ *
+ * 쓰기 응답이 콘티 전체라 그대로 상위 상태에 밀어 넣는다. 합계·미정 개수가 같이 바뀐다.
+ */
+function TrackStepEditor({
+  cue,
+  setListId,
+  busy,
+  onChanged,
+}: {
+  cue: Cue;
+  setListId: string;
+  busy: boolean;
+  onChanged: (next: SetList) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [label, setLabel] = useState('');
+  const [repeat, setRepeat] = useState('1');
+
+  async function add() {
+    const text = label.trim();
+    if (text === '') return;
+    try {
+      const next = await addTrackStep(setListId, cue.id, {
+        label: text,
+        repeat_count: Math.max(1, Number(repeat) || 1),
+      });
+      onChanged(next.data);
+      setLabel('');
+      setRepeat('1');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '넣지 못했습니다.');
+    }
+  }
+
+  return (
+    <div className="mt-1">
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {cue.track_steps.length === 0 ? (
+          <span className="text-muted-foreground">진행표 없음</span>
+        ) : (
+          <ol className="flex flex-wrap items-center gap-1">
+            {cue.track_steps.map((step, index) => (
+              <li key={step.id} className="flex items-center gap-1">
+                {index > 0 && <span aria-hidden="true">→</span>}
+                <span className="rounded border border-[var(--worship-item-border)] px-1.5 py-0.5">
+                  {formatTrackStep(step)}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  aria-label={`${formatTrackStep(step)} 줄 빼기`}
+                  className="text-muted-foreground hover:text-destructive-text"
+                  onClick={async () => {
+                    try {
+                      const next = await deleteTrackStep(setListId, cue.id, step.id);
+                      onChanged(next.data);
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : '빼지 못했습니다.');
+                    }
+                  }}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+        >
+          {open ? '닫기' : '진행표 추가'}
+        </Button>
+      </div>
+
+      {open && (
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <div className="min-w-32">
+            <label htmlFor={`step-label-${cue.id}`} className="mb-1 block text-xs">
+              구간
+            </label>
+            <Input
+              id={`step-label-${cue.id}`}
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+              placeholder="예: 간주"
+              // 여러 줄을 연달아 넣으므로 Enter로 바로 추가하고 입력칸은 비운다.
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  void add();
+                }
+              }}
+            />
+          </div>
+          <div className="w-20">
+            <label htmlFor={`step-repeat-${cue.id}`} className="mb-1 block text-xs">
+              반복
+            </label>
+            <Input
+              id={`step-repeat-${cue.id}`}
+              inputMode="numeric"
+              value={repeat}
+              onChange={(event) => setRepeat(event.target.value)}
+            />
+          </div>
+          <Button type="button" size="md" onClick={() => void add()} disabled={label.trim() === ''}>
+            넣기
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

@@ -746,6 +746,61 @@ export async function deleteCue(
   });
 }
 
+/**
+ * 진행표 줄 추가·수정·삭제. 응답은 줄이 아니라 **콘티 전체**다 —
+ * 합계와 순서가 함께 바뀌므로 한 줄만 받으면 화면이 다시 물어야 한다.
+ */
+export async function addTrackStep(
+  setListId: string,
+  cueId: string,
+  body: { part_id?: string | null; label?: string | null; repeat_count?: number },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SetList>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk(SETLIST_FIXTURE, 'fixture-track-step-add');
+  return apiRequest<SetList>({
+    path: `/worship/setlists/${setListId}/cues/${cueId}/track-steps`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+export async function patchTrackStep(
+  setListId: string,
+  cueId: string,
+  stepId: string,
+  body: { part_id?: string | null; label?: string | null; repeat_count?: number },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SetList>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk(SETLIST_FIXTURE, 'fixture-track-step-patch');
+  return apiRequest<SetList>({
+    path: `/worship/setlists/${setListId}/cues/${cueId}/track-steps/${stepId}`,
+    method: 'PATCH',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+export async function deleteTrackStep(
+  setListId: string,
+  cueId: string,
+  stepId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SetList>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk(SETLIST_FIXTURE, 'fixture-track-step-delete');
+  return apiRequest<SetList>({
+    path: `/worship/setlists/${setListId}/cues/${cueId}/track-steps/${stepId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
 /** 편성 상태·메모. 확정은 잠금이 아니라 되돌릴 수 있다. */
 export async function patchLineup(
   lineupId: string,

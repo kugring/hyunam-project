@@ -6401,6 +6401,246 @@
         ]
       }
     },
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps": {
+      "post": {
+        "operationId": "SetListsController_addTrackStep",
+        "summary": "진행표 줄 추가 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTrackStepBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps/{stepId}": {
+      "patch": {
+        "operationId": "SetListsController_patchTrackStep",
+        "summary": "진행표 줄 수정 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchTrackStepBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SetListsController_deleteTrackStep",
+        "summary": "진행표 줄 삭제 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "stepId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/cues/{cueId}/track-steps/reorder": {
+      "post": {
+        "operationId": "SetListsController_reorderTrackSteps",
+        "summary": "진행표 일괄 재배열 (인도자). 어긋나면 409",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderTrackStepsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/praises/{praiseId}/lineup": {
       "get": {
         "operationId": "LineupsController_getByPraise",
@@ -12882,6 +13122,80 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "AddTrackStepBodyDto": {
+        "type": "object",
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "곡 구간. 없으면 label 필수",
+            "pattern": "^[0-9]+$"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "repeat_count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99,
+            "default": 1
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PatchTrackStepBodyDto": {
+        "type": "object",
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "곡 구간. 없으면 label 필수",
+            "pattern": "^[0-9]+$"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "repeat_count": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99,
+            "default": 1
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ReorderTrackStepsBodyDto": {
+        "type": "object",
+        "properties": {
+          "ordered_ids": {
+            "description": "바꾼 순서의 전체 TrackStep id",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_item_count": {
+            "type": "number",
+            "description": "보낸 시점의 활성 줄 개수. 어긋나면 409"
+          }
+        },
+        "required": [
+          "ordered_ids",
+          "expected_item_count"
         ]
       },
       "LineupSlotDto": {

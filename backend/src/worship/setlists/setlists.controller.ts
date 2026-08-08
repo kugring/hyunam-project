@@ -26,17 +26,22 @@ import { CueService } from './cue.service';
 import {
   AddMomentCueBodyDto,
   AddTrackCueBodyDto,
+  AddTrackStepBodyDto,
   CopySetListBodyDto,
   CueIdParamDto,
   PatchSetListBodyDto,
+  PatchTrackStepBodyDto,
   ReorderCuesBodyDto,
+  ReorderTrackStepsBodyDto,
   SetCueExitBodyDto,
   SetListDto,
   SetListIdParamDto,
   SetListTemplateListResponseDto,
+  TrackStepIdParamDto,
 } from './dto/setlists.dto';
 import { SetListQueryService } from './setlist-query.service';
 import { SetListService } from './setlist.service';
+import { TrackStepService } from './track-step.service';
 
 @ApiTags('worship-setlists')
 @ApiBearerAuth(ACCESS_TOKEN_SECURITY_SCHEME)
@@ -47,6 +52,7 @@ export class SetListsController {
     private readonly queryService: SetListQueryService,
     private readonly setListService: SetListService,
     private readonly cueService: CueService,
+    private readonly trackStepService: TrackStepService,
   ) {}
 
   @Get('praises/:praiseId/setlist')
@@ -238,5 +244,112 @@ export class SetListsController {
       principal.userId,
       parseIdString(params.id, 'id'),
     ) as Promise<SetListTemplateListResponseDto>;
+  }
+  /*
+   * 진행표(TrackStep) — 곡 안의 진행 한 줄. INTRO ×1 → A ×1 → B ×2 처럼 쌓인다.
+   *
+   * Cue와 마찬가지로 순서 변경은 개별 PATCH가 아니라 배치다. 활성 `(cue_id, sort_order)`
+   * 유일 제약이 중간 상태를 거부하기 때문이다.
+   */
+  @Post('setlists/:setlistId/cues/:cueId/track-steps')
+  @UseGuards(WorshipLeaderGuard)
+  @RequireWorshipLeader('setList', 'setlistId')
+  @ApiOperation({ summary: '진행표 줄 추가 (인도자)' })
+  @ApiOkResponse({ type: SetListDto })
+  async addTrackStep(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: CueIdParamDto,
+    @Body() body: AddTrackStepBodyDto,
+  ): Promise<SetListDto> {
+    await this.trackStepService.add({
+      actorUserId: principal.userId,
+      cueId: parseIdString(params.cueId, 'cueId'),
+      partId:
+        body.part_id === undefined || body.part_id === null
+          ? null
+          : parseIdString(body.part_id, 'part_id'),
+      label: body.label,
+      repeatCount: body.repeat_count,
+      note: body.note,
+    });
+    return this.queryService.getSetList(
+      principal.userId,
+      parseIdString(params.setlistId, 'setlistId'),
+    ) as Promise<SetListDto>;
+  }
+
+  @Patch('setlists/:setlistId/cues/:cueId/track-steps/:stepId')
+  @UseGuards(WorshipLeaderGuard)
+  @RequireWorshipLeader('setList', 'setlistId')
+  @ApiOperation({ summary: '진행표 줄 수정 (인도자)' })
+  @ApiOkResponse({ type: SetListDto })
+  async patchTrackStep(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: TrackStepIdParamDto,
+    @Body() body: PatchTrackStepBodyDto,
+  ): Promise<SetListDto> {
+    await this.trackStepService.update({
+      actorUserId: principal.userId,
+      cueId: parseIdString(params.cueId, 'cueId'),
+      trackStepId: parseIdString(params.stepId, 'stepId'),
+      partId:
+        body.part_id === undefined || body.part_id === null
+          ? null
+          : parseIdString(body.part_id, 'part_id'),
+      label: body.label,
+      repeatCount: body.repeat_count,
+      note: body.note,
+    });
+    return this.queryService.getSetList(
+      principal.userId,
+      parseIdString(params.setlistId, 'setlistId'),
+    ) as Promise<SetListDto>;
+  }
+
+  @Delete('setlists/:setlistId/cues/:cueId/track-steps/:stepId')
+  @UseGuards(WorshipLeaderGuard)
+  @RequireWorshipLeader('setList', 'setlistId')
+  @HttpCode(200)
+  @ApiOperation({ summary: '진행표 줄 삭제 (인도자)' })
+  @ApiOkResponse({ type: SetListDto })
+  async deleteTrackStep(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: TrackStepIdParamDto,
+  ): Promise<SetListDto> {
+    await this.trackStepService.remove(
+      {
+        actorUserId: principal.userId,
+        cueId: parseIdString(params.cueId, 'cueId'),
+        trackStepId: parseIdString(params.stepId, 'stepId'),
+      },
+      new Date(),
+    );
+    return this.queryService.getSetList(
+      principal.userId,
+      parseIdString(params.setlistId, 'setlistId'),
+    ) as Promise<SetListDto>;
+  }
+
+  @Post('setlists/:setlistId/cues/:cueId/track-steps/reorder')
+  @UseGuards(WorshipLeaderGuard)
+  @RequireWorshipLeader('setList', 'setlistId')
+  @HttpCode(200)
+  @ApiOperation({ summary: '진행표 일괄 재배열 (인도자). 어긋나면 409' })
+  @ApiOkResponse({ type: SetListDto })
+  async reorderTrackSteps(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: CueIdParamDto,
+    @Body() body: ReorderTrackStepsBodyDto,
+  ): Promise<SetListDto> {
+    await this.trackStepService.reorder({
+      actorUserId: principal.userId,
+      cueId: parseIdString(params.cueId, 'cueId'),
+      orderedIds: body.ordered_ids.map((id) => parseIdString(id, 'ordered_ids')),
+      expectedItemCount: body.expected_item_count,
+    });
+    return this.queryService.getSetList(
+      principal.userId,
+      parseIdString(params.setlistId, 'setlistId'),
+    ) as Promise<SetListDto>;
   }
 }
