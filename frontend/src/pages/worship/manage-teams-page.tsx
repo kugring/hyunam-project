@@ -4,8 +4,16 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { FormDialog } from '@/components/ui/form-dialog';
+import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
-import { listWorshipTeams, type WorshipTeam } from '@/lib/api/resources/worship';
+import {
+  createWorshipTeam,
+  deleteWorshipTeam,
+  listWorshipTeams,
+  type WorshipTeam,
+} from '@/lib/api/resources/worship';
 
 type LoadState =
   | { kind: 'loading' }
@@ -20,6 +28,10 @@ type LoadState =
  */
 export function WorshipManageTeamsPage() {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState<WorshipTeam | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((n) => n + 1);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +45,7 @@ export function WorshipManageTeamsPage() {
         });
       });
     return () => controller.abort();
-  }, []);
+  }, [reloadKey]);
 
   return (
     <section className="flex flex-col gap-5">
@@ -44,14 +56,30 @@ export function WorshipManageTeamsPage() {
             성가대를 포함합니다. 팀을 지워도 지난 예배·콘티 기록은 남습니다.
           </p>
         </div>
-        <Button
-          type="button"
-          size="md"
-          onClick={() => toast.message('팀 생성은 조직 관리 쓰기 연동에서 잇습니다.')}
-        >
+        <Button type="button" size="md" onClick={() => setCreating(true)}>
           팀 추가
         </Button>
       </header>
+
+      <CreateTeamDialog open={creating} onOpenChange={setCreating} onCreated={reload} />
+
+      {/* 팀 삭제는 예배·콘티가 매달린 조직을 접는 일이라 한 번 더 묻는다. */}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) setRemoving(null);
+        }}
+        title={`'${removing?.name ?? ''}'을(를) 보관할까요?`}
+        description="지난 예배·콘티 기록은 남습니다. 필요하면 다시 되살릴 수 있습니다."
+        confirmLabel="보관"
+        onConfirm={async () => {
+          if (removing === null) return;
+          await deleteWorshipTeam(removing.id);
+          toast.success(`'${removing.name}'을(를) 보관했습니다.`);
+          setRemoving(null);
+          reload();
+        }}
+      />
 
       {state.kind === 'loading' && <SkeletonStack />}
       {state.kind === 'error' && (
@@ -82,7 +110,7 @@ export function WorshipManageTeamsPage() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => toast.message(`'${team.name}' 삭제는 쓰기 연동에서 잇습니다.`)}
+                  onClick={() => setRemoving(team)}
                 >
                   삭제
                 </Button>
@@ -91,5 +119,72 @@ export function WorshipManageTeamsPage() {
           </ul>
         ))}
     </section>
+  );
+}
+
+function CreateTeamDialog({
+  open,
+  onOpenChange,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated: () => void;
+}) {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setName('');
+      setDescription('');
+    }
+  }, [open]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="찬양팀 추가"
+      description="성가대도 같은 곳에서 만듭니다. 세션 역할은 만든 뒤 팀 설정에서 정합니다."
+      submitLabel="추가"
+      onSubmit={async () => {
+        const value = name.trim();
+        if (value === '') throw new Error('팀 이름을 입력해 주세요.');
+        await createWorshipTeam({
+          name: value,
+          description: description.trim() === '' ? null : description.trim(),
+        });
+        toast.success(`'${value}'을(를) 추가했습니다.`);
+        onOpenChange(false);
+        onCreated();
+      }}
+    >
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="team-name" className="mb-1 block text-sm font-medium">
+            팀 이름
+          </label>
+          <Input
+            id="team-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="예: 청년부 찬양팀"
+            autoFocus
+          />
+        </div>
+        <div>
+          <label htmlFor="team-description" className="mb-1 block text-sm font-medium">
+            설명 <span className="font-normal text-muted-foreground">(선택)</span>
+          </label>
+          <Input
+            id="team-description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="예: 주일 3부 예배"
+          />
+        </div>
+      </div>
+    </FormDialog>
   );
 }

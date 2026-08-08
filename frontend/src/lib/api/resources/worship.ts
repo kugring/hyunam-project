@@ -672,6 +672,248 @@ export async function closePracticeRoom(
   });
 }
 
+/** 콘티에 곡 넣기. OpenAPI `POST /worship/setlists/{setlistId}/cues` */
+export async function addTrackCue(
+  setListId: string,
+  body: {
+    song_id: string;
+    rendition_id?: string | null;
+    performance_key?: string | null;
+    duration_seconds?: number | null;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<Cue>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { ...SETLIST_FIXTURE.cues[0], id: `c${Date.now()}`, song_id: body.song_id },
+      'fixture-cue-add',
+    );
+  }
+  return apiRequest<Cue>({
+    path: `/worship/setlists/${setListId}/cues`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 곡 사이에 멘트·기도·나눔·말씀·구역 끼우기. OpenAPI `POST .../moments` */
+export async function addMomentCue(
+  setListId: string,
+  body: {
+    moment_type: string;
+    content?: string | null;
+    duration_seconds?: number | null;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<Cue>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        ...SETLIST_FIXTURE.cues[2],
+        id: `m${Date.now()}`,
+        moment_type: body.moment_type,
+        content: body.content ?? null,
+      },
+      'fixture-moment-add',
+    );
+  }
+  return apiRequest<Cue>({
+    path: `/worship/setlists/${setListId}/moments`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** Cue 빼기. 남은 순서는 서버가 다시 조밀하게 매긴다. */
+export async function deleteCue(
+  setListId: string,
+  cueId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-cue-delete');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/setlists/${setListId}/cues/${cueId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 편성 상태·메모. 확정은 잠금이 아니라 되돌릴 수 있다. */
+export async function patchLineup(
+  lineupId: string,
+  body: { status?: 'DRAFT' | 'CONFIRMED'; note?: string | null },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<Lineup>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const base = LINEUPS_FIXTURE['51'];
+    return fixtureOk({ ...base, ...body } as Lineup, 'fixture-lineup-patch');
+  }
+  return apiRequest<Lineup>({
+    path: `/worship/lineups/${lineupId}`,
+    method: 'PATCH',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 자리에 사람 넣기·빼기. OpenAPI `PATCH /worship/lineups/{id}/slots/{slotId}`
+ *
+ * `user_id: null`은 **비우기**다. 빈 자리도 행으로 남겨야 "이 역할은 아직 미정"이
+ * 편성표에 보인다.
+ */
+export async function patchLineupSlot(
+  lineupId: string,
+  slotId: string,
+  body: { user_id?: string | null; note?: string | null },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<LineupSlot>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const slot = LINEUPS_FIXTURE['51'].slots[0];
+    return fixtureOk({ ...slot, id: slotId, ...body } as LineupSlot, 'fixture-slot-patch');
+  }
+  return apiRequest<LineupSlot>({
+    path: `/worship/lineups/${lineupId}/slots/${slotId}`,
+    method: 'PATCH',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 세션 역할 추가. 팀이 직접 정의한다 — enum이 아니다. */
+export async function addSessionRole(
+  worshipTeamId: string,
+  body: { name: string; category: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SessionRole>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { id: `sr${Date.now()}`, name: body.name, category: body.category, sort_order: 99 },
+      'fixture-session-role-add',
+    );
+  }
+  return apiRequest<SessionRole>({
+    path: `/worship/teams/${worshipTeamId}/session-roles`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 세션 역할 제외. 지난 편성 기록은 남는다. */
+export async function deleteSessionRole(
+  worshipTeamId: string,
+  roleId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-session-role-delete');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/teams/${worshipTeamId}/session-roles/${roleId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 구성원 제외. 소프트 삭제라 복귀할 수 있다. */
+export async function removeTeamMember(
+  worshipTeamId: string,
+  memberId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-member-remove');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/teams/${worshipTeamId}/members/${memberId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 찬양팀 만들기 (ORG_MANAGE). 성가대도 같은 라우트다. */
+export async function createWorshipTeam(
+  body: { name: string; description?: string | null },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<WorshipTeam>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        id: `t${Date.now()}`,
+        team_id: `o${Date.now()}`,
+        name: body.name,
+        description: body.description ?? null,
+      },
+      'fixture-team-create',
+    );
+  }
+  return apiRequest<WorshipTeam>({
+    path: '/worship/teams',
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 찬양팀 보관. 지난 예배·콘티는 남는다. */
+export async function deleteWorshipTeam(
+  worshipTeamId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-team-delete');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/teams/${worshipTeamId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 콘티 깊은 복사. OpenAPI `POST /worship/setlists/{setlistId}/copy`
+ *
+ * `praise_id`를 주면 그 예배의 콘티가 되고, 비우면 템플릿이 하나 더 생긴다.
+ * 참조가 아니라 복사라 이후 수정은 원본에 영향을 주지 않는다(재설계 D-4).
+ */
+export async function copySetList(
+  setListId: string,
+  body: { praise_id?: string | null; title?: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SetList>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { ...SETLIST_FIXTURE, id: `s${Date.now()}`, praise_id: body.praise_id ?? null },
+      'fixture-setlist-copy',
+    );
+  }
+  return apiRequest<SetList>({
+    path: `/worship/setlists/${setListId}/copy`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
 export type PracticeComment = {
   id: string;
   practice_room_item_id: string;

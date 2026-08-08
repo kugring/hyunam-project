@@ -8,13 +8,17 @@ import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import {
+  addSessionRole,
+  deleteSessionRole,
   getWorshipTeam,
   listSessionRoles,
   listWorshipTeamMembers,
+  removeTeamMember,
   type SessionRole,
   type WorshipTeam,
   type WorshipTeamMember,
 } from '@/lib/api/resources/worship';
+import { cn } from '@/lib/utils';
 
 type LoadState =
   | { kind: 'loading' }
@@ -44,6 +48,9 @@ export function WorshipTeamSettingsPage() {
   const { teamId = '' } = useParams();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [newRole, setNewRole] = useState('');
+  const [newCategory, setNewCategory] = useState('INSTRUMENT');
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((n) => n + 1);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,7 +78,7 @@ export function WorshipTeamSettingsPage() {
       });
 
     return () => controller.abort();
-  }, [teamId]);
+  }, [teamId, reloadKey]);
 
   if (state.kind === 'loading') {
     return (
@@ -106,11 +113,18 @@ export function WorshipTeamSettingsPage() {
 
         <form
           className="mb-3 flex flex-wrap items-end gap-2"
-          onSubmit={(event) => {
+          onSubmit={async (event) => {
             event.preventDefault();
-            if (newRole.trim() === '') return;
-            toast.message(`'${newRole.trim()}' 추가는 세션 역할 쓰기 연동에서 잇습니다.`);
-            setNewRole('');
+            const name = newRole.trim();
+            if (name === '') return;
+            try {
+              await addSessionRole(teamId, { name, category: newCategory });
+              toast.success(`'${name}'을(를) 추가했습니다.`);
+              setNewRole('');
+              reload();
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : '추가하지 못했습니다.');
+            }
           }}
         >
           <div className="flex-1 min-w-48">
@@ -123,6 +137,28 @@ export function WorshipTeamSettingsPage() {
               onChange={(event) => setNewRole(event.target.value)}
               placeholder="예: 서브 건반"
             />
+          </div>
+          <div className="min-w-32">
+            <label htmlFor="new-session-category" className="mb-1 block text-sm">
+              분류
+            </label>
+            {/* 5개짜리 분류에는 native select가 낫다 — 태블릿에서 OS 피커가 뜨고
+                접근성도 따로 만들 게 없다. */}
+            <select
+              id="new-session-category"
+              value={newCategory}
+              onChange={(event) => setNewCategory(event.target.value)}
+              className={cn(
+                'h-10 w-full rounded-md border border-input bg-background px-3 text-sm',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              )}
+            >
+              {Object.entries(CATEGORY_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </div>
           <Button type="submit" size="md" disabled={newRole.trim() === ''}>
             추가
@@ -150,7 +186,15 @@ export function WorshipTeamSettingsPage() {
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => toast.message(`'${role.name}' 삭제는 쓰기 연동에서 잇습니다.`)}
+                  onClick={async () => {
+                    try {
+                      await deleteSessionRole(teamId, role.id);
+                      toast.success(`'${role.name}'을(를) 뺐습니다.`);
+                      reload();
+                    } catch (error) {
+                      toast.error(error instanceof Error ? error.message : '빼지 못했습니다.');
+                    }
+                  }}
                 >
                   삭제
                 </Button>
@@ -182,11 +226,15 @@ export function WorshipTeamSettingsPage() {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() =>
-                  toast.message(
-                    `${member.user_name ?? '구성원'} 제외는 구성원 쓰기 연동에서 잇습니다.`,
-                  )
-                }
+                onClick={async () => {
+                  try {
+                    await removeTeamMember(teamId, member.id);
+                    toast.success(`${member.user_name ?? '구성원'}을(를) 뺐습니다.`);
+                    reload();
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : '빼지 못했습니다.');
+                  }
+                }}
               >
                 제외
               </Button>
