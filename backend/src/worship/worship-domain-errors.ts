@@ -3,6 +3,11 @@ import { HttpStatus, Injectable, type OnModuleInit } from '@nestjs/common';
 import { DomainErrorRegistry } from '@/common/http';
 
 import {
+  PraiseForbiddenError,
+  PraiseInputError,
+  PraiseNotFoundError,
+} from './praises/praise.errors';
+import {
   SessionRoleConflictError,
   SessionRoleForbiddenError,
   SessionRoleInputError,
@@ -19,6 +24,9 @@ export class WorshipDomainErrorRegistration implements OnModuleInit {
       { error: SessionRoleForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: SessionRoleNotFoundError, status: HttpStatus.NOT_FOUND },
       { error: SessionRoleConflictError, status: HttpStatus.CONFLICT },
+      { error: PraiseInputError, status: HttpStatus.BAD_REQUEST },
+      { error: PraiseForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: PraiseNotFoundError, status: HttpStatus.NOT_FOUND },
     ]);
   }
 }
