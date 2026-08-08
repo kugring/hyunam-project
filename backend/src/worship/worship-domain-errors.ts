@@ -24,6 +24,12 @@ import {
   PraiseNotFoundError,
 } from './praises/praise.errors';
 import {
+  SongConflictError,
+  SongForbiddenError,
+  SongInputError,
+  SongNotFoundError,
+} from './songs/song.errors';
+import {
   SetListConflictError,
   SetListForbiddenError,
   SetListInputError,
@@ -63,6 +69,10 @@ export class WorshipDomainErrorRegistration implements OnModuleInit {
       { error: PraiseCommentInputError, status: HttpStatus.BAD_REQUEST },
       { error: PraiseCommentForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: PraiseCommentNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: SongInputError, status: HttpStatus.BAD_REQUEST },
+      { error: SongForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: SongNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: SongConflictError, status: HttpStatus.CONFLICT },
     ]);
   }
 }
