@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { FormDialog } from '@/components/ui/form-dialog';
+import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 import {
   cueTitle,
   EXIT_LABELS,
@@ -18,6 +22,8 @@ import {
   getLineup,
   getPraise,
   getSetListByPraise,
+  openPracticeRoom,
+  setPraiseWord,
   listPraiseComments,
   type Cue,
   type Lineup,
@@ -43,6 +49,8 @@ type LoadState =
 export function WorshipPraiseDetailPage() {
   const { teamId = '', praiseId = '' } = useParams();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((n) => n + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,7 +85,7 @@ export function WorshipPraiseDetailPage() {
 
     void load();
     return () => controller.abort();
-  }, [praiseId]);
+  }, [praiseId, reloadKey]);
 
   if (state.kind === 'loading') {
     return (
@@ -107,10 +115,10 @@ export function WorshipPraiseDetailPage() {
         <p className="text-3xl font-bold tabular-nums">{formatDDay(days)}</p>
       </header>
 
-      <WordPanel praise={praise} />
+      <WordPanel praise={praise} onSaved={reload} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <SetListPanel setList={setList} teamId={teamId} praiseId={praiseId} />
+        <SetListPanel setList={setList} teamId={teamId} praiseId={praiseId} onChanged={reload} />
         <div className="flex flex-col gap-6">
           <LineupPanel lineup={lineup} teamId={teamId} praiseId={praiseId} />
           <CommentPanel comments={comments} />
@@ -140,10 +148,34 @@ function Panel({
   );
 }
 
-function WordPanel({ praise }: { praise: Praise }) {
+/**
+ * 주제·말씀.
+ *
+ * 쓰기 권한이 이 화면에서 유일하게 **인도자가 아닌 사람에게도 열려 있는 곳**이다.
+ * 목사님(직책 레벨 90+)이 먼저 올리고 인도자가 다듬는 흐름을 서버가 양쪽 다 받는다.
+ * 그래서 버튼을 역할로 숨기지 않고, 권한 판정은 서버 응답에 맡긴다.
+ */
+function WordPanel({ praise, onSaved }: { praise: Praise; onSaved: () => void }) {
   const missing = praise.theme === null && praise.scripture_reference === null;
+  const [editing, setEditing] = useState(false);
   return (
-    <Panel title="주제 · 말씀">
+    <Panel
+      title="주제 · 말씀"
+      action={
+        <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)}>
+          {missing ? '입력' : '수정'}
+        </Button>
+      }
+    >
+      <WordDialog
+        open={editing}
+        onOpenChange={setEditing}
+        praise={praise}
+        onSaved={() => {
+          setEditing(false);
+          onSaved();
+        }}
+      />
       {missing ? (
         <p className="text-sm text-muted-foreground">
           아직 없습니다. 목사님 또는 인도자가 입력합니다.
@@ -171,15 +203,20 @@ function SetListPanel({
   setList,
   teamId,
   praiseId,
+  onChanged,
 }: {
   setList: SetList | null;
   teamId: string;
   praiseId: string;
+  onChanged: () => void;
 }) {
   const edit = (
-    <Button asChild size="sm" variant="outline">
-      <Link to={`/worship/teams/${teamId}/praises/${praiseId}/setlist`}>편집</Link>
-    </Button>
+    <div className="flex flex-wrap gap-2">
+      <PracticeRoomAction setList={setList} teamId={teamId} onOpened={onChanged} />
+      <Button asChild size="sm" variant="outline">
+        <Link to={`/worship/teams/${teamId}/praises/${praiseId}/setlist`}>편집</Link>
+      </Button>
+    </div>
   );
 
   if (setList === null || setList.cues.length === 0) {
@@ -366,5 +403,147 @@ function CommentPanel({ comments }: { comments: PraiseComment[] }) {
         ))}
       </ul>
     </Panel>
+  );
+}
+
+function WordDialog({
+  open,
+  onOpenChange,
+  praise,
+  onSaved,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  praise: Praise;
+  onSaved: () => void;
+}) {
+  const [theme, setTheme] = useState('');
+  const [scripture, setScripture] = useState('');
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setTheme(praise.theme ?? '');
+      setScripture(praise.scripture_reference ?? '');
+      setNote(praise.sermon_note ?? '');
+    }
+  }, [open, praise]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="주제 · 말씀"
+      description="콘티를 짤 때 이걸 보고 곡을 고릅니다. 목사님도 인도자도 쓸 수 있습니다."
+      onSubmit={async () => {
+        // 빈 칸은 지운 것으로 본다. 빈 문자열을 그대로 보내면 "주제가 ''"라는
+        // 애매한 상태가 남아 화면이 '미정'으로 못 읽는다.
+        await setPraiseWord(praise.id, {
+          theme: theme.trim() === '' ? null : theme.trim(),
+          scripture_reference: scripture.trim() === '' ? null : scripture.trim(),
+          sermon_note: note.trim() === '' ? null : note.trim(),
+        });
+        toast.success('주제·말씀을 저장했습니다.');
+        onSaved();
+      }}
+    >
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="praise-theme" className="mb-1 block text-sm font-medium">
+            주제
+          </label>
+          <Input
+            id="praise-theme"
+            value={theme}
+            onChange={(event) => setTheme(event.target.value)}
+            placeholder="예: 은혜"
+            autoFocus
+          />
+        </div>
+        <div>
+          <label htmlFor="praise-scripture" className="mb-1 block text-sm font-medium">
+            본문
+          </label>
+          <Input
+            id="praise-scripture"
+            value={scripture}
+            onChange={(event) => setScripture(event.target.value)}
+            placeholder="예: 롬 5:8"
+          />
+        </div>
+        <div>
+          <label htmlFor="praise-note" className="mb-1 block text-sm font-medium">
+            나눔 <span className="font-normal text-muted-foreground">(선택)</span>
+          </label>
+          <Textarea
+            id="praise-note"
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            rows={4}
+            placeholder="설교 흐름이나 팀에 전할 말"
+          />
+        </div>
+      </div>
+    </FormDialog>
+  );
+}
+
+/**
+ * 연습방 진입·열기.
+ *
+ * 연습방으로 가는 **유일한 길**이다. W-14까지는 라우트만 있고 아무 화면도 링크하지
+ * 않아 URL을 직접 쳐야만 들어갈 수 있었다.
+ *
+ * 방이 열려 있으면 누구나 들어가고, 없으면 인도자가 연다. 곡이 없는 콘티로는 열 수
+ * 없다 — 서버도 거절하지만 여기서 먼저 막아 헛클릭을 없앤다.
+ */
+function PracticeRoomAction({
+  setList,
+  teamId,
+  onOpened,
+}: {
+  setList: SetList | null;
+  teamId: string;
+  onOpened: () => void;
+}) {
+  const navigate = useNavigate();
+  const [opening, setOpening] = useState(false);
+
+  if (setList === null) return null;
+
+  if (setList.open_practice_room_id !== null) {
+    return (
+      <Button asChild size="sm" variant="secondary">
+        <Link to={`/worship/teams/${teamId}/practice/${setList.open_practice_room_id}`}>
+          연습방 들어가기
+        </Link>
+      </Button>
+    );
+  }
+
+  const hasTrack = setList.cues.some((cue) => cue.kind === 'TRACK');
+  if (!hasTrack) return null;
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      disabled={opening}
+      onClick={async () => {
+        setOpening(true);
+        try {
+          const room = await openPracticeRoom({ set_list_id: setList.id });
+          toast.success('연습방을 열었습니다.');
+          onOpened();
+          navigate(`/worship/teams/${teamId}/practice/${room.data.id}`);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : '연습방을 열지 못했습니다.');
+          setOpening(false);
+        }
+      }}
+    >
+      {opening ? '여는 중…' : '연습방 열기'}
+    </Button>
   );
 }

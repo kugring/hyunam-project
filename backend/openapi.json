@@ -12542,6 +12542,13 @@
             "type": "string",
             "nullable": true
           },
+          "open_practice_room_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "지금 열려 있는 연습방. 없으면 NULL이고 인도자가 열 수 있다",
+            "pattern": "^[0-9]+$"
+          },
           "cues": {
             "type": "array",
             "items": {
@@ -12563,6 +12570,7 @@
           "worship_team_id",
           "title",
           "note",
+          "open_practice_room_id",
           "cues",
           "total_duration_seconds",
           "duration_unknown_count"

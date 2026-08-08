@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { FormDialog } from '@/components/ui/form-dialog';
+import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import {
   daysUntil,
@@ -14,6 +17,7 @@ import {
 import { buildMonthGrid, shiftMonth, WEEKDAY_LABELS } from '@/features/worship/month-grid';
 import { getAuthMe } from '@/lib/api/resources/auth';
 import {
+  createPraise,
   getWorshipTeam,
   listPraises,
   listWorshipTeamMembers,
@@ -46,6 +50,8 @@ export function WorshipTeamHomePage() {
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [creating, setCreating] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,7 +84,7 @@ export function WorshipTeamHomePage() {
 
     void load();
     return () => controller.abort();
-  }, [teamId]);
+  }, [teamId, reloadKey]);
 
   const cells = useMemo(() => buildMonthGrid(year, month), [year, month]);
 
@@ -125,6 +131,12 @@ export function WorshipTeamHomePage() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* 예배를 만들 수 있는 건 인도자다. 콘티·편성이 여기에 매달린다. */}
+          {viewerIsLeader && (
+            <Button type="button" size="md" onClick={() => setCreating(true)}>
+              예배 만들기
+            </Button>
+          )}
           <Button asChild size="md" variant="outline">
             <Link to={`/worship/teams/${teamId}/templates`}>콘티 템플릿</Link>
           </Button>
@@ -136,6 +148,14 @@ export function WorshipTeamHomePage() {
           )}
         </div>
       </header>
+
+      <CreatePraiseDialog
+        open={creating}
+        onOpenChange={setCreating}
+        teamId={teamId}
+        defaultDate={nextSunday(now)}
+        onCreated={() => setReloadKey((n) => n + 1)}
+      />
 
       <div className="flex items-center gap-3">
         <Button type="button" size="sm" variant="outline" onClick={() => shift(-1)}>
@@ -254,4 +274,109 @@ export function WorshipTeamHomePage() {
 
 function monthPrefix(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`;
+}
+
+/**
+ * 예배 만들기.
+ *
+ * 날짜 기본값을 **다음 일요일**로 둔다. 예배는 거의 주일이고, 오늘 날짜로 열어 두면
+ * 매번 달력을 앞으로 돌리게 된다.
+ *
+ * 입력은 `<input type="date">`·`type="time"`이다. 커스텀 피커를 붙이지 않는다 —
+ * 태블릿에서 OS 기본 피커가 손가락에 더 맞고 접근성도 공짜다.
+ */
+function CreatePraiseDialog({
+  open,
+  onOpenChange,
+  teamId,
+  defaultDate,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  teamId: string;
+  defaultDate: string;
+  onCreated: () => void;
+}) {
+  const [title, setTitle] = useState('주일 3부');
+  const [date, setDate] = useState(defaultDate);
+  const [time, setTime] = useState('11:00');
+
+  useEffect(() => {
+    if (open) {
+      setTitle('주일 3부');
+      setDate(defaultDate);
+      setTime('11:00');
+    }
+  }, [open, defaultDate]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="예배 만들기"
+      description="주제·말씀은 만든 뒤 예배 상세에서 채웁니다."
+      submitLabel="만들기"
+      onSubmit={async () => {
+        const name = title.trim();
+        if (name === '') throw new Error('예배 이름을 입력해 주세요.');
+        if (date === '' || time === '') throw new Error('날짜와 시각을 정해 주세요.');
+        await createPraise(teamId, {
+          title: name,
+          // 입력은 서울 기준 벽시계 시각이다. 서버는 ISO를 받으므로 +09:00을 붙여 보낸다.
+          // 그냥 `new Date('2026-08-09T11:00')`로 만들면 브라우저 시간대에 끌려간다.
+          scheduled_at: `${date}T${time}:00+09:00`,
+        });
+        toast.success(`${date} ${time} '${name}'을(를) 만들었습니다.`);
+        onOpenChange(false);
+        onCreated();
+      }}
+    >
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="praise-title" className="mb-1 block text-sm font-medium">
+            예배 이름
+          </label>
+          <Input
+            id="praise-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="예: 주일 3부"
+          />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <div className="min-w-40 flex-1">
+            <label htmlFor="praise-date" className="mb-1 block text-sm font-medium">
+              날짜
+            </label>
+            <Input
+              id="praise-date"
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </div>
+          <div className="min-w-32 flex-1">
+            <label htmlFor="praise-time" className="mb-1 block text-sm font-medium">
+              시각
+            </label>
+            <Input
+              id="praise-time"
+              type="time"
+              value={time}
+              onChange={(event) => setTime(event.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+    </FormDialog>
+  );
+}
+
+/** 다음 일요일(오늘이 일요일이면 오늘). 서울 기준 `YYYY-MM-DD`. */
+function nextSunday(now: Date): string {
+  const today = seoulDateKey(now);
+  const base = new Date(`${today}T00:00:00.000Z`);
+  base.setUTCDate(base.getUTCDate() + ((7 - base.getUTCDay()) % 7));
+  return base.toISOString().slice(0, 10);
 }

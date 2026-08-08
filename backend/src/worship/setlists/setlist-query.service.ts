@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { CueKind } from '@prisma/client';
+import { CueKind, PracticeRoomStatus } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 import { canAccessWorshipTeam } from '@/common/worship-access';
@@ -42,6 +42,8 @@ export interface SetListView {
   worship_team_id: string;
   title: string;
   note: string | null;
+  /** 지금 열려 있는 연습방. 없으면 `null`이고 인도자가 열 수 있다. */
+  open_practice_room_id: string | null;
   cues: CueView[];
   /** 저장하지 않고 파생한다. `NULL`은 합에서 빼되 개수를 따로 알린다. */
   total_duration_seconds: number;
@@ -74,6 +76,17 @@ export class SetListQueryService {
         worship_team_id: true,
         title: true,
         note: true,
+        /*
+         * 열린 연습방을 콘티 응답에 함께 싣는다. 목록 라우트를 따로 두지 않는 이유는
+         * 콘티를 볼 때 항상 같이 궁금한 값이고, 라우트를 늘리면 화면이 콘티와 방을
+         * 두 번 물어야 하기 때문이다. 방은 콘티당 하나만 열려 있으면 된다.
+         */
+        practiceRooms: {
+          where: { status: PracticeRoomStatus.OPEN, deleted_at: null },
+          orderBy: [{ id: 'desc' }],
+          take: 1,
+          select: { id: true },
+        },
         cues: {
           where: { deleted_at: null },
           orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
@@ -149,6 +162,7 @@ export class SetListQueryService {
       worship_team_id: row.worship_team_id.toString(),
       title: row.title,
       note: row.note,
+      open_practice_room_id: row.practiceRooms[0]?.id.toString() ?? null,
       cues,
       total_duration_seconds: cues.reduce((sum, cue) => sum + (cue.duration_seconds ?? 0), 0),
       duration_unknown_count: cues.filter((cue) => cue.duration_seconds === null).length,

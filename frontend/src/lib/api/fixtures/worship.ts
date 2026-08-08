@@ -182,6 +182,8 @@ export interface SetListFixture {
   worship_team_id: string;
   title: string;
   note: string | null;
+  /** 지금 열려 있는 연습방. 없으면 인도자가 열 수 있다 */
+  open_practice_room_id: string | null;
   cues: CueFixture[];
   total_duration_seconds: number;
   duration_unknown_count: number;
@@ -225,6 +227,7 @@ export const SETLIST_FIXTURE: SetListFixture = {
   worship_team_id: '31',
   title: '8/9 주일 3부',
   note: null,
+  open_practice_room_id: '301',
   cues: [
     cue({
       id: '61',

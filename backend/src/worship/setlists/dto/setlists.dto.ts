@@ -245,6 +245,12 @@ export class SetListDto {
   @ApiProperty({ nullable: true, type: String })
   note!: string | null;
 
+  @ApiIdProperty({
+    nullable: true,
+    description: '지금 열려 있는 연습방. 없으면 NULL이고 인도자가 열 수 있다',
+  })
+  open_practice_room_id!: string | null;
+
   @ApiProperty({ type: [CueDto] })
   cues!: CueDto[];
 

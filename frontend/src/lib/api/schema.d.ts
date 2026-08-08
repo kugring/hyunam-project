@@ -3596,6 +3596,11 @@ export interface components {
             worship_team_id: string;
             title: string;
             note: string | null;
+            /**
+             * @description 지금 열려 있는 연습방. 없으면 NULL이고 인도자가 열 수 있다
+             * @example 41
+             */
+            open_practice_room_id: string | null;
             cues: components["schemas"]["CueDto"][];
             /** @description 저장하지 않고 활성 Cue 합산으로 파생 */
             total_duration_seconds: number;

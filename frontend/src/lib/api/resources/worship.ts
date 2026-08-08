@@ -400,6 +400,220 @@ export async function listSongUsages(
   });
 }
 
+/** 예배 등록. OpenAPI `POST /worship/teams/{id}/praises` */
+export async function createPraise(
+  worshipTeamId: string,
+  body: { title: string; scheduled_at: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<Praise>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        id: `fixture-${Date.now()}`,
+        worship_team_id: worshipTeamId,
+        title: body.title,
+        scheduled_at: body.scheduled_at,
+        theme: null,
+        scripture_reference: null,
+        sermon_note: null,
+        word_set_by_user_id: null,
+        word_set_at: null,
+      },
+      'fixture-praise-create',
+    );
+  }
+  return apiRequest<Praise>({
+    path: `/worship/teams/${worshipTeamId}/praises`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 주제·말씀 입력. OpenAPI `PATCH /worship/praises/{praiseId}/word`
+ *
+ * 날짜·시각 수정과 **라우트가 다르다.** 쓸 수 있는 사람이 다르기 때문이다 —
+ * 날짜는 인도자만, 주제·말씀은 인도자 또는 직책 레벨 90+(목사님)다.
+ */
+export async function setPraiseWord(
+  praiseId: string,
+  body: {
+    theme?: string | null;
+    scripture_reference?: string | null;
+    sermon_note?: string | null;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<Praise>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const base = PRAISES_FIXTURE.find((item) => item.id === praiseId) ?? PRAISES_FIXTURE[0];
+    return fixtureOk({ ...base, ...body }, 'fixture-praise-word');
+  }
+  return apiRequest<Praise>({
+    path: `/worship/praises/${praiseId}/word`,
+    method: 'PATCH',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+export type SongTagInput = { name: string; kind: 'GENRE' | 'MOOD' | 'USE' };
+
+/**
+ * 곡 등록. OpenAPI `POST /worship/songs`
+ *
+ * 별칭을 생성 본문에서 함께 받는다. 곡을 만든 뒤 별칭을 따로 붙이게 하면
+ * "약할 때 강함되시네 / 주 나의 모든 것"처럼 **처음부터 이름이 둘인 곡**을 두 번에 나눠
+ * 넣게 되고, 중간에 그만두면 반쪽만 남는다.
+ */
+export async function createSong(
+  body: { primary_title: string; note?: string | null; aliases?: string[] },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SongDetail>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        ...SONG_DETAIL_FIXTURE,
+        id: `fixture-${Date.now()}`,
+        primary_title: body.primary_title,
+        aliases: (body.aliases ?? []).map((title, index) => ({ id: `a${index}`, title })),
+        renditions: [],
+        tags: [],
+      },
+      'fixture-song-create',
+    );
+  }
+  return apiRequest<SongDetail>({
+    path: '/worship/songs',
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 별칭 추가. OpenAPI `POST /worship/songs/{songId}/aliases` */
+export async function addSongAlias(
+  songId: string,
+  body: { title: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ id: string; title: string }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ id: `a${Date.now()}`, title: body.title }, 'fixture-alias-add');
+  }
+  return apiRequest<{ id: string; title: string }>({
+    path: `/worship/songs/${songId}/aliases`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 별칭 제외. OpenAPI `DELETE /worship/songs/{songId}/aliases/{aliasId}` */
+export async function deleteSongAlias(
+  songId: string,
+  aliasId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-alias-delete');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/songs/${songId}/aliases/${aliasId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 출처본 추가. OpenAPI `POST /worship/songs/{songId}/renditions`
+ *
+ * 키·유튜브·러닝타임은 `Song`이 아니라 여기 붙는다. 같은 곡이라도 마커스와 어노인팅의
+ * 키가 다르기 때문이다(재설계 D-7).
+ */
+export async function addRendition(
+  songId: string,
+  body: {
+    artist?: string | null;
+    original_key?: string | null;
+    duration_seconds?: number | null;
+    youtube_url?: string | null;
+    source_note?: string | null;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SongDetail['renditions'][number]>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      {
+        id: `r${Date.now()}`,
+        artist: body.artist ?? null,
+        original_key: body.original_key ?? null,
+        duration_seconds: body.duration_seconds ?? null,
+        youtube_url: body.youtube_url ?? null,
+        source_note: body.source_note ?? null,
+        is_primary: false,
+        scores: [],
+        parts: [],
+      },
+      'fixture-rendition-add',
+    );
+  }
+  return apiRequest<SongDetail['renditions'][number]>({
+    path: `/worship/songs/${songId}/renditions`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 대표 출처본 지정. OpenAPI `POST /worship/renditions/{renditionId}/primary` */
+export async function setPrimaryRendition(
+  renditionId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ id: string; is_primary: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ id: renditionId, is_primary: true }, 'fixture-rendition-primary');
+  }
+  return apiRequest<{ id: string; is_primary: boolean }>({
+    path: `/worship/renditions/${renditionId}/primary`,
+    method: 'POST',
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 태그 통째 교체. OpenAPI `PUT /worship/songs/{songId}/tags` */
+export async function replaceSongTags(
+  songId: string,
+  body: { tags: SongTagInput[] },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: Array<{ id: string; name: string; kind: string }> }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { items: body.tags.map((tag, index) => ({ id: `t${index}`, ...tag })) },
+      'fixture-song-tags',
+    );
+  }
+  return apiRequest<{ items: Array<{ id: string; name: string; kind: string }> }>({
+    path: `/worship/songs/${songId}/tags`,
+    method: 'PUT',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
 export type PracticeRoom = PracticeRoomFixture;
 export type PracticeRoomItem = PracticeRoom['items'][number];
 
@@ -414,6 +628,44 @@ export async function getPracticeRoom(
   }
   return apiRequest<PracticeRoom>({
     path: `/worship/practice-rooms/${practiceRoomId}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 연습방 열기. OpenAPI `POST /worship/practice-rooms`
+ *
+ * 여는 사람은 **인도자만**이고 참가는 팀 전체다 — 방을 여는 건 준비의 일부지만
+ * 들어와서 악보 보고 메모하는 건 다 같이 한다.
+ */
+export async function openPracticeRoom(
+  body: { set_list_id: string },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<PracticeRoom>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(PRACTICE_ROOM_FIXTURE, 'fixture-practice-open');
+  }
+  return apiRequest<PracticeRoom>({
+    path: '/worship/practice-rooms',
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 연습방 닫기. OpenAPI `POST /worship/practice-rooms/{id}/close` */
+export async function closePracticeRoom(
+  practiceRoomId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-practice-close');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/practice-rooms/${practiceRoomId}/close`,
+    method: 'POST',
     signal: options?.signal,
     config,
   });

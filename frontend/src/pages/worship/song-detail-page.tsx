@@ -1,14 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { FormDialog } from '@/components/ui/form-dialog';
+import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import { formatDuration, PART_LABELS } from '@/features/worship/cue-labels';
 import { formatSeoulDateTime } from '@/features/worship/d-day';
 import {
+  addRendition,
+  addSongAlias,
+  deleteSongAlias,
   getSong,
   listSongUsages,
+  setPrimaryRendition,
   type SongDetail,
   type SongUsage,
 } from '@/lib/api/resources/worship';
@@ -33,6 +41,11 @@ const TAG_KIND_LABEL: Record<string, string> = {
 export function WorshipSongDetailPage() {
   const { songId = '' } = useParams();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [reloadKey, setReloadKey] = useState(0);
+  const [addingAlias, setAddingAlias] = useState(false);
+  const [addingRendition, setAddingRendition] = useState(false);
+
+  const reload = useCallback(() => setReloadKey((n) => n + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,7 +64,7 @@ export function WorshipSongDetailPage() {
       });
 
     return () => controller.abort();
-  }, [songId]);
+  }, [songId, reloadKey]);
 
   if (state.kind === 'loading') {
     return (
@@ -73,11 +86,36 @@ export function WorshipSongDetailPage() {
           ← 곡
         </Link>
         <h1 className="mt-1 text-2xl font-bold">{song.primary_title}</h1>
-        {song.aliases.length > 0 && (
-          <p className="mt-1 text-sm text-muted-foreground">
-            다른 이름: {song.aliases.map((alias) => alias.title).join(' · ')}
-          </p>
-        )}
+
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">다른 이름</span>
+          {song.aliases.length === 0 && (
+            <span className="text-sm text-muted-foreground">없음</span>
+          )}
+          {song.aliases.map((alias) => (
+            <span
+              key={alias.id}
+              className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1 text-sm"
+            >
+              {alias.title}
+              <button
+                type="button"
+                aria-label={`별칭 '${alias.title}' 제외`}
+                className="text-muted-foreground hover:text-destructive-text"
+                onClick={async () => {
+                  await deleteSongAlias(song.id, alias.id);
+                  toast.success(`별칭 '${alias.title}'을(를) 뺐습니다.`);
+                  reload();
+                }}
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+          <Button type="button" size="sm" variant="outline" onClick={() => setAddingAlias(true)}>
+            이름 추가
+          </Button>
+        </div>
         {song.tags.length > 0 && (
           <p className="mt-3 flex flex-wrap gap-1">
             {song.tags.map((tag) => (
@@ -89,8 +127,37 @@ export function WorshipSongDetailPage() {
         )}
       </header>
 
+      <AddAliasDialog
+        open={addingAlias}
+        onOpenChange={setAddingAlias}
+        songId={song.id}
+        onDone={reload}
+      />
+      <AddRenditionDialog
+        open={addingRendition}
+        onOpenChange={setAddingRendition}
+        songId={song.id}
+        onDone={reload}
+      />
+
       <section>
-        <h2 className="mb-3 text-base font-semibold">출처본</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">출처본</h2>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setAddingRendition(true)}
+          >
+            출처본 추가
+          </Button>
+        </div>
+        {song.renditions.length === 0 && (
+          <EmptyState
+            title="출처본이 없습니다"
+            description="아티스트·원키·유튜브·악보는 출처본에 붙습니다. 하나 추가해 주세요."
+          />
+        )}
         <ul className="flex flex-col gap-3">
           {song.renditions.map((rendition) => (
             <li
@@ -99,7 +166,23 @@ export function WorshipSongDetailPage() {
             >
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="font-medium">{rendition.artist ?? '(아티스트 미상)'}</span>
-                {rendition.is_primary && <Badge variant="success">대표</Badge>}
+                {rendition.is_primary ? (
+                  <Badge variant="success">대표</Badge>
+                ) : (
+                  // 콘티에 곡만 넣고 출처본을 안 고르면 대표 출처본의 악보를 쓴다.
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={async () => {
+                      await setPrimaryRendition(rendition.id);
+                      toast.success('대표 출처본을 바꿨습니다.');
+                      reload();
+                    }}
+                  >
+                    대표로
+                  </Button>
+                )}
                 {rendition.original_key !== null && (
                   <Badge variant="brand">원키 {rendition.original_key}</Badge>
                 )}
@@ -185,5 +268,162 @@ export function WorshipSongDetailPage() {
         )}
       </section>
     </section>
+  );
+}
+
+function AddAliasDialog({
+  open,
+  onOpenChange,
+  songId,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  songId: string;
+  onDone: () => void;
+}) {
+  const [title, setTitle] = useState('');
+  useEffect(() => {
+    if (open) setTitle('');
+  }, [open]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="다른 이름 추가"
+      description="이 이름으로 검색해도 같은 곡이 나옵니다."
+      submitLabel="추가"
+      onSubmit={async () => {
+        const value = title.trim();
+        if (value === '') throw new Error('이름을 입력해 주세요.');
+        await addSongAlias(songId, { title: value });
+        toast.success(`'${value}'을(를) 추가했습니다.`);
+        onOpenChange(false);
+        onDone();
+      }}
+    >
+      <div>
+        <label htmlFor="alias-title" className="mb-1 block text-sm font-medium">
+          이름
+        </label>
+        <Input
+          id="alias-title"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="예: 주 나의 모든 것"
+          autoFocus
+        />
+      </div>
+    </FormDialog>
+  );
+}
+
+/**
+ * 출처본 추가.
+ *
+ * **키는 여기 붙는다.** 같은 곡이라도 마커스와 어노인팅의 키가 다르고, 그걸 곡에 하나로
+ * 두면 어느 쪽 키인지 알 수 없다(재설계 D-7).
+ */
+function AddRenditionDialog({
+  open,
+  onOpenChange,
+  songId,
+  onDone,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  songId: string;
+  onDone: () => void;
+}) {
+  const [artist, setArtist] = useState('');
+  const [key, setKey] = useState('');
+  const [minutes, setMinutes] = useState('');
+  const [youtube, setYoutube] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setArtist('');
+      setKey('');
+      setMinutes('');
+      setYoutube('');
+    }
+  }, [open]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="출처본 추가"
+      description="아티스트별로 원키와 악보가 다릅니다."
+      submitLabel="추가"
+      onSubmit={async () => {
+        const parsedMinutes = minutes.trim() === '' ? null : Number(minutes);
+        if (parsedMinutes !== null && (!Number.isFinite(parsedMinutes) || parsedMinutes <= 0)) {
+          throw new Error('러닝타임은 분 단위 숫자로 넣어 주세요.');
+        }
+        await addRendition(songId, {
+          artist: artist.trim() === '' ? null : artist.trim(),
+          original_key: key.trim() === '' ? null : key.trim(),
+          duration_seconds: parsedMinutes === null ? null : Math.round(parsedMinutes * 60),
+          youtube_url: youtube.trim() === '' ? null : youtube.trim(),
+        });
+        toast.success('출처본을 추가했습니다.');
+        onOpenChange(false);
+        onDone();
+      }}
+    >
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="rendition-artist" className="mb-1 block text-sm font-medium">
+            아티스트
+          </label>
+          <Input
+            id="rendition-artist"
+            value={artist}
+            onChange={(event) => setArtist(event.target.value)}
+            placeholder="예: 마커스워십"
+            autoFocus
+          />
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <div className="min-w-32 flex-1">
+            <label htmlFor="rendition-key" className="mb-1 block text-sm font-medium">
+              원키
+            </label>
+            <Input
+              id="rendition-key"
+              value={key}
+              onChange={(event) => setKey(event.target.value)}
+              placeholder="예: D"
+            />
+          </div>
+          <div className="min-w-32 flex-1">
+            <label htmlFor="rendition-minutes" className="mb-1 block text-sm font-medium">
+              러닝타임 <span className="font-normal text-muted-foreground">(분)</span>
+            </label>
+            <Input
+              id="rendition-minutes"
+              inputMode="decimal"
+              value={minutes}
+              onChange={(event) => setMinutes(event.target.value)}
+              placeholder="예: 5"
+            />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="rendition-youtube" className="mb-1 block text-sm font-medium">
+            참고 영상
+          </label>
+          <Input
+            id="rendition-youtube"
+            type="url"
+            value={youtube}
+            onChange={(event) => setYoutube(event.target.value)}
+            placeholder="https://youtu.be/..."
+          />
+        </div>
+      </div>
+    </FormDialog>
   );
 }

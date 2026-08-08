@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { FormDialog } from '@/components/ui/form-dialog';
 import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
-import { listSongs, type SongListItem } from '@/lib/api/resources/worship';
+import { Textarea } from '@/components/ui/textarea';
+import { createSong, listSongs, type SongListItem } from '@/lib/api/resources/worship';
 
 type LoadState =
   | { kind: 'loading' }
@@ -19,8 +23,11 @@ type LoadState =
  * **어떤 별칭에 걸렸는지 결과에 표시한다**. 왜 나왔는지 보이지 않으면 결과를 믿기 어렵다.
  */
 export function WorshipSongsPage() {
+  const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
+  const [creating, setCreating] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,16 +47,32 @@ export function WorshipSongsPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, reloadKey]);
 
   return (
     <section className="flex flex-col gap-5">
-      <header>
-        <h1 className="text-2xl font-bold">곡</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          제목이 여러 개인 곡이 있습니다. 다른 이름으로 찾아도 같이 나옵니다.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">곡</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            제목이 여러 개인 곡이 있습니다. 다른 이름으로 찾아도 같이 나옵니다.
+          </p>
+        </div>
+        <Button type="button" size="md" onClick={() => setCreating(true)}>
+          곡 추가
+        </Button>
       </header>
+
+      <CreateSongDialog
+        open={creating}
+        onOpenChange={setCreating}
+        onCreated={(songId) => {
+          setReloadKey((n) => n + 1);
+          // 만든 곡으로 바로 보낸다. 출처본·키·악보는 상세에서 붙이므로
+          // 목록으로 돌려보내면 방금 만든 곡을 다시 찾아 들어가야 한다.
+          navigate(`/worship/songs/${songId}`);
+        }}
+      />
 
       <div>
         <label htmlFor="song-search" className="sr-only">
@@ -109,5 +132,85 @@ export function WorshipSongsPage() {
           </ul>
         ))}
     </section>
+  );
+}
+
+/**
+ * 곡 등록.
+ *
+ * 별칭을 여기서 함께 받는다. 곡을 만든 뒤 따로 붙이게 하면 처음부터 이름이 둘인 곡을
+ * 두 번에 나눠 넣게 되고, 중간에 그만두면 반쪽만 남는다.
+ */
+function CreateSongDialog({
+  open,
+  onOpenChange,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated: (songId: string) => void;
+}) {
+  const [title, setTitle] = useState('');
+  const [aliases, setAliases] = useState('');
+
+  useEffect(() => {
+    if (open) {
+      setTitle('');
+      setAliases('');
+    }
+  }, [open]);
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="곡 추가"
+      description="아티스트·키·악보는 곡을 만든 뒤 출처본으로 붙입니다."
+      submitLabel="추가"
+      onSubmit={async () => {
+        const primary = title.trim();
+        if (primary === '') throw new Error('대표 제목을 입력해 주세요.');
+        const response = await createSong({
+          primary_title: primary,
+          aliases: aliases
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line !== ''),
+        });
+        toast.success(`'${primary}'을(를) 추가했습니다.`);
+        onOpenChange(false);
+        onCreated(response.data.id);
+      }}
+    >
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="song-title" className="mb-1 block text-sm font-medium">
+            대표 제목
+          </label>
+          <Input
+            id="song-title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="예: 약할 때 강함되시네"
+            autoFocus
+          />
+        </div>
+        <div>
+          <label htmlFor="song-aliases" className="mb-1 block text-sm font-medium">
+            다른 이름 <span className="font-normal text-muted-foreground">(선택, 한 줄에 하나)</span>
+          </label>
+          <Textarea
+            id="song-aliases"
+            value={aliases}
+            onChange={(event) => setAliases(event.target.value)}
+            rows={3}
+            placeholder={'주 나의 모든 것\nThe Power Of Your Love'}
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            여기 적은 이름으로 검색해도 이 곡이 나옵니다.
+          </p>
+        </div>
+      </div>
+    </FormDialog>
   );
 }
