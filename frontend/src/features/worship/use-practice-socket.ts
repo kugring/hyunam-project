@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { getApiConfig } from '@/lib/api/config';
+import { getAccessToken } from '@/lib/auth/token-store';
 import type { PracticeComment } from '@/lib/api/resources/worship';
 
 export interface PracticeParticipant {
@@ -17,9 +18,10 @@ export interface PracticeSocketState {
 /**
  * 연습방 실시간 연결.
  *
- * **fixture 모드에서는 붙지 않는다.** handshake 인증이 JWT를 요구하는데 토큰 배선은
- * P7 인증 연동에 있다. 붙는 척하며 실패를 숨기는 것보다 `connected: false`로
- * 정직하게 두는 편이 낫다 — 화면이 "혼자 보는 중"을 그대로 말할 수 있다.
+ * **fixture 모드이거나 로그인 전에는 붙지 않는다.** handshake가 access token을 요구하고,
+ * 없으면 서버가 principal을 `null`로 두어 연습방 참가가 거절된다. 붙는 척하며 실패를
+ * 숨기는 것보다 `connected: false`로 정직하게 두는 편이 낫다 — 화면이 "혼자 보는 중"을
+ * 그대로 말할 수 있다.
  *
  * 나눔 **작성은 HTTP**다. 소켓에도 `practice:commentCreate`가 있지만 두 경로로 보내면
  * 저장 코드가 갈라진다. 소켓은 *남이 쓴 글*을 받아오는 데만 쓰고, 내가 쓴 글은 HTTP
@@ -37,11 +39,14 @@ export function usePracticeSocket(
 
   useEffect(() => {
     const config = getApiConfig();
-    if (!config.live || config.baseUrl === '') return;
+    const accessToken = getAccessToken();
+    if (!config.live || config.baseUrl === '' || accessToken === null) return;
 
     const socket: Socket = io(config.baseUrl, {
       withCredentials: true,
       transports: ['websocket'],
+      // handshake auth는 헤더가 아니라 payload다. 서버 `resolveHandshakeAuth`가 읽는다.
+      auth: { access_token: accessToken },
     });
 
     socket.on('connect', () => {

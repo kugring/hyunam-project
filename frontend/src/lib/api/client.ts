@@ -4,6 +4,8 @@ import {
   isApiErrorBody,
   type ApiSuccess,
 } from '@/lib/api/envelope';
+import { refreshAccessToken } from '@/lib/auth/refresh';
+import { getAccessToken, isAccessExpiring, getRefreshToken } from '@/lib/auth/token-store';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -30,14 +32,7 @@ function buildUrl(baseUrl: string, path: string, query?: RequestOptions['query']
   return url.toString();
 }
 
-/**
- * 실 HTTP 호출. `VITE_API_LIVE=true`일 때만 사용한다.
- * JWT·PIN 헤더는 P7에서 붙인다.
- */
-export async function apiRequest<T>(options: RequestOptions): Promise<ApiSuccess<T>> {
-  const config = options.config ?? getApiConfig();
-  assertLiveAllowed(config);
-
+function buildHeaders(options: RequestOptions): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     ...options.headers,
@@ -48,14 +43,47 @@ export async function apiRequest<T>(options: RequestOptions): Promise<ApiSuccess
   if (options.idempotencyKey) {
     headers['Idempotency-Key'] = options.idempotencyKey;
   }
+  const token = getAccessToken();
+  // 호출부가 Authorization을 직접 넣었으면 존중한다(PIN 세션 등 다른 인증 축).
+  if (token !== null && headers.Authorization === undefined) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
 
-  const response = await fetch(buildUrl(config.baseUrl, options.path, options.query), {
+function send(options: RequestOptions, config: ApiConfig): Promise<Response> {
+  return fetch(buildUrl(config.baseUrl, options.path, options.query), {
     method: options.method ?? 'GET',
-    headers,
+    headers: buildHeaders(options),
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: options.signal,
     credentials: 'include',
   });
+}
+
+/**
+ * 실 HTTP 호출. `VITE_API_LIVE=true`일 때만 사용한다.
+ *
+ * access가 만료됐으면 **보내기 전에** 먼저 갱신한다. 그래도 401이 오면 한 번 더
+ * 갱신하고 딱 한 번 재시도한다 — 두 번째 401은 토큰 문제가 아니라 권한 문제라
+ * 계속 돌면 무한 루프다.
+ *
+ * 갱신은 `refreshAccessToken`이 single-flight로 묶는다. 서버가 refresh를 회전시켜
+ * 동시에 두 번 부르면 두 번째가 죽은 토큰을 쓰기 때문이다.
+ */
+export async function apiRequest<T>(options: RequestOptions): Promise<ApiSuccess<T>> {
+  const config = options.config ?? getApiConfig();
+  assertLiveAllowed(config);
+
+  if (isAccessExpiring() && getRefreshToken() !== null) {
+    await refreshAccessToken();
+  }
+
+  let response = await send(options, config);
+  if (response.status === 401 && getRefreshToken() !== null) {
+    const renewed = await refreshAccessToken();
+    if (renewed) response = await send(options, config);
+  }
 
   const json: unknown = await response.json().catch(() => null);
 

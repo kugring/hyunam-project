@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useLayoutTheme } from '@/layouts/use-layout-theme';
+import { getApiConfig } from '@/lib/api/config';
 
 const PROVIDERS = [
   { id: 'kakao', label: '카카오로 계속' },
@@ -21,18 +22,45 @@ export function LoginPage() {
         </p>
       </div>
       <div className="flex flex-col gap-3">
-        {PROVIDERS.map((p) => (
-          <Button key={p.id} size="lg" variant="outline" asChild>
-            <Link to={`/auth/callback?provider=${p.id}`}>{p.label}</Link>
-          </Button>
+        {PROVIDERS.map((provider) => (
+          <ProviderButton key={provider.id} id={provider.id} label={provider.label} />
         ))}
       </div>
-      <p className="text-center text-sm text-muted-foreground">
-        실 OAuth는 P7. 지금은 callback 검수 화면으로 이동합니다.
-      </p>
       <Button variant="ghost" size="sm" asChild>
         <Link to="/church">교회로</Link>
       </Button>
     </div>
+  );
+}
+
+/**
+ * 공급자로 보낸다.
+ *
+ * `GET /auth/{provider}/start`는 **서버가 302로 공급자에 넘기는** 라우트라 fetch가 아니라
+ * 주소창을 옮겨야 한다. React Router `<Link>`로는 앱 내부 경로가 되어 버린다.
+ *
+ * fixture 모드에는 갈 서버가 없어 콜백 화면으로 바로 보낸다.
+ */
+function ProviderButton({ id, label }: { id: string; label: string }) {
+  const config = getApiConfig();
+
+  if (!config.live || config.baseUrl === '') {
+    return (
+      <Button size="lg" variant="outline" asChild>
+        <Link to={`/auth/callback?provider=${id}`}>{label}</Link>
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      size="lg"
+      variant="outline"
+      onClick={() => {
+        window.location.href = `${config.baseUrl}/auth/${id}/start`;
+      }}
+    >
+      {label}
+    </Button>
   );
 }
