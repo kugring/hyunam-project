@@ -130,94 +130,102 @@ export function WorshipPracticeRoomPage() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
-        <div>
+    /*
+     * 연습방은 악보가 주인공이다. 머리글·목록·도구가 화면을 나눠 가지면 정작 볼 것이
+     * 좁아진다 — 곡 이동은 위쪽 한 줄 필름스트립으로 접고, 도구는 아래 고정 바에 둔다.
+     * 태블릿을 양손으로 들면 엄지가 닿는 자리다(워십디자인 §4.2).
+     */
+    <section className="flex min-h-[calc(100dvh-4rem)] flex-col gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex items-baseline gap-3">
           <Link
             to={`/worship/teams/${teamId}`}
             className="text-sm text-muted-foreground hover:underline"
           >
             ← 팀
           </Link>
-          <h1 className="mt-1 text-2xl font-bold">연습방</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-lg font-bold">연습방</h1>
           <Badge variant={room.status === 'OPEN' ? 'success' : 'warning'}>
             {room.status === 'OPEN' ? '진행 중' : '종료'}
           </Badge>
-          <PresenceBar participants={participants} connected={connected} />
-          {/* "지금 몇 페이지요?"를 없애는 토글 */}
-          <Button
-            type="button"
-            size="md"
-            variant={followLeader ? 'secondary' : 'outline'}
-            aria-pressed={followLeader}
-            onClick={() => setFollowLeader((value) => !value)}
-          >
-            {followLeader ? '인도자 따라가는 중' : '따로 보는 중'}
-          </Button>
         </div>
+        <PresenceBar participants={participants} connected={connected} />
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
-        <nav aria-label="곡 목록" className="flex flex-col gap-2">
-          {room.items.map((item) => (
-            <SongButton
-              key={item.id}
-              item={item}
-              selected={item.id === selectedId}
-              annotated={(strokesByItem.get(item.id) ?? []).length > 0}
-              onSelect={() => {
-                setSelectedId(item.id);
-                // 인도자면 방에 알린다. 아니면 서버가 조용히 거절한다.
-                broadcastFollow(item.id);
-              }}
-            />
-          ))}
-        </nav>
+      {/* 곡 이동. 세로 목록은 악보 폭을 먹는다 — 가로 한 줄이면 악보가 넓어진다. */}
+      <nav aria-label="곡 목록" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {room.items.map((item) => (
+          <SongButton
+            key={item.id}
+            item={item}
+            selected={item.id === selectedId}
+            annotated={(strokesByItem.get(item.id) ?? []).length > 0}
+            onSelect={() => {
+              setSelectedId(item.id);
+              // 인도자면 방에 알린다. 아니면 서버가 조용히 거절한다.
+              broadcastFollow(item.id);
+            }}
+          />
+        ))}
+      </nav>
 
-        <div className="flex flex-col gap-3">
-          {selected === null ? (
-            <EmptyState title="곡이 없습니다" description="콘티에 곡을 넣고 다시 열어 주세요." />
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm">
-                  <span className="font-medium">{selected.title_snapshot}</span>
-                  {selected.performance_key !== null && (
-                    <Badge variant="brand" className="ml-2">
-                      {selected.performance_key}
-                    </Badge>
-                  )}
-                </p>
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        {selected === null ? (
+          <EmptyState title="곡이 없습니다" description="콘티에 곡을 넣고 다시 열어 주세요." />
+        ) : (
+          <>
+            <ScoreSurface
+              item={selected}
+              strokes={strokes}
+              color={color}
+              onStroke={addStroke}
+              onScoreChanged={() => setReloadKey((n) => n + 1)}
+            />
+
+            {/*
+             * 도구 바. 악보 바로 아래에 붙여 손이 악보에서 멀어지지 않게 한다.
+             * 지금 곡·키를 왼쪽에 함께 둬서 "무슨 곡 보고 있더라"를 따로 찾지 않는다.
+             */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--worship-item-border)] bg-[var(--worship-panel)] px-4 py-3">
+              <p className="flex items-baseline gap-2 text-sm">
+                <span className="font-medium">{selected.title_snapshot}</span>
+                {selected.performance_key !== null && (
+                  <span className="rounded border border-[var(--worship-key-border)] bg-[var(--worship-key-bg)] px-1.5 py-0.5 text-xs text-[var(--worship-key-text)] tabular-nums">
+                    {selected.performance_key}
+                  </span>
+                )}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
                 <PenPicker
                   color={color}
                   onChange={setColor}
                   onUndo={undo}
                   canUndo={strokes.length > 0}
                 />
+                {/* "지금 몇 번 곡이요?"를 없애는 토글 */}
+                <Button
+                  type="button"
+                  size="md"
+                  variant={followLeader ? 'secondary' : 'outline'}
+                  aria-pressed={followLeader}
+                  onClick={() => setFollowLeader((value) => !value)}
+                >
+                  {followLeader ? '인도자 따라가는 중' : '따로 보는 중'}
+                </Button>
               </div>
+            </div>
 
-              <ScoreSurface
-                item={selected}
-                strokes={strokes}
-                color={color}
-                onStroke={addStroke}
-                onScoreChanged={() => setReloadKey((n) => n + 1)}
-              />
-
-              {/* 나눔은 악보 아래에 둔다. 악보를 가리면 연습이 끊긴다. */}
-              <CommentPanel
-                item={selected}
-                comments={commentsByItem.get(selected.id) ?? null}
-                onLoaded={(items) =>
-                  setCommentsByItem((prev) => new Map(prev).set(selected.id, items))
-                }
-                onCreated={addComment}
-              />
-            </>
-          )}
-        </div>
+            {/* 나눔은 악보 아래에 둔다. 악보를 가리면 연습이 끊긴다. */}
+            <CommentPanel
+              item={selected}
+              comments={commentsByItem.get(selected.id) ?? null}
+              onLoaded={(items) =>
+                setCommentsByItem((prev) => new Map(prev).set(selected.id, items))
+              }
+              onCreated={addComment}
+            />
+          </>
+        )}
       </div>
     </section>
   );
@@ -249,7 +257,9 @@ function SongButton({
         .filter((part) => part !== null)
         .join(', ')}
       className={cn(
-        'min-h-12 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
+        // 가로 스트립이라 줄지 않게 폭을 고정한다. 터치 타깃은 48pt 위.
+        'flex min-h-14 w-44 shrink-0 flex-col justify-center gap-0.5 rounded-lg border px-3 py-2',
+        'text-left text-sm transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
         selected
           ? 'border-primary bg-primary text-primary-foreground'
@@ -257,13 +267,17 @@ function SongButton({
       )}
     >
       <span className="flex items-baseline gap-2">
-        <span className="tabular-nums">{item.sort_order}.</span>
-        <span className="font-medium">{item.title_snapshot}</span>
+        {/* 번호가 곡을 부르는 이름이다 — 연습 중엔 "3번 가요"라고 하지 제목을 다 부르지 않는다 */}
+        <span className="tabular-nums opacity-70">{item.sort_order}</span>
+        <span className="truncate font-medium">{item.title_snapshot}</span>
         {annotated && <span aria-hidden="true">✍</span>}
       </span>
-      {item.artist_snapshot !== null && (
-        <span className="mt-0.5 block text-xs opacity-80">{item.artist_snapshot}</span>
-      )}
+      <span className="flex items-baseline gap-2 text-xs opacity-80">
+        {item.artist_snapshot !== null && <span className="truncate">{item.artist_snapshot}</span>}
+        {item.performance_key !== null && (
+          <span className="ml-auto shrink-0 tabular-nums">{item.performance_key}</span>
+        )}
+      </span>
     </button>
   );
 }
@@ -292,9 +306,15 @@ function ScoreSurface({
   }
 
   return (
-    // 흰 악보가 어두운 UI에 직접 닿지 않도록 어두운 매트로 감싼다(워십디자인 §4.4).
-    <div className="rounded-xl bg-[var(--worship-wash-strong)] p-3">
-      <div className="relative aspect-[1/1.414] w-full overflow-hidden rounded-lg bg-white">
+    /*
+     * 흰 악보가 어두운 UI에 직접 닿지 않도록 어두운 매트로 감싼다(워십디자인 §4.4).
+     *
+     * 높이를 화면에 맞춘다. 폭에 A4 비율을 그대로 걸면 넓은 화면에서 악보가 1300px가
+     * 되어 도구 바가 스크롤 밖으로 밀린다 — 연습 중에 스크롤을 찾게 하면 안 된다.
+     * 세로를 기준으로 잡고 가로는 비율대로 좁혀 가운데 둔다.
+     */
+    <div className="flex justify-center rounded-xl bg-[var(--worship-wash-strong)] p-3">
+      <div className="relative aspect-[1/1.414] h-[62dvh] max-w-full overflow-hidden rounded-lg bg-white">
         <img
           src={scoreFileUrl(item.source_file_id)}
           alt={`${item.title_snapshot} 악보`}

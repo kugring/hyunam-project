@@ -21,6 +21,11 @@ import {
 export type FormDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * 제목 위 한 줄. **어디에 대고 쓰는 건지**를 말한다 — "청년부 찬양팀 · 8월 9일 주일 3부".
+   * 모달은 뒤 화면을 가리므로 맥락이 없으면 무엇에 대한 입력인지 다시 떠올려야 한다.
+   */
+  context?: ReactNode;
   title: string;
   description?: ReactNode;
   submitLabel?: string;
@@ -33,6 +38,7 @@ export type FormDialogProps = {
 export function FormDialog({
   open,
   onOpenChange,
+  context,
   title,
   description,
   submitLabel = '저장',
@@ -73,6 +79,9 @@ export function FormDialog({
       <DialogContent>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 lg:gap-6">
           <DialogHeader>
+            {context && (
+              <p className="text-xs font-medium tracking-wide text-muted-foreground">{context}</p>
+            )}
             <DialogTitle>{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>

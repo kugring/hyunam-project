@@ -14,21 +14,34 @@ type RailItem = {
  *
  * 깊이를 2단계 안에 두기로 해서 브레드크럼을 쓰지 않는다(디자인 §4.3).
  * 레일 자체가 현재 위치를 말해 준다.
+ *
+ * **세 칸만 둔다.** 예전에는 '예배'와 '내 일정'이 따로 있었는데 둘 다 홈이 흡수했다 —
+ * 달력이 예배와 가능 여부를 함께 보여주고 거기서 바로 입력한다. 레일에 남겨 두면
+ * 같은 걸 두 군데서 하게 되고, 어느 쪽이 진짜인지 매번 고르게 된다.
  */
 const RAIL: readonly RailItem[] = [
-  { to: '/worship', label: '홈', icon: '🏠', end: true },
-  { to: '/worship/teams', label: '예배', icon: '🗓' },
-  { to: '/worship/songs', label: '곡', icon: '🎵' },
-  { to: '/worship/me/schedule', label: '내 일정', icon: '✅' },
+  { to: '/worship', label: '홈', icon: '◈', end: true },
+  { to: '/worship/songs', label: '곡', icon: '♪' },
+  { to: '/worship/teams', label: '팀', icon: '◎' },
 ];
 
 export function WorshipLayout() {
-  // 워십은 교회·제이라움과 분리된 셸이라 자기 팔레트를 쓴다.
+  /*
+   * 워십은 교회·제이라움과 분리된 셸이라 자기 팔레트를 쓰고, **다크가 기본**이다
+   * (워십디자인 §4.1) — 연습실과 본당 조명이 어둡고, 밝은 화면은 무대에서 튄다.
+   *
+   * 셸을 벗어날 때 원래 모드로 되돌린다. 워십에 한 번 들어갔다 나왔다고 교회 포털이
+   * 어두워져 있으면 안 된다.
+   */
   useEffect(() => {
-    document.documentElement.dataset.theme = 'church';
-    document.documentElement.dataset.shell = 'worship';
+    const root = document.documentElement;
+    const hadDark = root.classList.contains('dark');
+    root.dataset.theme = 'church';
+    root.dataset.shell = 'worship';
+    root.classList.add('dark');
     return () => {
-      delete document.documentElement.dataset.shell;
+      delete root.dataset.shell;
+      if (!hadDark) root.classList.remove('dark');
     };
   }, []);
 

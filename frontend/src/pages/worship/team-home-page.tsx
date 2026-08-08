@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { FormDialog } from '@/components/ui/form-dialog';
+import { Field, FieldRow } from '@/components/worship/field';
 import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import {
@@ -155,6 +156,7 @@ export function WorshipTeamHomePage() {
         teamId={teamId}
         defaultDate={nextSunday(now)}
         onCreated={() => setReloadKey((n) => n + 1)}
+        teamName={team.name}
       />
 
       <div className="flex items-center gap-3">
@@ -289,12 +291,14 @@ function CreatePraiseDialog({
   open,
   onOpenChange,
   teamId,
+  teamName,
   defaultDate,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   teamId: string;
+  teamName: string;
   defaultDate: string;
   onCreated: () => void;
 }) {
@@ -314,6 +318,7 @@ function CreatePraiseDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
+      context={teamName}
       title="예배 만들기"
       description="주제·말씀은 만든 뒤 예배 상세에서 채웁니다."
       submitLabel="만들기"
@@ -333,41 +338,38 @@ function CreatePraiseDialog({
       }}
     >
       <div className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="praise-title" className="mb-1 block text-sm font-medium">
-            예배 이름
-          </label>
-          <Input
-            id="praise-title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="예: 주일 3부"
-          />
-        </div>
-        <div className="flex flex-wrap gap-4">
-          <div className="min-w-40 flex-1">
-            <label htmlFor="praise-date" className="mb-1 block text-sm font-medium">
-              날짜
-            </label>
+        <Field label="예배 이름">
+          {(id) => (
             <Input
-              id="praise-date"
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
+              id={id}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="예: 주일 3부"
             />
-          </div>
-          <div className="min-w-32 flex-1">
-            <label htmlFor="praise-time" className="mb-1 block text-sm font-medium">
-              시각
-            </label>
-            <Input
-              id="praise-time"
-              type="time"
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
-            />
-          </div>
-        </div>
+          )}
+        </Field>
+        <FieldRow>
+          <Field label="날짜" hint="기본값은 다음 주일입니다.">
+            {(id) => (
+              <Input
+                id={id}
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            )}
+          </Field>
+          <Field label="시각">
+            {(id) => (
+              <Input
+                id={id}
+                type="time"
+                value={time}
+                onChange={(event) => setTime(event.target.value)}
+              />
+            )}
+          </Field>
+        </FieldRow>
       </div>
     </FormDialog>
   );

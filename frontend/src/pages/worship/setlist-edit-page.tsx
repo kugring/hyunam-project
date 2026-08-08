@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { FormDialog } from '@/components/ui/form-dialog';
+import { Field } from '@/components/worship/field';
 import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import {
@@ -115,12 +116,14 @@ export function WorshipSetListEditPage() {
         open={adding === 'track'}
         onOpenChange={(open) => setAdding(open ? 'track' : null)}
         setListId={state.setList.id}
+        context={state.setList.title}
         onAdded={reload}
       />
       <AddMomentDialog
         open={adding === 'moment'}
         onOpenChange={(open) => setAdding(open ? 'moment' : null)}
         setListId={state.setList.id}
+        context={state.setList.title}
         onAdded={reload}
       />
 
@@ -296,11 +299,13 @@ function AddTrackDialog({
   open,
   onOpenChange,
   setListId,
+  context,
   onAdded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   setListId: string;
+  context: string;
   onAdded: () => void;
 }) {
   const [query, setQuery] = useState('');
@@ -336,6 +341,7 @@ function AddTrackDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
+      context={context}
       title="곡 넣기"
       description="맨 뒤에 붙습니다. 순서는 넣고 나서 위·아래로 옮깁니다."
       submitLabel="넣기"
@@ -351,19 +357,18 @@ function AddTrackDialog({
       }}
     >
       <div className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="cue-song-search" className="mb-1 block text-sm font-medium">
-            곡 찾기
-          </label>
-          <Input
-            id="cue-song-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="제목 · 별칭 · 아티스트"
-            autoFocus
-          />
-        </div>
+        <Field label="곡 찾기" hint="다른 이름으로 찾아도 같은 곡이 나옵니다.">
+          {(id) => (
+            <Input
+              id={id}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="제목 · 별칭 · 아티스트"
+              autoFocus
+            />
+          )}
+        </Field>
 
         <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto" role="radiogroup" aria-label="곡">
           {songs.length === 0 && (
@@ -398,17 +403,16 @@ function AddTrackDialog({
           ))}
         </ul>
 
-        <div>
-          <label htmlFor="cue-key" className="mb-1 block text-sm font-medium">
-            이번 연주키 <span className="font-normal text-muted-foreground">(선택)</span>
-          </label>
-          <Input
-            id="cue-key"
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-            placeholder="예: D"
-          />
-        </div>
+        <Field label="이번 연주키" optional hint="출처본 원키와 달라도 됩니다. 이번 예배에서 쓰는 키입니다.">
+          {(id) => (
+            <Input
+              id={id}
+              value={key}
+              onChange={(event) => setKey(event.target.value)}
+              placeholder="예: D"
+            />
+          )}
+        </Field>
       </div>
     </FormDialog>
   );
@@ -428,11 +432,13 @@ function AddMomentDialog({
   open,
   onOpenChange,
   setListId,
+  context,
   onAdded,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   setListId: string;
+  context: string;
   onAdded: () => void;
 }) {
   const [type, setType] = useState<string>('SPEECH');
@@ -449,6 +455,7 @@ function AddMomentDialog({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
+      context={context}
       title="멘트·기도 넣기"
       description="곡과 같은 목록에 들어가 순서를 함께 잡습니다."
       submitLabel="넣기"
@@ -463,12 +470,10 @@ function AddMomentDialog({
       }}
     >
       <div className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="moment-type" className="mb-1 block text-sm font-medium">
-            종류
-          </label>
+        <Field label="종류">
+          {(id) => (
           <select
-            id="moment-type"
+            id={id}
             value={type}
             onChange={(event) => setType(event.target.value)}
             className={cn(
@@ -482,18 +487,18 @@ function AddMomentDialog({
               </option>
             ))}
           </select>
-        </div>
-        <div>
-          <label htmlFor="moment-content" className="mb-1 block text-sm font-medium">
-            내용 <span className="font-normal text-muted-foreground">(선택)</span>
-          </label>
-          <Input
-            id="moment-content"
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            placeholder="예: 대표 기도 — 지혜"
-          />
-        </div>
+          )}
+        </Field>
+        <Field label="내용" optional>
+          {(id) => (
+            <Input
+              id={id}
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              placeholder="예: 대표 기도 — 지혜"
+            />
+          )}
+        </Field>
       </div>
     </FormDialog>
   );
