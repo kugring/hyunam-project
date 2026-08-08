@@ -37,7 +37,9 @@ function buildHeaders(options: RequestOptions): Record<string, string> {
     Accept: 'application/json',
     ...options.headers,
   };
-  if (options.body !== undefined) {
+  // FormData면 Content-Type을 건드리지 않는다. 브라우저가 multipart boundary를
+  // 직접 붙여야 하는데, 여기서 지정하면 boundary가 빠져 서버가 파싱하지 못한다.
+  if (options.body !== undefined && !(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
   }
   if (options.idempotencyKey) {
@@ -55,10 +57,15 @@ function send(options: RequestOptions, config: ApiConfig): Promise<Response> {
   return fetch(buildUrl(config.baseUrl, options.path, options.query), {
     method: options.method ?? 'GET',
     headers: buildHeaders(options),
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: toRequestBody(options.body),
     signal: options.signal,
     credentials: 'include',
   });
+}
+
+function toRequestBody(body: unknown): BodyInit | undefined {
+  if (body === undefined) return undefined;
+  return body instanceof FormData ? body : JSON.stringify(body);
 }
 
 /**

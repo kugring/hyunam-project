@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { SkeletonStack } from '@/components/ui/skeleton';
 import { formatDuration, PART_LABELS } from '@/features/worship/cue-labels';
 import { formatSeoulDateTime } from '@/features/worship/d-day';
+import { addRenditionScore, uploadFile } from '@/lib/api/resources/files';
 import {
   addRendition,
   addSongAlias,
@@ -207,22 +208,23 @@ export function WorshipSongDetailPage() {
                 </p>
               )}
 
-              {rendition.scores.length > 0 && (
-                <div className="mt-3">
-                  <p className="text-xs text-muted-foreground">악보</p>
-                  <ul className="mt-1 flex flex-wrap gap-2">
-                    {rendition.scores.map((score) => (
-                      <li key={score.id}>
-                        {/* 같은 출처본이라도 키별 악보가 따로 있다 */}
-                        <Badge variant="brand">
-                          {score.key ?? '키 미표기'}
-                          {score.page_count !== null && ` · ${score.page_count}p`}
-                        </Badge>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <div className="mt-3">
+                <p className="text-xs text-muted-foreground">악보</p>
+                <ul className="mt-1 flex flex-wrap items-center gap-2">
+                  {rendition.scores.map((score) => (
+                    <li key={score.id}>
+                      {/* 같은 출처본이라도 키별 악보가 따로 있다 */}
+                      <Badge variant="brand">
+                        {score.key ?? '키 미표기'}
+                        {score.page_count !== null && ` · ${score.page_count}p`}
+                      </Badge>
+                    </li>
+                  ))}
+                  <li>
+                    <ScoreUpload renditionId={rendition.id} onUploaded={reload} />
+                  </li>
+                </ul>
+              </div>
 
               {rendition.parts.length > 0 && (
                 <p className="mt-3 text-xs text-muted-foreground">
@@ -425,5 +427,65 @@ function AddRenditionDialog({
         </div>
       </div>
     </FormDialog>
+  );
+}
+
+/**
+ * 악보 올리기.
+ *
+ * 두 단계다 — 파일을 올려 `file_id`를 받고, 그걸 출처본 악보로 잇는다. 화면에서는
+ * 한 번의 선택으로 보이게 묶는다.
+ *
+ * 키를 함께 받는다. **같은 출처본에도 키별 악보가 따로 있다** — D키 악보와 G키 악보는
+ * 다른 파일이고, 콘티에서 이번 연주키에 맞는 걸 고른다(재설계 D-7).
+ */
+function ScoreUpload({
+  renditionId,
+  onUploaded,
+}: {
+  renditionId: string;
+  onUploaded: () => void;
+}) {
+  const inputId = `score-file-${renditionId}`;
+  const [busy, setBusy] = useState(false);
+
+  async function handle(file: File) {
+    setBusy(true);
+    try {
+      const uploaded = await uploadFile(file, { accessScope: 'TEAM_MEMBER' });
+      // 파일만 올리고 잇지 않으면 어디에도 안 붙은 고아 파일이 남는다.
+      await addRenditionScore(renditionId, { file_id: uploaded.data.id, key: null });
+      toast.success(`'${file.name}'을(를) 올렸습니다.`);
+      onUploaded();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '올리지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      {/* label이 곧 버튼이다. input[type=file]은 스타일을 못 입혀 감춘다. */}
+      <label
+        htmlFor={inputId}
+        className="inline-flex min-h-8 cursor-pointer items-center rounded-md border border-input px-3 text-xs hover:bg-muted"
+      >
+        {busy ? '올리는 중…' : '악보 올리기'}
+      </label>
+      <input
+        id={inputId}
+        type="file"
+        accept="image/*,application/pdf"
+        className="sr-only"
+        disabled={busy}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          // 같은 파일을 다시 고를 수 있도록 값을 비운다. 안 그러면 change가 안 뜬다.
+          event.target.value = '';
+          if (file !== undefined) void handle(file);
+        }}
+      />
+    </>
   );
 }
