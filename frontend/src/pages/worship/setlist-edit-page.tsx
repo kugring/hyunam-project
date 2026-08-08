@@ -147,7 +147,7 @@ function EditableCueRow({
       className={cn(
         'flex items-start gap-3 rounded-lg border px-3 py-2',
         isSection
-          ? 'border-border bg-[var(--worship-wash)]'
+          ? 'border-border bg-[var(--worship-section-bg)]'
           : isTrack
             ? 'border-[var(--worship-item-border)] bg-[var(--worship-item-bg)]'
             : 'border-dashed border-border',

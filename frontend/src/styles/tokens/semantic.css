@@ -11,28 +11,34 @@
  */
 
 :root {
-  /* 상태 (§2.5) — Radix hue 유지, 네 모드 공통 */
+  /*
+   * 상태 (§2.5) — Radix hue 유지, 네 모드 공통.
+   *
+   * 텍스트는 step 11이 아니라 **12**다. step 11은 step 1~2 위에서만 4.5:1을 보장하고
+   * 우리가 실제로 쓰는 배경은 step 3이라 라이트 모드에서 4.21~4.25로 내려앉는다
+   * (verify:render-contrast 실측). 배지 안의 글자도 글자라 WCAG 1.4.3 4.5:1이 적용된다.
+   */
   --destructive-bg: var(--red-3);
   --destructive-border: var(--red-7);
-  --destructive-text: var(--red-11);
+  --destructive-text: var(--red-12);
   --destructive: var(--red-9);
   --destructive-foreground: var(--white-a12);
 
   --success-bg: var(--green-3);
   --success-border: var(--green-7);
-  --success-text: var(--green-11);
+  --success-text: var(--green-12);
   --success-solid: var(--green-9);
   --success-foreground: var(--white-a12);
 
   --warning-bg: var(--amber-3);
   --warning-border: var(--amber-7);
-  --warning-text: var(--amber-11);
+  --warning-text: var(--amber-12);
   --warning-solid: var(--amber-9);
   --warning-foreground: var(--black-a12);
 
   --info-bg: var(--blue-3);
   --info-border: var(--blue-7);
-  --info-text: var(--blue-11);
+  --info-text: var(--blue-12);
   --info-solid: var(--blue-9);
   --info-foreground: var(--white-a12);
 

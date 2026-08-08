@@ -57,13 +57,14 @@
 
 | 화면 | 경로 | HTTP | 권한 | Socket |
 |---|---|---|---|---|
-| Worship 홈 | `/worship` | `GET /worship/teams` · `GET /worship/me/assignments` · `GET /worship/me/availability-gaps` | JWT | — |
+| Worship 홈 | `/worship` | `GET /worship/teams` · `GET /worship/teams/{id}/praises` · `GET /worship/praises/{id}/lineup` | JWT | — |
+| 팀 고르기 | `/worship/teams` | `GET /worship/teams` (1팀이면 팀 홈으로 바로 이동) | JWT | — |
 | 내 일정 | `/worship/me/schedule` | `GET\|PUT /worship/teams/{id}/availability`(월 단위 일괄) | JWT + TeamAccess | — |
-| 팀 홈·예배 목록 | `.../teams/:teamId` | `GET /worship/teams/{id}` · `GET .../praises`(월 범위) | TeamAccess | — |
+| 팀 홈·예배 목록 | `.../teams/:teamId` | `GET /worship/teams/{id}` · `GET .../praises`(월 범위) · `GET .../members` | TeamAccess | — |
 | 예배 상세 | `.../praises/:praiseId` | `GET\|PATCH /worship/praises/{id}` · comments CRUD | 열람 TeamAccess / 주제·말씀 쓰기 Leader 또는 레벨 90+ | — |
 | 콘티 편집 | `.../praises/:praiseId/setlist` | setlist get/patch · cues CRUD · trackSteps CRUD · `POST .../cues/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 TeamAccess / 편집 **Leader** | — |
 | 편성 배정 | `.../praises/:praiseId/lineup` | lineup get/patch · slots CRUD · 가용성 조회 병합 | 열람 TeamAccess / 편집 **Leader** | — |
-| 콘티 템플릿 | `.../teams/:teamId/templates` | `GET /worship/teams/{id}/setlists?template=true` · `POST .../setlists/{id}/copy`(깊은 복사) | Leader | — |
+| 콘티 템플릿 | `.../teams/:teamId/templates` | `GET /worship/teams/{id}/setlist-templates`(`praise_id`가 NULL) · `POST /worship/setlists/{id}/copy`(깊은 복사) | 열람 TeamAccess / 가져오기 **Leader** | — |
 | 팀 설정 | `.../teams/:teamId/settings` | session-roles CRUD · members CRUD | **Leader** 또는 ORG_MANAGE | — |
 | 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
 | 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{id}` · aliases · renditions · scores · parts CRUD · `GET .../{id}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
@@ -73,6 +74,8 @@
 - 곡 검색은 `primary_title`과 `SongAlias.title`을 함께 매칭하고 응답에 매칭된 별칭을 포함한다.
 - 편성 배정 응답은 슬롯마다 해당 날짜 `Availability`를 함께 실어 **경고를 클라이언트가 재조회 없이** 띄울 수 있게 한다. 가용성은 저장을 막지 않는다.
 - `GET /worship/service-occurrences`는 폐기한다. 예배 회차는 `Praise`가 소유한다.
+- 홈은 팀·예배·편성 세 호출을 합쳐 D-day 순으로 편다. 예배 수만큼 편성을 부르므로 팀·예배가 늘면 `GET /worship/me/assignments` 같은 집계 응답이 필요해진다 — DEFER.
+- "내가 인도자인가"는 팀 응답이 아니라 `GET .../members`에서 내 항목을 찾아 판단한다. 어차피 명단이 필요한 화면들이라 호출이 늘지 않는다.
 - 연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `roomItem*`·`itemVersionCreated`·`setlistChangesImported` 소켓 발행은 HTTP/Outbox 후속(DEFER).
 - `practice:follow`는 인도자 화면 따라가기다. 방 상태(현재 Cue·페이지)를 서버가 들고 팔로우 중인 클라이언트만 반영한다.
 

@@ -12,6 +12,17 @@ export function seoulDateOnly(value: Date): Date {
   );
 }
 
+/**
+ * 서울 날짜 `YYYY-MM-DD`. 달력 칸에 예배를 붙일 때 쓴다.
+ *
+ * `seoulDateOnly`가 이미 서울 날짜의 UTC 자정을 주므로 그대로 자르면 된다.
+ * 로케일 트릭을 따로 쓰면 같은 프로젝트에 시간대 계산이 두 벌 생긴다.
+ */
+export function seoulDateKey(value: string | Date): string {
+  const at = typeof value === 'string' ? new Date(value) : value;
+  return seoulDateOnly(at).toISOString().slice(0, 10);
+}
+
 /** 오늘부터 예배까지 남은 날. 음수면 지난 예배다. */
 export function daysUntil(scheduledAt: string, now: Date): number {
   const target = seoulDateOnly(new Date(scheduledAt)).getTime();

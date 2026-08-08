@@ -22,12 +22,17 @@ const LARGE_AA = 3.0;
 /** @type {{ name: string; path: string; theme: 'church' | 'jraum' }[]} */
 const SCREENS = [
   { name: 'worship-home', path: '/worship', theme: 'church' },
+  { name: 'worship-team-home', path: '/worship/teams/31', theme: 'church' },
+  { name: 'worship-team-templates', path: '/worship/teams/31/templates', theme: 'church' },
+  { name: 'worship-team-settings', path: '/worship/teams/31/settings', theme: 'church' },
+  { name: 'worship-praise', path: '/worship/teams/31/praises/51', theme: 'church' },
+  { name: 'worship-setlist', path: '/worship/teams/31/praises/51/setlist', theme: 'church' },
+  { name: 'worship-lineup', path: '/worship/teams/31/praises/51/lineup', theme: 'church' },
+  { name: 'worship-practice', path: '/worship/teams/31/practice/301', theme: 'church' },
+  { name: 'worship-schedule', path: '/worship/me/schedule', theme: 'church' },
   { name: 'worship-songs', path: '/worship/songs', theme: 'church' },
-  { name: 'worship-workspace', path: '/worship/praises/p1/setlists/s1', theme: 'church' },
-  { name: 'worship-lineups', path: '/worship/praises/p1/lineups', theme: 'church' },
-  { name: 'worship-practice', path: '/worship/praises/p1/practice/pr1', theme: 'church' },
-  { name: 'worship-members', path: '/worship/praises/p1/members', theme: 'church' },
-  { name: 'worship-manage', path: '/worship/manage/praises', theme: 'church' },
+  { name: 'worship-song-detail', path: '/worship/songs/81', theme: 'church' },
+  { name: 'worship-manage-teams', path: '/worship/manage/teams', theme: 'church' },
   { name: 'church-home', path: '/church', theme: 'church' },
   { name: 'kiosk-start', path: '/jraum/start', theme: 'jraum' },
 ];
@@ -59,9 +64,18 @@ async function waitHttp(url, ms = 60000) {
 
 async function startVite() {
   const port = await freePort();
+  // vite 실행 파일을 node로 직접 연다. Windows에서 `npx.cmd`를 shell 없이 spawn하면
+  // Node 20.12+ 보안 패치가 EINVAL로 거부한다(.cmd 인자 주입 차단).
   const child = spawn(
-    process.platform === 'win32' ? 'npx.cmd' : 'npx',
-    ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    process.execPath,
+    [
+      join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+      '--strictPort',
+    ],
     {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -289,6 +303,8 @@ async function measurePage(page) {
           color: cs.color,
           bg: `rgb(${bg.join(',')})`,
           fontSize,
+          /* 어느 요소인지 없으면 매번 화면을 뒤져 찾아야 한다 */
+          where: `${el.tagName.toLowerCase()}${el.className ? `.${String(el.className).trim().split(/\s+/).slice(0, 4).join('.')}` : ''}`,
         });
         if (fails.length >= 40) break;
       }
@@ -339,7 +355,7 @@ async function main() {
         console.error(`FAIL  ${screen.name} ${mode} — ${fails.length}건`);
         for (const f of fails.slice(0, 12)) {
           console.error(
-            `  · "${f.text}" ${f.ratio}:1 < ${f.min} (fg ${f.color} on ${f.bg}, ${f.fontSize}px)`,
+            `  · "${f.text}" ${f.ratio}:1 < ${f.min} (fg ${f.color} on ${f.bg}, ${f.fontSize}px) @ ${f.where}`,
           );
           problems.push(`[${screen.name}/${mode}] "${f.text}" ${f.ratio}:1`);
         }

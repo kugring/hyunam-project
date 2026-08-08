@@ -101,9 +101,21 @@
   --worship-item-bg: color-mix(in oklab, var(--area-worship) 7%, var(--card));
   --worship-item-border: color-mix(in oklab, var(--area-worship) 42%, var(--border));
   --worship-item-hover-bg: color-mix(in oklab, var(--area-worship) 16%, var(--card));
+  /*
+   * 콘티의 구역(말씀·기도 등) 띠. `--worship-wash`는 히어로 위에 얹는 반투명
+   * 장식이라 글자를 올리면 지면과 합성돼 대비가 떨어진다. 띠는 불투명 면으로 둔다.
+   */
+  --worship-section-bg: color-mix(in oklab, var(--area-worship) 18%, var(--card));
   --worship-highlight-inset: color-mix(in oklab, var(--primary-foreground) 65%, transparent);
   --worship-hero-from: color-mix(in oklab, var(--area-worship) 28%, var(--card));
   --worship-hero-to: color-mix(in oklab, var(--secondary) 62%, var(--card));
+  /* 악보 주석 잉크. 흰 종이 위에 그리므로 라이트/다크 공통 고정값이다.
+   * 테마 토큰을 쓰면 다크에서 잉크가 밝아져 흰 악보 위에서 사라진다. */
+  --worship-pen-red: oklch(0.58 0.22 27);
+  --worship-pen-blue: oklch(0.55 0.21 264);
+  --worship-pen-green: oklch(0.58 0.17 149);
+  --worship-pen-black: oklch(0.22 0.02 265);
+
   --worship-wash: color-mix(in oklab, var(--area-worship) 20%, transparent);
   --worship-wash-strong: color-mix(in oklab, var(--area-worship) 34%, transparent);
 
@@ -194,6 +206,7 @@
   --worship-item-bg: color-mix(in oklab, var(--area-worship) 8%, var(--card));
   --worship-item-border: color-mix(in oklab, var(--area-worship) 40%, var(--border));
   --worship-item-hover-bg: color-mix(in oklab, var(--area-worship) 16%, var(--card));
+  --worship-section-bg: color-mix(in oklab, var(--area-worship) 22%, var(--card));
   --worship-highlight-inset: color-mix(in oklab, var(--area-worship-text) 18%, transparent);
   --worship-hero-from: color-mix(in oklab, var(--area-worship) 35%, var(--card));
   --worship-hero-to: color-mix(in oklab, var(--secondary) 55%, var(--card));

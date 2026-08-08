@@ -7,13 +7,19 @@ import {
   PRAISES_FIXTURE,
   WORSHIP_TEAMS_FIXTURE,
   AVAILABILITY_FIXTURE,
+  PRACTICE_ROOM_FIXTURE,
   SONGS_FIXTURE,
   SONG_DETAIL_FIXTURE,
   SONG_USAGES_FIXTURE,
   SESSION_ROLES_FIXTURE,
   PRAISE_COMMENTS_FIXTURE,
   SETLIST_FIXTURE,
+  SETLIST_TEMPLATES_FIXTURE,
+  WORSHIP_TEAM_MEMBERS_FIXTURE,
   type AvailabilityFixture,
+  type SetListTemplateFixture,
+  type WorshipTeamMemberFixture,
+  type PracticeRoomFixture,
   type SongListItemFixture,
   type SongDetailFixture,
   type SongUsageFixture,
@@ -261,6 +267,69 @@ export async function listSessionRoles(
   });
 }
 
+export type WorshipTeamMember = WorshipTeamMemberFixture;
+export type SetListTemplate = SetListTemplateFixture;
+
+/** 팀 단건. OpenAPI `GET /worship/teams/{id}` */
+export async function getWorshipTeam(
+  worshipTeamId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<WorshipTeam>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const team = WORSHIP_TEAMS_FIXTURE.find((item) => item.id === worshipTeamId);
+    return fixtureOk(team ?? WORSHIP_TEAMS_FIXTURE[0], 'fixture-worship-team');
+  }
+  return apiRequest<WorshipTeam>({
+    path: `/worship/teams/${worshipTeamId}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 팀 구성원. OpenAPI `GET /worship/teams/{id}/members`
+ *
+ * 화면이 "내가 인도자인가"를 판단하는 근거도 여기다 — 팀 응답에 뷰어 역할을 넣지 않고
+ * 어차피 명단이 필요한 화면에서 내 항목을 찾는다.
+ */
+export async function listWorshipTeamMembers(
+  worshipTeamId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: WorshipTeamMember[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { items: WORSHIP_TEAM_MEMBERS_FIXTURE[worshipTeamId] ?? [] },
+      'fixture-worship-team-members',
+    );
+  }
+  return apiRequest<{ items: WorshipTeamMember[] }>({
+    path: `/worship/teams/${worshipTeamId}/members`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** `praise_id`가 NULL인 콘티. OpenAPI `GET /worship/teams/{id}/setlist-templates` */
+export async function listSetListTemplates(
+  worshipTeamId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: SetListTemplate[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk(
+      { items: SETLIST_TEMPLATES_FIXTURE[worshipTeamId] ?? [] },
+      'fixture-setlist-templates',
+    );
+  }
+  return apiRequest<{ items: SetListTemplate[] }>({
+    path: `/worship/teams/${worshipTeamId}/setlist-templates`,
+    signal: options?.signal,
+    config,
+  });
+}
+
 export type SongListItem = SongListItemFixture;
 export type SongDetail = SongDetailFixture;
 export type SongUsage = SongUsageFixture;
@@ -329,4 +398,29 @@ export async function listSongUsages(
     signal: options?.signal,
     config,
   });
+}
+
+export type PracticeRoom = PracticeRoomFixture;
+export type PracticeRoomItem = PracticeRoom['items'][number];
+
+/** 연습방 상세. OpenAPI `GET /worship/practice-rooms/{id}` */
+export async function getPracticeRoom(
+  practiceRoomId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<PracticeRoom>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ ...PRACTICE_ROOM_FIXTURE, id: practiceRoomId }, 'fixture-practice-room');
+  }
+  return apiRequest<PracticeRoom>({
+    path: `/worship/practice-rooms/${practiceRoomId}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 악보 바이트는 응답에 싣지 않고 파일 스트림으로 따로 받는다. */
+export function scoreFileUrl(fileId: string): string {
+  const config = getApiConfig();
+  return `${config.baseUrl}/files/${fileId}/download`;
 }

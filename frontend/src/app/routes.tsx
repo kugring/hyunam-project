@@ -7,6 +7,12 @@ import { WorshipLineupEditPage } from '@/pages/worship/lineup-edit-page';
 import { WorshipMySchedulePage } from '@/pages/worship/my-schedule-page';
 import { WorshipSongsPage } from '@/pages/worship/songs-page';
 import { WorshipSongDetailPage } from '@/pages/worship/song-detail-page';
+import { WorshipPracticeRoomPage } from '@/pages/worship/practice-room-page';
+import { WorshipTeamsIndexPage } from '@/pages/worship/teams-index-page';
+import { WorshipTeamHomePage } from '@/pages/worship/team-home-page';
+import { WorshipTeamTemplatesPage } from '@/pages/worship/team-templates-page';
+import { WorshipTeamSettingsPage } from '@/pages/worship/team-settings-page';
+import { WorshipManageTeamsPage } from '@/pages/worship/manage-teams-page';
 import { DesignGalleryPage } from '@/pages/dev/design-gallery-page';
 import { JraumCartPage } from '@/pages/jraum/cart-page';
 import { JraumCashRequestPage } from '@/pages/jraum/cash-request-page';
@@ -198,6 +204,11 @@ export const appRoutes: RouteObject[] = [
     element: <WorshipLayout />,
     children: [
       { index: true, element: <WorshipHomePage /> },
+      { path: 'teams', element: <WorshipTeamsIndexPage /> },
+      { path: 'teams/:teamId', element: <WorshipTeamHomePage /> },
+      { path: 'teams/:teamId/templates', element: <WorshipTeamTemplatesPage /> },
+      { path: 'teams/:teamId/settings', element: <WorshipTeamSettingsPage /> },
+      { path: 'manage/teams', element: <WorshipManageTeamsPage /> },
       {
         path: 'teams/:teamId/praises/:praiseId',
         element: <WorshipPraiseDetailPage />,
@@ -213,6 +224,10 @@ export const appRoutes: RouteObject[] = [
       { path: 'me/schedule', element: <WorshipMySchedulePage /> },
       { path: 'songs', element: <WorshipSongsPage /> },
       { path: 'songs/:songId', element: <WorshipSongDetailPage /> },
+      {
+        path: 'teams/:teamId/practice/:practiceRoomId',
+        element: <WorshipPracticeRoomPage />,
+      },
     ],
   },
 

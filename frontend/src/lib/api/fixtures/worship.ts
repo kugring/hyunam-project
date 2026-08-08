@@ -375,6 +375,50 @@ export const SESSION_ROLES_FIXTURE: SessionRoleFixture[] = [
   { id: '44', name: '인도', category: 'LEAD', sort_order: 4 },
 ];
 
+export interface WorshipTeamMemberFixture {
+  id: string;
+  user_id: string;
+  user_name: string | null;
+  default_session_role: string | null;
+  is_leader: boolean;
+}
+
+/**
+ * `user_id: 41`은 AUTH_ME_FIXTURE와 같은 사람이고 인도자다.
+ * 인도자 전용 화면(콘티 편집·팀 설정)이 fixture만으로도 열려야 한다.
+ */
+export const WORSHIP_TEAM_MEMBERS_FIXTURE: Record<string, WorshipTeamMemberFixture[]> = {
+  '31': [
+    { id: '141', user_id: '41', user_name: '임재혁', default_session_role: '인도', is_leader: true },
+    {
+      id: '142',
+      user_id: '22',
+      user_name: '김현우',
+      default_session_role: '메인 건반',
+      is_leader: false,
+    },
+    { id: '143', user_id: '23', user_name: '박지혜', default_session_role: '드럼', is_leader: false },
+    { id: '144', user_id: '24', user_name: '최민석', default_session_role: null, is_leader: false },
+  ],
+  '32': [
+    { id: '151', user_id: '25', user_name: '정수민', default_session_role: '인도', is_leader: true },
+  ],
+};
+
+export interface SetListTemplateFixture {
+  id: string;
+  title: string;
+  note: string | null;
+}
+
+export const SETLIST_TEMPLATES_FIXTURE: Record<string, SetListTemplateFixture[]> = {
+  '31': [
+    { id: '91', title: '새가족 환영 주일 기본', note: '3곡 + 환영 멘트' },
+    { id: '92', title: '성찬 주일 기본', note: null },
+  ],
+  '32': [],
+};
+
 export interface SongListItemFixture {
   id: string;
   primary_title: string;
@@ -502,3 +546,68 @@ export const SONG_USAGES_FIXTURE: SongUsageFixture[] = [
     performance_key: 'C',
   },
 ];
+
+export interface PracticeRoomItemFixture {
+  id: string;
+  cue_id: string;
+  current_version_id: string | null;
+  title_snapshot: string;
+  artist_snapshot: string | null;
+  sort_order: number;
+  performance_key: string | null;
+  item_note: string | null;
+  source_file_id: string | null;
+}
+
+export interface PracticeRoomFixture {
+  id: string;
+  set_list_id: string;
+  status: 'OPEN' | 'CLOSED' | 'ARCHIVED';
+  opened_at: string;
+  closed_at: string | null;
+  items: PracticeRoomItemFixture[];
+}
+
+export const PRACTICE_ROOM_FIXTURE: PracticeRoomFixture = {
+  id: '301',
+  set_list_id: '71',
+  status: 'OPEN',
+  opened_at: '2026-08-07T11:00:00.000Z',
+  closed_at: null,
+  items: [
+    {
+      id: '311',
+      cue_id: '61',
+      current_version_id: '321',
+      title_snapshot: '주 은혜임을',
+      artist_snapshot: '마커스워십',
+      sort_order: 1,
+      performance_key: 'D',
+      item_note: null,
+      source_file_id: '201',
+    },
+    {
+      id: '312',
+      cue_id: '62',
+      current_version_id: '322',
+      title_snapshot: '약할 때 강함되시네',
+      artist_snapshot: '어노인팅',
+      sort_order: 2,
+      performance_key: 'D',
+      item_note: null,
+      // 악보가 아직 없는 곡. 빈 상태를 화면이 감당해야 한다.
+      source_file_id: null,
+    },
+    {
+      id: '313',
+      cue_id: '66',
+      current_version_id: '323',
+      title_snapshot: '나 무엇과도 주님을 바꾸지 않으리',
+      artist_snapshot: '제이어스',
+      sort_order: 3,
+      performance_key: 'G',
+      item_note: null,
+      source_file_id: '203',
+    },
+  ],
+};

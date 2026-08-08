@@ -293,14 +293,17 @@ const PAIRS: { fg: string; bg: string; min: number }[] = [
   { fg: 'temp-hot-text', bg: 'temp-hot-bg', min: 4.5 },
   { fg: 'temp-cold-text', bg: 'temp-cold-bg', min: 4.5 },
   /*
-   * Soft 상태·secondary — 문서 §2.5 P5-06 재확정.
-   * Badge/칩/secondary 버튼 표면. 본문 4.5가 아니라 UI 3.0.
+   * Soft 상태·secondary — Badge/칩/secondary 버튼 표면.
+   *
+   * 상태 텍스트는 4.5다. 예전에는 UI 기준 3.0으로 뒀는데, 3.0은 비텍스트
+   * 대비(WCAG 1.4.11)의 기준이고 배지 안 라벨은 텍스트(1.4.3)라 해당하지 않는다.
+   * 3.0으로 두면 실측 4.2대가 여기서 통과하고 verify:render-contrast에서만 걸린다.
    */
   { fg: 'secondary-foreground', bg: 'secondary', min: 3 },
-  { fg: 'destructive-text', bg: 'destructive-bg', min: 3 },
-  { fg: 'success-text', bg: 'success-bg', min: 3 },
-  { fg: 'warning-text', bg: 'warning-bg', min: 3 },
-  { fg: 'info-text', bg: 'info-bg', min: 3 },
+  { fg: 'destructive-text', bg: 'destructive-bg', min: 4.5 },
+  { fg: 'success-text', bg: 'success-bg', min: 4.5 },
+  { fg: 'warning-text', bg: 'warning-bg', min: 4.5 },
+  { fg: 'info-text', bg: 'info-bg', min: 4.5 },
 ];
 
 /** theme.css worship 셸 오버레이 — 단순 `var(--x)` 선언만 수집한다. */

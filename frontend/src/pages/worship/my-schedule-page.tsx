@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { SkeletonStack } from '@/components/ui/skeleton';
+import { buildMonthGrid, shiftMonth, WEEKDAY_LABELS } from '@/features/worship/month-grid';
 import { getAuthMe } from '@/lib/api/resources/auth';
 import {
   listAvailability,
@@ -20,10 +21,15 @@ const LABEL: Record<Status, string> = {
   MAYBE: '애매',
   UNAVAILABLE: '불가',
 };
+/*
+ * `{status}-foreground`는 solid(step 9) 배경 위에 얹는 글자색이라 거의 흰색이다.
+ * 반투명 tint 위에 쓰면 라이트 모드에서 흰 글자가 흰 배경에 얹혀 1.2:1까지 떨어진다.
+ * tint 표면에는 배지와 같은 `{status}-bg / -text / -border` 삼종을 쓴다.
+ */
 const TONE: Record<Status, string> = {
-  AVAILABLE: 'bg-success/15 text-success-foreground border-success/40',
-  MAYBE: 'bg-warning/15 text-warning-foreground border-warning/40',
-  UNAVAILABLE: 'bg-destructive/15 text-destructive-foreground border-destructive/40',
+  AVAILABLE: 'bg-success-bg text-success-text border-success-border',
+  MAYBE: 'bg-warning-bg text-warning-text border-warning-border',
+  UNAVAILABLE: 'bg-destructive-bg text-destructive-text border-destructive-border',
 };
 
 type LoadState =
@@ -94,9 +100,9 @@ export function WorshipMySchedulePage() {
   }
 
   function shift(delta: number) {
-    const next = new Date(Date.UTC(year, month - 1 + delta, 1));
-    setYear(next.getUTCFullYear());
-    setMonth(next.getUTCMonth() + 1);
+    const next = shiftMonth(year, month, delta);
+    setYear(next.year);
+    setMonth(next.month);
   }
 
   /** 한 칸을 누르면 미입력 → 가능 → 애매 → 불가 → 미입력으로 돈다. */
@@ -134,14 +140,15 @@ export function WorshipMySchedulePage() {
       </div>
 
       <div className="grid grid-cols-7 gap-1" role="grid" aria-label={`${year}년 ${month}월 가용성`}>
-        {['일', '월', '화', '수', '목', '금', '토'].map((label) => (
+        {WEEKDAY_LABELS.map((label) => (
           <div key={label} className="py-1 text-center text-xs text-muted-foreground">
             {label}
           </div>
         ))}
-        {days.map((day) =>
+        {days.map((day, index) =>
           day === null ? (
-            <div key={`pad-${Math.random()}`} />
+            // 앞칸 패딩. 렌더마다 바뀌는 키를 쓰면 매번 새 노드가 된다.
+            <div key={`pad-${index}`} />
           ) : (
             <button
               key={day.date}
@@ -173,20 +180,4 @@ export function WorshipMySchedulePage() {
       </p>
     </section>
   );
-}
-
-/** 일요일 시작 월 그리드. 앞은 `null`로 채워 요일을 맞춘다. */
-function buildMonthGrid(year: number, month: number): Array<{ date: string; day: number } | null> {
-  const first = new Date(Date.UTC(year, month - 1, 1));
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const pad = first.getUTCDay();
-
-  const cells: Array<{ date: string; day: number } | null> = Array.from({ length: pad }, () => null);
-  for (let day = 1; day <= lastDay; day += 1) {
-    cells.push({
-      date: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
-      day,
-    });
-  }
-  return cells;
 }
