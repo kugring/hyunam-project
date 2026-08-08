@@ -1,3 +1,4 @@
+export * from './lineups';
 export * from './praises';
 export * from './setlists';
 export * from './teams';
