@@ -17,3 +17,15 @@ export {
   SetListInputError,
   SetListNotFoundError,
 } from './setlist.errors';
+export {
+  SetListService,
+  type CopySetListInput,
+  type CreateSetListInput,
+  type UpdateSetListInput,
+} from './setlist.service';
+export {
+  TrackStepService,
+  type AddTrackStepInput,
+  type ReorderTrackStepsInput,
+  type UpdateTrackStepInput,
+} from './track-step.service';
