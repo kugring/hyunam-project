@@ -1,6 +1,7 @@
 export * from './availability';
 export * from './comments';
 export * from './lineups';
+export * from './practice';
 export * from './praises';
 export * from './setlists';
 export * from './songs';

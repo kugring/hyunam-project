@@ -5,13 +5,14 @@ import { IdentityModule } from '@/identity';
 import { AvailabilityService } from './availability';
 import { PraiseCommentService } from './comments';
 import { LineupService, LineupSlotService } from './lineups';
+import { PracticeRoomService } from './practice';
 import { PraiseService } from './praises';
 import { RenditionService, SongService } from './songs';
 import { CueService, SetListService, TrackStepService } from './setlists';
 import { SessionRoleService } from './teams';
 import { WorshipDomainErrorRegistration } from './worship-domain-errors';
 
-const WORSHIP_SERVICES = [SessionRoleService, PraiseService, CueService, SetListService, TrackStepService, LineupService, LineupSlotService, AvailabilityService, PraiseCommentService, SongService, RenditionService];
+const WORSHIP_SERVICES = [SessionRoleService, PraiseService, CueService, SetListService, TrackStepService, LineupService, LineupSlotService, AvailabilityService, PraiseCommentService, SongService, RenditionService, PracticeRoomService];
 
 @Module({
   imports: [IdentityModule],

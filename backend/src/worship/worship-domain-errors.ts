@@ -19,6 +19,12 @@ import {
   LineupNotFoundError,
 } from './lineups/lineup.errors';
 import {
+  PracticeConflictError,
+  PracticeForbiddenError,
+  PracticeInputError,
+  PracticeNotFoundError,
+} from './practice/practice.errors';
+import {
   PraiseForbiddenError,
   PraiseInputError,
   PraiseNotFoundError,
@@ -73,6 +79,10 @@ export class WorshipDomainErrorRegistration implements OnModuleInit {
       { error: SongForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: SongNotFoundError, status: HttpStatus.NOT_FOUND },
       { error: SongConflictError, status: HttpStatus.CONFLICT },
+      { error: PracticeInputError, status: HttpStatus.BAD_REQUEST },
+      { error: PracticeForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: PracticeNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: PracticeConflictError, status: HttpStatus.CONFLICT },
     ]);
   }
 }
