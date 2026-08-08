@@ -43,7 +43,7 @@ export class PatchSetListBodyDto {
 }
 
 export class CopySetListBodyDto {
-  @ApiPropertyOptional({ nullable: true, type: String, description: '비우면 새 템플릿' })
+  @ApiIdProperty({ nullable: true, description: '비우면 새 템플릿', required: false })
   @IsOptional()
   @IsIdString()
   praise_id?: string | null;
@@ -62,7 +62,7 @@ export class AddTrackCueBodyDto {
   @IsIdString()
   song_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
   @IsIdString()
   rendition_id?: string | null;
@@ -98,7 +98,7 @@ export class AddMomentCueBodyDto {
   @IsString()
   content?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true, required: false })
   @IsOptional()
   @IsIdString()
   assigned_user_id?: string | null;
@@ -160,7 +160,7 @@ export class TrackStepDto {
   @ApiProperty()
   sort_order!: number;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   part_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
@@ -186,13 +186,13 @@ export class CueDto {
   @ApiProperty({ enum: CueKind })
   kind!: CueKind;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   song_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
   song_title!: string | null;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   rendition_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
@@ -207,7 +207,7 @@ export class CueDto {
   @ApiProperty({ nullable: true, type: String })
   content!: string | null;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   assigned_user_id!: string | null;
 
   @ApiProperty()
@@ -233,7 +233,7 @@ export class SetListDto {
   @ApiIdProperty()
   id!: string;
 
-  @ApiProperty({ nullable: true, type: String, description: 'NULL이면 재사용 템플릿' })
+  @ApiIdProperty({ nullable: true, description: 'NULL이면 재사용 템플릿' })
   praise_id!: string | null;
 
   @ApiIdProperty()

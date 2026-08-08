@@ -6891,6 +6891,665 @@
           }
         ]
       }
+    },
+    "/worship/songs": {
+      "get": {
+        "operationId": "SongsController_list",
+        "summary": "곡 검색. 별칭도 함께 매칭하고 어떤 별칭에 걸렸는지 알린다",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "대표 제목·별칭·아티스트 부분일치",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "ARCHIVED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "description": "여러 개면 AND",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "SongsController_create",
+        "summary": "곡 등록 (ORG_MANAGE)",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSongBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/tags": {
+      "get": {
+        "operationId": "SongsController_listTags",
+        "summary": "태그 사전 (GENRE·MOOD·USE)",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "GENRE",
+                "MOOD",
+                "USE"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}": {
+      "get": {
+        "operationId": "SongsController_getOne",
+        "summary": "곡 상세 — 출처본·악보 키·곡 구조",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "SongsController_patch",
+        "summary": "곡 수정 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchSongBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SongsController_archive",
+        "summary": "곡 보관 (ORG_MANAGE). 참조 중인 콘티는 건드리지 않는다",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/usages": {
+      "get": {
+        "operationId": "SongsController_listUsages",
+        "summary": "이 곡을 부른 예배 이력 (언제·무슨 말씀에·무슨 키로)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SongUsageListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/restore": {
+      "post": {
+        "operationId": "SongsController_restore",
+        "summary": "곡 복원 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/aliases": {
+      "post": {
+        "operationId": "SongsController_addAlias",
+        "summary": "별칭 추가 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSongAliasBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/aliases/{aliasId}": {
+      "delete": {
+        "operationId": "SongsController_removeAlias",
+        "summary": "별칭 제외 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "aliasId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/tags": {
+      "put": {
+        "operationId": "SongsController_replaceTags",
+        "summary": "태그 통째 교체 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceSongTagsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/songs/{songId}/renditions": {
+      "post": {
+        "operationId": "SongsController_addRendition",
+        "summary": "출처본 추가 (ORG_MANAGE). 아티스트·원키·유튜브가 여기 붙는다",
+        "parameters": [
+          {
+            "name": "songId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRenditionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/renditions/{renditionId}/primary": {
+      "post": {
+        "operationId": "SongsController_setPrimary",
+        "summary": "대표 출처본 지정 (ORG_MANAGE). 기존 대표는 내려간다",
+        "parameters": [
+          {
+            "name": "renditionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/renditions/{renditionId}/scores": {
+      "post": {
+        "operationId": "SongsController_addScore",
+        "summary": "악보 추가 (ORG_MANAGE). 악보마다 자기 코드 키를 가진다",
+        "parameters": [
+          {
+            "name": "renditionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRenditionScoreBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/renditions/{renditionId}/parts": {
+      "put": {
+        "operationId": "SongsController_replaceParts",
+        "summary": "곡 구조 통째 저장 (ORG_MANAGE). 진행표가 쓰는 구조는 바꿀 수 없다",
+        "parameters": [
+          {
+            "name": "renditionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacePartsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/renditions/{renditionId}": {
+      "delete": {
+        "operationId": "SongsController_archiveRendition",
+        "summary": "출처본 보관 (ORG_MANAGE)",
+        "parameters": [
+          {
+            "name": "renditionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-songs"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -11104,8 +11763,10 @@
           },
           "default_session_role_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "기본 세션 역할 ID"
+            "description": "기본 세션 역할 ID",
+            "pattern": "^[0-9]+$"
           },
           "is_leader": {
             "type": "boolean",
@@ -11239,7 +11900,9 @@
           },
           "word_set_by_user_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "word_set_at": {
             "type": "string",
@@ -11343,7 +12006,9 @@
           },
           "song_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "song_title": {
             "type": "string",
@@ -11351,7 +12016,9 @@
           },
           "parent_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "created_at": {
             "type": "string",
@@ -11392,13 +12059,17 @@
           },
           "song_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "곡을 콕 집어 추천할 때"
+            "description": "곡을 콕 집어 추천할 때",
+            "pattern": "^[0-9]+$"
           },
           "parent_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "답글 대상"
+            "description": "답글 대상",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [
@@ -11430,7 +12101,9 @@
           },
           "part_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "part_code": {
             "type": "string",
@@ -11478,7 +12151,9 @@
           },
           "song_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "song_title": {
             "type": "string",
@@ -11486,7 +12161,9 @@
           },
           "rendition_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "rendition_artist": {
             "type": "string",
@@ -11506,7 +12183,9 @@
           },
           "assigned_user_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "exit_type": {
             "type": "string"
@@ -11564,8 +12243,10 @@
           },
           "praise_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "NULL이면 재사용 템플릿"
+            "description": "NULL이면 재사용 템플릿",
+            "pattern": "^[0-9]+$"
           },
           "worship_team_id": {
             "type": "string",
@@ -11628,7 +12309,9 @@
           },
           "rendition_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "performance_key": {
             "type": "string",
@@ -11670,7 +12353,9 @@
           },
           "assigned_user_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "duration_seconds": {
             "type": "number",
@@ -11740,8 +12425,10 @@
         "properties": {
           "praise_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "비우면 새 템플릿"
+            "description": "비우면 새 템플릿",
+            "pattern": "^[0-9]+$"
           },
           "title": {
             "type": "string",
@@ -11803,8 +12490,10 @@
           },
           "user_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "null이면 아직 미정"
+            "description": "null이면 아직 미정",
+            "pattern": "^[0-9]+$"
           },
           "user_name": {
             "type": "string",
@@ -11911,8 +12600,10 @@
           },
           "user_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "비우면 아직 미정"
+            "description": "비우면 아직 미정",
+            "pattern": "^[0-9]+$"
           },
           "note": {
             "type": "string",
@@ -11929,8 +12620,10 @@
         "properties": {
           "user_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "null이면 다시 미정으로 되돌린다"
+            "description": "null이면 다시 미정으로 되돌린다",
+            "pattern": "^[0-9]+$"
           },
           "note": {
             "type": "string",
@@ -12080,7 +12773,9 @@
           },
           "current_version_id": {
             "type": "string",
-            "nullable": true
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
           },
           "title_snapshot": {
             "type": "string"
@@ -12102,8 +12797,10 @@
           },
           "source_file_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "악보 바이트는 /files/:id/download"
+            "description": "악보 바이트는 /files/:id/download",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [
@@ -12161,6 +12858,282 @@
           "opened_at",
           "closed_at",
           "items"
+        ]
+      },
+      "TagDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GENRE",
+              "MOOD",
+              "USE"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ]
+      },
+      "TagListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreateSongBodyDto": {
+        "type": "object",
+        "properties": {
+          "primary_title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "aliases": {
+            "description": "같은 곡의 다른 제목",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "primary_title"
+        ]
+      },
+      "SongUsageDto": {
+        "type": "object",
+        "properties": {
+          "praise_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_title": {
+            "type": "string"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "theme": {
+            "type": "string",
+            "nullable": true
+          },
+          "scripture_reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "performance_key": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "praise_id",
+          "praise_title",
+          "scheduled_at",
+          "theme",
+          "scripture_reference",
+          "performance_key"
+        ]
+      },
+      "SongUsageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SongUsageDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PatchSongBodyDto": {
+        "type": "object",
+        "properties": {
+          "primary_title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AddSongAliasBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "SongTagBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "GENRE",
+              "MOOD",
+              "USE"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ]
+      },
+      "ReplaceSongTagsBodyDto": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SongTagBodyDto"
+            }
+          }
+        },
+        "required": [
+          "tags"
+        ]
+      },
+      "CreateRenditionBodyDto": {
+        "type": "object",
+        "properties": {
+          "artist": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "original_key": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "description": "원곡 키"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
+          },
+          "youtube_url": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "source_note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "is_primary": {
+            "type": "boolean",
+            "description": "팀의 기본 참고본. 한 곡에 최대 하나"
+          }
+        }
+      },
+      "AddRenditionScoreBodyDto": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "description": "이 악보 파일의 코드 키. 출처본 원키와 별개다"
+          },
+          "page_count": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "file_id"
+        ]
+      },
+      "PartBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INTRO",
+              "A",
+              "B",
+              "C",
+              "D",
+              "BRIDGE",
+              "INTERLUDE",
+              "OUTRO",
+              "FREE"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 60
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ReplacePartsBodyDto": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "description": "배열 순서가 곧 진행 순서",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartBodyDto"
+            }
+          }
+        },
+        "required": [
+          "parts"
         ]
       }
     }

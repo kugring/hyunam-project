@@ -17,3 +17,12 @@ export {
   type ReplaceSongTagsInput,
   type UpdateSongInput,
 } from './song.service';
+export * from './dto/songs.dto';
+export {
+  SongQueryService,
+  type SongDetailView,
+  type SongListItemView,
+  type SongListStatus,
+  type SongUsageView,
+} from './song-query.service';
+export { SongsController } from './songs.controller';

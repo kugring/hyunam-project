@@ -80,12 +80,12 @@ export class CreatePraiseCommentBodyDto {
   @MaxLength(2000)
   content!: string;
 
-  @ApiPropertyOptional({ nullable: true, type: String, description: '곡을 콕 집어 추천할 때' })
+  @ApiIdProperty({ nullable: true, description: '곡을 콕 집어 추천할 때', required: false })
   @IsOptional()
   @IsIdString()
   song_id?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, type: String, description: '답글 대상' })
+  @ApiIdProperty({ nullable: true, description: '답글 대상', required: false })
   @IsOptional()
   @IsIdString()
   parent_id?: string | null;
@@ -121,7 +121,7 @@ export class PraiseDto {
   @ApiProperty({ nullable: true, type: String })
   sermon_note!: string | null;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   word_set_by_user_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
@@ -146,13 +146,13 @@ export class PraiseCommentDto {
   @ApiProperty()
   content!: string;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   song_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
   song_title!: string | null;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   parent_id!: string | null;
 
   @ApiProperty({ description: 'ISO 8601' })

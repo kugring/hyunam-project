@@ -1974,6 +1974,230 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/songs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 곡 검색. 별칭도 함께 매칭하고 어떤 별칭에 걸렸는지 알린다 */
+        get: operations["SongsController_list"];
+        put?: never;
+        /** 곡 등록 (ORG_MANAGE) */
+        post: operations["SongsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 태그 사전 (GENRE·MOOD·USE) */
+        get: operations["SongsController_listTags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 곡 상세 — 출처본·악보 키·곡 구조 */
+        get: operations["SongsController_getOne"];
+        put?: never;
+        post?: never;
+        /** 곡 보관 (ORG_MANAGE). 참조 중인 콘티는 건드리지 않는다 */
+        delete: operations["SongsController_archive"];
+        options?: never;
+        head?: never;
+        /** 곡 수정 (ORG_MANAGE) */
+        patch: operations["SongsController_patch"];
+        trace?: never;
+    };
+    "/worship/songs/{songId}/usages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 이 곡을 부른 예배 이력 (언제·무슨 말씀에·무슨 키로) */
+        get: operations["SongsController_listUsages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 곡 복원 (ORG_MANAGE) */
+        post: operations["SongsController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}/aliases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 별칭 추가 (ORG_MANAGE) */
+        post: operations["SongsController_addAlias"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}/aliases/{aliasId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 별칭 제외 (ORG_MANAGE) */
+        delete: operations["SongsController_removeAlias"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 태그 통째 교체 (ORG_MANAGE) */
+        put: operations["SongsController_replaceTags"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/songs/{songId}/renditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 출처본 추가 (ORG_MANAGE). 아티스트·원키·유튜브가 여기 붙는다 */
+        post: operations["SongsController_addRendition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/renditions/{renditionId}/primary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 대표 출처본 지정 (ORG_MANAGE). 기존 대표는 내려간다 */
+        post: operations["SongsController_setPrimary"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/renditions/{renditionId}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 악보 추가 (ORG_MANAGE). 악보마다 자기 코드 키를 가진다 */
+        post: operations["SongsController_addScore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/renditions/{renditionId}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 곡 구조 통째 저장 (ORG_MANAGE). 진행표가 쓰는 구조는 바꿀 수 없다 */
+        put: operations["SongsController_replaceParts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/renditions/{renditionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 출처본 보관 (ORG_MANAGE) */
+        delete: operations["SongsController_archiveRendition"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3141,7 +3365,10 @@ export interface components {
         CreateWorshipTeamMemberBodyDto: {
             /** @example 41 */
             user_id: string;
-            /** @description 기본 세션 역할 ID */
+            /**
+             * @description 기본 세션 역할 ID
+             * @example 41
+             */
             default_session_role_id?: string | null;
             /** @description 인도자 여부 */
             is_leader?: boolean;
@@ -3179,6 +3406,7 @@ export interface components {
             theme: string | null;
             scripture_reference: string | null;
             sermon_note: string | null;
+            /** @example 41 */
             word_set_by_user_id: string | null;
             word_set_at: string | null;
         };
@@ -3207,8 +3435,10 @@ export interface components {
             author_user_id: string;
             author_name: string | null;
             content: string;
+            /** @example 41 */
             song_id: string | null;
             song_title: string | null;
+            /** @example 41 */
             parent_id: string | null;
             /** @description ISO 8601 */
             created_at: string;
@@ -3218,9 +3448,15 @@ export interface components {
         };
         CreatePraiseCommentBodyDto: {
             content: string;
-            /** @description 곡을 콕 집어 추천할 때 */
+            /**
+             * @description 곡을 콕 집어 추천할 때
+             * @example 41
+             */
             song_id?: string | null;
-            /** @description 답글 대상 */
+            /**
+             * @description 답글 대상
+             * @example 41
+             */
             parent_id?: string | null;
         };
         PatchPraiseCommentBodyDto: {
@@ -3230,6 +3466,7 @@ export interface components {
             /** @example 41 */
             id: string;
             sort_order: number;
+            /** @example 41 */
             part_id: string | null;
             part_code: string | null;
             label: string | null;
@@ -3242,13 +3479,16 @@ export interface components {
             sort_order: number;
             /** @enum {string} */
             kind: "TRACK" | "MOMENT";
+            /** @example 41 */
             song_id: string | null;
             song_title: string | null;
+            /** @example 41 */
             rendition_id: string | null;
             rendition_artist: string | null;
             performance_key: string | null;
             moment_type: string | null;
             content: string | null;
+            /** @example 41 */
             assigned_user_id: string | null;
             exit_type: string;
             exit_key: string | null;
@@ -3260,7 +3500,10 @@ export interface components {
         SetListDto: {
             /** @example 41 */
             id: string;
-            /** @description NULL이면 재사용 템플릿 */
+            /**
+             * @description NULL이면 재사용 템플릿
+             * @example 41
+             */
             praise_id: string | null;
             /** @example 41 */
             worship_team_id: string;
@@ -3279,6 +3522,7 @@ export interface components {
         AddTrackCueBodyDto: {
             /** @example 41 */
             song_id: string;
+            /** @example 41 */
             rendition_id?: string | null;
             performance_key?: string | null;
             duration_seconds?: number | null;
@@ -3288,6 +3532,7 @@ export interface components {
             /** @enum {string} */
             moment_type: "SPEECH" | "PRAYER" | "SHARING" | "SCRIPTURE" | "SECTION" | "FREE";
             content?: string | null;
+            /** @example 41 */
             assigned_user_id?: string | null;
             duration_seconds?: number | null;
             note?: string | null;
@@ -3305,7 +3550,10 @@ export interface components {
             expected_item_count: number;
         };
         CopySetListBodyDto: {
-            /** @description 비우면 새 템플릿 */
+            /**
+             * @description 비우면 새 템플릿
+             * @example 41
+             */
             praise_id?: string | null;
             title?: string;
         };
@@ -3324,7 +3572,10 @@ export interface components {
             /** @example 41 */
             session_role_id: string;
             session_role_name: string;
-            /** @description null이면 아직 미정 */
+            /**
+             * @description null이면 아직 미정
+             * @example 41
+             */
             user_id: string | null;
             user_name: string | null;
             note: string | null;
@@ -3358,12 +3609,18 @@ export interface components {
         AddLineupSlotBodyDto: {
             /** @example 41 */
             session_role_id: string;
-            /** @description 비우면 아직 미정 */
+            /**
+             * @description 비우면 아직 미정
+             * @example 41
+             */
             user_id?: string | null;
             note?: string | null;
         };
         AssignLineupSlotBodyDto: {
-            /** @description null이면 다시 미정으로 되돌린다 */
+            /**
+             * @description null이면 다시 미정으로 되돌린다
+             * @example 41
+             */
             user_id: string | null;
             note?: string | null;
         };
@@ -3406,13 +3663,17 @@ export interface components {
             id: string;
             /** @example 41 */
             cue_id: string;
+            /** @example 41 */
             current_version_id: string | null;
             title_snapshot: string;
             artist_snapshot: string | null;
             sort_order: number;
             performance_key: string | null;
             item_note: string | null;
-            /** @description 악보 바이트는 /files/:id/download */
+            /**
+             * @description 악보 바이트는 /files/:id/download
+             * @example 41
+             */
             source_file_id: string | null;
         };
         PracticeRoomDto: {
@@ -3426,6 +3687,75 @@ export interface components {
             opened_at: string;
             closed_at: string | null;
             items: components["schemas"]["PracticeRoomItemDto"][];
+        };
+        TagDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "GENRE" | "MOOD" | "USE";
+        };
+        TagListResponseDto: {
+            items: components["schemas"]["TagDto"][];
+        };
+        CreateSongBodyDto: {
+            primary_title: string;
+            note?: string | null;
+            /** @description 같은 곡의 다른 제목 */
+            aliases?: string[];
+        };
+        SongUsageDto: {
+            /** @example 41 */
+            praise_id: string;
+            praise_title: string;
+            /** @description ISO 8601 */
+            scheduled_at: string;
+            theme: string | null;
+            scripture_reference: string | null;
+            performance_key: string | null;
+        };
+        SongUsageListResponseDto: {
+            items: components["schemas"]["SongUsageDto"][];
+        };
+        PatchSongBodyDto: {
+            primary_title?: string;
+            note?: string | null;
+        };
+        AddSongAliasBodyDto: {
+            title: string;
+        };
+        SongTagBodyDto: {
+            name: string;
+            /** @enum {string} */
+            kind: "GENRE" | "MOOD" | "USE";
+        };
+        ReplaceSongTagsBodyDto: {
+            tags: components["schemas"]["SongTagBodyDto"][];
+        };
+        CreateRenditionBodyDto: {
+            artist?: string | null;
+            /** @description 원곡 키 */
+            original_key?: string | null;
+            duration_seconds?: number | null;
+            youtube_url?: string | null;
+            source_note?: string | null;
+            /** @description 팀의 기본 참고본. 한 곡에 최대 하나 */
+            is_primary?: boolean;
+        };
+        AddRenditionScoreBodyDto: {
+            /** @example 41 */
+            file_id: string;
+            /** @description 이 악보 파일의 코드 키. 출처본 원키와 별개다 */
+            key?: string | null;
+            page_count?: number | null;
+        };
+        PartBodyDto: {
+            /** @enum {string} */
+            code: "INTRO" | "A" | "B" | "C" | "D" | "BRIDGE" | "INTERLUDE" | "OUTRO" | "FREE";
+            label?: string | null;
+            note?: string | null;
+        };
+        ReplacePartsBodyDto: {
+            /** @description 배열 순서가 곧 진행 순서 */
+            parts: components["schemas"]["PartBodyDto"][];
         };
     };
     responses: never;
@@ -7109,6 +7439,359 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_list: {
+        parameters: {
+            query?: {
+                /** @description 대표 제목·별칭·아티스트 부분일치 */
+                q?: string;
+                status?: "ACTIVE" | "ARCHIVED";
+                /** @description 여러 개면 AND */
+                tag?: string[];
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSongBodyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_listTags: {
+        parameters: {
+            query?: {
+                kind?: "GENRE" | "MOOD" | "USE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagListResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSongBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_listUsages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SongUsageListResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_addAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddSongAliasBodyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_removeAlias: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+                aliasId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_replaceTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceSongTagsBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_addRendition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                songId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRenditionBodyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SongsController_setPrimary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                renditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_addScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                renditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddRenditionScoreBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_replaceParts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                renditionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacePartsBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SongsController_archiveRendition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                renditionId: string;
             };
             cookie?: never;
         };

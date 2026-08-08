@@ -22,7 +22,7 @@ export class PracticeRoomItemDto {
   @ApiIdProperty()
   cue_id!: string;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiIdProperty({ nullable: true })
   current_version_id!: string | null;
 
   @ApiProperty()
@@ -40,7 +40,7 @@ export class PracticeRoomItemDto {
   @ApiProperty({ nullable: true, type: String })
   item_note!: string | null;
 
-  @ApiProperty({ nullable: true, type: String, description: '악보 바이트는 /files/:id/download' })
+  @ApiIdProperty({ nullable: true, description: '악보 바이트는 /files/:id/download' })
   source_file_id!: string | null;
 }
 

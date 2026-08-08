@@ -45,7 +45,7 @@ export class AddLineupSlotBodyDto {
   @IsIdString()
   session_role_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, type: String, description: '비우면 아직 미정' })
+  @ApiIdProperty({ nullable: true, description: '비우면 아직 미정', required: false })
   @IsOptional()
   @IsIdString()
   user_id?: string | null;
@@ -58,11 +58,7 @@ export class AddLineupSlotBodyDto {
 }
 
 export class AssignLineupSlotBodyDto {
-  @ApiProperty({
-    nullable: true,
-    type: String,
-    description: 'null이면 다시 미정으로 되돌린다',
-  })
+  @ApiIdProperty({ nullable: true, description: 'null이면 다시 미정으로 되돌린다' })
   @IsOptional()
   @IsIdString()
   user_id!: string | null;
@@ -139,7 +135,7 @@ export class LineupSlotDto {
   @ApiProperty()
   session_role_name!: string;
 
-  @ApiProperty({ nullable: true, type: String, description: 'null이면 아직 미정' })
+  @ApiIdProperty({ nullable: true, description: 'null이면 아직 미정' })
   user_id!: string | null;
 
   @ApiProperty({ nullable: true, type: String })

@@ -80,7 +80,7 @@ export class CreateWorshipTeamMemberBodyDto {
   @IsIdString()
   user_id!: string;
 
-  @ApiPropertyOptional({ nullable: true, type: String, description: '기본 세션 역할 ID' })
+  @ApiIdProperty({ nullable: true, description: '기본 세션 역할 ID', required: false })
   @IsOptional()
   @IsIdString()
   default_session_role_id?: string | null;
