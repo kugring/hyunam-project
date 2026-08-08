@@ -7,6 +7,8 @@ import { CurrentPrincipal, JwtAuthGuard, type AuthPrincipal } from '@/identity/a
 import { PracticeRoomGuard, RequirePracticeRoomAccess } from '../access';
 import { DeleteWorshipResponseDto } from '../teams';
 import {
+  CreateManualVersionBodyDto,
+  CreateManualVersionResponseDto,
   CreatePracticeCommentBodyDto,
   PracticeAnnotationIdParamDto,
   PracticeAnnotationListResponseDto,
@@ -22,6 +24,7 @@ import {
 } from './dto/practice.dto';
 import { PracticeAnnotationService } from './practice-annotation.service';
 import { PracticeCommentService } from './practice-comment.service';
+import { PracticeVersionService } from './practice-version.service';
 
 /**
  * 주석·합성.
@@ -38,6 +41,7 @@ export class PracticeAnnotationsController {
   constructor(
     private readonly annotationService: PracticeAnnotationService,
     private readonly commentService: PracticeCommentService,
+    private readonly versionService: PracticeVersionService,
   ) {}
 
   @Get('practice-item-versions/:id/annotations')
@@ -169,5 +173,35 @@ export class PracticeAnnotationsController {
       new Date(),
     );
     return { deleted: true };
+  }
+  /**
+   * 연습방 안에서 곡 정보·악보 바꾸기.
+   *
+   * Guard를 걸지 않는다(§10.2) — 경로에 조직 ID가 없고 인도자 판정은 서비스가 한다.
+   * 참가 Guard를 얹으면 "들어올 수 있으면 고칠 수 있다"로 읽힌다.
+   */
+  @Post('practice-room-items/:itemId/versions')
+  @ApiOperation({ summary: '곡 정보·악보 MANUAL_EDIT 버전 생성 (인도자). 어긋나면 409' })
+  @ApiOkResponse({ type: CreateManualVersionResponseDto })
+  async createManualVersion(
+    @CurrentPrincipal() principal: AuthPrincipal,
+    @Param() params: PracticeRoomItemIdParamDto,
+    @Body() body: CreateManualVersionBodyDto,
+  ): Promise<CreateManualVersionResponseDto> {
+    const created = await this.versionService.createManualEdit({
+      actorUserId: principal.userId,
+      practiceRoomItemId: parseIdString(params.itemId, 'itemId'),
+      expectedCurrentVersionId: parseIdString(
+        body.expected_current_version_id,
+        'expected_current_version_id',
+      ),
+      performanceKey: body.performance_key,
+      itemNote: body.item_note,
+      sourceFileId:
+        body.source_file_id === undefined || body.source_file_id === null
+          ? undefined
+          : parseIdString(body.source_file_id, 'source_file_id'),
+    });
+    return { practice_item_version_id: created.practiceItemVersionId.toString() };
   }
 }

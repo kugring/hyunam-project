@@ -37,3 +37,4 @@ export {
 export { PracticeGateway, type PracticePresenceEntry } from './practice.gateway';
 export { PracticeRoomsController } from './practice-rooms.controller';
 export { PracticeAnnotationsController } from './practice-annotations.controller';
+export { PracticeVersionService, type CreateManualVersionInput } from './practice-version.service';

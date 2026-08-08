@@ -1,7 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PracticeAnnotationType, PracticeRenderType, PracticeRoomStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsInt, IsString, Length, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Length, MaxLength, Min } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
 
@@ -127,6 +127,33 @@ export class PracticeCommentIdParamDto {
   @ApiIdProperty()
   @IsIdString()
   id!: string;
+}
+
+export class CreateManualVersionBodyDto {
+  @ApiIdProperty({ description: '지금 보고 있는 버전. 다르면 409' })
+  @IsIdString()
+  expected_current_version_id!: string;
+
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 20 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  performance_key?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  item_note?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String, description: '바꿔 끼울 악보 파일' })
+  @IsOptional()
+  @IsIdString()
+  source_file_id?: string | null;
+}
+
+export class CreateManualVersionResponseDto {
+  @ApiIdProperty()
+  practice_item_version_id!: string;
 }
 
 export class PracticeCommentDto {

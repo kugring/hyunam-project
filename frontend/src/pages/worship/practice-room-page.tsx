@@ -13,6 +13,7 @@ import {
   usePracticeSocket,
   type PracticeParticipant,
 } from '@/features/worship/use-practice-socket';
+import { createPracticeManualVersion, uploadFile } from '@/lib/api/resources/files';
 import {
   createPracticeComment,
   getPracticeRoom,
@@ -45,6 +46,7 @@ export function WorshipPracticeRoomPage() {
   const [color, setColor] = useState<string>(PEN_COLORS[0].value);
   const [strokesByItem, setStrokesByItem] = useState<Map<string, Stroke[]>>(new Map());
   const [followLeader, setFollowLeader] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
   // 나눔은 곡별이지만 소켓은 방 단위라, 들어온 글을 곡 키로 나눠 담는다.
   const [commentsByItem, setCommentsByItem] = useState<Map<string, PracticeComment[]>>(new Map());
 
@@ -91,7 +93,7 @@ export function WorshipPracticeRoomPage() {
         });
       });
     return () => controller.abort();
-  }, [practiceRoomId]);
+  }, [practiceRoomId, reloadKey]);
 
   if (state.kind === 'loading') {
     return (
@@ -196,7 +198,13 @@ export function WorshipPracticeRoomPage() {
                 />
               </div>
 
-              <ScoreSurface item={selected} strokes={strokes} color={color} onStroke={addStroke} />
+              <ScoreSurface
+                item={selected}
+                strokes={strokes}
+                color={color}
+                onStroke={addStroke}
+                onScoreChanged={() => setReloadKey((n) => n + 1)}
+              />
 
               {/* 나눔은 악보 아래에 둔다. 악보를 가리면 연습이 끊긴다. */}
               <CommentPanel
@@ -265,17 +273,20 @@ function ScoreSurface({
   strokes,
   color,
   onStroke,
+  onScoreChanged,
 }: {
   item: PracticeRoomItem;
   strokes: Stroke[];
   color: string;
   onStroke: (stroke: Stroke) => void;
+  onScoreChanged: () => void;
 }) {
   if (item.source_file_id === null) {
     return (
       <EmptyState
         title="악보가 아직 없습니다"
-        description="이 곡에 악보 파일을 올리면 여기서 보고 메모할 수 있습니다."
+        description="올리면 여기서 보고 메모할 수 있습니다. 인도자만 올릴 수 있습니다."
+        action={<ScoreSwap item={item} onDone={onScoreChanged} />}
       />
     );
   }
@@ -431,5 +442,61 @@ function CommentPanel({
         </Button>
       </div>
     </section>
+  );
+}
+
+/**
+ * 연습방에서 악보 올리기·바꿔 끼우기.
+ *
+ * 두 단계다 — 파일을 올리고, 그 파일을 가리키는 **새 버전**을 붙인다. 버전은 불변이라
+ * 기존 것을 고치지 않는다: 주석이 버전에 매달려 있어 덮어쓰면 이전에 단 메모가 어느
+ * 악보에 붙은 건지 알 수 없어진다.
+ *
+ * `current_version_id`가 없으면 붙일 곳이 없다 — 스냅샷이 깨진 상태라 버튼을 숨긴다.
+ */
+function ScoreSwap({ item, onDone }: { item: PracticeRoomItem; onDone: () => void }) {
+  const inputId = `practice-score-${item.id}`;
+  const [busy, setBusy] = useState(false);
+
+  if (item.current_version_id === null) return null;
+
+  async function handle(file: File) {
+    setBusy(true);
+    try {
+      const uploaded = await uploadFile(file, { accessScope: 'TEAM_MEMBER' });
+      await createPracticeManualVersion(item.id, {
+        expected_current_version_id: item.current_version_id!,
+        source_file_id: uploaded.data.id,
+      });
+      toast.success(`'${file.name}'을(를) 올렸습니다.`);
+      onDone();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '올리지 못했습니다.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <label
+        htmlFor={inputId}
+        className="inline-flex min-h-12 cursor-pointer items-center rounded-md border border-input px-4 text-sm hover:bg-muted"
+      >
+        {busy ? '올리는 중…' : '악보 올리기'}
+      </label>
+      <input
+        id={inputId}
+        type="file"
+        accept="image/*,application/pdf"
+        className="sr-only"
+        disabled={busy}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file !== undefined) void handle(file);
+        }}
+      />
+    </>
   );
 }

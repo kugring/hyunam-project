@@ -7563,6 +7563,54 @@
         ]
       }
     },
+    "/worship/practice-room-items/{itemId}/versions": {
+      "post": {
+        "operationId": "PracticeAnnotationsController_createManualVersion",
+        "summary": "곡 정보·악보 MANUAL_EDIT 버전 생성 (인도자). 어긋나면 409",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateManualVersionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateManualVersionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/songs": {
       "get": {
         "operationId": "SongsController_list",
@@ -14084,6 +14132,47 @@
         },
         "required": [
           "content"
+        ]
+      },
+      "CreateManualVersionBodyDto": {
+        "type": "object",
+        "properties": {
+          "expected_current_version_id": {
+            "type": "string",
+            "example": "41",
+            "description": "지금 보고 있는 버전. 다르면 409",
+            "pattern": "^[0-9]+$"
+          },
+          "performance_key": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "item_note": {
+            "type": "string",
+            "nullable": true
+          },
+          "source_file_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "바꿔 끼울 악보 파일"
+          }
+        },
+        "required": [
+          "expected_current_version_id"
+        ]
+      },
+      "CreateManualVersionResponseDto": {
+        "type": "object",
+        "properties": {
+          "practice_item_version_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "practice_item_version_id"
         ]
       },
       "TagDto": {

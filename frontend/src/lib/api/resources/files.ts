@@ -74,3 +74,32 @@ export async function addRenditionScore(
     config,
   });
 }
+
+/**
+ * 연습방 곡의 악보 바꿔 끼우기. OpenAPI `POST /worship/practice-room-items/{itemId}/versions`
+ *
+ * 버전은 불변이라 고치는 게 아니라 새 버전을 붙인다. `expected_current_version_id`는
+ * 낙관적 잠금이다 — 그 사이 다른 사람이 고쳤으면 409로 되돌린다.
+ */
+export async function createPracticeManualVersion(
+  practiceRoomItemId: string,
+  body: {
+    expected_current_version_id: string;
+    source_file_id?: string | null;
+    performance_key?: string | null;
+    item_note?: string | null;
+  },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ practice_item_version_id: string }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ practice_item_version_id: `v${Date.now()}` }, 'fixture-manual-version');
+  }
+  return apiRequest<{ practice_item_version_id: string }>({
+    path: `/worship/practice-room-items/${practiceRoomItemId}/versions`,
+    method: 'POST',
+    body,
+    signal: options?.signal,
+    config,
+  });
+}

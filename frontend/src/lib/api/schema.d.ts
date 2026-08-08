@@ -2165,6 +2165,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/practice-room-items/{itemId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 곡 정보·악보 MANUAL_EDIT 버전 생성 (인도자). 어긋나면 409 */
+        post: operations["PracticeAnnotationsController_createManualVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/songs": {
         parameters: {
             query?: never;
@@ -4051,6 +4068,21 @@ export interface components {
         };
         CreatePracticeCommentBodyDto: {
             content: string;
+        };
+        CreateManualVersionBodyDto: {
+            /**
+             * @description 지금 보고 있는 버전. 다르면 409
+             * @example 41
+             */
+            expected_current_version_id: string;
+            performance_key?: string | null;
+            item_note?: string | null;
+            /** @description 바꿔 끼울 악보 파일 */
+            source_file_id?: string | null;
+        };
+        CreateManualVersionResponseDto: {
+            /** @example 41 */
+            practice_item_version_id: string;
         };
         TagDto: {
             name: string;
@@ -8157,6 +8189,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_createManualVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateManualVersionBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateManualVersionResponseDto"];
                 };
             };
         };

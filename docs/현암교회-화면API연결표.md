@@ -146,4 +146,4 @@
 | (없음 — P4-22 해소) | 충전·원장 HTTP는 §7·OpenAPI 기준 |
 | 교회/카페 감사 로그 조회 API | 스펙 Method 표 없음 |
 | CafeSetting REST | 미계약(서비스·seed만) |
-| 연습방 roomItem/version/setlistChanges 소켓 발행 | DEFER(HTTP 후 Outbox) |
+| 연습방 roomItem/version/setlistChanges 소켓 발행 | DEFER(HTTP 후 Outbox). MANUAL_EDIT HTTP는 P7에서 붙였다 |
