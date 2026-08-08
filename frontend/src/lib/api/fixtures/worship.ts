@@ -145,3 +145,165 @@ export const LINEUPS_FIXTURE: Record<string, LineupFixture> = {
     unassigned_count: 2,
   },
 };
+
+export interface TrackStepFixture {
+  id: string;
+  sort_order: number;
+  part_id: string | null;
+  part_code: string | null;
+  label: string | null;
+  repeat_count: number;
+  note: string | null;
+}
+
+export interface CueFixture {
+  id: string;
+  sort_order: number;
+  kind: 'TRACK' | 'MOMENT';
+  song_id: string | null;
+  song_title: string | null;
+  rendition_id: string | null;
+  rendition_artist: string | null;
+  performance_key: string | null;
+  moment_type: string | null;
+  content: string | null;
+  assigned_user_id: string | null;
+  exit_type: string;
+  exit_key: string | null;
+  exit_note: string | null;
+  duration_seconds: number | null;
+  note: string | null;
+  track_steps: TrackStepFixture[];
+}
+
+export interface SetListFixture {
+  id: string;
+  praise_id: string | null;
+  worship_team_id: string;
+  title: string;
+  note: string | null;
+  cues: CueFixture[];
+  total_duration_seconds: number;
+  duration_unknown_count: number;
+}
+
+export interface PraiseCommentFixture {
+  id: string;
+  author_user_id: string;
+  author_name: string | null;
+  content: string;
+  song_id: string | null;
+  song_title: string | null;
+  parent_id: string | null;
+  created_at: string;
+}
+
+function cue(over: Partial<CueFixture> & Pick<CueFixture, 'id' | 'sort_order' | 'kind'>): CueFixture {
+  return {
+    song_id: null,
+    song_title: null,
+    rendition_id: null,
+    rendition_artist: null,
+    performance_key: null,
+    moment_type: null,
+    content: null,
+    assigned_user_id: null,
+    exit_type: 'STOP',
+    exit_key: null,
+    exit_note: null,
+    duration_seconds: null,
+    note: null,
+    track_steps: [],
+    ...over,
+  };
+}
+
+/** 재설계 §4.8 예시를 그대로 옮겼다 — 곡과 멘트가 한 순서 위에 섞인다. */
+export const SETLIST_FIXTURE: SetListFixture = {
+  id: '71',
+  praise_id: '51',
+  worship_team_id: '31',
+  title: '8/9 주일 3부',
+  note: null,
+  cues: [
+    cue({
+      id: '61',
+      sort_order: 1,
+      kind: 'TRACK',
+      song_id: '81',
+      song_title: '주 은혜임을',
+      rendition_artist: '마커스워십',
+      performance_key: 'D',
+      duration_seconds: 300,
+      track_steps: [
+        { id: '95', sort_order: 1, part_id: '101', part_code: 'INTRO', label: null, repeat_count: 1, note: '건반 솔로' },
+        { id: '96', sort_order: 2, part_id: '102', part_code: 'A', label: null, repeat_count: 1, note: null },
+        { id: '97', sort_order: 3, part_id: '103', part_code: 'B', label: null, repeat_count: 2, note: '2회차부터 드럼' },
+      ],
+    }),
+    cue({
+      id: '62',
+      sort_order: 2,
+      kind: 'TRACK',
+      song_id: '82',
+      song_title: '약할 때 강함되시네',
+      rendition_artist: '어노인팅',
+      performance_key: 'D',
+      duration_seconds: 360,
+      exit_type: 'SEGUE',
+      exit_note: '드럼 필인 신호로 다음 곡',
+    }),
+    cue({
+      id: '63',
+      sort_order: 3,
+      kind: 'MOMENT',
+      moment_type: 'SPEECH',
+      content: '인도자 멘트',
+      duration_seconds: 120,
+    }),
+    cue({
+      id: '64',
+      sort_order: 4,
+      kind: 'MOMENT',
+      moment_type: 'PRAYER',
+      content: '대표 기도 — 지혜',
+      assigned_user_id: '23',
+    }),
+    cue({ id: '65', sort_order: 5, kind: 'MOMENT', moment_type: 'SECTION', content: '말씀' }),
+    cue({
+      id: '66',
+      sort_order: 6,
+      kind: 'TRACK',
+      song_id: '83',
+      song_title: '나 무엇과도 주님을 바꾸지 않으리',
+      rendition_artist: '제이어스',
+      performance_key: 'G',
+      duration_seconds: 240,
+    }),
+  ],
+  total_duration_seconds: 1020,
+  duration_unknown_count: 1,
+};
+
+export const PRAISE_COMMENTS_FIXTURE: PraiseCommentFixture[] = [
+  {
+    id: '131',
+    author_user_id: '22',
+    author_name: '김현우',
+    content: '결단 찬양으로 이 곡 어떨까요?',
+    song_id: '84',
+    song_title: '주님 다시 오실 때까지',
+    parent_id: null,
+    created_at: '2026-08-06T09:00:00.000Z',
+  },
+  {
+    id: '132',
+    author_user_id: '11',
+    author_name: '임재혁',
+    content: '좋아요. 키만 한 음 내려서 보죠.',
+    song_id: null,
+    song_title: null,
+    parent_id: '131',
+    created_at: '2026-08-06T10:00:00.000Z',
+  },
+];
