@@ -30,4 +30,14 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  /*
+   * 단위 테스트. 화면 전체가 아니라 **판단이 들어간 순수 로직**만 본다 —
+   * 토큰 회전, D-day 계산, 콘티 재정렬 같은 것들. 렌더 결과·대비·라우트는
+   * verify:a11y·verify:render-contrast·verify:routes가 이미 실물로 잰다.
+   */
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+  },
 });

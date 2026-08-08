@@ -1157,343 +1157,343 @@ CREATE TABLE `outbox_events` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey
-ALTER TABLE `users` ADD CONSTRAINT `users_position_id_fkey` FOREIGN KEY (`position_id`) REFERENCES `church_positions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `users` ADD CONSTRAINT `users_position_id_fkey` FOREIGN KEY (`position_id`) REFERENCES `church_positions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `user_oauth_accounts` ADD CONSTRAINT `user_oauth_accounts_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `user_oauth_accounts` ADD CONSTRAINT `user_oauth_accounts_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `user_sessions` ADD CONSTRAINT `user_sessions_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `user_sessions` ADD CONSTRAINT `user_sessions_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_grantee_user_id_fkey` FOREIGN KEY (`grantee_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_grantee_user_id_fkey` FOREIGN KEY (`grantee_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_granted_by_user_id_fkey` FOREIGN KEY (`granted_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_granted_by_user_id_fkey` FOREIGN KEY (`granted_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_revoked_by_user_id_fkey` FOREIGN KEY (`revoked_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_revoked_by_user_id_fkey` FOREIGN KEY (`revoked_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `audit_logs` ADD CONSTRAINT `audit_logs_actor_user_id_fkey` FOREIGN KEY (`actor_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `audit_logs` ADD CONSTRAINT `audit_logs_actor_user_id_fkey` FOREIGN KEY (`actor_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `worship_teams` ADD CONSTRAINT `worship_teams_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_teams` ADD CONSTRAINT `worship_teams_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_default_session_role_id_fkey` FOREIGN KEY (`default_session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_default_session_role_id_fkey` FOREIGN KEY (`default_session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `session_roles` ADD CONSTRAINT `session_roles_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `session_roles` ADD CONSTRAINT `session_roles_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praises` ADD CONSTRAINT `praises_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praises` ADD CONSTRAINT `praises_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praises` ADD CONSTRAINT `praises_word_set_by_user_id_fkey` FOREIGN KEY (`word_set_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_word_set_by_user_id_fkey` FOREIGN KEY (`word_set_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cues` ADD CONSTRAINT `cues_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cues` ADD CONSTRAINT `cues_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cues` ADD CONSTRAINT `cues_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cues` ADD CONSTRAINT `cues_assigned_user_id_fkey` FOREIGN KEY (`assigned_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_assigned_user_id_fkey` FOREIGN KEY (`assigned_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_part_id_fkey` FOREIGN KEY (`part_id`) REFERENCES `parts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_part_id_fkey` FOREIGN KEY (`part_id`) REFERENCES `parts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `lineups` ADD CONSTRAINT `lineups_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineups` ADD CONSTRAINT `lineups_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `lineups` ADD CONSTRAINT `lineups_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineups` ADD CONSTRAINT `lineups_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_lineup_id_fkey` FOREIGN KEY (`lineup_id`) REFERENCES `lineups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_lineup_id_fkey` FOREIGN KEY (`lineup_id`) REFERENCES `lineups`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_session_role_id_fkey` FOREIGN KEY (`session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_session_role_id_fkey` FOREIGN KEY (`session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_parent_id_fkey` FOREIGN KEY (`parent_id`) REFERENCES `praise_comments`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_parent_id_fkey` FOREIGN KEY (`parent_id`) REFERENCES `praise_comments`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `song_aliases` ADD CONSTRAINT `song_aliases_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `song_aliases` ADD CONSTRAINT `song_aliases_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `renditions` ADD CONSTRAINT `renditions_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `renditions` ADD CONSTRAINT `renditions_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `parts` ADD CONSTRAINT `parts_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `parts` ADD CONSTRAINT `parts_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_tag_id_fkey` FOREIGN KEY (`tag_id`) REFERENCES `tags`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_tag_id_fkey` FOREIGN KEY (`tag_id`) REFERENCES `tags`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `departments` ADD CONSTRAINT `departments_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `departments` ADD CONSTRAINT `departments_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `department_members` ADD CONSTRAINT `department_members_department_id_fkey` FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `department_members` ADD CONSTRAINT `department_members_department_id_fkey` FOREIGN KEY (`department_id`) REFERENCES `departments`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `department_members` ADD CONSTRAINT `department_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `department_members` ADD CONSTRAINT `department_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `others` ADD CONSTRAINT `others_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `others` ADD CONSTRAINT `others_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `other_members` ADD CONSTRAINT `other_members_other_id_fkey` FOREIGN KEY (`other_id`) REFERENCES `others`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `other_members` ADD CONSTRAINT `other_members_other_id_fkey` FOREIGN KEY (`other_id`) REFERENCES `others`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `other_members` ADD CONSTRAINT `other_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `other_members` ADD CONSTRAINT `other_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_accounts` ADD CONSTRAINT `cafe_accounts_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_accounts` ADD CONSTRAINT `cafe_accounts_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_accounts` ADD CONSTRAINT `cafe_accounts_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_accounts` ADD CONSTRAINT `cafe_accounts_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_wallets` ADD CONSTRAINT `cafe_wallets_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_wallets` ADD CONSTRAINT `cafe_wallets_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_wallets` ADD CONSTRAINT `cafe_wallets_customer_ledger_account_id_fkey` FOREIGN KEY (`customer_ledger_account_id`) REFERENCES `cafe_ledger_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_wallets` ADD CONSTRAINT `cafe_wallets_customer_ledger_account_id_fkey` FOREIGN KEY (`customer_ledger_account_id`) REFERENCES `cafe_ledger_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_accounts` ADD CONSTRAINT `cafe_ledger_accounts_cafe_wallet_id_fkey` FOREIGN KEY (`cafe_wallet_id`) REFERENCES `cafe_wallets`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_accounts` ADD CONSTRAINT `cafe_ledger_accounts_cafe_wallet_id_fkey` FOREIGN KEY (`cafe_wallet_id`) REFERENCES `cafe_wallets`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_reversal_of_transaction_id_fkey` FOREIGN KEY (`reversal_of_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_reversal_of_transaction_id_fkey` FOREIGN KEY (`reversal_of_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_actor_user_id_fkey` FOREIGN KEY (`actor_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_actor_user_id_fkey` FOREIGN KEY (`actor_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_actor_cafe_account_id_fkey` FOREIGN KEY (`actor_cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_transactions` ADD CONSTRAINT `cafe_ledger_transactions_actor_cafe_account_id_fkey` FOREIGN KEY (`actor_cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_entries` ADD CONSTRAINT `cafe_ledger_entries_ledger_transaction_id_fkey` FOREIGN KEY (`ledger_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_entries` ADD CONSTRAINT `cafe_ledger_entries_ledger_transaction_id_fkey` FOREIGN KEY (`ledger_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_ledger_entries` ADD CONSTRAINT `cafe_ledger_entries_ledger_account_id_fkey` FOREIGN KEY (`ledger_account_id`) REFERENCES `cafe_ledger_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_ledger_entries` ADD CONSTRAINT `cafe_ledger_entries_ledger_account_id_fkey` FOREIGN KEY (`ledger_account_id`) REFERENCES `cafe_ledger_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_requested_by_user_id_fkey` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_requested_by_user_id_fkey` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_resolved_by_user_id_fkey` FOREIGN KEY (`resolved_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_resolved_by_user_id_fkey` FOREIGN KEY (`resolved_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_ledger_transaction_id_fkey` FOREIGN KEY (`ledger_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `point_charge_requests` ADD CONSTRAINT `point_charge_requests_ledger_transaction_id_fkey` FOREIGN KEY (`ledger_transaction_id`) REFERENCES `cafe_ledger_transactions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_menus` ADD CONSTRAINT `cafe_menus_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `menu_categories`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_menus` ADD CONSTRAINT `cafe_menus_category_id_fkey` FOREIGN KEY (`category_id`) REFERENCES `menu_categories`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_menus` ADD CONSTRAINT `cafe_menus_image_file_id_fkey` FOREIGN KEY (`image_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_menus` ADD CONSTRAINT `cafe_menus_image_file_id_fkey` FOREIGN KEY (`image_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_options` ADD CONSTRAINT `cafe_options_option_group_id_fkey` FOREIGN KEY (`option_group_id`) REFERENCES `option_groups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_options` ADD CONSTRAINT `cafe_options_option_group_id_fkey` FOREIGN KEY (`option_group_id`) REFERENCES `option_groups`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_menu_option_groups` ADD CONSTRAINT `cafe_menu_option_groups_menu_id_fkey` FOREIGN KEY (`menu_id`) REFERENCES `cafe_menus`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_menu_option_groups` ADD CONSTRAINT `cafe_menu_option_groups_menu_id_fkey` FOREIGN KEY (`menu_id`) REFERENCES `cafe_menus`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_menu_option_groups` ADD CONSTRAINT `cafe_menu_option_groups_option_group_id_fkey` FOREIGN KEY (`option_group_id`) REFERENCES `option_groups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_menu_option_groups` ADD CONSTRAINT `cafe_menu_option_groups_option_group_id_fkey` FOREIGN KEY (`option_group_id`) REFERENCES `option_groups`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cash_order_requests` ADD CONSTRAINT `cash_order_requests_confirmed_by_user_id_fkey` FOREIGN KEY (`confirmed_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cash_order_requests` ADD CONSTRAINT `cash_order_requests_confirmed_by_user_id_fkey` FOREIGN KEY (`confirmed_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cash_order_requests` ADD CONSTRAINT `cash_order_requests_cafe_order_id_fkey` FOREIGN KEY (`cafe_order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cash_order_requests` ADD CONSTRAINT `cash_order_requests_cafe_order_id_fkey` FOREIGN KEY (`cafe_order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_reordered_from_order_id_fkey` FOREIGN KEY (`reordered_from_order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_reordered_from_order_id_fkey` FOREIGN KEY (`reordered_from_order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_orders` ADD CONSTRAINT `cafe_orders_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_items` ADD CONSTRAINT `cafe_order_items_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_items` ADD CONSTRAINT `cafe_order_items_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_items` ADD CONSTRAINT `cafe_order_items_menu_id_fkey` FOREIGN KEY (`menu_id`) REFERENCES `cafe_menus`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_items` ADD CONSTRAINT `cafe_order_items_menu_id_fkey` FOREIGN KEY (`menu_id`) REFERENCES `cafe_menus`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_item_options` ADD CONSTRAINT `cafe_order_item_options_order_item_id_fkey` FOREIGN KEY (`order_item_id`) REFERENCES `cafe_order_items`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_item_options` ADD CONSTRAINT `cafe_order_item_options_order_item_id_fkey` FOREIGN KEY (`order_item_id`) REFERENCES `cafe_order_items`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_item_options` ADD CONSTRAINT `cafe_order_item_options_option_id_fkey` FOREIGN KEY (`option_id`) REFERENCES `cafe_options`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_item_options` ADD CONSTRAINT `cafe_order_item_options_option_id_fkey` FOREIGN KEY (`option_id`) REFERENCES `cafe_options`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_adjustments` ADD CONSTRAINT `cafe_order_adjustments_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_adjustments` ADD CONSTRAINT `cafe_order_adjustments_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_adjustments` ADD CONSTRAINT `cafe_order_adjustments_promotion_id_fkey` FOREIGN KEY (`promotion_id`) REFERENCES `promotions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_adjustments` ADD CONSTRAINT `cafe_order_adjustments_promotion_id_fkey` FOREIGN KEY (`promotion_id`) REFERENCES `promotions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_status_histories` ADD CONSTRAINT `cafe_order_status_histories_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_status_histories` ADD CONSTRAINT `cafe_order_status_histories_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `cafe_order_status_histories` ADD CONSTRAINT `cafe_order_status_histories_changed_by_user_id_fkey` FOREIGN KEY (`changed_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cafe_order_status_histories` ADD CONSTRAINT `cafe_order_status_histories_changed_by_user_id_fkey` FOREIGN KEY (`changed_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_cafe_account_id_fkey` FOREIGN KEY (`cafe_account_id`) REFERENCES `cafe_accounts`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_order_id_fkey` FOREIGN KEY (`order_id`) REFERENCES `cafe_orders`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_reverses_usage_id_fkey` FOREIGN KEY (`reverses_usage_id`) REFERENCES `weekly_free_usages`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `weekly_free_usages` ADD CONSTRAINT `weekly_free_usages_reverses_usage_id_fkey` FOREIGN KEY (`reverses_usage_id`) REFERENCES `weekly_free_usages`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `file_objects` ADD CONSTRAINT `file_objects_uploaded_by_user_id_fkey` FOREIGN KEY (`uploaded_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `file_objects` ADD CONSTRAINT `file_objects_uploaded_by_user_id_fkey` FOREIGN KEY (`uploaded_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `notices` ADD CONSTRAINT `notices_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `notices` ADD CONSTRAINT `notices_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `community_posts` ADD CONSTRAINT `community_posts_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `community_posts` ADD CONSTRAINT `community_posts_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `bulletins` ADD CONSTRAINT `bulletins_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `bulletins` ADD CONSTRAINT `bulletins_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `bulletins` ADD CONSTRAINT `bulletins_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `bulletins` ADD CONSTRAINT `bulletins_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `church_media` ADD CONSTRAINT `church_media_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `church_media` ADD CONSTRAINT `church_media_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `church_media` ADD CONSTRAINT `church_media_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `church_media` ADD CONSTRAINT `church_media_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `resource_files` ADD CONSTRAINT `resource_files_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `resource_files` ADD CONSTRAINT `resource_files_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `resource_files` ADD CONSTRAINT `resource_files_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `resource_files` ADD CONSTRAINT `resource_files_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `galleries` ADD CONSTRAINT `galleries_cover_photo_id_fkey` FOREIGN KEY (`cover_photo_id`) REFERENCES `photos`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `galleries` ADD CONSTRAINT `galleries_cover_photo_id_fkey` FOREIGN KEY (`cover_photo_id`) REFERENCES `photos`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `galleries` ADD CONSTRAINT `galleries_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `galleries` ADD CONSTRAINT `galleries_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `photos` ADD CONSTRAINT `photos_gallery_id_fkey` FOREIGN KEY (`gallery_id`) REFERENCES `galleries`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `photos` ADD CONSTRAINT `photos_gallery_id_fkey` FOREIGN KEY (`gallery_id`) REFERENCES `galleries`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `photos` ADD CONSTRAINT `photos_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `photos` ADD CONSTRAINT `photos_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_opened_by_user_id_fkey` FOREIGN KEY (`opened_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_opened_by_user_id_fkey` FOREIGN KEY (`opened_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_practice_room_id_fkey` FOREIGN KEY (`practice_room_id`) REFERENCES `practice_rooms`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_practice_room_id_fkey` FOREIGN KEY (`practice_room_id`) REFERENCES `practice_rooms`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_current_version_id_fkey` FOREIGN KEY (`current_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_current_version_id_fkey` FOREIGN KEY (`current_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_practice_room_item_id_fkey` FOREIGN KEY (`practice_room_item_id`) REFERENCES `practice_room_items`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_practice_room_item_id_fkey` FOREIGN KEY (`practice_room_item_id`) REFERENCES `practice_room_items`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_previous_version_id_fkey` FOREIGN KEY (`previous_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_previous_version_id_fkey` FOREIGN KEY (`previous_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_source_file_id_fkey` FOREIGN KEY (`source_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_source_file_id_fkey` FOREIGN KEY (`source_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_item_versions` ADD CONSTRAINT `practice_item_versions_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_practice_item_version_id_fkey` FOREIGN KEY (`practice_item_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_practice_item_version_id_fkey` FOREIGN KEY (`practice_item_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_annotations` ADD CONSTRAINT `practice_annotations_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_practice_room_item_id_fkey` FOREIGN KEY (`practice_room_item_id`) REFERENCES `practice_room_items`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_practice_room_item_id_fkey` FOREIGN KEY (`practice_room_item_id`) REFERENCES `practice_room_items`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_comments` ADD CONSTRAINT `practice_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_practice_item_version_id_fkey` FOREIGN KEY (`practice_item_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_practice_item_version_id_fkey` FOREIGN KEY (`practice_item_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 -- AddForeignKey
-ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_requested_by_user_id_fkey` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_requested_by_user_id_fkey` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION;
 
 
 -- ManualCheckConstraints

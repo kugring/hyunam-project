@@ -1,0 +1,152 @@
+{
+  "_note": [
+    "국내 예배에서 실제로 자주 쓰이는 CCM 곡 메타데이터다. 제목·아티스트는 조사해 확인한 값이고,",
+    "확인하지 못한 원키·러닝타임·영상 링크는 지어내지 않고 null로 둔다. 콘티에 쓰는 값은",
+    "팀이 직접 채운다 — 잘못된 키가 들어가 있는 것보다 비어 있는 편이 낫다.",
+    "가사·악보는 저작권이 있어 담지 않는다. 이 파일은 제목·아티스트·분류만 다룬다.",
+    "태그는 우리 분류이고 곡에 대한 사실 주장이 아니다."
+  ],
+  "tags": [
+    { "name": "모던워십", "kind": "GENRE" },
+    { "name": "찬송가편곡", "kind": "GENRE" },
+    { "name": "경배", "kind": "MOOD" },
+    { "name": "감사", "kind": "MOOD" },
+    { "name": "위로", "kind": "MOOD" },
+    { "name": "결단", "kind": "MOOD" },
+    { "name": "선포", "kind": "MOOD" },
+    { "name": "여는곡", "kind": "USE" },
+    { "name": "말씀전", "kind": "USE" },
+    { "name": "결단찬양", "kind": "USE" },
+    { "name": "기도", "kind": "USE" }
+  ],
+  "songs": [
+    {
+      "primary_title": "주 은혜임을",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "감사", "말씀전"]
+    },
+    {
+      "primary_title": "그는 졸지 않고",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "위로"]
+    },
+    {
+      "primary_title": "주 말씀대로 날 붙드소서",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "결단", "결단찬양"]
+    },
+    {
+      "primary_title": "그 사랑",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "감사"]
+    },
+    {
+      "primary_title": "꽃들도",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "경배", "여는곡"]
+    },
+    {
+      "primary_title": "모든 상황 속에서",
+      "aliases": [],
+      "renditions": [{ "artist": "어노인팅", "original_key": "D", "is_primary": true }],
+      "tags": ["모던워십", "위로", "말씀전"]
+    },
+    {
+      "primary_title": "하나님 우리를 부르시네",
+      "aliases": [],
+      "renditions": [{ "artist": "어노인팅", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "선포", "여는곡"]
+    },
+    {
+      "primary_title": "보좌 위 어린양께",
+      "aliases": [],
+      "renditions": [{ "artist": "어노인팅", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "경배"]
+    },
+    {
+      "primary_title": "당신은 하나님의 거룩한 성전",
+      "aliases": [],
+      "renditions": [{ "artist": "어노인팅", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "위로"]
+    },
+    {
+      "primary_title": "약할 때 강함되시네",
+      "aliases": ["주 나의 모든 것", "The Power Of Your Love"],
+      "renditions": [
+        { "artist": "어노인팅", "original_key": null, "is_primary": true },
+        {
+          "artist": "Geoff Bullock",
+          "original_key": null,
+          "is_primary": false,
+          "source_note": "원곡"
+        }
+      ],
+      "tags": ["위로", "기도"]
+    },
+    {
+      "primary_title": "나의 모습 나의 소유",
+      "aliases": ["I Offer My Life"],
+      "renditions": [{ "artist": "예수전도단", "original_key": null, "is_primary": true }],
+      "tags": ["결단", "결단찬양"]
+    },
+    {
+      "primary_title": "예수 이름 높이세",
+      "aliases": [],
+      "renditions": [{ "artist": "POD CHURCH", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "선포"]
+    },
+    {
+      "primary_title": "주님의 긍휼",
+      "aliases": [],
+      "renditions": [{ "artist": "LEVISTANCE", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "위로", "기도"]
+    },
+    {
+      "primary_title": "아버지의 그늘",
+      "aliases": [],
+      "renditions": [{ "artist": "LEVISTANCE", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "위로"]
+    },
+    {
+      "primary_title": "우린 쉬지 않으리",
+      "aliases": [],
+      "renditions": [{ "artist": "F.I.A", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "결단"]
+    },
+    {
+      "primary_title": "창조의 아버지",
+      "aliases": ["Let Your Glory Fall"],
+      "renditions": [{ "artist": "F.I.A", "original_key": null, "is_primary": true }],
+      "tags": ["경배", "여는곡"]
+    },
+    {
+      "primary_title": "아름다운 마음들이 모여서",
+      "aliases": [],
+      "renditions": [{ "artist": "F.I.A", "original_key": null, "is_primary": true }],
+      "tags": ["감사"]
+    },
+    {
+      "primary_title": "내 마음을 가득 채운",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "경배"]
+    },
+    {
+      "primary_title": "오직 예수뿐이네",
+      "aliases": [],
+      "renditions": [{ "artist": "마커스워십", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "결단", "결단찬양"]
+    },
+    {
+      "primary_title": "기다릴게",
+      "aliases": [],
+      "renditions": [{ "artist": "Wayhome", "original_key": null, "is_primary": true }],
+      "tags": ["모던워십", "기도"]
+    }
+  ]
+}
