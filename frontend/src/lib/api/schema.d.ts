@@ -1466,6 +1466,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 접근 가능한 찬양팀 목록 (성가대 포함) */
+        get: operations["WorshipTeamsController_list"];
+        put?: never;
+        /** Team+WorshipTeam 생성 (ORG_MANAGE GLOBAL) */
+        post: operations["WorshipTeamsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 찬양팀 상세 */
+        get: operations["WorshipTeamsController_getOne"];
+        put?: never;
+        post?: never;
+        /** Team+WorshipTeam 삭제 */
+        delete: operations["WorshipTeamsController_remove"];
+        options?: never;
+        head?: never;
+        /** 찬양팀 수정 */
+        patch: operations["WorshipTeamsController_patch"];
+        trace?: never;
+    };
+    "/worship/teams/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Team+WorshipTeam 복원 */
+        post: operations["WorshipTeamsController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 찬양팀 구성원 목록 */
+        get: operations["WorshipTeamsController_listMembers"];
+        put?: never;
+        /** 찬양팀 구성원 추가 (인도자) */
+        post: operations["WorshipTeamsController_addMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 찬양팀 구성원 제외 (인도자) */
+        delete: operations["WorshipTeamsController_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/members/{memberId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 찬양팀 구성원 복귀 (인도자) */
+        post: operations["WorshipTeamsController_restoreMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/session-roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 세션 역할 목록 */
+        get: operations["WorshipTeamsController_listSessionRoles"];
+        put?: never;
+        /** 세션 역할 추가 (인도자) */
+        post: operations["WorshipTeamsController_addSessionRole"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/session-roles/{roleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 세션 역할 제외 (인도자). 과거 편성 기록은 남는다 */
+        delete: operations["WorshipTeamsController_removeSessionRole"];
+        options?: never;
+        head?: never;
+        /** 세션 역할 수정 (인도자) */
+        patch: operations["WorshipTeamsController_patchSessionRole"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2592,6 +2734,73 @@ export interface components {
             /** @description ledger_balance - projected_balance */
             difference: string;
             matches: boolean;
+        };
+        WorshipTeamDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            team_id: string;
+            name: string;
+            description: string | null;
+        };
+        WorshipTeamListResponseDto: {
+            items: components["schemas"]["WorshipTeamDto"][];
+            next_cursor: string | null;
+        };
+        CreateWorshipTeamBodyDto: {
+            name: string;
+            description?: string | null;
+        };
+        PatchWorshipTeamBodyDto: {
+            name?: string;
+            description?: string | null;
+        };
+        DeleteWorshipResponseDto: {
+            deleted: boolean;
+        };
+        WorshipTeamMemberDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            user_id: string;
+            user_name: string | null;
+            /** @description 기본 세션 역할 이름 */
+            default_session_role: string | null;
+            is_leader: boolean;
+        };
+        WorshipTeamMemberListResponseDto: {
+            items: components["schemas"]["WorshipTeamMemberDto"][];
+            next_cursor: string | null;
+        };
+        CreateWorshipTeamMemberBodyDto: {
+            /** @example 41 */
+            user_id: string;
+            /** @description 기본 세션 역할 ID */
+            default_session_role_id?: string | null;
+            /** @description 인도자 여부 */
+            is_leader?: boolean;
+        };
+        SessionRoleDto: {
+            /** @example 41 */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            category: "LEAD" | "INSTRUMENT" | "VOCAL" | "TECH" | "OTHER";
+            sort_order: number;
+        };
+        SessionRoleListResponseDto: {
+            items: components["schemas"]["SessionRoleDto"][];
+        };
+        CreateSessionRoleBodyDto: {
+            /** @description 메인 건반 · 드럼 · 소프라노 · 지휘 */
+            name: string;
+            /** @enum {string} */
+            category: "LEAD" | "INSTRUMENT" | "VOCAL" | "TECH" | "OTHER";
+        };
+        PatchSessionRoleBodyDto: {
+            name?: string;
+            /** @enum {string} */
+            category?: "LEAD" | "INSTRUMENT" | "VOCAL" | "TECH" | "OTHER";
         };
     };
     responses: never;
@@ -5260,6 +5469,326 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WalletReconciliationDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_list: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamListResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorshipTeamBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchWorshipTeamBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_listMembers: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamMemberListResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_addMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWorshipTeamMemberBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorshipTeamMemberDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_restoreMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_listSessionRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRoleListResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_addSessionRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRoleBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRoleDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_removeSessionRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    WorshipTeamsController_patchSessionRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSessionRoleBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionRoleDto"];
                 };
             };
         };
