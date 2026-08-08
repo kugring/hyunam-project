@@ -7,10 +7,16 @@ import {
   PRAISES_FIXTURE,
   WORSHIP_TEAMS_FIXTURE,
   AVAILABILITY_FIXTURE,
+  SONGS_FIXTURE,
+  SONG_DETAIL_FIXTURE,
+  SONG_USAGES_FIXTURE,
   SESSION_ROLES_FIXTURE,
   PRAISE_COMMENTS_FIXTURE,
   SETLIST_FIXTURE,
   type AvailabilityFixture,
+  type SongListItemFixture,
+  type SongDetailFixture,
+  type SongUsageFixture,
   type SessionRoleFixture,
   type LineupFixture,
   type PraiseCommentFixture,
@@ -250,6 +256,76 @@ export async function listSessionRoles(
   }
   return apiRequest<{ items: SessionRole[] }>({
     path: `/worship/teams/${worshipTeamId}/session-roles`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+export type SongListItem = SongListItemFixture;
+export type SongDetail = SongDetailFixture;
+export type SongUsage = SongUsageFixture;
+
+/** 곡 검색. 별칭도 함께 매칭하고 걸린 별칭을 알려준다. OpenAPI `GET /worship/songs` */
+export async function listSongs(
+  params: { q?: string; tag?: string[] },
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: SongListItem[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const q = params.q?.trim() ?? '';
+    const items = SONGS_FIXTURE.filter((song) => {
+      if (q === '') return true;
+      return song.primary_title.includes(q) || (song.primary_artist ?? '').includes(q);
+    }).filter((song) =>
+      params.tag === undefined || params.tag.length === 0
+        ? true
+        : params.tag.every((tag) => song.tags.includes(tag)),
+    );
+    // 별칭 매칭 흉내 — "주 나의 모든 것"으로 찾으면 "약할 때 강함되시네"가 걸린다.
+    if (q !== '' && '주 나의 모든 것'.includes(q) && !items.some((s) => s.id === '82')) {
+      const aliased = SONGS_FIXTURE.find((s) => s.id === '82');
+      if (aliased !== undefined) items.push({ ...aliased, matched_alias: '주 나의 모든 것' });
+    }
+    return fixtureOk({ items }, 'fixture-songs');
+  }
+  const query = new URLSearchParams();
+  if (params.q !== undefined && params.q !== '') query.set('q', params.q);
+  for (const tag of params.tag ?? []) query.append('tag', tag);
+  const suffix = query.toString() === '' ? '' : `?${query.toString()}`;
+  return apiRequest<{ items: SongListItem[] }>({
+    path: `/worship/songs${suffix}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 곡 상세. OpenAPI `GET /worship/songs/{songId}` */
+export async function getSong(
+  songId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SongDetail>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ ...SONG_DETAIL_FIXTURE, id: songId }, 'fixture-song-detail');
+  }
+  return apiRequest<SongDetail>({
+    path: `/worship/songs/${songId}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/** 이 곡을 부른 예배 이력. OpenAPI `GET /worship/songs/{songId}/usages` */
+export async function listSongUsages(
+  songId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ items: SongUsage[] }>> {
+  const config = getApiConfig();
+  if (!config.live) {
+    return fixtureOk({ items: SONG_USAGES_FIXTURE }, 'fixture-song-usages');
+  }
+  return apiRequest<{ items: SongUsage[] }>({
+    path: `/worship/songs/${songId}/usages`,
     signal: options?.signal,
     config,
   });

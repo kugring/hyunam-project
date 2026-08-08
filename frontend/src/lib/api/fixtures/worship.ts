@@ -374,3 +374,131 @@ export const SESSION_ROLES_FIXTURE: SessionRoleFixture[] = [
   { id: '43', name: '베이스', category: 'INSTRUMENT', sort_order: 3 },
   { id: '44', name: '인도', category: 'LEAD', sort_order: 4 },
 ];
+
+export interface SongListItemFixture {
+  id: string;
+  primary_title: string;
+  matched_alias: string | null;
+  primary_artist: string | null;
+  tags: string[];
+}
+
+export interface SongDetailFixture {
+  id: string;
+  primary_title: string;
+  note: string | null;
+  aliases: Array<{ id: string; title: string }>;
+  tags: Array<{ id: string; name: string; kind: 'GENRE' | 'MOOD' | 'USE' }>;
+  renditions: Array<{
+    id: string;
+    artist: string | null;
+    original_key: string | null;
+    duration_seconds: number | null;
+    youtube_url: string | null;
+    source_note: string | null;
+    is_primary: boolean;
+    scores: Array<{ id: string; file_id: string; key: string | null; page_count: number | null }>;
+    parts: Array<{ id: string; code: string; label: string | null; sort_order: number }>;
+  }>;
+}
+
+export interface SongUsageFixture {
+  praise_id: string;
+  praise_title: string;
+  scheduled_at: string;
+  theme: string | null;
+  scripture_reference: string | null;
+  performance_key: string | null;
+}
+
+export const SONGS_FIXTURE: SongListItemFixture[] = [
+  {
+    id: '82',
+    primary_title: '약할 때 강함되시네',
+    matched_alias: null,
+    primary_artist: '어노인팅',
+    tags: ['CCM', '위로', '기도'],
+  },
+  {
+    id: '81',
+    primary_title: '주 은혜임을',
+    matched_alias: null,
+    primary_artist: '마커스워십',
+    tags: ['모던워십', '감사'],
+  },
+  {
+    id: '83',
+    primary_title: '나 무엇과도 주님을 바꾸지 않으리',
+    matched_alias: null,
+    primary_artist: '제이어스',
+    tags: ['CCM', '결단'],
+  },
+];
+
+/** 같은 악보에 제목이 둘인 곡. 출처본마다 키가 다르다. */
+export const SONG_DETAIL_FIXTURE: SongDetailFixture = {
+  id: '82',
+  primary_title: '약할 때 강함되시네',
+  note: null,
+  aliases: [{ id: '141', title: '주 나의 모든 것' }],
+  tags: [
+    { id: '151', name: 'CCM', kind: 'GENRE' },
+    { id: '152', name: '위로', kind: 'MOOD' },
+    { id: '153', name: '기도', kind: 'USE' },
+  ],
+  renditions: [
+    {
+      id: '171',
+      artist: '어노인팅',
+      original_key: 'D',
+      duration_seconds: 360,
+      youtube_url: 'https://youtu.be/example1',
+      source_note: '2019 라이브',
+      is_primary: true,
+      scores: [
+        { id: '181', file_id: '201', key: 'D', page_count: 2 },
+        { id: '182', file_id: '202', key: 'C', page_count: 2 },
+      ],
+      parts: [
+        { id: '101', code: 'INTRO', label: null, sort_order: 1 },
+        { id: '102', code: 'A', label: null, sort_order: 2 },
+        { id: '103', code: 'B', label: null, sort_order: 3 },
+        { id: '104', code: 'OUTRO', label: null, sort_order: 4 },
+      ],
+    },
+    {
+      id: '172',
+      artist: '마커스워십',
+      original_key: 'E',
+      duration_seconds: 312,
+      youtube_url: 'https://youtu.be/example2',
+      source_note: null,
+      is_primary: false,
+      scores: [{ id: '183', file_id: '203', key: 'E', page_count: 3 }],
+      parts: [
+        { id: '105', code: 'INTRO', label: null, sort_order: 1 },
+        { id: '106', code: 'A', label: null, sort_order: 2 },
+        { id: '107', code: 'BRIDGE', label: null, sort_order: 3 },
+      ],
+    },
+  ],
+};
+
+export const SONG_USAGES_FIXTURE: SongUsageFixture[] = [
+  {
+    praise_id: '51',
+    praise_title: '주일 3부',
+    scheduled_at: '2026-08-09T02:00:00.000Z',
+    theme: '은혜',
+    scripture_reference: '롬 5:8',
+    performance_key: 'D',
+  },
+  {
+    praise_id: '50',
+    praise_title: '주일 3부',
+    scheduled_at: '2026-06-14T02:00:00.000Z',
+    theme: '위로',
+    scripture_reference: '시 23:4',
+    performance_key: 'C',
+  },
+];
