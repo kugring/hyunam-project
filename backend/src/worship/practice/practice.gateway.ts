@@ -9,6 +9,7 @@ import {
 import { Server, Socket } from 'socket.io';
 
 import { PrismaService } from '@/common/database';
+import { PermissionGrantService } from '@/identity/auth';
 import {
   practiceRoom as practiceRoomName,
   RealtimeRoomAccessError,
@@ -17,6 +18,7 @@ import {
   type RealtimePrincipal,
 } from '@/common/realtime';
 
+import { isWorshipLeader } from '../teams/worship-leader';
 import { PracticeAnnotationService } from './practice-annotation.service';
 import { PracticeCommentService } from './practice-comment.service';
 import { PracticeError } from './practice.errors';
@@ -24,7 +26,10 @@ import { PracticeError } from './practice.errors';
 type AuthedSocket = Socket & {
   data: {
     [REALTIME_SOCKET_PRINCIPAL]?: RealtimePrincipal | null;
-    practiceRooms?: Set<string>;
+    /** 이 소켓이 참가한 연습방. 발행 권한 검사에 쓴다. */
+    practiceRooms?: string[];
+    /** presence에 실을 사람. 다른 인스턴스에서도 읽어야 해서 data에 둔다. */
+    practiceUser?: PracticePresenceEntry;
   };
 };
 
@@ -51,18 +56,12 @@ export class PracticeGateway implements OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
-  /*
-   * ponytail: presence를 프로세스 메모리에 둔다. 인스턴스를 늘리면 각자 자기가 본
-   * 사람만 알게 되므로, 그때는 Redis adapter의 `fetchSockets()`로 바꾼다.
-   * 연습방은 한 팀이 동시에 쓰는 화면이라 지금 규모에서는 이걸로 충분하다.
-   */
-  private readonly presence = new Map<string, Map<string, PracticePresenceEntry>>();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly roomAccess: RealtimeRoomAccessService,
     private readonly annotationService: PracticeAnnotationService,
     private readonly commentService: PracticeCommentService,
+    private readonly permissionGrantService: PermissionGrantService,
   ) {}
 
   @SubscribeMessage('practice:join')
@@ -76,9 +75,10 @@ export class PracticeGateway implements OnGatewayDisconnect {
       const room = await this.roomAccess.authorizeJoin(principal, practiceRoomName(practiceRoomId));
       await client.join(room);
 
-      const me = await this.describe(principal);
-      const participants = this.addPresence(room, client, me);
+      client.data.practiceUser = await this.describe(principal);
+      client.data.practiceRooms = [...new Set([...(client.data.practiceRooms ?? []), room])];
 
+      const participants = await this.participants(room);
       // 들어온 사람에게는 현재 명단 전부를, 나머지에게는 갱신된 명단을 보낸다.
       client.to(room).emit('practice:presence', { room, participants });
       return { ok: true, data: { room, participants } };
@@ -96,7 +96,10 @@ export class PracticeGateway implements OnGatewayDisconnect {
       const practiceRoomId = readId(body, 'practice_room_id');
       const room = practiceRoomName(practiceRoomId);
       await client.leave(room);
-      this.dropPresence(room, client);
+      client.data.practiceRooms = (client.data.practiceRooms ?? []).filter(
+        (joined: string) => joined !== room,
+      );
+      await this.announcePresence(room);
       return { ok: true, data: { room } };
     } catch (error) {
       return { ok: false, error: toErrorPayload(error) };
@@ -132,6 +135,43 @@ export class PracticeGateway implements OnGatewayDisconnect {
     }
   }
 
+  /**
+   * 인도자 화면 따라가기.
+   *
+   * 인도자가 곡을 넘기면 팔로우 중인 사람 화면도 같이 넘어간다 — 연습 중에 "지금 몇 번
+   * 곡이요?"가 사라진다.
+   *
+   * **인도자만 보낼 수 있다.** 아무나 쏘면 남의 화면이 제멋대로 넘어간다. 상태는
+   * 저장하지 않는다 — 방을 나갔다 오면 지금 곡을 다시 받으면 되고, 지난 이동 기록은
+   * 아무도 궁금해하지 않는다.
+   */
+  @SubscribeMessage('practice:follow')
+  async follow(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ok<{ practice_room_item_id: string }> | Fail> {
+    try {
+      const principal = requireUser(client);
+      const room = requireJoinedRoom(client, body);
+      const itemId = readId(body, 'practice_room_item_id');
+
+      const leader = await this.isRoomLeader(principal.userId, readId(body, 'practice_room_id'));
+      if (!leader) {
+        throw new RealtimeRoomAccessError(
+          'REALTIME_ROOM_FORBIDDEN',
+          '인도자만 화면을 넘길 수 있습니다.',
+        );
+      }
+
+      const payload = { practice_room_item_id: itemId.toString() };
+      // 보낸 사람 화면은 이미 그 곡이다. 되돌려 보내면 한 번 더 렌더된다.
+      client.to(room).emit('practice:followed', payload);
+      return { ok: true, data: payload };
+    } catch (error) {
+      return { ok: false, error: toErrorPayload(error) };
+    }
+  }
+
   @SubscribeMessage('practice:annotationDelete')
   async deleteAnnotation(
     @ConnectedSocket() client: AuthedSocket,
@@ -154,57 +194,57 @@ export class PracticeGateway implements OnGatewayDisconnect {
     }
   }
 
-  handleDisconnect(client: AuthedSocket): void {
+  /**
+   * 끊긴 소켓이 있던 방마다 명단을 다시 알린다.
+   *
+   * `handleDisconnect` 시점에는 소켓이 이미 room에서 빠졌으므로 다시 세면 그대로 답이 된다.
+   */
+  async handleDisconnect(client: AuthedSocket): Promise<void> {
     for (const room of client.data.practiceRooms ?? []) {
-      this.dropPresence(room, client);
+      await this.announcePresence(room);
     }
   }
 
-  private addPresence(
-    room: string,
-    client: AuthedSocket,
-    entry: PracticePresenceEntry,
-  ): PracticePresenceEntry[] {
-    const joined = client.data.practiceRooms ?? new Set<string>();
-    joined.add(room);
-    client.data.practiceRooms = joined;
-
-    const byUser = this.presence.get(room) ?? new Map<string, PracticePresenceEntry>();
-    byUser.set(entry.user_id, entry);
-    this.presence.set(room, byUser);
-    return [...byUser.values()];
+  private async announcePresence(room: string): Promise<void> {
+    this.server.to(room).emit('practice:presence', {
+      room,
+      participants: await this.participants(room),
+    });
   }
 
   /**
-   * 나갈 때 명단에서 뺀다.
+   * 지금 방에 있는 사람.
    *
-   * **같은 사람이 태블릿과 노트북으로 동시에 들어온 경우**를 위해 소켓이 아니라
-   * 사람 단위로 센다. 남은 소켓이 있으면 명단에 그대로 둔다 — 한 창을 닫았다고
-   * "나갔습니다"가 뜨면 안 된다.
+   * 별도 명단을 들고 있지 않고 **room 멤버십에서 바로 뽑는다.** 메모리 맵을 병행하면
+   * 인스턴스를 늘렸을 때 각자 자기가 본 사람만 알게 되고, 끊김·재접속으로 맵과 실제가
+   * 어긋나면 유령이 남는다. `fetchSockets()`는 Redis adapter를 통해 다른 인스턴스의
+   * 소켓까지 가져온다.
+   *
+   * **소켓이 아니라 사람 단위로 센다.** 같은 사람이 태블릿과 노트북으로 들어와도 한 번만
+   * 뜨고, 한쪽 창을 닫아도 다른 소켓이 남아 있으면 명단에서 빠지지 않는다.
    */
-  private dropPresence(room: string, client: AuthedSocket): void {
-    client.data.practiceRooms?.delete(room);
-    const byUser = this.presence.get(room);
-    if (byUser === undefined) return;
+  private async participants(room: string): Promise<PracticePresenceEntry[]> {
+    const sockets = await this.server.in(room).fetchSockets();
+    const byUser = new Map<string, PracticePresenceEntry>();
+    for (const socket of sockets) {
+      const entry = (socket.data as AuthedSocket['data']).practiceUser;
+      if (entry !== undefined) byUser.set(entry.user_id, entry);
+    }
+    return [...byUser.values()];
+  }
 
-    const principal = client.data[REALTIME_SOCKET_PRINCIPAL] ?? null;
-    if (principal === null || principal.kind !== 'user') return;
-    const userId = principal.userId.toString();
-
-    const stillHere = [...this.server.sockets.sockets.values()].some((socket) => {
-      if (socket.id === client.id) return false;
-      const other = socket as AuthedSocket;
-      if (other.data.practiceRooms?.has(room) !== true) return false;
-      const otherPrincipal = other.data[REALTIME_SOCKET_PRINCIPAL] ?? null;
-      return otherPrincipal !== null &&
-        otherPrincipal.kind === 'user' &&
-        otherPrincipal.userId.toString() === userId;
+  private async isRoomLeader(userId: bigint, practiceRoomId: bigint): Promise<boolean> {
+    const room = await this.prisma.practiceRoom.findFirst({
+      where: { id: practiceRoomId, deleted_at: null },
+      select: { setList: { select: { worship_team_id: true } } },
     });
-    if (stillHere) return;
-
-    byUser.delete(userId);
-    if (byUser.size === 0) this.presence.delete(room);
-    this.server.to(room).emit('practice:presence', { room, participants: [...byUser.values()] });
+    if (room === null) return false;
+    return isWorshipLeader({
+      prisma: this.prisma,
+      permissionGrantService: this.permissionGrantService,
+      userId,
+      worshipTeamId: room.setList.worship_team_id,
+    });
   }
 
   private async describe(principal: RealtimePrincipal | null): Promise<PracticePresenceEntry> {
@@ -230,7 +270,7 @@ function requireUser(client: AuthedSocket): { userId: bigint } {
 /** `practice:join`으로 들어온 방에만 발행한다. 참가하지 않은 방에 쏘지 못하게 한다. */
 function requireJoinedRoom(client: AuthedSocket, body: unknown): string {
   const room = practiceRoomName(readId(body, 'practice_room_id'));
-  if (client.data.practiceRooms?.has(room) !== true) {
+  if (client.data.practiceRooms?.includes(room) !== true) {
     throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방에 먼저 참가해야 합니다.');
   }
   return room;

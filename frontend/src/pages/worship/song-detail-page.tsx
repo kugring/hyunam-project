@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { addRenditionScore, uploadFile } from '@/lib/api/resources/files';
 import {
   addRendition,
   addSongAlias,
+  archiveSong,
   deleteSongAlias,
   getSong,
   listSongUsages,
@@ -41,6 +42,7 @@ const TAG_KIND_LABEL: Record<string, string> = {
  */
 export function WorshipSongDetailPage() {
   const { songId = '' } = useParams();
+  const navigate = useNavigate();
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const [addingAlias, setAddingAlias] = useState(false);
@@ -86,7 +88,29 @@ export function WorshipSongDetailPage() {
         <Link to="/worship/songs" className="text-sm text-muted-foreground hover:underline">
           ← 곡
         </Link>
-        <h1 className="mt-1 text-2xl font-bold">{song.primary_title}</h1>
+        <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">{song.primary_title}</h1>
+          {/*
+           * '삭제'가 아니라 '보관'이다. 이미 콘티에 들어간 곡을 지우면 지난 예배 기록이
+           * 깨지므로 서버도 참조를 건드리지 않는다 — 새 콘티에서 검색되지 않을 뿐이다.
+           */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await archiveSong(song.id);
+                toast.success(`'${song.primary_title}'을(를) 보관했습니다.`);
+                navigate('/worship/songs');
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '보관하지 못했습니다.');
+              }
+            }}
+          >
+            보관
+          </Button>
+        </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">다른 이름</span>
@@ -447,15 +471,21 @@ function ScoreUpload({
   onUploaded: () => void;
 }) {
   const inputId = `score-file-${renditionId}`;
+  const keyId = `score-key-${renditionId}`;
   const [busy, setBusy] = useState(false);
+  const [key, setKey] = useState('');
 
   async function handle(file: File) {
     setBusy(true);
     try {
       const uploaded = await uploadFile(file, { accessScope: 'TEAM_MEMBER' });
       // 파일만 올리고 잇지 않으면 어디에도 안 붙은 고아 파일이 남는다.
-      await addRenditionScore(renditionId, { file_id: uploaded.data.id, key: null });
+      await addRenditionScore(renditionId, {
+        file_id: uploaded.data.id,
+        key: key.trim() === '' ? null : key.trim(),
+      });
       toast.success(`'${file.name}'을(를) 올렸습니다.`);
+      setKey('');
       onUploaded();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '올리지 못했습니다.');
@@ -465,7 +495,23 @@ function ScoreUpload({
   }
 
   return (
-    <>
+    <span className="inline-flex items-center gap-1">
+      {/*
+       * 키를 파일과 함께 받는다. **같은 출처본에도 키별 악보가 따로 있다** — D키 악보와
+       * G키 악보는 다른 파일이고, 콘티가 이번 연주키에 맞는 걸 골라야 한다(D-7).
+       * 비워 두면 '키 미표기'로 들어가고 나중에 고칠 수 있다.
+       */}
+      <label htmlFor={keyId} className="sr-only">
+        올릴 악보의 키
+      </label>
+      <input
+        id={keyId}
+        value={key}
+        onChange={(event) => setKey(event.target.value)}
+        placeholder="키"
+        size={4}
+        className="h-8 w-14 rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
       {/* label이 곧 버튼이다. input[type=file]은 스타일을 못 입혀 감춘다. */}
       <label
         htmlFor={inputId}
@@ -486,6 +532,6 @@ function ScoreUpload({
           if (file !== undefined) void handle(file);
         }}
       />
-    </>
+    </span>
   );
 }

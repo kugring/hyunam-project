@@ -337,11 +337,13 @@ export type SongUsage = SongUsageFixture;
 
 /** 곡 검색. 별칭도 함께 매칭하고 걸린 별칭을 알려준다. OpenAPI `GET /worship/songs` */
 export async function listSongs(
-  params: { q?: string; tag?: string[] },
+  params: { q?: string; tag?: string[]; status?: 'ACTIVE' | 'ARCHIVED' },
   options?: { signal?: AbortSignal },
 ): Promise<ApiSuccess<{ items: SongListItem[] }>> {
   const config = getApiConfig();
   if (!config.live) {
+    // fixture에는 보관된 곡이 없다. 빈 목록이 곧 정직한 답이다.
+    if (params.status === 'ARCHIVED') return fixtureOk({ items: [] }, 'fixture-songs-archived');
     const q = params.q?.trim() ?? '';
     const items = SONGS_FIXTURE.filter((song) => {
       if (q === '') return true;
@@ -360,10 +362,45 @@ export async function listSongs(
   }
   const query = new URLSearchParams();
   if (params.q !== undefined && params.q !== '') query.set('q', params.q);
+  if (params.status !== undefined) query.set('status', params.status);
   for (const tag of params.tag ?? []) query.append('tag', tag);
   const suffix = query.toString() === '' ? '' : `?${query.toString()}`;
   return apiRequest<{ items: SongListItem[] }>({
     path: `/worship/songs${suffix}`,
+    signal: options?.signal,
+    config,
+  });
+}
+
+/**
+ * 곡 보관·복원. OpenAPI `DELETE|POST /worship/songs/{songId}[/restore]`
+ *
+ * 삭제가 아니라 **보관**이다. 이미 콘티에 들어간 곡을 지우면 지난 예배 기록이 깨지므로
+ * 서버는 참조를 건드리지 않고 `deleted_at`만 세운다 — 새 콘티에서 검색되지 않을 뿐이다.
+ */
+export async function archiveSong(
+  songId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<{ deleted: boolean }>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk({ deleted: true }, 'fixture-song-archive');
+  return apiRequest<{ deleted: boolean }>({
+    path: `/worship/songs/${songId}`,
+    method: 'DELETE',
+    signal: options?.signal,
+    config,
+  });
+}
+
+export async function restoreSong(
+  songId: string,
+  options?: { signal?: AbortSignal },
+): Promise<ApiSuccess<SongDetail>> {
+  const config = getApiConfig();
+  if (!config.live) return fixtureOk(SONG_DETAIL_FIXTURE, 'fixture-song-restore');
+  return apiRequest<SongDetail>({
+    path: `/worship/songs/${songId}/restore`,
+    method: 'POST',
     signal: options?.signal,
     config,
   });

@@ -59,7 +59,22 @@ export function WorshipPracticeRoomPage() {
     });
   }, []);
 
-  const { participants, connected } = usePracticeSocket(practiceRoomId, addComment);
+  /*
+   * 인도자가 넘기면 따라간다. **팔로우를 켠 사람만** 반영한다 — 껐는데도 화면이
+   * 움직이면 자기 파트를 못 본다.
+   */
+  const applyFollow = useCallback(
+    (itemId: string) => {
+      if (followLeader) setSelectedId(itemId);
+    },
+    [followLeader],
+  );
+
+  const { participants, connected, broadcastFollow } = usePracticeSocket(
+    practiceRoomId,
+    addComment,
+    applyFollow,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -150,7 +165,11 @@ export function WorshipPracticeRoomPage() {
               item={item}
               selected={item.id === selectedId}
               annotated={(strokesByItem.get(item.id) ?? []).length > 0}
-              onSelect={() => setSelectedId(item.id)}
+              onSelect={() => {
+                setSelectedId(item.id);
+                // 인도자면 방에 알린다. 아니면 서버가 조용히 거절한다.
+                broadcastFollow(item.id);
+              }}
             />
           ))}
         </nav>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { getApiConfig } from '@/lib/api/config';
 import { getAccessToken } from '@/lib/auth/token-store';
@@ -13,6 +13,8 @@ export interface PracticeSocketState {
   /** 지금 방에 들어와 있는 사람. 소켓이 없으면 빈 배열이다. */
   participants: PracticeParticipant[];
   connected: boolean;
+  /** 인도자가 넘긴 곡을 방에 알린다. 인도자가 아니면 서버가 거절한다. */
+  broadcastFollow: (practiceRoomItemId: string) => void;
 }
 
 /**
@@ -30,12 +32,16 @@ export interface PracticeSocketState {
 export function usePracticeSocket(
   practiceRoomId: string,
   onComment: (comment: PracticeComment) => void,
+  onFollowed: (practiceRoomItemId: string) => void,
 ): PracticeSocketState {
   const [participants, setParticipants] = useState<PracticeParticipant[]>([]);
   const [connected, setConnected] = useState(false);
   // 콜백이 매 렌더 새로 와도 소켓을 다시 연결하지 않는다.
   const onCommentRef = useRef(onComment);
   onCommentRef.current = onComment;
+  const onFollowedRef = useRef(onFollowed);
+  onFollowedRef.current = onFollowed;
+  const socketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
     const config = getApiConfig();
@@ -70,13 +76,29 @@ export function usePracticeSocket(
       onCommentRef.current(comment);
     });
 
+    socket.on('practice:followed', (payload: { practice_room_item_id: string }) => {
+      onFollowedRef.current(payload.practice_room_item_id);
+    });
+
     socket.on('disconnect', () => setConnected(false));
+    socketRef.current = socket;
 
     return () => {
       socket.emit('practice:leave', { practice_room_id: practiceRoomId });
       socket.disconnect();
+      socketRef.current = null;
     };
   }, [practiceRoomId]);
 
-  return { participants, connected };
+  const broadcastFollow = useCallback(
+    (practiceRoomItemId: string) => {
+      socketRef.current?.emit('practice:follow', {
+        practice_room_id: practiceRoomId,
+        practice_room_item_id: practiceRoomItemId,
+      });
+    },
+    [practiceRoomId],
+  );
+
+  return { participants, connected, broadcastFollow };
 }
