@@ -3,6 +3,16 @@ import { HttpStatus, Injectable, type OnModuleInit } from '@nestjs/common';
 import { DomainErrorRegistry } from '@/common/http';
 
 import {
+  AvailabilityForbiddenError,
+  AvailabilityInputError,
+  AvailabilityNotFoundError,
+} from './availability/availability.errors';
+import {
+  PraiseCommentForbiddenError,
+  PraiseCommentInputError,
+  PraiseCommentNotFoundError,
+} from './comments/praise-comment.errors';
+import {
   LineupConflictError,
   LineupForbiddenError,
   LineupInputError,
@@ -47,6 +57,12 @@ export class WorshipDomainErrorRegistration implements OnModuleInit {
       { error: LineupForbiddenError, status: HttpStatus.FORBIDDEN },
       { error: LineupNotFoundError, status: HttpStatus.NOT_FOUND },
       { error: LineupConflictError, status: HttpStatus.CONFLICT },
+      { error: AvailabilityInputError, status: HttpStatus.BAD_REQUEST },
+      { error: AvailabilityForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: AvailabilityNotFoundError, status: HttpStatus.NOT_FOUND },
+      { error: PraiseCommentInputError, status: HttpStatus.BAD_REQUEST },
+      { error: PraiseCommentForbiddenError, status: HttpStatus.FORBIDDEN },
+      { error: PraiseCommentNotFoundError, status: HttpStatus.NOT_FOUND },
     ]);
   }
 }

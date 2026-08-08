@@ -2,13 +2,15 @@ import { Module } from '@nestjs/common';
 
 import { IdentityModule } from '@/identity';
 
+import { AvailabilityService } from './availability';
+import { PraiseCommentService } from './comments';
 import { LineupService, LineupSlotService } from './lineups';
 import { PraiseService } from './praises';
 import { CueService, SetListService, TrackStepService } from './setlists';
 import { SessionRoleService } from './teams';
 import { WorshipDomainErrorRegistration } from './worship-domain-errors';
 
-const WORSHIP_SERVICES = [SessionRoleService, PraiseService, CueService, SetListService, TrackStepService, LineupService, LineupSlotService];
+const WORSHIP_SERVICES = [SessionRoleService, PraiseService, CueService, SetListService, TrackStepService, LineupService, LineupSlotService, AvailabilityService, PraiseCommentService];
 
 @Module({
   imports: [IdentityModule],
