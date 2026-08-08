@@ -4,7 +4,6 @@ import { WorshipHomePage } from '@/pages/worship/home-page';
 import { WorshipPraiseDetailPage } from '@/pages/worship/praise-detail-page';
 import { WorshipSetListEditPage } from '@/pages/worship/setlist-edit-page';
 import { WorshipLineupEditPage } from '@/pages/worship/lineup-edit-page';
-import { WorshipMySchedulePage } from '@/pages/worship/my-schedule-page';
 import { WorshipSongsPage } from '@/pages/worship/songs-page';
 import { WorshipSongDetailPage } from '@/pages/worship/song-detail-page';
 import { WorshipPracticeRoomPage } from '@/pages/worship/practice-room-page';
@@ -221,7 +220,6 @@ export const appRoutes: RouteObject[] = [
         path: 'teams/:teamId/praises/:praiseId/lineup',
         element: <WorshipLineupEditPage />,
       },
-      { path: 'me/schedule', element: <WorshipMySchedulePage /> },
       { path: 'songs', element: <WorshipSongsPage /> },
       { path: 'songs/:songId', element: <WorshipSongDetailPage /> },
       {

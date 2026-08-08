@@ -102,7 +102,13 @@ export function WorshipTeamSettingsPage() {
         >
           ← {team.name}
         </Link>
-        <h1 className="mt-1 text-2xl font-bold">팀 설정</h1>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">팀 설정</h1>
+          {/* 팀 자체를 만들고 접는 건 조직 관리 권한이라 한 단계 위다 */}
+          <Button asChild size="sm" variant="ghost">
+            <Link to="/worship/manage/teams">찬양팀 관리</Link>
+          </Button>
+        </div>
       </header>
 
       <section>

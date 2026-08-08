@@ -57,9 +57,8 @@
 
 | 화면 | 경로 | HTTP | 권한 | Socket |
 |---|---|---|---|---|
-| Worship 홈 | `/worship` | `GET /worship/me/assignments`(팀·예배·편성·가용성 집계 1회) | JWT | — |
+| Worship 홈 | `/worship` | `GET /worship/me/assignments`(집계 1회) · `GET\|PUT /worship/teams/{id}/availability`(달력) · `GET /worship/praises/{praiseId}/setlist`(타임바, 다음 예배만) | JWT | — |
 | 팀 고르기 | `/worship/teams` | `GET /worship/teams` (1팀이면 팀 홈으로 바로 이동) | JWT | — |
-| 내 일정 | `/worship/me/schedule` | `GET\|PUT /worship/teams/{id}/availability`(월 단위 일괄) | JWT + TeamAccess | — |
 | 팀 홈·예배 목록 | `.../teams/:teamId` | `GET /worship/teams/{id}` · `GET .../praises`(월 범위) · `GET .../members` | TeamAccess | — |
 | 예배 상세 | `.../praises/:praiseId` | `GET\|PATCH /worship/praises/{praiseId}` · comments CRUD | 열람 TeamAccess / 주제·말씀 쓰기 Leader 또는 레벨 90+ | — |
 | 콘티 편집 | `.../praises/:praiseId/setlist` | setlist get/patch · cues CRUD · trackSteps CRUD · `POST .../cues/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 TeamAccess / 편집 **Leader** | — |
