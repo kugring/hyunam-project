@@ -33,7 +33,7 @@ export interface UserSummaryView {
 }
 
 export interface UserMembershipView {
-  kind: 'praise' | 'choir' | 'department' | 'other';
+  kind: 'worship' | 'department' | 'other';
   organization_id: string;
   organization_name: string;
   member_id: string;
@@ -128,23 +128,14 @@ export class UserQueryService {
     });
     if (user === null) throw new NotFoundException('사용자를 찾을 수 없습니다.');
 
-    const [praises, choirs, departments, others] = await Promise.all([
-      this.prisma.praiseMember.findMany({
-        where: { user_id: targetUserId, deleted_at: null, praise: { deleted_at: null } },
+    const [worshipTeams, departments, others] = await Promise.all([
+      this.prisma.worshipTeamMember.findMany({
+        where: { user_id: targetUserId, deleted_at: null, worshipTeam: { deleted_at: null } },
         select: {
           id: true,
-          part: true,
           is_leader: true,
-          praise: { select: { id: true, name: true } },
-        },
-      }),
-      this.prisma.choirMember.findMany({
-        where: { user_id: targetUserId, deleted_at: null, choir: { deleted_at: null } },
-        select: {
-          id: true,
-          voice_part: true,
-          is_leader: true,
-          choir: { select: { id: true, name: true } },
+          worshipTeam: { select: { id: true, name: true } },
+          defaultSessionRole: { select: { name: true } },
         },
       }),
       this.prisma.departmentMember.findMany({
@@ -168,20 +159,12 @@ export class UserQueryService {
     ]);
 
     const items: UserMembershipView[] = [
-      ...praises.map((row) => ({
-        kind: 'praise' as const,
-        organization_id: row.praise.id.toString(),
-        organization_name: row.praise.name,
+      ...worshipTeams.map((row) => ({
+        kind: 'worship' as const,
+        organization_id: row.worshipTeam.id.toString(),
+        organization_name: row.worshipTeam.name,
         member_id: row.id.toString(),
-        role_or_part: row.part,
-        is_leader: row.is_leader,
-      })),
-      ...choirs.map((row) => ({
-        kind: 'choir' as const,
-        organization_id: row.choir.id.toString(),
-        organization_name: row.choir.name,
-        member_id: row.id.toString(),
-        role_or_part: row.voice_part,
+        role_or_part: row.defaultSessionRole?.name ?? null,
         is_leader: row.is_leader,
       })),
       ...departments.map((row) => ({

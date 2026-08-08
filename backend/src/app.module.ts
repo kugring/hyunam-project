@@ -8,7 +8,6 @@ import { HttpContractModule } from '@/common/http';
 import { RealtimeModule } from '@/common/realtime';
 import { IdentityModule } from '@/identity';
 import { JraumModule } from '@/jraum';
-import { WorshipModule } from '@/worship';
 
 @Module({
   imports: [
@@ -19,7 +18,6 @@ import { WorshipModule } from '@/worship';
     IdentityModule,
     ChurchModule,
     JraumModule,
-    WorshipModule,
     RealtimeModule,
   ],
 })

@@ -34,7 +34,7 @@ describe('AuthMeService', () => {
           },
           {
             permission_code: 'ORG_MANAGE',
-            scope_type: PermissionScopeType.PRAISE,
+            scope_type: PermissionScopeType.WORSHIP,
             scope_id: 3n,
             can_delegate: true,
           },
@@ -63,7 +63,7 @@ describe('AuthMeService', () => {
         },
         {
           permission_code: 'ORG_MANAGE',
-          scope_type: 'PRAISE',
+          scope_type: 'WORSHIP',
           scope_id: '3',
           can_delegate: true,
         },

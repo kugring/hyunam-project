@@ -30,7 +30,6 @@ export { KioskClientTokenService, KioskClientTokenError } from './kiosk-client-t
 export { RealtimeAuthService, RealtimeAuthError } from './realtime-auth.service';
 export { RealtimeRoomAccessService, RealtimeRoomAccessError } from './realtime-room-access.service';
 export { RealtimeGateway } from './realtime.gateway';
-export { PracticeRealtimeGateway } from './practice-realtime.gateway';
 export { RealtimeModule } from './realtime.module';
 export {
   REALTIME_SOCKET_PRINCIPAL,

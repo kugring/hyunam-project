@@ -53,18 +53,28 @@
 
 ## 3. Worship
 
+워십 재설계(D-1~D-10)로 계약 전면 교체. 성가대 전용 엔드포인트는 폐기한다. 근거는 [워십재설계](현암교회-워십재설계.md).
+
 | 화면 | 경로 | HTTP | 권한 | Socket |
 |---|---|---|---|---|
-| Worship 홈 | `/worship` | `GET /worship/praises` · `GET /worship/choirs` · setlists/lineups 목록 | JWT + Praise/ChoirAccess | — |
-| Praise/Choir 상세·멤버 | `.../praises/:id`, `.../choirs/:id`, `.../members` | `/worship/praises/*` · `/worship/choirs/*` · members | PraiseAccess / ChoirAccess / ORG_MANAGE | — |
-| 콘티 목록 | `.../setlists` | `GET .../praises\|choirs/{id}/setlists` | 열람 Access | — |
-| 콘티 워크스페이스 | `.../setlists/:setlistId` | get/patch setlist · items/pieces CRUD · `POST .../items\|pieces/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 Access / 편집 ORG_MANAGE | — |
-| 편성 | `.../lineups` | Praise/Choir lineups·assignments | 열람 Access / 편집 ORG_MANAGE | — |
-| 곡 라이브러리 | `/worship/songs` | `GET|POST|PATCH /worship/songs`(`q`·`status`·`tag`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
-| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · leave |
-| 예배 회차(관리) | (관리 화면) | `/worship/service-occurrences` | JWT · 레벨 80+ | — |
+| Worship 홈 | `/worship` | `GET /worship/teams` · `GET /worship/me/assignments` · `GET /worship/me/availability-gaps` | JWT | — |
+| 내 일정 | `/worship/me/schedule` | `GET\|PUT /worship/teams/{id}/availability`(월 단위 일괄) | JWT + TeamAccess | — |
+| 팀 홈·예배 목록 | `.../teams/:teamId` | `GET /worship/teams/{id}` · `GET .../praises`(월 범위) | TeamAccess | — |
+| 예배 상세 | `.../praises/:praiseId` | `GET\|PATCH /worship/praises/{id}` · comments CRUD | 열람 TeamAccess / 주제·말씀 쓰기 Leader 또는 레벨 90+ | — |
+| 콘티 편집 | `.../praises/:praiseId/setlist` | setlist get/patch · cues CRUD · trackSteps CRUD · `POST .../cues/reorder`(`ordered_ids`+`expected_item_count`, 409 `WORSHIP_CONFLICT`) | 열람 TeamAccess / 편집 **Leader** | — |
+| 편성 배정 | `.../praises/:praiseId/lineup` | lineup get/patch · slots CRUD · 가용성 조회 병합 | 열람 TeamAccess / 편집 **Leader** | — |
+| 콘티 템플릿 | `.../teams/:teamId/templates` | `GET /worship/teams/{id}/setlists?template=true` · `POST .../setlists/{id}/copy`(깊은 복사) | Leader | — |
+| 팀 설정 | `.../teams/:teamId/settings` | session-roles CRUD · members CRUD | **Leader** 또는 ORG_MANAGE | — |
+| 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST .../{id}/restore` · `DELETE .../{id}` | JWT · ORG_MANAGE(쓰기·복원) | — |
+| 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{id}` · aliases · renditions · scores · parts CRUD · `GET .../{id}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
+| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · follow · leave |
+| 찬양팀 관리 | `/worship/manage/teams` | `/worship/teams` CRUD | ORG_MANAGE | — |
 
-연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `roomItem*`·`itemVersionCreated`·`setlistChangesImported` 소켓 발행은 HTTP/Outbox 후속(DEFER).
+- 곡 검색은 `primary_title`과 `SongAlias.title`을 함께 매칭하고 응답에 매칭된 별칭을 포함한다.
+- 편성 배정 응답은 슬롯마다 해당 날짜 `Availability`를 함께 실어 **경고를 클라이언트가 재조회 없이** 띄울 수 있게 한다. 가용성은 저장을 막지 않는다.
+- `GET /worship/service-occurrences`는 폐기한다. 예배 회차는 `Praise`가 소유한다.
+- 연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `roomItem*`·`itemVersionCreated`·`setlistChangesImported` 소켓 발행은 HTTP/Outbox 후속(DEFER).
+- `practice:follow`는 인도자 화면 따라가기다. 방 상태(현재 Cue·페이지)를 서버가 들고 팔로우 중인 클라이언트만 반영한다.
 
 ---
 
@@ -78,7 +88,7 @@
 | 미디어 위임 | `.../permissions` | `/church/permission-grants` | JWT · 레벨 80+ + 범위 | — |
 | 공지·커뮤니티·주보·미디어·자료·갤러리 관리 | `.../notices` 등 | 각 `/church/*` 쓰기·restore · `/files` | JWT + 콘텐츠/미디어 권한 | — |
 | 부서·기타 조직 관리 | `.../departments`, `.../others` | `/church/departments|others` CRUD·members | JWT + ORG_MANAGE | — |
-| Praise/Choir 관리 | `/worship/manage/*` | `/worship/praises|choirs` CRUD | JWT + ORG_MANAGE | — |
+| 찬양팀 관리 | `/worship/manage/teams` | `/worship/teams` CRUD | JWT + ORG_MANAGE | — |
 | 감사 로그 | `/church/manage/audit` | 없음(조회 API 미계약) | — | — |
 
 ---

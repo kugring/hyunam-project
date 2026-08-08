@@ -39,7 +39,7 @@ describe('PermissionGrantService', () => {
       service.hasGrant(
         1n,
         'MEDIA_UPLOAD',
-        scopedPermissionScope(PermissionScopeType.PRAISE, 11n),
+        scopedPermissionScope(PermissionScopeType.WORSHIP, 11n),
       ),
     ).resolves.toBe(true);
     expect(userPermissionGrant.findFirst).toHaveBeenCalledWith({
@@ -50,7 +50,7 @@ describe('PermissionGrantService', () => {
         grantee: { deleted_at: null },
         OR: [
           { scope_type: PermissionScopeType.GLOBAL, scope_id: null },
-          { scope_type: PermissionScopeType.PRAISE, scope_id: 11n },
+          { scope_type: PermissionScopeType.WORSHIP, scope_id: 11n },
         ],
       },
       select: { id: true },
@@ -92,8 +92,8 @@ describe('PermissionGrantService', () => {
   });
 
   it.each([
-    PermissionScopeType.PRAISE,
-    PermissionScopeType.CHOIR,
+    PermissionScopeType.WORSHIP,
+    PermissionScopeType.WORSHIP,
     PermissionScopeType.DEPARTMENT,
     PermissionScopeType.OTHER,
   ])('%s 조직 관리는 ORG_MANAGE의 GLOBAL 또는 해당 조직 ID를 조회한다', async (scopeType) => {
@@ -111,14 +111,14 @@ describe('PermissionGrantService', () => {
   });
 
   it.each([0n, -1n])('잘못된 scope ID %s를 DB 조회 전에 거부한다', (scopeId) => {
-    expect(() => scopedPermissionScope(PermissionScopeType.CHOIR, scopeId)).toThrow(
+    expect(() => scopedPermissionScope(PermissionScopeType.WORSHIP, scopeId)).toThrow(
       'scope ID는 양수',
     );
   });
 
   it('helper를 우회한 잘못된 runtime scope도 DB 조회 전에 거부한다', async () => {
     const { service, userPermissionGrant } = createHarness();
-    const invalidScope = { type: PermissionScopeType.CHOIR, id: 0n } as const;
+    const invalidScope = { type: PermissionScopeType.WORSHIP, id: 0n } as const;
 
     await expect(service.hasGrant(1n, 'MEDIA_VIEW', invalidScope)).rejects.toThrow(
       'scope ID는 양수',

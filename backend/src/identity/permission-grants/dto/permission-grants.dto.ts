@@ -15,7 +15,7 @@ import {
 import { ApiIdProperty, IsIdString } from '@/common/http';
 import { PERMISSION_CODES } from '@/identity/auth';
 
-const SCOPE_TYPES = ['GLOBAL', 'PRAISE', 'CHOIR', 'DEPARTMENT', 'OTHER'] as const;
+const SCOPE_TYPES = ['GLOBAL', 'WORSHIP', 'DEPARTMENT', 'OTHER'] as const;
 
 export class PermissionGrantIdParamDto {
   @ApiIdProperty()

@@ -16,8 +16,7 @@ enum OAuthProvider {
 enum PermissionScopeType {
   GLOBAL
   TEAM
-  PRAISE
-  CHOIR
+  WORSHIP
   DEPARTMENT
   OTHER
   RESOURCE
@@ -29,8 +28,7 @@ enum PermissionGrantSource {
 }
 
 enum TeamType {
-  PRAISE
-  CHOIR
+  WORSHIP
   DEPARTMENT
   OTHER
 }
@@ -40,14 +38,58 @@ enum LineupStatus {
   CONFIRMED
 }
 
-enum ChoirVoicePart {
-  SOPRANO
-  ALTO
-  TENOR
-  BASS
-  CONDUCTOR
-  ACCOMPANIST
+enum SessionRoleCategory {
+  LEAD
+  INSTRUMENT
+  VOCAL
+  TECH
   OTHER
+}
+
+enum CueKind {
+  TRACK
+  MOMENT
+}
+
+enum MomentType {
+  SPEECH
+  PRAYER
+  SHARING
+  SCRIPTURE
+  SECTION
+  FREE
+}
+
+enum CueExitType {
+  STOP
+  SEGUE
+  FADE
+  MODULATE
+  FREE
+}
+
+enum PartCode {
+  INTRO
+  A
+  B
+  C
+  D
+  BRIDGE
+  INTERLUDE
+  OUTRO
+  FREE
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  MAYBE
+}
+
+enum TagKind {
+  GENRE
+  MOOD
+  USE
 }
 
 enum DepartmentCategory {
@@ -171,14 +213,15 @@ model User {
   permissionGrantsGiven       UserPermissionGrant[]    @relation("PermissionGranter")
   permissionGrantsRevoked     UserPermissionGrant[]    @relation("PermissionRevoker")
   auditLogs                   AuditLog[]
-  praiseMemberships           PraiseMember[]
-  praiseSetlistsCreated       PraiseSetlist[]
-  praiseLineupsCreated        PraiseLineup[]
-  praiseLineupAssignments     PraiseLineupAssignment[]
-  choirMemberships            ChoirMember[]
-  choirSetlistsCreated        ChoirSetlist[]
-  choirLineupsCreated         ChoirLineup[]
-  choirLineupAssignments      ChoirLineupAssignment[]
+  worshipTeamMemberships      WorshipTeamMember[]
+  praisesCreated              Praise[]                 @relation("PraiseCreator")
+  praiseWordsSet              Praise[]                 @relation("PraiseWordSetter")
+  setListsCreated             SetList[]
+  cuesAssigned                Cue[]
+  lineupsCreated              Lineup[]
+  lineupSlots                 LineupSlot[]
+  availabilities              Availability[]
+  praiseCommentsAuthored      PraiseComment[]
   departmentMemberships       DepartmentMember[]
   otherMemberships            OtherMember[]
   cafeAccounts                CafeAccount[]
@@ -309,8 +352,7 @@ model Team {
   updated_at DateTime  @updatedAt @db.DateTime(3)
   deleted_at DateTime? @db.DateTime(3)
 
-  praises       Praise[]
-  choirs        Choir[]
+  worshipTeams  WorshipTeam[]
   departments   Department[]
   others        Other[]
   cafeAccounts  CafeAccount[]
@@ -320,7 +362,7 @@ model Team {
   @@map("teams")
 }
 
-model Praise {
+model WorshipTeam {
   id          BigInt    @id @default(autoincrement())
   team_id     BigInt
   name        String    @db.VarChar(150)
@@ -329,283 +371,364 @@ model Praise {
   updated_at  DateTime  @updatedAt @db.DateTime(3)
   deleted_at  DateTime? @db.DateTime(3)
 
-  team     Team            @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  members  PraiseMember[]
-  setlists PraiseSetlist[]
-  lineups  PraiseLineup[]
+  team           Team                @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  members        WorshipTeamMember[]
+  sessionRoles   SessionRole[]
+  praises        Praise[]
+  setLists       SetList[]
+  availabilities Availability[]
 
   @@index([team_id, deleted_at])
+  @@map("worship_teams")
+}
+
+model WorshipTeamMember {
+  id                      BigInt    @id @default(autoincrement())
+  worship_team_id         BigInt
+  user_id                 BigInt
+  default_session_role_id BigInt?
+  is_leader               Boolean   @default(false)
+  joined_at               DateTime? @db.DateTime(3)
+  created_at              DateTime  @default(now()) @db.DateTime(3)
+  updated_at              DateTime  @updatedAt @db.DateTime(3)
+  deleted_at              DateTime? @db.DateTime(3)
+
+  worshipTeam        WorshipTeam  @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user               User         @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  defaultSessionRole SessionRole? @relation(fields: [default_session_role_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([worship_team_id, user_id, deleted_at])
+  @@index([user_id, deleted_at])
+  @@index([default_session_role_id])
+  @@map("worship_team_members")
+}
+
+model SessionRole {
+  id              BigInt              @id @default(autoincrement())
+  worship_team_id BigInt
+  name            String              @db.VarChar(80)
+  category        SessionRoleCategory
+  sort_order      Int
+  created_at      DateTime            @default(now()) @db.DateTime(3)
+  updated_at      DateTime            @updatedAt @db.DateTime(3)
+  deleted_at      DateTime?           @db.DateTime(3)
+
+  worshipTeam    WorshipTeam         @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  lineupSlots    LineupSlot[]
+  defaultMembers WorshipTeamMember[]
+
+  @@index([worship_team_id, sort_order, deleted_at])
+  @@map("session_roles")
+}
+
+model Praise {
+  id                  BigInt    @id @default(autoincrement())
+  worship_team_id     BigInt
+  title               String    @db.VarChar(200)
+  scheduled_at        DateTime  @db.DateTime(3)
+  theme               String?   @db.VarChar(200)
+  scripture_reference String?   @db.VarChar(150)
+  sermon_note         String?   @db.Text
+  word_set_by_user_id BigInt?
+  word_set_at         DateTime? @db.DateTime(3)
+  created_by_id       BigInt
+  created_at          DateTime  @default(now()) @db.DateTime(3)
+  updated_at          DateTime  @updatedAt @db.DateTime(3)
+  deleted_at          DateTime? @db.DateTime(3)
+
+  worshipTeam WorshipTeam     @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy   User            @relation("PraiseCreator", fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  wordSetBy   User?           @relation("PraiseWordSetter", fields: [word_set_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  setLists    SetList[]
+  lineups     Lineup[]
+  comments    PraiseComment[]
+
+  @@index([worship_team_id, scheduled_at, deleted_at])
+  @@index([created_by_id])
+  @@index([word_set_by_user_id])
   @@map("praises")
 }
 
-model PraiseMember {
-  id         BigInt    @id @default(autoincrement())
-  praise_id  BigInt
-  user_id    BigInt
-  part       String?   @db.VarChar(80)
-  is_leader  Boolean   @default(false)
-  joined_at  DateTime? @db.DateTime(3)
-  created_at DateTime  @default(now()) @db.DateTime(3)
-  updated_at DateTime  @updatedAt @db.DateTime(3)
-  deleted_at DateTime? @db.DateTime(3)
+model SetList {
+  id              BigInt    @id @default(autoincrement())
+  praise_id       BigInt?
+  worship_team_id BigInt
+  title           String    @db.VarChar(200)
+  note            String?   @db.Text
+  created_by_id   BigInt
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
 
-  praise Praise @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  user   User   @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  praise        Praise?        @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  worshipTeam   WorshipTeam    @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy     User           @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cues          Cue[]
+  practiceRooms PracticeRoom[]
 
-  @@index([praise_id, user_id, deleted_at])
-  @@index([user_id, deleted_at])
-  @@map("praise_members")
+  @@index([praise_id, deleted_at])
+  @@index([worship_team_id, deleted_at])
+  @@index([created_by_id])
+  @@map("set_lists")
 }
 
-model Song {
-  id          BigInt    @id @default(autoincrement())
-  title       String    @db.VarChar(200)
-  artist      String?   @db.VarChar(150)
-  default_key String?   @db.VarChar(20)
-  tags        Json?
-  note        String?   @db.Text
-  created_at  DateTime  @default(now()) @db.DateTime(3)
-  updated_at  DateTime  @updatedAt @db.DateTime(3)
-  deleted_at  DateTime? @db.DateTime(3)
+model Cue {
+  id               BigInt      @id @default(autoincrement())
+  set_list_id      BigInt
+  sort_order       Int
+  kind             CueKind
+  song_id          BigInt?
+  rendition_id     BigInt?
+  performance_key  String?     @db.VarChar(20)
+  moment_type      MomentType?
+  content          String?     @db.Text
+  assigned_user_id BigInt?
+  exit_type        CueExitType @default(STOP)
+  exit_key         String?     @db.VarChar(20)
+  exit_note        String?     @db.VarChar(200)
+  duration_seconds Int?
+  note             String?     @db.Text
+  created_at       DateTime    @default(now()) @db.DateTime(3)
+  updated_at       DateTime    @updatedAt @db.DateTime(3)
+  deleted_at       DateTime?   @db.DateTime(3)
 
-  praiseSetlistItems PraiseSetlistItem[]
+  setList           SetList            @relation(fields: [set_list_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  song              Song?              @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  rendition         Rendition?         @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  assignedUser      User?              @relation(fields: [assigned_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  trackSteps        TrackStep[]
+  practiceRoomItems PracticeRoomItem[]
 
-  @@index([title, deleted_at])
-  @@map("songs")
+  @@index([set_list_id, sort_order, deleted_at])
+  @@index([song_id, deleted_at])
+  @@index([rendition_id])
+  @@index([assigned_user_id])
+  @@map("cues")
 }
 
-model ServiceOccurrence {
+model TrackStep {
   id           BigInt    @id @default(autoincrement())
-  title        String    @db.VarChar(150)
-  service_type String?   @db.VarChar(80)
-  starts_at    DateTime  @db.DateTime(3)
-  location     String?   @db.VarChar(150)
+  cue_id       BigInt
+  sort_order   Int
+  part_id      BigInt?
+  label        String?   @db.VarChar(60)
+  repeat_count Int       @default(1)
+  note         String?   @db.VarChar(200)
   created_at   DateTime  @default(now()) @db.DateTime(3)
   updated_at   DateTime  @updatedAt @db.DateTime(3)
   deleted_at   DateTime? @db.DateTime(3)
 
-  praiseSetlists PraiseSetlist[]
-  praiseLineups  PraiseLineup[]
-  choirSetlists  ChoirSetlist[]
-  choirLineups   ChoirLineup[]
+  cue  Cue   @relation(fields: [cue_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  part Part? @relation(fields: [part_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  @@index([starts_at, deleted_at])
-  @@map("service_occurrences")
+  @@index([cue_id, sort_order, deleted_at])
+  @@index([part_id])
+  @@map("track_steps")
 }
 
-model PraiseSetlist {
-  id                    BigInt    @id @default(autoincrement())
-  praise_id             BigInt
-  service_occurrence_id BigInt?
-  title                 String    @db.VarChar(200)
-  service_date          DateTime  @db.Date
-  scripture_reference   String?   @db.VarChar(150)
-  theme                 String?   @db.VarChar(200)
-  leader_note           String?   @db.Text
-  created_by_id         BigInt
-  created_at            DateTime  @default(now()) @db.DateTime(3)
-  updated_at            DateTime  @updatedAt @db.DateTime(3)
-  deleted_at            DateTime? @db.DateTime(3)
+model Lineup {
+  id            BigInt       @id @default(autoincrement())
+  praise_id     BigInt
+  status        LineupStatus
+  note          String?      @db.Text
+  created_by_id BigInt
+  created_at    DateTime     @default(now()) @db.DateTime(3)
+  updated_at    DateTime     @updatedAt @db.DateTime(3)
+  deleted_at    DateTime?    @db.DateTime(3)
 
-  praise            Praise              @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  serviceOccurrence ServiceOccurrence?  @relation(fields: [service_occurrence_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy         User                @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  items             PraiseSetlistItem[]
-  practiceRooms     PracticeRoom[]
+  praise    Praise       @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdBy User         @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  slots     LineupSlot[]
 
-  @@index([praise_id, service_date, deleted_at])
-  @@index([service_occurrence_id, deleted_at])
+  @@index([praise_id, deleted_at])
   @@index([created_by_id])
-  @@map("praise_setlists")
+  @@map("lineups")
 }
 
-model PraiseSetlistItem {
-  id                   BigInt    @id @default(autoincrement())
-  praise_setlist_id    BigInt
-  song_id              BigInt
-  sort_order           Int
-  performance_key      String?   @db.VarChar(20)
-  tempo_note           String?   @db.VarChar(100)
-  repeat_note          String?   @db.VarChar(200)
-  duration_seconds     Int?
-  source_score_file_id BigInt?
-  created_at           DateTime  @default(now()) @db.DateTime(3)
-  updated_at           DateTime  @updatedAt @db.DateTime(3)
-  deleted_at           DateTime? @db.DateTime(3)
+model LineupSlot {
+  id              BigInt    @id @default(autoincrement())
+  lineup_id       BigInt
+  session_role_id BigInt
+  user_id         BigInt?
+  note            String?   @db.VarChar(200)
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
 
-  praiseSetlist     PraiseSetlist      @relation(fields: [praise_setlist_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  song              Song               @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  sourceScoreFile   FileObject?        @relation(fields: [source_score_file_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  practiceRoomItems PracticeRoomItem[]
+  lineup      Lineup      @relation(fields: [lineup_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sessionRole SessionRole @relation(fields: [session_role_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  user        User?       @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  @@index([praise_setlist_id, sort_order, deleted_at])
-  @@index([song_id, deleted_at])
-  @@index([source_score_file_id])
-  @@map("praise_setlist_items")
-}
-
-model PraiseLineup {
-  id                    BigInt       @id @default(autoincrement())
-  praise_id             BigInt
-  service_occurrence_id BigInt?
-  service_date          DateTime     @db.Date
-  status                LineupStatus
-  note                  String?      @db.Text
-  created_by_id         BigInt
-  created_at            DateTime     @default(now()) @db.DateTime(3)
-  updated_at            DateTime     @updatedAt @db.DateTime(3)
-  deleted_at            DateTime?    @db.DateTime(3)
-
-  praise            Praise                   @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  serviceOccurrence ServiceOccurrence?       @relation(fields: [service_occurrence_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy         User                     @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  assignments       PraiseLineupAssignment[]
-
-  @@index([praise_id, service_date, deleted_at])
-  @@index([service_occurrence_id, deleted_at])
-  @@index([created_by_id])
-  @@map("praise_lineups")
-}
-
-model PraiseLineupAssignment {
-  id               BigInt    @id @default(autoincrement())
-  praise_lineup_id BigInt
-  user_id          BigInt
-  part             String    @db.VarChar(80)
-  created_at       DateTime  @default(now()) @db.DateTime(3)
-  updated_at       DateTime  @updatedAt @db.DateTime(3)
-  deleted_at       DateTime? @db.DateTime(3)
-
-  praiseLineup PraiseLineup @relation(fields: [praise_lineup_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  user         User         @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-
-  @@index([praise_lineup_id, user_id, part, deleted_at])
+  @@index([lineup_id, session_role_id, deleted_at])
   @@index([user_id, deleted_at])
-  @@map("praise_lineup_assignments")
+  @@map("lineup_slots")
 }
 
-model Choir {
-  id          BigInt    @id @default(autoincrement())
-  team_id     BigInt
-  name        String    @db.VarChar(150)
-  description String?   @db.Text
-  created_at  DateTime  @default(now()) @db.DateTime(3)
-  updated_at  DateTime  @updatedAt @db.DateTime(3)
-  deleted_at  DateTime? @db.DateTime(3)
-
-  team     Team           @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  members  ChoirMember[]
-  setlists ChoirSetlist[]
-  lineups  ChoirLineup[]
-
-  @@index([team_id, deleted_at])
-  @@map("choirs")
-}
-
-model ChoirMember {
-  id             BigInt         @id @default(autoincrement())
-  choir_id       BigInt
-  user_id        BigInt
-  voice_part     ChoirVoicePart
-  is_conductor   Boolean        @default(false)
-  is_accompanist Boolean        @default(false)
-  is_leader      Boolean        @default(false)
-  joined_at      DateTime?      @db.DateTime(3)
-  created_at     DateTime       @default(now()) @db.DateTime(3)
-  updated_at     DateTime       @updatedAt @db.DateTime(3)
-  deleted_at     DateTime?      @db.DateTime(3)
-
-  choir Choir @relation(fields: [choir_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  user  User  @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-
-  @@index([choir_id, user_id, deleted_at])
-  @@index([user_id, deleted_at])
-  @@map("choir_members")
-}
-
-model ChoirSetlist {
-  id                    BigInt    @id @default(autoincrement())
-  choir_id              BigInt
-  service_occurrence_id BigInt?
-  title                 String    @db.VarChar(200)
-  service_date          DateTime  @db.Date
-  note                  String?   @db.Text
-  created_by_id         BigInt
-  created_at            DateTime  @default(now()) @db.DateTime(3)
-  updated_at            DateTime  @updatedAt @db.DateTime(3)
-  deleted_at            DateTime? @db.DateTime(3)
-
-  choir             Choir               @relation(fields: [choir_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  serviceOccurrence ServiceOccurrence?  @relation(fields: [service_occurrence_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy         User                @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  pieces            ChoirSetlistPiece[]
-  practiceRooms     PracticeRoom[]
-
-  @@index([choir_id, service_date, deleted_at])
-  @@index([service_occurrence_id, deleted_at])
-  @@index([created_by_id])
-  @@map("choir_setlists")
-}
-
-model ChoirSetlistPiece {
-  id               BigInt    @id @default(autoincrement())
-  choir_setlist_id BigInt
-  title            String    @db.VarChar(200)
-  sort_order       Int
-  duration_seconds Int?
-  score_file_id    BigInt?
-  note             String?   @db.Text
-  created_at       DateTime  @default(now()) @db.DateTime(3)
-  updated_at       DateTime  @updatedAt @db.DateTime(3)
-  deleted_at       DateTime? @db.DateTime(3)
-
-  choirSetlist      ChoirSetlist       @relation(fields: [choir_setlist_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  scoreFile         FileObject?        @relation(fields: [score_file_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  practiceRoomItems PracticeRoomItem[]
-
-  @@index([choir_setlist_id, sort_order, deleted_at])
-  @@index([score_file_id])
-  @@map("choir_setlist_pieces")
-}
-
-model ChoirLineup {
-  id                    BigInt       @id @default(autoincrement())
-  choir_id              BigInt
-  service_occurrence_id BigInt?
-  service_date          DateTime     @db.Date
-  status                LineupStatus
-  note                  String?      @db.Text
-  created_by_id         BigInt
-  created_at            DateTime     @default(now()) @db.DateTime(3)
-  updated_at            DateTime     @updatedAt @db.DateTime(3)
-  deleted_at            DateTime?    @db.DateTime(3)
-
-  choir             Choir                   @relation(fields: [choir_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  serviceOccurrence ServiceOccurrence?      @relation(fields: [service_occurrence_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdBy         User                    @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  assignments       ChoirLineupAssignment[]
-
-  @@index([choir_id, service_date, deleted_at])
-  @@index([service_occurrence_id, deleted_at])
-  @@index([created_by_id])
-  @@map("choir_lineups")
-}
-
-model ChoirLineupAssignment {
-  id              BigInt         @id @default(autoincrement())
-  choir_lineup_id BigInt
+model Availability {
+  id              BigInt             @id @default(autoincrement())
+  worship_team_id BigInt
   user_id         BigInt
-  voice_part      ChoirVoicePart
-  created_at      DateTime       @default(now()) @db.DateTime(3)
-  updated_at      DateTime       @updatedAt @db.DateTime(3)
-  deleted_at      DateTime?      @db.DateTime(3)
+  target_date     DateTime           @db.Date
+  status          AvailabilityStatus
+  note            String?            @db.VarChar(200)
+  created_at      DateTime           @default(now()) @db.DateTime(3)
+  updated_at      DateTime           @updatedAt @db.DateTime(3)
+  deleted_at      DateTime?          @db.DateTime(3)
 
-  choirLineup ChoirLineup @relation(fields: [choir_lineup_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  worshipTeam WorshipTeam @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
   user        User        @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  @@index([choir_lineup_id, user_id, deleted_at])
-  @@index([user_id, deleted_at])
-  @@map("choir_lineup_assignments")
+  @@index([worship_team_id, target_date, deleted_at])
+  @@index([user_id, target_date, deleted_at])
+  @@map("availabilities")
+}
+
+model PraiseComment {
+  id             BigInt    @id @default(autoincrement())
+  praise_id      BigInt
+  author_user_id BigInt
+  content        String    @db.Text
+  song_id        BigInt?
+  parent_id      BigInt?
+  created_at     DateTime  @default(now()) @db.DateTime(3)
+  updated_at     DateTime  @updatedAt @db.DateTime(3)
+  deleted_at     DateTime? @db.DateTime(3)
+
+  praise  Praise          @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  author  User            @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  song    Song?           @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  parent  PraiseComment?  @relation("PraiseCommentThread", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  replies PraiseComment[] @relation("PraiseCommentThread")
+
+  @@index([praise_id, deleted_at])
+  @@index([song_id, deleted_at])
+  @@index([author_user_id])
+  @@index([parent_id])
+  @@map("praise_comments")
+}
+
+model Song {
+  id            BigInt    @id @default(autoincrement())
+  primary_title String    @db.VarChar(200)
+  note          String?   @db.Text
+  created_at    DateTime  @default(now()) @db.DateTime(3)
+  updated_at    DateTime  @updatedAt @db.DateTime(3)
+  deleted_at    DateTime? @db.DateTime(3)
+
+  aliases    SongAlias[]
+  renditions Rendition[]
+  songTags   SongTag[]
+  cues       Cue[]
+  comments   PraiseComment[]
+
+  @@index([primary_title, deleted_at])
+  @@map("songs")
+}
+
+model SongAlias {
+  id         BigInt    @id @default(autoincrement())
+  song_id    BigInt
+  title      String    @db.VarChar(200)
+  sort_order Int
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  song Song @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([song_id, sort_order, deleted_at])
+  @@index([title, deleted_at])
+  @@map("song_aliases")
+}
+
+model Rendition {
+  id               BigInt    @id @default(autoincrement())
+  song_id          BigInt
+  artist           String?   @db.VarChar(150)
+  original_key     String?   @db.VarChar(20)
+  duration_seconds Int?
+  youtube_url      String?   @db.VarChar(500)
+  source_note      String?   @db.VarChar(200)
+  is_primary       Boolean   @default(false)
+  created_at       DateTime  @default(now()) @db.DateTime(3)
+  updated_at       DateTime  @updatedAt @db.DateTime(3)
+  deleted_at       DateTime? @db.DateTime(3)
+
+  song   Song             @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  scores RenditionScore[]
+  parts  Part[]
+  cues   Cue[]
+
+  @@index([song_id, deleted_at])
+  @@index([song_id, is_primary, deleted_at])
+  @@map("renditions")
+}
+
+model RenditionScore {
+  id           BigInt    @id @default(autoincrement())
+  rendition_id BigInt
+  file_id      BigInt
+  key          String?   @db.VarChar(20)
+  page_count   Int?
+  sort_order   Int
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
+
+  rendition Rendition  @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  file      FileObject @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([rendition_id, sort_order, deleted_at])
+  @@index([file_id])
+  @@map("rendition_scores")
+}
+
+model Part {
+  id           BigInt    @id @default(autoincrement())
+  rendition_id BigInt
+  code         PartCode
+  label        String?   @db.VarChar(60)
+  sort_order   Int
+  note         String?   @db.VarChar(200)
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
+
+  rendition  Rendition   @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  trackSteps TrackStep[]
+
+  @@index([rendition_id, sort_order, deleted_at])
+  @@map("parts")
+}
+
+model Tag {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @db.VarChar(60)
+  kind       TagKind
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  songTags SongTag[]
+
+  @@index([kind, name, deleted_at])
+  @@map("tags")
+}
+
+model SongTag {
+  id         BigInt    @id @default(autoincrement())
+  song_id    BigInt
+  tag_id     BigInt
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  song Song @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  tag  Tag  @relation(fields: [tag_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([song_id, tag_id, deleted_at])
+  @@index([tag_id, deleted_at])
+  @@map("song_tags")
 }
 
 model Department {
@@ -1132,8 +1255,7 @@ model FileObject {
   deleted_at              DateTime?       @db.DateTime(3)
 
   uploadedBy           User                  @relation(fields: [uploaded_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  praiseSetlistItems   PraiseSetlistItem[]
-  choirSetlistPieces   ChoirSetlistPiece[]
+  renditionScores      RenditionScore[]
   cafeMenus            CafeMenu[]
   bulletins            Bulletin[]
   churchMedia          ChurchMedia[]
@@ -1282,8 +1404,7 @@ model Photo {
 model PracticeRoom {
   id                BigInt             @id @default(autoincrement())
   team_id           BigInt
-  praise_setlist_id BigInt?
-  choir_setlist_id  BigInt?
+  set_list_id       BigInt
   status            PracticeRoomStatus
   opened_by_user_id BigInt
   opened_at         DateTime           @db.DateTime(3)
@@ -1292,38 +1413,33 @@ model PracticeRoom {
   updated_at        DateTime           @updatedAt @db.DateTime(3)
   deleted_at        DateTime?          @db.DateTime(3)
 
-  team          Team               @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  praiseSetlist PraiseSetlist?     @relation(fields: [praise_setlist_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  choirSetlist  ChoirSetlist?      @relation(fields: [choir_setlist_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  openedBy      User               @relation(fields: [opened_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  items         PracticeRoomItem[]
+  team     Team               @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  setList  SetList            @relation(fields: [set_list_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  openedBy User               @relation(fields: [opened_by_user_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  items    PracticeRoomItem[]
 
   @@index([team_id, status, deleted_at])
-  @@index([praise_setlist_id])
-  @@index([choir_setlist_id])
+  @@index([set_list_id])
   @@index([opened_by_user_id])
   @@map("practice_rooms")
 }
 
 model PracticeRoomItem {
-  id                     BigInt    @id @default(autoincrement())
-  practice_room_id       BigInt
-  praise_setlist_item_id BigInt?
-  choir_setlist_piece_id BigInt?
-  current_version_id     BigInt?
-  created_at             DateTime  @default(now()) @db.DateTime(3)
-  updated_at             DateTime  @updatedAt @db.DateTime(3)
-  deleted_at             DateTime? @db.DateTime(3)
+  id                 BigInt    @id @default(autoincrement())
+  practice_room_id   BigInt
+  cue_id             BigInt
+  current_version_id BigInt?
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
 
-  practiceRoom      PracticeRoom          @relation(fields: [practice_room_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  praiseSetlistItem PraiseSetlistItem?    @relation(fields: [praise_setlist_item_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  choirSetlistPiece ChoirSetlistPiece?    @relation(fields: [choir_setlist_piece_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  currentVersion    PracticeItemVersion?  @relation("CurrentPracticeItemVersion", fields: [current_version_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  versions          PracticeItemVersion[] @relation("PracticeItemVersions")
+  practiceRoom   PracticeRoom          @relation(fields: [practice_room_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  cue            Cue                   @relation(fields: [cue_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  currentVersion PracticeItemVersion?  @relation("CurrentPracticeItemVersion", fields: [current_version_id], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  versions       PracticeItemVersion[] @relation("PracticeItemVersions")
 
   @@index([practice_room_id, deleted_at])
-  @@index([praise_setlist_item_id, deleted_at])
-  @@index([choir_setlist_piece_id, deleted_at])
+  @@index([cue_id, deleted_at])
   @@index([current_version_id])
   @@map("practice_room_items")
 }

@@ -39,7 +39,7 @@ function transactionHarness() {
       }),
     },
     team: {
-      findFirst: jest.fn().mockResolvedValue({ id: 23n, team_type: TeamType.PRAISE }),
+      findFirst: jest.fn().mockResolvedValue({ id: 23n, team_type: TeamType.WORSHIP }),
     },
     cafeAccount: {
       findFirst: jest.fn().mockResolvedValue(null),

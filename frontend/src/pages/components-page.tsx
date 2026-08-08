@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Section } from '@/pages/section';
 import {
   AlertDialog,
@@ -64,7 +64,6 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ViewerDialog } from '@/components/ui/viewer-dialog';
 import { WizardDialog } from '@/components/ui/wizard-dialog';
-import { WorkspaceLayout } from '@/layouts/workspace-layout';
 
 type Row = { id: string; name: string; position: string; point: number };
 
@@ -123,9 +122,6 @@ export function ComponentsPage() {
   const [density, setDensity] = useState<(typeof DENSITIES)[number]>('기본');
   const [extSearch, setExtSearch] = useState<string | null>('은혜');
   const [saveKind, setSaveKind] = useState<SaveState['kind']>('idle');
-  const [metaCollapsed, setMetaCollapsed] = useState(false);
-  const [inspectorOpen, setInspectorOpen] = useState(false);
-  const inspectorReturnRef = useRef<HTMLButtonElement>(null);
 
   const densityProp: DataTableDensity | undefined = density === '기본' ? undefined : density;
 
@@ -332,84 +328,6 @@ export function ComponentsPage() {
             reason="소속되지 않은 팀입니다."
             requirement="편집은 조직 관리 권한이 필요합니다."
           />
-        </div>
-      </Section>
-
-      <Section
-        title="T-WorkspaceTriPane"
-        note="갤러리는 채널 셸 안이라 dvh 계산이 어긋난다. 고정 높이 래퍼로 독립 스크롤·접기·Sheet만 검수한다."
-      >
-        <div className="h-[32rem] overflow-hidden rounded-md border border-border">
-          <WorkspaceLayout
-            className="h-full"
-            header={
-              <div className="flex w-full items-center justify-between gap-3">
-                <p className="text-base font-semibold">워크스페이스 데모</p>
-                <div className="flex items-center gap-2">
-                  <SaveIndicator state={{ kind: 'saved', at: new Date() }} variant="compact" />
-                  <Button
-                    ref={inspectorReturnRef}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setInspectorOpen(true)}
-                  >
-                    인스펙터
-                  </Button>
-                </div>
-              </div>
-            }
-            meta={
-              <ul className="flex flex-col gap-2">
-                {Array.from({ length: 36 }, (_, i) => (
-                  <li key={i} className="text-sm text-muted-foreground">
-                    메타 항목 {i + 1}
-                  </li>
-                ))}
-              </ul>
-            }
-            metaRailLabel="메타"
-            metaCollapsed={metaCollapsed}
-            onMetaCollapsedChange={setMetaCollapsed}
-            inspector={
-              <div className="flex flex-col gap-3">
-                <Tabs defaultValue="a">
-                  <TabsList size="sm">
-                    <TabsTrigger size="sm" value="a">정보</TabsTrigger>
-                    <TabsTrigger size="sm" value="b">메모</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="a" className="pt-3">
-                    <ul className="flex flex-col gap-2">
-                      {Array.from({ length: 24 }, (_, i) => (
-                        <li key={i} className="text-sm">인스펙터 행 {i + 1}</li>
-                      ))}
-                    </ul>
-                  </TabsContent>
-                  <TabsContent value="b" className="pt-3 text-sm text-muted-foreground">
-                    메모 슬롯
-                  </TabsContent>
-                </Tabs>
-              </div>
-            }
-            inspectorTitle="상세"
-            inspectorOpen={inspectorOpen}
-            onInspectorOpenChange={setInspectorOpen}
-            inspectorReturnFocusRef={inspectorReturnRef}
-          >
-            <div className="p-4">
-              <ReadOnlyNotice
-                className="mb-4"
-                reason="데모용 읽기 전용 배너입니다."
-                requirement="실제 권한 판정은 호출측 pane이 담당합니다."
-              />
-              <ul className="flex flex-col gap-2">
-                {Array.from({ length: 40 }, (_, i) => (
-                  <li key={i} className="border-b border-border py-2 text-sm">
-                    본문 행 {i + 1}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </WorkspaceLayout>
         </div>
       </Section>
 

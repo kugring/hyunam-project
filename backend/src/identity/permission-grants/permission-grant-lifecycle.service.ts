@@ -24,8 +24,7 @@ const MYSQL_SIGNED_BIGINT_MAX = 9_223_372_036_854_775_807n;
 const PERMISSION_CODE_SET = new Set<string>(PERMISSION_CODES);
 const ORG_MANAGE_SCOPE_TYPES = new Set<PermissionScopeType>([
   PermissionScopeType.GLOBAL,
-  PermissionScopeType.PRAISE,
-  PermissionScopeType.CHOIR,
+  PermissionScopeType.WORSHIP,
   PermissionScopeType.DEPARTMENT,
   PermissionScopeType.OTHER,
 ]);
@@ -313,11 +312,8 @@ export class PermissionGrantLifecycleService {
       case PermissionScopeType.TEAM:
         target = await transaction.team.findFirst({ where, select: { id: true } });
         break;
-      case PermissionScopeType.PRAISE:
-        target = await transaction.praise.findFirst({ where, select: { id: true } });
-        break;
-      case PermissionScopeType.CHOIR:
-        target = await transaction.choir.findFirst({ where, select: { id: true } });
+      case PermissionScopeType.WORSHIP:
+        target = await transaction.worshipTeam.findFirst({ where, select: { id: true } });
         break;
       case PermissionScopeType.DEPARTMENT:
         target = await transaction.department.findFirst({ where, select: { id: true } });

@@ -24,7 +24,7 @@ describe('PermissionGrantsController', () => {
           id: 5n,
           granteeUserId: 41n,
           permissionCode: 'ORG_MANAGE',
-          scopeType: PermissionScopeType.PRAISE,
+          scopeType: PermissionScopeType.WORSHIP,
           scopeId: 10n,
           canDelegate: false,
           grantedByUserId: 11n,
@@ -40,7 +40,7 @@ describe('PermissionGrantsController', () => {
       id: 5n,
       granteeUserId: 41n,
       permissionCode: 'ORG_MANAGE',
-      scopeType: PermissionScopeType.PRAISE,
+      scopeType: PermissionScopeType.WORSHIP,
       scopeId: 10n,
       canDelegate: false,
       grantedByUserId: 11n,
@@ -48,14 +48,14 @@ describe('PermissionGrantsController', () => {
     await controller({ lifecycle: { grantManual } }).create(principal, {
       grantee_user_id: '41',
       permission_code: 'ORG_MANAGE',
-      scope_type: 'PRAISE',
+      scope_type: 'WORSHIP',
       scope_id: '10',
     });
     expect(grantManual).toHaveBeenCalledWith(
       expect.objectContaining({
         actorUserId: 11n,
         granteeUserId: 41n,
-        scope: { type: PermissionScopeType.PRAISE, id: 10n },
+        scope: { type: PermissionScopeType.WORSHIP, id: 10n },
       }),
     );
   });

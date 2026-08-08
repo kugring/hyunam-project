@@ -27,7 +27,7 @@ function manualGrant(overrides: Record<string, unknown> = {}) {
     id: 71n,
     grantee_user_id: 22n,
     permission_code: 'MEDIA_VIEW',
-    scope_type: PermissionScopeType.PRAISE,
+    scope_type: PermissionScopeType.WORSHIP,
     scope_id: 31n,
     can_delegate: false,
     grant_source: PermissionGrantSource.MANUAL,
@@ -58,8 +58,7 @@ function grantTransaction(actorLevel = 100) {
       updateMany: jest.fn(),
     },
     team: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
-    praise: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
-    choir: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
+    worshipTeam: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
     department: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
     other: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
     resourceFile: { findFirst: jest.fn().mockResolvedValue({ id: 31n }) },
@@ -138,12 +137,12 @@ describe('PermissionGrantLifecycleService', () => {
         actorUserId: 11n,
         granteeUserId: 22n,
         permissionCode: 'MEDIA_UPLOAD',
-        scope: scopedPermissionScope(PermissionScopeType.PRAISE, 31n),
+        scope: scopedPermissionScope(PermissionScopeType.WORSHIP, 31n),
       },
       NOW,
     );
 
-    expect(transaction.praise.findFirst).toHaveBeenCalledWith({
+    expect(transaction.worshipTeam.findFirst).toHaveBeenCalledWith({
       where: { id: 31n, deleted_at: null },
       select: { id: true },
     });
@@ -153,7 +152,7 @@ describe('PermissionGrantLifecycleService', () => {
       can_delegate: true,
       OR: [
         { scope_type: PermissionScopeType.GLOBAL, scope_id: null },
-        { scope_type: PermissionScopeType.PRAISE, scope_id: 31n },
+        { scope_type: PermissionScopeType.WORSHIP, scope_id: 31n },
       ],
     });
     expect(transaction.userPermissionGrant.findFirst.mock.calls[1][0].where).toMatchObject({
@@ -207,7 +206,7 @@ describe('PermissionGrantLifecycleService', () => {
         actorUserId: 11n,
         granteeUserId: 22n,
         permissionCode,
-        scope: scopedPermissionScope(PermissionScopeType.PRAISE, 31n),
+        scope: scopedPermissionScope(PermissionScopeType.WORSHIP, 31n),
       }),
     ).rejects.toBeInstanceOf(PermissionGrantForbiddenError);
   });
@@ -224,12 +223,12 @@ describe('PermissionGrantLifecycleService', () => {
         scope: globalPermissionScope(),
       }),
     ).rejects.toBeInstanceOf(PermissionGrantForbiddenError);
-    expect(transaction.praise.findFirst).not.toHaveBeenCalled();
+    expect(transaction.worshipTeam.findFirst).not.toHaveBeenCalled();
   });
 
   it('삭제되었거나 없는 scope target은 grant 전에 거부한다', async () => {
     const transaction = grantTransaction();
-    transaction.choir.findFirst.mockResolvedValueOnce(null);
+    transaction.worshipTeam.findFirst.mockResolvedValueOnce(null);
     const service = new PermissionGrantLifecycleService(prismaWithTransaction(transaction));
 
     await expect(
@@ -237,7 +236,7 @@ describe('PermissionGrantLifecycleService', () => {
         actorUserId: 11n,
         granteeUserId: 22n,
         permissionCode: 'MEDIA_VIEW',
-        scope: scopedPermissionScope(PermissionScopeType.CHOIR, 31n),
+        scope: scopedPermissionScope(PermissionScopeType.WORSHIP, 31n),
       }),
     ).rejects.toBeInstanceOf(PermissionGrantScopeUnavailableError);
   });
@@ -434,7 +433,7 @@ describe('PermissionGrantLifecycleService', () => {
         actorUserId: 11n,
         granteeUserId: 22n,
         permissionCode: 'LEDGER_ADJUST',
-        scope: scopedPermissionScope(PermissionScopeType.PRAISE, 31n),
+        scope: scopedPermissionScope(PermissionScopeType.WORSHIP, 31n),
       }),
     ).rejects.toBeInstanceOf(PermissionGrantInputError);
     expect(transaction.userPermissionGrant.create).not.toHaveBeenCalled();

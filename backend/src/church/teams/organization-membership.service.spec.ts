@@ -1,5 +1,4 @@
 import {
-  ChoirVoicePart,
   PermissionGrantSource,
   PermissionScopeType,
   Prisma,
@@ -41,7 +40,7 @@ function leaderGrant() {
     id: 51n,
     grantee_user_id: 22n,
     permission_code: 'ORG_MANAGE',
-    scope_type: PermissionScopeType.PRAISE,
+    scope_type: PermissionScopeType.WORSHIP,
     scope_id: 31n,
     can_delegate: false,
     grant_source: PermissionGrantSource.ORG_LEADER,
@@ -59,8 +58,7 @@ function membershipDelegate() {
 
 function transactionHarness() {
   return {
-    praise: { findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.PRAISE)) },
-    choir: { findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.CHOIR)) },
+    worshipTeam: { findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.WORSHIP)) },
     department: {
       findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.DEPARTMENT)),
     },
@@ -75,8 +73,7 @@ function transactionHarness() {
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     auditLog: { create: jest.fn().mockResolvedValue({ id: 61n }) },
-    praiseMember: membershipDelegate(),
-    choirMember: membershipDelegate(),
+    worshipTeamMember: membershipDelegate(),
     departmentMember: membershipDelegate(),
     otherMember: membershipDelegate(),
   };
@@ -91,7 +88,7 @@ function prismaWithTransaction(transaction: object): PrismaService {
 }
 
 describe('OrganizationMembershipService', () => {
-  it('Praise 구성원을 조직별 행에 추가하고 빈 part를 null로 정규화한다', async () => {
+  it('WorshipTeam 구성원을 조직별 행에 추가하고 세션 역할 미지정은 null로 둔다', async () => {
     const transaction = transactionHarness();
     const prisma = prismaWithTransaction(transaction);
     const service = new OrganizationMembershipService(prisma);
@@ -102,8 +99,7 @@ describe('OrganizationMembershipService', () => {
           actorUserId: 11n,
           organizationId: 31n,
           userId: 22n,
-          type: TeamType.PRAISE,
-          part: ' ',
+          type: TeamType.WORSHIP,
           joinedAt: NOW,
         },
         NOW,
@@ -112,17 +108,17 @@ describe('OrganizationMembershipService', () => {
       membershipId: 41n,
       organizationId: 31n,
       userId: 22n,
-      type: TeamType.PRAISE,
+      type: TeamType.WORSHIP,
       isLeader: false,
     });
     expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     });
-    expect(transaction.praiseMember.create).toHaveBeenCalledWith({
+    expect(transaction.worshipTeamMember.create).toHaveBeenCalledWith({
       data: {
-        praise_id: 31n,
+        worship_team_id: 31n,
         user_id: 22n,
-        part: null,
+        default_session_role_id: null,
         is_leader: false,
         joined_at: NOW,
       },
@@ -131,7 +127,7 @@ describe('OrganizationMembershipService', () => {
     expect(transaction.userPermissionGrant.create).not.toHaveBeenCalled();
   });
 
-  it('Choir 리더 추가는 구성원 행·ORG_LEADER grant·AuditLog를 원자 생성한다', async () => {
+  it('WorshipTeam 리더 추가는 구성원 행·ORG_LEADER grant·AuditLog를 원자 생성한다', async () => {
     const transaction = transactionHarness();
     const service = new OrganizationMembershipService(prismaWithTransaction(transaction));
 
@@ -140,21 +136,18 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.CHOIR,
-        voicePart: ChoirVoicePart.CONDUCTOR,
-        isConductor: true,
+        type: TeamType.WORSHIP,
+        defaultSessionRoleId: 41n,
         isLeader: true,
       },
       NOW,
     );
 
-    expect(transaction.choirMember.create).toHaveBeenCalledWith({
+    expect(transaction.worshipTeamMember.create).toHaveBeenCalledWith({
       data: {
-        choir_id: 31n,
+        worship_team_id: 31n,
         user_id: 22n,
-        voice_part: ChoirVoicePart.CONDUCTOR,
-        is_conductor: true,
-        is_accompanist: false,
+        default_session_role_id: 41n,
         is_leader: true,
         joined_at: null,
       },
@@ -164,7 +157,7 @@ describe('OrganizationMembershipService', () => {
       data: {
         grantee_user_id: 22n,
         permission_code: 'ORG_MANAGE',
-        scope_type: PermissionScopeType.CHOIR,
+        scope_type: PermissionScopeType.WORSHIP,
         scope_id: 31n,
         can_delegate: false,
         grant_source: PermissionGrantSource.ORG_LEADER,
@@ -180,7 +173,7 @@ describe('OrganizationMembershipService', () => {
         occurred_at: NOW,
         metadata: expect.objectContaining({
           granteeUserId: '22',
-          scopeType: PermissionScopeType.CHOIR,
+          scopeType: PermissionScopeType.WORSHIP,
           scopeId: '31',
           grantSource: PermissionGrantSource.ORG_LEADER,
         }),
@@ -224,7 +217,7 @@ describe('OrganizationMembershipService', () => {
 
   it('활성 또는 삭제 이력이 있으면 새 행을 만들지 않고 restore를 요구한다', async () => {
     const activeTransaction = transactionHarness();
-    activeTransaction.praiseMember.findFirst.mockResolvedValueOnce({
+    activeTransaction.worshipTeamMember.findFirst.mockResolvedValueOnce({
       id: 41n,
       deleted_at: null,
     });
@@ -233,12 +226,12 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipConflictError);
 
     const deletedTransaction = transactionHarness();
-    deletedTransaction.praiseMember.findFirst.mockResolvedValueOnce({
+    deletedTransaction.worshipTeamMember.findFirst.mockResolvedValueOnce({
       id: 41n,
       deleted_at: NOW,
     });
@@ -247,20 +240,20 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toThrow('복귀 경로');
   });
 
   it('삭제 조직·삭제 User·권한 없음은 구성원 변경을 막는다', async () => {
     const organizationMissing = transactionHarness();
-    organizationMissing.praise.findFirst.mockResolvedValueOnce(null);
+    organizationMissing.worshipTeam.findFirst.mockResolvedValueOnce(null);
     await expect(
       new OrganizationMembershipService(prismaWithTransaction(organizationMissing)).add({
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipNotFoundError);
 
@@ -271,7 +264,7 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipForbiddenError);
   });
@@ -285,16 +278,16 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 11n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
         isLeader: true,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipForbiddenError);
-    expect(transaction.praiseMember.create).not.toHaveBeenCalled();
+    expect(transaction.worshipTeamMember.create).not.toHaveBeenCalled();
   });
 
   it('기존 구성원을 리더로 지정하면 is_leader와 ORG_LEADER grant를 함께 만든다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst.mockResolvedValueOnce(memberRecord());
+    transaction.worshipTeamMember.findFirst.mockResolvedValueOnce(memberRecord());
     const service = new OrganizationMembershipService(prismaWithTransaction(transaction));
 
     await service.setLeader(
@@ -302,13 +295,13 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
         isLeader: true,
       },
       NOW,
     );
 
-    expect(transaction.praiseMember.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeamMember.updateMany).toHaveBeenCalledWith({
       where: { id: 41n, deleted_at: null },
       data: { is_leader: true },
     });
@@ -316,7 +309,7 @@ describe('OrganizationMembershipService', () => {
       expect.objectContaining({
         data: expect.objectContaining({
           grant_source: PermissionGrantSource.ORG_LEADER,
-          scope_type: PermissionScopeType.PRAISE,
+          scope_type: PermissionScopeType.WORSHIP,
         }),
       }),
     );
@@ -324,7 +317,7 @@ describe('OrganizationMembershipService', () => {
 
   it('이미 동기화된 리더 지정은 grant를 중복 생성하지 않는다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst.mockResolvedValueOnce(
+    transaction.worshipTeamMember.findFirst.mockResolvedValueOnce(
       memberRecord({ is_leader: true }),
     );
     transaction.userPermissionGrant.findFirst
@@ -337,18 +330,18 @@ describe('OrganizationMembershipService', () => {
       actorUserId: 11n,
       organizationId: 31n,
       membershipId: 41n,
-      type: TeamType.PRAISE,
+      type: TeamType.WORSHIP,
       isLeader: true,
     });
 
-    expect(transaction.praiseMember.updateMany).not.toHaveBeenCalled();
+    expect(transaction.worshipTeamMember.updateMany).not.toHaveBeenCalled();
     expect(transaction.userPermissionGrant.create).not.toHaveBeenCalled();
     expect(transaction.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('리더 해제는 ORG_LEADER만 soft-delete하고 회수 AuditLog를 남긴다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst.mockResolvedValueOnce(
+    transaction.worshipTeamMember.findFirst.mockResolvedValueOnce(
       memberRecord({ is_leader: true }),
     );
     transaction.userPermissionGrant.findFirst
@@ -362,7 +355,7 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
         isLeader: false,
       },
       NOW,
@@ -390,7 +383,7 @@ describe('OrganizationMembershipService', () => {
 
   it('구성원 제외는 행을 soft-delete하고 남은 ORG_LEADER grant도 회수한다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst.mockResolvedValueOnce(
+    transaction.worshipTeamMember.findFirst.mockResolvedValueOnce(
       memberRecord({ is_leader: true }),
     );
     transaction.userPermissionGrant.findFirst
@@ -404,12 +397,12 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       },
       NOW,
     );
 
-    expect(transaction.praiseMember.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeamMember.updateMany).toHaveBeenCalledWith({
       where: { id: 41n, deleted_at: null },
       data: { deleted_at: NOW },
     });
@@ -418,7 +411,7 @@ describe('OrganizationMembershipService', () => {
 
   it('삭제 구성원 복귀는 같은 행을 CAS 복원하고 활성 중복을 검사한다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst
+    transaction.worshipTeamMember.findFirst
       .mockResolvedValueOnce(memberRecord({ deleted_at: NOW }))
       .mockResolvedValueOnce(null);
     const service = new OrganizationMembershipService(prismaWithTransaction(transaction));
@@ -428,18 +421,18 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       },
       NOW,
     );
 
-    expect(transaction.praiseMember.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeamMember.updateMany).toHaveBeenCalledWith({
       where: { id: 41n, deleted_at: { not: null } },
       data: { deleted_at: null },
     });
 
     const duplicateTransaction = transactionHarness();
-    duplicateTransaction.praiseMember.findFirst
+    duplicateTransaction.worshipTeamMember.findFirst
       .mockResolvedValueOnce(memberRecord({ deleted_at: NOW }))
       .mockResolvedValueOnce({ id: 42n });
     await expect(
@@ -449,14 +442,14 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipConflictError);
   });
 
   it('리더 상태 복귀는 ORG_LEADER grant를 재생성하고 자기 복귀는 막는다', async () => {
     const transaction = transactionHarness();
-    transaction.praiseMember.findFirst
+    transaction.worshipTeamMember.findFirst
       .mockResolvedValueOnce(memberRecord({ is_leader: true, deleted_at: NOW }))
       .mockResolvedValueOnce(null);
     const service = new OrganizationMembershipService(prismaWithTransaction(transaction));
@@ -466,14 +459,14 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       },
       NOW,
     );
     expect(transaction.userPermissionGrant.create).toHaveBeenCalledTimes(1);
 
     const selfTransaction = transactionHarness();
-    selfTransaction.praiseMember.findFirst
+    selfTransaction.worshipTeamMember.findFirst
       .mockResolvedValueOnce(
         memberRecord({ user_id: 11n, is_leader: true, deleted_at: NOW }),
       )
@@ -483,23 +476,23 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipForbiddenError);
   });
 
   it('Team 유형 불일치와 없는 구성원은 fail-closed한다', async () => {
     const invalidTeam = transactionHarness();
-    invalidTeam.praise.findFirst.mockResolvedValueOnce({
+    invalidTeam.worshipTeam.findFirst.mockResolvedValueOnce({
       id: 31n,
-      team: { id: 21n, team_type: TeamType.CHOIR, deleted_at: null },
+      team: { id: 21n, team_type: TeamType.DEPARTMENT, deleted_at: null },
     });
     await expect(
       new OrganizationMembershipService(prismaWithTransaction(invalidTeam)).add({
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipInvariantError);
 
@@ -509,7 +502,7 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         membershipId: 41n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipNotFoundError);
   });
@@ -523,7 +516,7 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(OrganizationMembershipConflictError);
 
@@ -536,7 +529,7 @@ describe('OrganizationMembershipService', () => {
         actorUserId: 11n,
         organizationId: 31n,
         userId: 22n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBe(error);
   });

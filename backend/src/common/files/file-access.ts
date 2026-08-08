@@ -3,41 +3,23 @@ import { FileAccessScope } from '@prisma/client';
 import { PrismaService } from '@/common/database';
 import { PermissionGrantService } from '@/identity/auth';
 import { PositionLevelService } from '@/identity/positions';
-import {
-  canAccessWorshipOrganization,
-  WORSHIP_READ_POSITION_LEVEL,
-  type WorshipOrgKind,
-} from '@/worship/access';
+import { canAccessWorshipTeam, WORSHIP_READ_POSITION_LEVEL } from '@/common/worship-access';
 
 export interface FileAccessOrganization {
-  kind: WorshipOrgKind;
-  organizationId: bigint;
+  worshipTeamId: bigint;
 }
 
 /**
- * TEAM_MEMBER 파일의 팀 소속은 FileObject에 FK가 없어 콘티·연습 역참조로 모은다.
+ * TEAM_MEMBER 파일의 팀 소속은 FileObject에 FK가 없어 악보·연습 역참조로 모은다.
+ *
+ * 성가대 통합(D-1)으로 praise/choir 두 갈래가 하나가 되었고, 악보 출처는
+ * `RenditionScore`(곡 카탈로그)와 연습방 스냅샷 두 경로다.
  */
 export async function resolveWorshipOrganizationsForFile(
   prisma: PrismaService,
   fileId: bigint,
 ): Promise<FileAccessOrganization[]> {
-  const [praiseItems, choirPieces, practiceVersions, practiceRenders] = await Promise.all([
-    prisma.praiseSetlistItem.findMany({
-      where: {
-        source_score_file_id: fileId,
-        deleted_at: null,
-        praiseSetlist: { deleted_at: null },
-      },
-      select: { praiseSetlist: { select: { praise_id: true } } },
-    }),
-    prisma.choirSetlistPiece.findMany({
-      where: {
-        score_file_id: fileId,
-        deleted_at: null,
-        choirSetlist: { deleted_at: null },
-      },
-      select: { choirSetlist: { select: { choir_id: true } } },
-    }),
+  const [practiceVersions, practiceRenders] = await Promise.all([
     prisma.practiceItemVersion.findMany({
       where: {
         source_file_id: fileId,
@@ -51,10 +33,7 @@ export async function resolveWorshipOrganizationsForFile(
         practiceRoomItem: {
           select: {
             practiceRoom: {
-              select: {
-                praiseSetlist: { select: { praise_id: true } },
-                choirSetlist: { select: { choir_id: true } },
-              },
+              select: { setList: { select: { worship_team_id: true } } },
             },
           },
         },
@@ -78,10 +57,7 @@ export async function resolveWorshipOrganizationsForFile(
             practiceRoomItem: {
               select: {
                 practiceRoom: {
-                  select: {
-                    praiseSetlist: { select: { praise_id: true } },
-                    choirSetlist: { select: { choir_id: true } },
-                  },
+                  select: { setList: { select: { worship_team_id: true } } },
                 },
               },
             },
@@ -92,23 +68,15 @@ export async function resolveWorshipOrganizationsForFile(
   ]);
 
   const found = new Map<string, FileAccessOrganization>();
-  const add = (kind: WorshipOrgKind, organizationId: bigint): void => {
-    found.set(`${kind}:${organizationId}`, { kind, organizationId });
+  const add = (worshipTeamId: bigint): void => {
+    found.set(worshipTeamId.toString(), { worshipTeamId });
   };
 
-  for (const item of praiseItems) add('praise', item.praiseSetlist.praise_id);
-  for (const piece of choirPieces) add('choir', piece.choirSetlist.choir_id);
-
   for (const version of practiceVersions) {
-    const room = version.practiceRoomItem.practiceRoom;
-    if (room.praiseSetlist !== null) add('praise', room.praiseSetlist.praise_id);
-    if (room.choirSetlist !== null) add('choir', room.choirSetlist.choir_id);
+    add(version.practiceRoomItem.practiceRoom.setList.worship_team_id);
   }
-
   for (const render of practiceRenders) {
-    const room = render.practiceItemVersion.practiceRoomItem.practiceRoom;
-    if (room.praiseSetlist !== null) add('praise', room.praiseSetlist.praise_id);
-    if (room.choirSetlist !== null) add('choir', room.choirSetlist.choir_id);
+    add(render.practiceItemVersion.practiceRoomItem.practiceRoom.setList.worship_team_id);
   }
 
   return [...found.values()];
@@ -151,13 +119,12 @@ export async function canAccessFileObject(input: {
   // TEAM_MEMBER
   const organizations = await resolveWorshipOrganizationsForFile(prisma, fileId);
   for (const organization of organizations) {
-    const allowed = await canAccessWorshipOrganization({
+    const allowed = await canAccessWorshipTeam({
       prisma,
       permissionGrantService,
       positionLevelService,
       userId,
-      kind: organization.kind,
-      organizationId: organization.organizationId,
+      worshipTeamId: organization.worshipTeamId,
     });
     if (allowed) return true;
   }

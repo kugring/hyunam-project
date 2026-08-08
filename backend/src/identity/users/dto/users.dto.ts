@@ -122,8 +122,8 @@ export class UserListResponseDto {
 }
 
 export class UserMembershipDto {
-  @ApiProperty({ enum: ['praise', 'choir', 'department', 'other'] })
-  kind!: 'praise' | 'choir' | 'department' | 'other';
+  @ApiProperty({ enum: ['worship', 'department', 'other'] })
+  kind!: 'worship' | 'department' | 'other';
 
   @ApiIdProperty()
   organization_id!: string;

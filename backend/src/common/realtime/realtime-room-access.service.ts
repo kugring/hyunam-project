@@ -4,7 +4,7 @@ import { CafeAccountType } from '@prisma/client';
 import { PrismaService } from '@/common/database';
 import { PermissionGrantService } from '@/identity/auth';
 import { PositionLevelService } from '@/identity/positions';
-import { canAccessWorshipOrganization } from '@/worship/access';
+import { canAccessWorshipTeam } from '@/common/worship-access';
 
 import {
   cafeAccountRoom,
@@ -87,13 +87,12 @@ export class RealtimeRoomAccessService {
       throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방 참가 권한이 없습니다.');
     }
 
-    const allowed = await canAccessWorshipOrganization({
+    const allowed = await canAccessWorshipTeam({
       prisma: this.prisma,
       permissionGrantService: this.permissionGrantService,
       positionLevelService: this.positionLevelService,
       userId: principal.userId,
-      kind: owner.kind,
-      organizationId: owner.organizationId,
+      worshipTeamId: owner.worshipTeamId,
     });
     if (!allowed) {
       throw new RealtimeRoomAccessError('REALTIME_ROOM_FORBIDDEN', '연습방 참가 권한이 없습니다.');
@@ -102,23 +101,14 @@ export class RealtimeRoomAccessService {
   }
 
   private async loadPracticeOwner(practiceRoomId: bigint): Promise<{
-    kind: 'praise' | 'choir';
-    organizationId: bigint;
+    worshipTeamId: bigint;
   } | null> {
     const room = await this.prisma.practiceRoom.findFirst({
       where: { id: practiceRoomId, deleted_at: null },
-      select: {
-        praiseSetlist: { select: { praise: { select: { id: true } } } },
-        choirSetlist: { select: { choir: { select: { id: true } } } },
-      },
+      select: { setList: { select: { worship_team_id: true } } },
     });
     if (room === null) return null;
-    const praiseId = room.praiseSetlist?.praise.id ?? null;
-    const choirId = room.choirSetlist?.choir.id ?? null;
-    if ((praiseId === null) === (choirId === null)) return null;
-    return praiseId !== null
-      ? { kind: 'praise', organizationId: praiseId }
-      : { kind: 'choir', organizationId: choirId as bigint };
+    return { worshipTeamId: room.setList.worship_team_id };
   }
 
   private async authorizeKeeperCafe(principal: RealtimePrincipal | null): Promise<string> {

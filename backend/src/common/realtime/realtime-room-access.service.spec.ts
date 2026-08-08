@@ -1,6 +1,6 @@
 import { CafeAccountType } from '@prisma/client';
 
-import * as worshipAccess from '@/worship/access';
+import * as worshipAccess from '@/common/worship-access';
 
 import {
   RealtimeRoomAccessError,
@@ -80,14 +80,13 @@ describe('RealtimeRoomAccessService', () => {
   });
 
   it('practice room은 조직 접근 가능하면 통과', async () => {
-    jest.spyOn(worshipAccess, 'canAccessWorshipOrganization').mockResolvedValue(true);
+    jest.spyOn(worshipAccess, 'canAccessWorshipTeam').mockResolvedValue(true);
     const service = createService({
       userSession: { findFirst: jest.fn().mockResolvedValue({ id: 22n }) },
       cafeAccount: { findFirst: jest.fn() },
       practiceRoom: {
         findFirst: jest.fn().mockResolvedValue({
-          praiseSetlist: { praise: { id: 5n } },
-          choirSetlist: null,
+          setList: { worship_team_id: 5n },
         }),
       },
     });
@@ -97,14 +96,13 @@ describe('RealtimeRoomAccessService', () => {
   });
 
   it('practice room 접근 불가면 Forbidden', async () => {
-    jest.spyOn(worshipAccess, 'canAccessWorshipOrganization').mockResolvedValue(false);
+    jest.spyOn(worshipAccess, 'canAccessWorshipTeam').mockResolvedValue(false);
     const service = createService({
       userSession: { findFirst: jest.fn().mockResolvedValue({ id: 22n }) },
       cafeAccount: { findFirst: jest.fn() },
       practiceRoom: {
         findFirst: jest.fn().mockResolvedValue({
-          praiseSetlist: { praise: { id: 5n } },
-          choirSetlist: null,
+          setList: { worship_team_id: 5n },
         }),
       },
     });

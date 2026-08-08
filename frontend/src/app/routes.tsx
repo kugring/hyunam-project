@@ -73,41 +73,11 @@ import { ManageUserDetailPage, ManageUsersPage } from '@/pages/church/manage/use
 import { ChurchNoticeDetailPage, ChurchNoticesListPage } from '@/pages/church/notices-pages';
 import { ChurchOtherDetailPage, ChurchOthersListPage } from '@/pages/church/others-pages';
 import { ChurchResourceDetailPage, ChurchResourcesListPage } from '@/pages/church/resources-pages';
-import {
-  ChoirDetailPage,
-  ChoirLineupDetailPage,
-  ChoirLineupsPage,
-  ChoirMembersPage,
-  ChoirSetlistDetailPage,
-  ChoirSetlistEditPage,
-  ChoirSetlistsPage,
-} from '@/pages/worship/choir-pages';
-import { WorshipHomePage } from '@/pages/worship/home-page';
-import {
-  WorshipManageChoirsPage,
-  WorshipManagePraisesPage,
-} from '@/pages/worship/manage-pages';
-import {
-  PraiseDetailPage,
-  PraiseLineupDetailPage,
-  PraiseLineupsPage,
-  PraiseMembersPage,
-  PraiseSetlistDetailPage,
-  PraiseSetlistEditPage,
-  PraiseSetlistNewPage,
-  PraiseSetlistsPage,
-} from '@/pages/worship/praise-pages';
-import {
-  ChoirPracticeRoomPage,
-  PraisePracticeRoomPage,
-} from '@/pages/worship/practice-room-page';
-import { SongsPage } from '@/pages/worship/songs-page';
 import { NotFoundPage } from '@/pages/not-found-page';
 import { ChurchLayout } from '@/layouts/church-layout';
 import { KeeperLayout } from '@/layouts/keeper-layout';
 import { KioskLayout } from '@/layouts/kiosk-layout';
 import { ManageLayout } from '@/layouts/manage-layout';
-import { WorshipLayout } from '@/layouts/worship-layout';
 
 /**
  * 화면목록·계층구조 경로 등록.
@@ -214,56 +184,6 @@ export const appRoutes: RouteObject[] = [
     ],
   },
 
-  {
-    path: '/worship',
-    element: <WorshipLayout />,
-    children: [
-      { index: true, element: <WorshipHomePage /> },
-      { path: 'songs', element: <SongsPage /> },
-      { path: 'manage/praises', element: <WorshipManagePraisesPage /> },
-      { path: 'manage/choirs', element: <WorshipManageChoirsPage /> },
-      { path: 'praises/:id', element: <PraiseDetailPage /> },
-      { path: 'praises/:id/setlists', element: <PraiseSetlistsPage /> },
-      { path: 'praises/:id/setlists/new', element: <PraiseSetlistNewPage /> },
-      {
-        path: 'praises/:id/setlists/:setlistId/edit',
-        element: <PraiseSetlistEditPage />,
-      },
-      {
-        path: 'praises/:id/setlists/:setlistId',
-        element: <PraiseSetlistDetailPage />,
-        handle: { chrome: 'workspace' } satisfies RouteChrome,
-      },
-      { path: 'praises/:id/lineups', element: <PraiseLineupsPage /> },
-      { path: 'praises/:id/lineups/:lineupId', element: <PraiseLineupDetailPage /> },
-      { path: 'praises/:id/members', element: <PraiseMembersPage /> },
-      { path: 'praises/:id/songs', element: <Navigate to="/worship/songs" replace /> },
-      {
-        path: 'praises/:id/practice/:practiceRoomId',
-        element: <PraisePracticeRoomPage />,
-        handle: { chrome: 'workspace' } satisfies RouteChrome,
-      },
-      { path: 'choirs/:id', element: <ChoirDetailPage /> },
-      { path: 'choirs/:id/setlists', element: <ChoirSetlistsPage /> },
-      {
-        path: 'choirs/:id/setlists/:setlistId/edit',
-        element: <ChoirSetlistEditPage />,
-      },
-      {
-        path: 'choirs/:id/setlists/:setlistId',
-        element: <ChoirSetlistDetailPage />,
-        handle: { chrome: 'workspace' } satisfies RouteChrome,
-      },
-      { path: 'choirs/:id/lineups', element: <ChoirLineupsPage /> },
-      { path: 'choirs/:id/lineups/:lineupId', element: <ChoirLineupDetailPage /> },
-      { path: 'choirs/:id/members', element: <ChoirMembersPage /> },
-      {
-        path: 'choirs/:id/practice/:practiceRoomId',
-        element: <ChoirPracticeRoomPage />,
-        handle: { chrome: 'workspace' } satisfies RouteChrome,
-      },
-    ],
-  },
 
   {
     path: '/jraum/keeper',

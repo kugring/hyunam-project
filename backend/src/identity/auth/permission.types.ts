@@ -15,8 +15,7 @@ export const PERMISSION_CODES = [
 export type PermissionCode = (typeof PERMISSION_CODES)[number];
 
 export const ORGANIZATION_SCOPE_TYPES = [
-  PermissionScopeType.PRAISE,
-  PermissionScopeType.CHOIR,
+  PermissionScopeType.WORSHIP,
   PermissionScopeType.DEPARTMENT,
   PermissionScopeType.OTHER,
 ] as const;

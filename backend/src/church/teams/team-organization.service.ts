@@ -22,8 +22,7 @@ const INT32_MAX = 2_147_483_647;
 const TEAM_TYPE_SET = new Set<TeamType>(Object.values(TeamType));
 
 const SCOPE_BY_TEAM_TYPE: Record<TeamType, PermissionScopeType> = {
-  [TeamType.PRAISE]: PermissionScopeType.PRAISE,
-  [TeamType.CHOIR]: PermissionScopeType.CHOIR,
+  [TeamType.WORSHIP]: PermissionScopeType.WORSHIP,
   [TeamType.DEPARTMENT]: PermissionScopeType.DEPARTMENT,
   [TeamType.OTHER]: PermissionScopeType.OTHER,
 };
@@ -35,8 +34,7 @@ interface CommonCreateOrganizationInput {
 }
 
 export type CreateOrganizationInput =
-  | (CommonCreateOrganizationInput & { type: typeof TeamType.PRAISE })
-  | (CommonCreateOrganizationInput & { type: typeof TeamType.CHOIR })
+  | (CommonCreateOrganizationInput & { type: typeof TeamType.WORSHIP })
   | (CommonCreateOrganizationInput & {
       type: typeof TeamType.DEPARTMENT;
       category: DepartmentCategory;
@@ -53,8 +51,7 @@ interface CommonUpdateOrganizationInput {
 }
 
 export type UpdateOrganizationInput =
-  | (CommonUpdateOrganizationInput & { type: typeof TeamType.PRAISE })
-  | (CommonUpdateOrganizationInput & { type: typeof TeamType.CHOIR })
+  | (CommonUpdateOrganizationInput & { type: typeof TeamType.WORSHIP })
   | (CommonUpdateOrganizationInput & {
       type: typeof TeamType.DEPARTMENT;
       category?: DepartmentCategory;
@@ -354,10 +351,8 @@ export class TeamOrganizationService {
       team: { select: { id: true, team_type: true, deleted_at: true } },
     } as const;
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praise.findFirst({ where, select });
-      case TeamType.CHOIR:
-        return transaction.choir.findFirst({ where, select });
+      case TeamType.WORSHIP:
+        return transaction.worshipTeam.findFirst({ where, select });
       case TeamType.DEPARTMENT:
         return transaction.department.findFirst({ where, select });
       case TeamType.OTHER:
@@ -378,10 +373,8 @@ export class TeamOrganizationService {
       description: input.description ?? null,
     };
     switch (input.type) {
-      case TeamType.PRAISE:
-        return transaction.praise.create({ data: common, select: { id: true } });
-      case TeamType.CHOIR:
-        return transaction.choir.create({ data: common, select: { id: true } });
+      case TeamType.WORSHIP:
+        return transaction.worshipTeam.create({ data: common, select: { id: true } });
       case TeamType.DEPARTMENT:
         return transaction.department.create({
           data: {
@@ -405,10 +398,8 @@ export class TeamOrganizationService {
   ): Promise<number> {
     const args = { where: { id: organizationId, deleted_at: null }, data };
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praise.updateMany(args).then((result) => result.count);
-      case TeamType.CHOIR:
-        return transaction.choir.updateMany(args).then((result) => result.count);
+      case TeamType.WORSHIP:
+        return transaction.worshipTeam.updateMany(args).then((result) => result.count);
       case TeamType.DEPARTMENT:
         return transaction.department.updateMany(args).then((result) => result.count);
       case TeamType.OTHER:
@@ -430,10 +421,8 @@ export class TeamOrganizationService {
       data: { deleted_at: deletedAt },
     };
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praise.updateMany(args).then((result) => result.count);
-      case TeamType.CHOIR:
-        return transaction.choir.updateMany(args).then((result) => result.count);
+      case TeamType.WORSHIP:
+        return transaction.worshipTeam.updateMany(args).then((result) => result.count);
       case TeamType.DEPARTMENT:
         return transaction.department.updateMany(args).then((result) => result.count);
       case TeamType.OTHER:
@@ -448,15 +437,13 @@ export class TeamOrganizationService {
     teamId: bigint,
   ): Promise<Record<TeamType, number>> {
     const where = { team_id: teamId, deleted_at: null };
-    const [praise, choir, department, other] = await Promise.all([
-      transaction.praise.count({ where }),
-      transaction.choir.count({ where }),
+    const [worshipTeam, department, other] = await Promise.all([
+      transaction.worshipTeam.count({ where }),
       transaction.department.count({ where }),
       transaction.other.count({ where }),
     ]);
     return {
-      [TeamType.PRAISE]: praise,
-      [TeamType.CHOIR]: choir,
+      [TeamType.WORSHIP]: worshipTeam,
       [TeamType.DEPARTMENT]: department,
       [TeamType.OTHER]: other,
     };

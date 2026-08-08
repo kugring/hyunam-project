@@ -7,32 +7,32 @@ import type { PositionLevelService } from '@/identity/positions';
 import { canAccessFileObject, resolveWorshipOrganizationsForFile } from './file-access';
 
 describe('resolveWorshipOrganizationsForFile', () => {
-  it('콘티·연습 역참조로 조직을 모은다', async () => {
+  it('연습방 스냅샷 역참조로 팀을 모으고 중복은 하나로 접는다', async () => {
     const prisma = {
-      praiseSetlistItem: {
-        findMany: jest.fn().mockResolvedValue([{ praiseSetlist: { praise_id: 3n } }]),
-      },
-      choirSetlistPiece: {
-        findMany: jest.fn().mockResolvedValue([{ choirSetlist: { choir_id: 5n } }]),
-      },
       practiceItemVersion: {
         findMany: jest.fn().mockResolvedValue([
+          { practiceRoomItem: { practiceRoom: { setList: { worship_team_id: 3n } } } },
+        ]),
+      },
+      practiceRender: {
+        findMany: jest.fn().mockResolvedValue([
           {
-            practiceRoomItem: {
-              practiceRoom: {
-                praiseSetlist: { praise_id: 3n },
-                choirSetlist: null,
-              },
+            practiceItemVersion: {
+              practiceRoomItem: { practiceRoom: { setList: { worship_team_id: 3n } } },
+            },
+          },
+          {
+            practiceItemVersion: {
+              practiceRoomItem: { practiceRoom: { setList: { worship_team_id: 5n } } },
             },
           },
         ]),
       },
-      practiceRender: { findMany: jest.fn().mockResolvedValue([]) },
     } as unknown as PrismaService;
 
     await expect(resolveWorshipOrganizationsForFile(prisma, 9n)).resolves.toEqual([
-      { kind: 'praise', organizationId: 3n },
-      { kind: 'choir', organizationId: 5n },
+      { worshipTeamId: 3n },
+      { worshipTeamId: 5n },
     ]);
   });
 });
@@ -137,14 +137,14 @@ describe('canAccessFileObject', () => {
           baseFile({ access_scope: FileAccessScope.TEAM_MEMBER }),
         ),
       },
-      praiseSetlistItem: {
-        findMany: jest.fn().mockResolvedValue([{ praiseSetlist: { praise_id: 3n } }]),
+      practiceItemVersion: {
+        findMany: jest.fn().mockResolvedValue([
+          { practiceRoomItem: { practiceRoom: { setList: { worship_team_id: 3n } } } },
+        ]),
       },
-      choirSetlistPiece: { findMany: jest.fn().mockResolvedValue([]) },
-      practiceItemVersion: { findMany: jest.fn().mockResolvedValue([]) },
       practiceRender: { findMany: jest.fn().mockResolvedValue([]) },
-      praise: { findFirst: jest.fn().mockResolvedValue({ id: 3n }) },
-      praiseMember: { findFirst: jest.fn().mockResolvedValue({ id: 1n }) },
+      worshipTeam: { findFirst: jest.fn().mockResolvedValue({ id: 3n }) },
+      worshipTeamMember: { findFirst: jest.fn().mockResolvedValue({ id: 1n }) },
     } as unknown as PrismaService;
 
     await expect(
@@ -165,8 +165,6 @@ describe('canAccessFileObject', () => {
           baseFile({ access_scope: FileAccessScope.TEAM_MEMBER }),
         ),
       },
-      praiseSetlistItem: { findMany: jest.fn().mockResolvedValue([]) },
-      choirSetlistPiece: { findMany: jest.fn().mockResolvedValue([]) },
       practiceItemVersion: { findMany: jest.fn().mockResolvedValue([]) },
       practiceRender: { findMany: jest.fn().mockResolvedValue([]) },
     } as unknown as PrismaService;

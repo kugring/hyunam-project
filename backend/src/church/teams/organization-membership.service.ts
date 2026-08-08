@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ChoirVoicePart,
   PermissionGrantSource,
   PermissionScopeType,
   Prisma,
@@ -19,12 +18,10 @@ import {
 
 const MYSQL_SIGNED_BIGINT_MAX = 9_223_372_036_854_775_807n;
 const TEAM_TYPE_SET = new Set<TeamType>(Object.values(TeamType));
-const CHOIR_VOICE_PART_SET = new Set<ChoirVoicePart>(Object.values(ChoirVoicePart));
 const LEADER_GRANT_REASON = '조직 리더 자동 동기화';
 
 const SCOPE_BY_TEAM_TYPE: Record<TeamType, PermissionScopeType> = {
-  [TeamType.PRAISE]: PermissionScopeType.PRAISE,
-  [TeamType.CHOIR]: PermissionScopeType.CHOIR,
+  [TeamType.WORSHIP]: PermissionScopeType.WORSHIP,
   [TeamType.DEPARTMENT]: PermissionScopeType.DEPARTMENT,
   [TeamType.OTHER]: PermissionScopeType.OTHER,
 };
@@ -38,15 +35,8 @@ interface CommonAddMembershipInput {
 
 export type AddOrganizationMembershipInput =
   | (CommonAddMembershipInput & {
-      type: typeof TeamType.PRAISE;
-      part?: string | null;
-      joinedAt?: Date | null;
-    })
-  | (CommonAddMembershipInput & {
-      type: typeof TeamType.CHOIR;
-      voicePart: ChoirVoicePart;
-      isConductor?: boolean;
-      isAccompanist?: boolean;
+      type: typeof TeamType.WORSHIP;
+      defaultSessionRoleId?: bigint | null;
       joinedAt?: Date | null;
     })
   | (CommonAddMembershipInput & {
@@ -504,10 +494,8 @@ export class OrganizationMembershipService {
       team: { select: { id: true, team_type: true, deleted_at: true } },
     } as const;
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praise.findFirst({ where, select });
-      case TeamType.CHOIR:
-        return transaction.choir.findFirst({ where, select });
+      case TeamType.WORSHIP:
+        return transaction.worshipTeam.findFirst({ where, select });
       case TeamType.DEPARTMENT:
         return transaction.department.findFirst({ where, select });
       case TeamType.OTHER:
@@ -589,10 +577,8 @@ export class OrganizationMembershipService {
     args: object,
   ): Promise<T | null> {
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praiseMember.findFirst(args as never) as Promise<T | null>;
-      case TeamType.CHOIR:
-        return transaction.choirMember.findFirst(args as never) as Promise<T | null>;
+      case TeamType.WORSHIP:
+        return transaction.worshipTeamMember.findFirst(args as never) as Promise<T | null>;
       case TeamType.DEPARTMENT:
         return transaction.departmentMember.findFirst(args as never) as Promise<T | null>;
       case TeamType.OTHER:
@@ -607,25 +593,12 @@ export class OrganizationMembershipService {
     input: AddOrganizationMembershipInput,
   ): Promise<{ id: bigint }> {
     switch (input.type) {
-      case TeamType.PRAISE:
-        return transaction.praiseMember.create({
+      case TeamType.WORSHIP:
+        return transaction.worshipTeamMember.create({
           data: {
-            praise_id: input.organizationId,
+            worship_team_id: input.organizationId,
             user_id: input.userId,
-            part: input.part ?? null,
-            is_leader: input.isLeader ?? false,
-            joined_at: input.joinedAt ?? null,
-          },
-          select: { id: true },
-        });
-      case TeamType.CHOIR:
-        return transaction.choirMember.create({
-          data: {
-            choir_id: input.organizationId,
-            user_id: input.userId,
-            voice_part: input.voicePart,
-            is_conductor: input.isConductor ?? false,
-            is_accompanist: input.isAccompanist ?? false,
+            default_session_role_id: input.defaultSessionRoleId ?? null,
             is_leader: input.isLeader ?? false,
             joined_at: input.joinedAt ?? null,
           },
@@ -685,10 +658,10 @@ export class OrganizationMembershipService {
     args: object,
   ): Promise<number> {
     switch (type) {
-      case TeamType.PRAISE:
-        return transaction.praiseMember.updateMany(args as never).then((result) => result.count);
-      case TeamType.CHOIR:
-        return transaction.choirMember.updateMany(args as never).then((result) => result.count);
+      case TeamType.WORSHIP:
+        return transaction.worshipTeamMember
+          .updateMany(args as never)
+          .then((result) => result.count);
       case TeamType.DEPARTMENT:
         return transaction.departmentMember
           .updateMany(args as never)
@@ -705,10 +678,8 @@ export class OrganizationMembershipService {
     organizationId: bigint,
   ): Record<string, bigint> {
     switch (type) {
-      case TeamType.PRAISE:
-        return { praise_id: organizationId };
-      case TeamType.CHOIR:
-        return { choir_id: organizationId };
+      case TeamType.WORSHIP:
+        return { worship_team_id: organizationId };
       case TeamType.DEPARTMENT:
         return { department_id: organizationId };
       case TeamType.OTHER:
@@ -727,23 +698,11 @@ export class OrganizationMembershipService {
     this.validateType(input.type);
     const common = { ...input, isLeader: input.isLeader ?? false };
     switch (input.type) {
-      case TeamType.PRAISE:
+      case TeamType.WORSHIP:
         return {
           ...common,
-          type: TeamType.PRAISE,
-          part: this.normalizeNullable(input.part, 80, 'part'),
-          joinedAt: this.normalizeDate(input.joinedAt),
-        };
-      case TeamType.CHOIR:
-        if (!CHOIR_VOICE_PART_SET.has(input.voicePart)) {
-          throw new OrganizationMembershipInputError('지원하지 않는 Choir voice part입니다.');
-        }
-        return {
-          ...common,
-          type: TeamType.CHOIR,
-          voicePart: input.voicePart,
-          isConductor: input.isConductor ?? false,
-          isAccompanist: input.isAccompanist ?? false,
+          type: TeamType.WORSHIP,
+          defaultSessionRoleId: input.defaultSessionRoleId ?? null,
           joinedAt: this.normalizeDate(input.joinedAt),
         };
       case TeamType.DEPARTMENT:

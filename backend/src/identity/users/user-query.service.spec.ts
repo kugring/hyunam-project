@@ -89,17 +89,17 @@ describe('UserQueryService', () => {
     await expect(service(prisma).getUser(1n, 41n)).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('memberships는 네 조직 종류를 합친다', async () => {
+  it('memberships는 세 조직 종류를 합치고 세션 역할을 role_or_part로 편다', async () => {
     const prisma = {
       user: { findFirst: jest.fn().mockResolvedValue({ id: 41n }) },
-      praiseMember: {
+      worshipTeamMember: {
         findMany: jest.fn().mockResolvedValue([
-          { id: 1n, part: '보컬', is_leader: true, praise: { id: 10n, name: '찬양1' } },
-        ]),
-      },
-      choirMember: {
-        findMany: jest.fn().mockResolvedValue([
-          { id: 2n, voice_part: 'Soprano', is_leader: false, choir: { id: 20n, name: '성가1' } },
+          {
+            id: 1n,
+            is_leader: true,
+            worshipTeam: { id: 10n, name: '찬양1' },
+            defaultSessionRole: { name: '메인 건반' },
+          },
         ]),
       },
       departmentMember: {
@@ -115,13 +115,8 @@ describe('UserQueryService', () => {
     };
 
     const result = await service(prisma).listMemberships(41n, 41n);
-    expect(result.items).toHaveLength(4);
-    expect(result.items.map((item) => item.kind)).toEqual([
-      'praise',
-      'choir',
-      'department',
-      'other',
-    ]);
-    expect(result.items[1]?.role_or_part).toBe('Soprano');
+    expect(result.items).toHaveLength(3);
+    expect(result.items.map((item) => item.kind)).toEqual(['worship', 'department', 'other']);
+    expect(result.items[0]?.role_or_part).toBe('메인 건반');
   });
 });

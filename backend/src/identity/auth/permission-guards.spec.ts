@@ -38,19 +38,19 @@ describe('Permission scope Guards', () => {
     const requirement = {
       kind: 'ROUTE_SCOPE',
       permissionCode: 'MEDIA_UPLOAD',
-      scopeType: PermissionScopeType.PRAISE,
-      routeParam: 'praiseId',
+      scopeType: PermissionScopeType.WORSHIP,
+      routeParam: 'worshipTeamId',
     } as const;
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(requirement) } as unknown as Reflector;
     const service = { requireGrant: jest.fn().mockResolvedValue(undefined) } as unknown as PermissionGrantService;
     const guard = new PermissionGrantGuard(reflector, service);
-    const { context } = contextWith({ praiseId: '9007199254740993' });
+    const { context } = contextWith({ worshipTeamId: '9007199254740993' });
 
     await guard.canActivate(context);
     expect(service.requireGrant).toHaveBeenCalledWith(
       1n,
       'MEDIA_UPLOAD',
-      scopedPermissionScope(PermissionScopeType.PRAISE, 9007199254740993n),
+      scopedPermissionScope(PermissionScopeType.WORSHIP, 9007199254740993n),
     );
   });
 
@@ -116,8 +116,8 @@ describe('Permission scope Guards', () => {
     const reflector = {
       getAllAndOverride: jest.fn().mockReturnValue({
         kind: 'MANAGE',
-        scopeType: PermissionScopeType.CHOIR,
-        routeParam: 'choirId',
+        scopeType: PermissionScopeType.WORSHIP,
+        routeParam: 'worshipTeamId',
       }),
     } as unknown as Reflector;
     const service = {
@@ -126,12 +126,12 @@ describe('Permission scope Guards', () => {
 
     await expect(
       new OrganizationScopeGuard(reflector, service).canActivate(
-        contextWith({ choirId: '7' }).context,
+        contextWith({ worshipTeamId: '7' }).context,
       ),
     ).rejects.toThrow(ForbiddenException);
     expect(service.hasOrganizationManagementGrant).toHaveBeenCalledWith(
       1n,
-      PermissionScopeType.CHOIR,
+      PermissionScopeType.WORSHIP,
       7n,
     );
   });

@@ -32,18 +32,12 @@ function transactionHarness() {
     userPermissionGrant: { findFirst: jest.fn().mockResolvedValue({ id: 12n }) },
     team: {
       create: jest.fn().mockResolvedValue({ id: 21n }),
-      findFirst: jest.fn().mockResolvedValue({ id: 21n, team_type: TeamType.PRAISE }),
+      findFirst: jest.fn().mockResolvedValue({ id: 21n, team_type: TeamType.WORSHIP }),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
-    praise: {
+    worshipTeam: {
       create: jest.fn().mockResolvedValue({ id: 31n }),
-      findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.PRAISE)),
-      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
-      count: jest.fn().mockResolvedValue(0),
-    },
-    choir: {
-      create: jest.fn().mockResolvedValue({ id: 32n }),
-      findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.CHOIR)),
+      findFirst: jest.fn().mockResolvedValue(organizationRecord(TeamType.WORSHIP)),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       count: jest.fn().mockResolvedValue(0),
     },
@@ -71,7 +65,7 @@ function prismaWithTransaction(transaction: object): PrismaService {
 }
 
 describe('TeamOrganizationService', () => {
-  it('GLOBAL ORG_MANAGE를 재검증하고 Team+Praise를 Serializable transaction에서 만든다', async () => {
+  it('GLOBAL ORG_MANAGE를 재검증하고 Team+WorshipTeam을 Serializable transaction에서 만든다', async () => {
     const transaction = transactionHarness();
     const prisma = prismaWithTransaction(transaction);
     const service = new TeamOrganizationService(prisma);
@@ -79,11 +73,11 @@ describe('TeamOrganizationService', () => {
     await expect(
       service.create({
         actorUserId: 11n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
         name: '  주일 찬양팀  ',
         description: '  오전 예배  ',
       }),
-    ).resolves.toEqual({ teamId: 21n, organizationId: 31n, type: TeamType.PRAISE });
+    ).resolves.toEqual({ teamId: 21n, organizationId: 31n, type: TeamType.WORSHIP });
     expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function), {
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
     });
@@ -98,10 +92,10 @@ describe('TeamOrganizationService', () => {
       select: { id: true },
     });
     expect(transaction.team.create).toHaveBeenCalledWith({
-      data: { team_type: TeamType.PRAISE },
+      data: { team_type: TeamType.WORSHIP },
       select: { id: true },
     });
-    expect(transaction.praise.create).toHaveBeenCalledWith({
+    expect(transaction.worshipTeam.create).toHaveBeenCalledWith({
       data: { team_id: 21n, name: '주일 찬양팀', description: '오전 예배' },
       select: { id: true },
     });
@@ -177,7 +171,7 @@ describe('TeamOrganizationService', () => {
     await service.update({
       actorUserId: 11n,
       organizationId: 31n,
-      type: TeamType.PRAISE,
+      type: TeamType.WORSHIP,
       name: ' 새 이름 ',
       description: ' ',
     });
@@ -189,12 +183,12 @@ describe('TeamOrganizationService', () => {
         deleted_at: null,
         OR: [
           { scope_type: PermissionScopeType.GLOBAL, scope_id: null },
-          { scope_type: PermissionScopeType.PRAISE, scope_id: 31n },
+          { scope_type: PermissionScopeType.WORSHIP, scope_id: 31n },
         ],
       },
       select: { id: true },
     });
-    expect(transaction.praise.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeam.updateMany).toHaveBeenCalledWith({
       where: { id: 31n, deleted_at: null },
       data: { name: '새 이름', description: null },
     });
@@ -208,17 +202,17 @@ describe('TeamOrganizationService', () => {
       service.update({
         actorUserId: 11n,
         organizationId: 31n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(TeamOrganizationInputError);
-    expect(transaction.praise.findFirst).not.toHaveBeenCalled();
+    expect(transaction.worshipTeam.findFirst).not.toHaveBeenCalled();
   });
 
   it('Team team_type과 특화 유형이 어긋나면 변경하지 않는다', async () => {
     const transaction = transactionHarness();
-    transaction.praise.findFirst.mockResolvedValueOnce({
-      ...organizationRecord(TeamType.PRAISE),
-      team: { id: 21n, team_type: TeamType.CHOIR, deleted_at: null },
+    transaction.worshipTeam.findFirst.mockResolvedValueOnce({
+      ...organizationRecord(TeamType.WORSHIP),
+      team: { id: 21n, team_type: TeamType.DEPARTMENT, deleted_at: null },
     });
     const service = new TeamOrganizationService(prismaWithTransaction(transaction));
 
@@ -226,11 +220,11 @@ describe('TeamOrganizationService', () => {
       service.update({
         actorUserId: 11n,
         organizationId: 31n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
         name: '새 이름',
       }),
     ).rejects.toBeInstanceOf(TeamOrganizationInvariantError);
-    expect(transaction.praise.updateMany).not.toHaveBeenCalled();
+    expect(transaction.worshipTeam.updateMany).not.toHaveBeenCalled();
   });
 
   it('삭제는 특화 행과 Team만 같은 시각에 soft-delete한다', async () => {
@@ -238,19 +232,19 @@ describe('TeamOrganizationService', () => {
     const service = new TeamOrganizationService(prismaWithTransaction(transaction));
 
     await service.delete(
-      { actorUserId: 11n, organizationId: 31n, type: TeamType.PRAISE },
+      { actorUserId: 11n, organizationId: 31n, type: TeamType.WORSHIP },
       NOW,
     );
 
-    expect(transaction.praise.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeam.updateMany).toHaveBeenCalledWith({
       where: { id: 31n, deleted_at: null },
       data: { deleted_at: NOW },
     });
     expect(transaction.team.updateMany).toHaveBeenCalledWith({
-      where: { id: 21n, team_type: TeamType.PRAISE, deleted_at: null },
+      where: { id: 21n, team_type: TeamType.WORSHIP, deleted_at: null },
       data: { deleted_at: NOW },
     });
-    expect(transaction).not.toHaveProperty('praiseMember');
+    expect(transaction).not.toHaveProperty('worshipTeamMember');
   });
 
   it('삭제 CAS 중 하나라도 지면 전체 conflict로 처리한다', async () => {
@@ -260,7 +254,7 @@ describe('TeamOrganizationService', () => {
 
     await expect(
       service.delete(
-        { actorUserId: 11n, organizationId: 31n, type: TeamType.PRAISE },
+        { actorUserId: 11n, organizationId: 31n, type: TeamType.WORSHIP },
         NOW,
       ),
     ).rejects.toBeInstanceOf(TeamOrganizationConflictError);
@@ -268,26 +262,26 @@ describe('TeamOrganizationService', () => {
 
   it('복원은 네 특화 테이블에 활성 행이 없을 때 Team+요청 행만 되살린다', async () => {
     const transaction = transactionHarness();
-    transaction.praise.findFirst.mockResolvedValueOnce(
-      organizationRecord(TeamType.PRAISE, true),
+    transaction.worshipTeam.findFirst.mockResolvedValueOnce(
+      organizationRecord(TeamType.WORSHIP, true),
     );
     const service = new TeamOrganizationService(prismaWithTransaction(transaction));
 
     await service.restore({
       actorUserId: 11n,
       organizationId: 31n,
-      type: TeamType.PRAISE,
+      type: TeamType.WORSHIP,
     });
 
     expect(transaction.team.updateMany).toHaveBeenCalledWith({
       where: {
         id: 21n,
-        team_type: TeamType.PRAISE,
+        team_type: TeamType.WORSHIP,
         deleted_at: { not: null },
       },
       data: { deleted_at: null },
     });
-    expect(transaction.praise.updateMany).toHaveBeenCalledWith({
+    expect(transaction.worshipTeam.updateMany).toHaveBeenCalledWith({
       where: { id: 31n, deleted_at: { not: null } },
       data: { deleted_at: null },
     });
@@ -295,17 +289,17 @@ describe('TeamOrganizationService', () => {
 
   it('복원할 Team에 다른 활성 특화 행이 있으면 전체를 거부한다', async () => {
     const transaction = transactionHarness();
-    transaction.praise.findFirst.mockResolvedValueOnce(
-      organizationRecord(TeamType.PRAISE, true),
+    transaction.worshipTeam.findFirst.mockResolvedValueOnce(
+      organizationRecord(TeamType.WORSHIP, true),
     );
-    transaction.choir.count.mockResolvedValueOnce(1);
+    transaction.department.count.mockResolvedValueOnce(1);
     const service = new TeamOrganizationService(prismaWithTransaction(transaction));
 
     await expect(
       service.restore({
         actorUserId: 11n,
         organizationId: 31n,
-        type: TeamType.PRAISE,
+        type: TeamType.WORSHIP,
       }),
     ).rejects.toBeInstanceOf(TeamOrganizationConflictError);
     expect(transaction.team.updateMany).not.toHaveBeenCalled();
@@ -327,18 +321,18 @@ describe('TeamOrganizationService', () => {
 
   it('활성 Team은 matching 특화 행 정확히 하나일 때만 무결성 검사를 통과한다', async () => {
     const transaction = transactionHarness();
-    transaction.praise.count.mockResolvedValueOnce(1);
+    transaction.worshipTeam.count.mockResolvedValueOnce(1);
     const service = new TeamOrganizationService(prismaWithTransaction(transaction));
 
     await expect(service.verifyActiveTeam(21n)).resolves.toEqual({
       teamId: 21n,
-      type: TeamType.PRAISE,
+      type: TeamType.WORSHIP,
       activeSpecializationCount: 1,
     });
 
     const brokenTransaction = transactionHarness();
-    brokenTransaction.praise.count.mockResolvedValueOnce(1);
-    brokenTransaction.choir.count.mockResolvedValueOnce(1);
+    brokenTransaction.worshipTeam.count.mockResolvedValueOnce(1);
+    brokenTransaction.department.count.mockResolvedValueOnce(1);
     await expect(
       new TeamOrganizationService(
         prismaWithTransaction(brokenTransaction),
@@ -363,7 +357,7 @@ describe('TeamOrganizationService', () => {
     await expect(
       new TeamOrganizationService(conflictPrisma).create({
         actorUserId: 11n,
-        type: TeamType.CHOIR,
+        type: TeamType.WORSHIP,
         name: '성가대',
       }),
     ).rejects.toBeInstanceOf(TeamOrganizationConflictError);
@@ -375,7 +369,7 @@ describe('TeamOrganizationService', () => {
     await expect(
       new TeamOrganizationService(errorPrisma).create({
         actorUserId: 11n,
-        type: TeamType.CHOIR,
+        type: TeamType.WORSHIP,
         name: '성가대',
       }),
     ).rejects.toBe(error);

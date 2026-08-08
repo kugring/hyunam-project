@@ -100,33 +100,20 @@ erDiagram
 
 ## 2. Team과 특화 조직
 
+워십 재설계(D-1~D-10)로 엔티티가 18개로 늘어 하나의 그림으로는 읽히지 않는다. 조직·예배·곡 세 장으로 나눈다.
+
+### 2.1 Team과 특화 조직
+
 ```mermaid
 erDiagram
-  Team ||--o| Praise : specializes
-  Team ||--o| Choir : specializes
+  Team ||--o| WorshipTeam : specializes
   Team ||--o| Department : specializes
   Team ||--o| Other : specializes
 
-  Praise ||--o{ PraiseMember : has
-  User ||--o{ PraiseMember : joins
-  Praise ||--o{ PraiseSetlist : owns
-  PraiseSetlist ||--|{ PraiseSetlistItem : contains
-  Song ||--o{ PraiseSetlistItem : selected
-  Praise ||--o{ PraiseLineup : owns
-  PraiseLineup ||--o{ PraiseLineupAssignment : assigns
-  User ||--o{ PraiseLineupAssignment : participates
-  ServiceOccurrence ||--o{ PraiseSetlist : schedules
-  ServiceOccurrence ||--o{ PraiseLineup : schedules
-
-  Choir ||--o{ ChoirMember : has
-  User ||--o{ ChoirMember : joins
-  Choir ||--o{ ChoirSetlist : owns
-  ChoirSetlist ||--|{ ChoirSetlistPiece : contains
-  Choir ||--o{ ChoirLineup : owns
-  ChoirLineup ||--o{ ChoirLineupAssignment : assigns
-  User ||--o{ ChoirLineupAssignment : participates
-  ServiceOccurrence ||--o{ ChoirSetlist : schedules
-  ServiceOccurrence ||--o{ ChoirLineup : schedules
+  WorshipTeam ||--o{ WorshipTeamMember : has
+  User ||--o{ WorshipTeamMember : joins
+  WorshipTeam ||--o{ SessionRole : defines
+  SessionRole ||--o{ WorshipTeamMember : defaults
 
   Department ||--o{ DepartmentMember : has
   User ||--o{ DepartmentMember : joins
@@ -138,129 +125,28 @@ erDiagram
     string team_type
   }
 
-  Praise {
+  WorshipTeam {
     bigint id PK
     bigint team_id FK_UK
     string name
     string description
   }
 
-  PraiseMember {
+  WorshipTeamMember {
     bigint id PK
-    bigint praise_id FK
+    bigint worship_team_id FK
     bigint user_id FK
-    string part
+    bigint default_session_role_id FK
     boolean is_leader
     datetime joined_at
   }
 
-  ServiceOccurrence {
+  SessionRole {
     bigint id PK
-    string title
-    string service_type
-    datetime starts_at
-    string location
-  }
-
-  PraiseSetlist {
-    bigint id PK
-    bigint praise_id FK
-    bigint service_occurrence_id FK
-    string title
-    date service_date
-    string scripture_reference
-    string theme
-    string leader_note
-    bigint created_by_id FK
-  }
-
-  PraiseSetlistItem {
-    bigint id PK
-    bigint praise_setlist_id FK
-    bigint song_id FK
-    int sort_order
-    string performance_key
-    string tempo_note
-    string repeat_note
-    int duration_seconds
-    bigint source_score_file_id FK
-  }
-
-  PraiseLineup {
-    bigint id PK
-    bigint praise_id FK
-    bigint service_occurrence_id FK
-    date service_date
-    string status
-    string note
-    bigint created_by_id FK
-  }
-
-  PraiseLineupAssignment {
-    bigint id PK
-    bigint praise_lineup_id FK
-    bigint user_id FK
-    string part
-  }
-
-  Song {
-    bigint id PK
-    string title
-    string artist
-    string default_key
-    string tags
-  }
-
-  Choir {
-    bigint id PK
-    bigint team_id FK_UK
+    bigint worship_team_id FK
     string name
-    string description
-  }
-
-  ChoirMember {
-    bigint id PK
-    bigint choir_id FK
-    bigint user_id FK
-    string voice_part
-    boolean is_conductor
-    boolean is_accompanist
-    boolean is_leader
-  }
-
-  ChoirSetlist {
-    bigint id PK
-    bigint choir_id FK
-    bigint service_occurrence_id FK
-    string title
-    date service_date
-    bigint created_by_id FK
-  }
-
-  ChoirSetlistPiece {
-    bigint id PK
-    bigint choir_setlist_id FK
-    string title
+    string category
     int sort_order
-    int duration_seconds
-    bigint score_file_id FK
-    string note
-  }
-
-  ChoirLineup {
-    bigint id PK
-    bigint choir_id FK
-    bigint service_occurrence_id FK
-    date service_date
-    string status
-    bigint created_by_id FK
-  }
-
-  ChoirLineupAssignment {
-    bigint id PK
-    bigint choir_lineup_id FK
-    bigint user_id FK
-    string voice_part
   }
 
   Department {
@@ -296,11 +182,200 @@ erDiagram
   }
 ```
 
-- Team 하나에는 `team_type`과 일치하는 Praise·Choir·Department·Other 활성 특화 행이 정확히 하나만 존재한다.
-- Worship은 ERD 엔티티가 아니라 Praise와 Choir를 묶는 상위 도메인이다.
+- Team 하나에는 `team_type`과 일치하는 WorshipTeam·Department·Other 활성 특화 행이 정확히 하나만 존재한다.
+- Worship은 ERD 엔티티가 아니라 WorshipTeam을 묶는 상위 도메인 이름이다.
+- 찬양팀과 성가대는 하나의 `WorshipTeam`이다. 성부·악기 구분은 `SessionRole` 데이터로 표현하며 enum이 아니다.
+
+### 2.2 예배·콘티·편성
+
+```mermaid
+erDiagram
+  WorshipTeam ||--o{ Praise : owns
+  WorshipTeam ||--o{ SetList : owns
+  WorshipTeam ||--o{ Availability : collects
+  User ||--o{ Availability : declares
+
+  Praise ||--o| SetList : has
+  Praise ||--o| Lineup : has
+  Praise ||--o{ PraiseComment : discusses
+  User ||--o{ PraiseComment : writes
+  Song ||--o{ PraiseComment : suggested
+
+  SetList ||--|{ Cue : contains
+  Cue ||--o{ TrackStep : sequences
+  Song ||--o{ Cue : selected
+  Rendition ||--o{ Cue : referenced
+  Part ||--o{ TrackStep : refers
+  User ||--o{ Cue : assigned
+
+  Lineup ||--|{ LineupSlot : fills
+  SessionRole ||--o{ LineupSlot : typed
+  User ||--o{ LineupSlot : participates
+
+  Praise {
+    bigint id PK
+    bigint worship_team_id FK
+    string title
+    datetime scheduled_at
+    string theme
+    string scripture_reference
+    string sermon_note
+    bigint word_set_by_user_id FK
+    datetime word_set_at
+    bigint created_by_id FK
+  }
+
+  SetList {
+    bigint id PK
+    bigint praise_id FK_UK
+    bigint worship_team_id FK
+    string title
+    string note
+    bigint created_by_id FK
+  }
+
+  Cue {
+    bigint id PK
+    bigint set_list_id FK
+    int sort_order
+    string kind
+    bigint song_id FK
+    bigint rendition_id FK
+    string performance_key
+    string moment_type
+    string content
+    bigint assigned_user_id FK
+    string exit_type
+    string exit_key
+    string exit_note
+    int duration_seconds
+    string note
+  }
+
+  TrackStep {
+    bigint id PK
+    bigint cue_id FK
+    int sort_order
+    bigint part_id FK
+    string label
+    int repeat_count
+    string note
+  }
+
+  Lineup {
+    bigint id PK
+    bigint praise_id FK_UK
+    string status
+    string note
+    bigint created_by_id FK
+  }
+
+  LineupSlot {
+    bigint id PK
+    bigint lineup_id FK
+    bigint session_role_id FK
+    bigint user_id FK
+    string note
+  }
+
+  Availability {
+    bigint id PK
+    bigint worship_team_id FK
+    bigint user_id FK
+    date target_date
+    string status
+    string note
+  }
+
+  PraiseComment {
+    bigint id PK
+    bigint praise_id FK
+    bigint author_user_id FK
+    string content
+    bigint song_id FK
+    bigint parent_id FK
+  }
+```
+
+- `Praise`는 **예배 1회**이며 찬양팀 조직이 아니다. 구 `ServiceOccurrence`를 대체한다.
+- `SetList.praise_id`는 nullable이고 활성 유일이다. `NULL`이면 팀이 보관하는 재사용 템플릿이라 `worship_team_id`를 따로 들고 소유 팀을 잃지 않는다.
+- 곡과 멘트가 모두 `Cue`다. `kind=TRACK`이면 `song_id`가, `kind=MOMENT`면 `moment_type`·`content`가 채워진다. **정렬 기준은 `Cue.sort_order` 하나뿐이다.**
+- `Availability`는 경고 근거이지 `LineupSlot` 배정을 막는 제약이 아니다. 그래서 두 엔티티 사이에 FK가 없다.
+
+### 2.3 곡 카탈로그
+
+```mermaid
+erDiagram
+  Song ||--o{ SongAlias : aka
+  Song ||--o{ Rendition : rendered
+  Song ||--o{ SongTag : tagged
+  Tag ||--o{ SongTag : labels
+  Rendition ||--o{ RenditionScore : scores
+  Rendition ||--o{ Part : structures
+  FileObject ||--o{ RenditionScore : stores
+
+  Song {
+    bigint id PK
+    string primary_title
+    string note
+  }
+
+  SongAlias {
+    bigint id PK
+    bigint song_id FK
+    string title
+    int sort_order
+  }
+
+  Rendition {
+    bigint id PK
+    bigint song_id FK
+    string artist
+    string original_key
+    int duration_seconds
+    string youtube_url
+    string source_note
+    boolean is_primary
+  }
+
+  RenditionScore {
+    bigint id PK
+    bigint rendition_id FK
+    bigint file_id FK
+    string key
+    int page_count
+    int sort_order
+  }
+
+  Part {
+    bigint id PK
+    bigint rendition_id FK
+    string code
+    string label
+    int sort_order
+    string note
+  }
+
+  Tag {
+    bigint id PK
+    string name
+    string kind
+  }
+
+  SongTag {
+    bigint id PK
+    bigint song_id FK
+    bigint tag_id FK
+  }
+```
+
+- **`Song`은 제목과 태그만 소유한다.** 아티스트·키·악보·유튜브·러닝타임은 `Rendition`이 소유한다. 같은 곡을 여러 아티스트가 리메이크하고 출처마다 코드 키가 다르기 때문이다.
+- 키는 세 층에서 뜻이 다르다. `Rendition.original_key`(원곡) · `RenditionScore.key`(그 악보) · `Cue.performance_key`(이번 연주).
+- `Part`는 `Song`이 아니라 `Rendition`에 속한다. 리메이크는 구조가 달라진다.
+- `Tag.kind`는 `GENRE | MOOD | USE`다. 구 `Song.tags JSON`을 폐기했다.
 - 같은 User는 여러 조직에 속할 수 있다.
 - 공통 TeamMember와 ServiceLineup은 사용하지 않는다.
-- ServiceOccurrence는 Praise·Choir 콘티와 편성이 공유하는 예배 날짜·회차 기준 엔티티다.
+- `ServiceOccurrence`는 폐기했다. 예배 날짜·회차 기준은 `Praise.scheduled_at`이 소유한다.
 
 ---
 
@@ -642,7 +717,7 @@ erDiagram
   }
 ```
 
-`ChurchMedia`는 설교·특별집회 영상을 담당하고 Worship은 Praise·Choir 통합 영역으로만 사용한다.
+`ChurchMedia`는 설교·특별집회 영상을 담당하고 Worship은 WorshipTeam 통합 영역 이름으로만 사용한다.
 
 ---
 
@@ -651,11 +726,9 @@ erDiagram
 ```mermaid
 erDiagram
   Team ||--o{ PracticeRoom : opens
-  PraiseSetlist ||--o{ PracticeRoom : practices
-  ChoirSetlist ||--o{ PracticeRoom : practices
+  SetList ||--o{ PracticeRoom : practices
   PracticeRoom ||--|{ PracticeRoomItem : snapshots
-  PraiseSetlistItem ||--o{ PracticeRoomItem : originates
-  ChoirSetlistPiece ||--o{ PracticeRoomItem : originates
+  Cue ||--o{ PracticeRoomItem : originates
   PracticeRoomItem ||--|{ PracticeItemVersion : versions
   PracticeRoomItem o|--|| PracticeItemVersion : current
   PracticeItemVersion o|--o{ PracticeItemVersion : precedes
@@ -671,8 +744,7 @@ erDiagram
   PracticeRoom {
     bigint id PK
     bigint team_id FK
-    bigint praise_setlist_id FK
-    bigint choir_setlist_id FK
+    bigint set_list_id FK
     string status
     bigint opened_by_user_id FK
     datetime opened_at
@@ -682,8 +754,7 @@ erDiagram
   PracticeRoomItem {
     bigint id PK
     bigint practice_room_id FK
-    bigint praise_setlist_item_id FK
-    bigint choir_setlist_piece_id FK
+    bigint cue_id FK
     bigint current_version_id FK
   }
 
@@ -727,8 +798,8 @@ erDiagram
   }
 ```
 
-- PracticeRoom은 PraiseSetlist 또는 ChoirSetlist 중 정확히 하나를 참조한다.
-- 방 생성 시 콘티 전체를 곡별 스냅샷으로 고정하며 원본 콘티 변경은 자동 반영하지 않는다.
+- PracticeRoom은 `SetList` 하나를 참조한다. 성가대 통합으로 구 이중 nullable FK가 사라지고 `NOT NULL` 하나가 되었다.
+- 방 생성 시 콘티 전체를 곡별 스냅샷으로 고정하며 원본 콘티 변경은 자동 반영하지 않는다. **스냅샷 대상은 `kind=TRACK`인 Cue만이다.**
 - source_fingerprint로 원본 변경과 연습방 내부 MANUAL_EDIT를 구분한다.
 - 명시적 가져오기만 추가·제외·변경을 반영하고 변경된 곡에 새 PracticeItemVersion을 만든다.
 - PracticeRoomItem.current_version_id는 같은 항목의 최신 버전을 가리키며 버전 생성과 함께 원자적으로 교체한다.
