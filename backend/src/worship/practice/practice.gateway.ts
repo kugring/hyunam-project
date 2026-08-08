@@ -172,6 +172,56 @@ export class PracticeGateway implements OnGatewayDisconnect {
     }
   }
 
+  /**
+   * 포인터 위치·그리는 중인 선.
+   *
+   * **저장하지 않는다.** 다음 순간이면 무의미한 값이고, 남기면 연습 한 번에 수천 행이
+   * 쌓인다. 완성된 선은 `practice:annotationCreate`가 따로 저장한다.
+   *
+   * 검증도 최소로 한다 — 참가한 방인지와 좌표가 0~1인지만 본다. 초당 수십 번 오는
+   * 메시지에 DB 조회를 걸면 그게 곧 부하다.
+   *
+   * 응답(ack)을 돌려주지 않는다. 보낸 쪽은 이미 자기 화면에 그려 놨고, 왕복을 기다리면
+   * 커서가 끊겨 보인다.
+   */
+  @SubscribeMessage('practice:cursor')
+  cursor(@ConnectedSocket() client: AuthedSocket, @MessageBody() body: unknown): void {
+    this.relayEphemeral(client, body, 'practice:cursor', (payload) => ({
+      x: readUnit(payload, 'x'),
+      y: readUnit(payload, 'y'),
+    }));
+  }
+
+  @SubscribeMessage('practice:strokeDraft')
+  strokeDraft(@ConnectedSocket() client: AuthedSocket, @MessageBody() body: unknown): void {
+    this.relayEphemeral(client, body, 'practice:strokeDraft', (payload) => ({
+      color: readString(payload, 'color').slice(0, 40),
+      // 너무 긴 배열은 잘라 낸다. 한 스트로크가 화면을 넘어설 만큼 길 이유가 없다.
+      points: readPoints(payload).slice(0, 400),
+    }));
+  }
+
+  /** 휘발성 중계의 공통 뼈대. 보낸 사람을 뺀 방에만 그대로 흘린다. */
+  private relayEphemeral(
+    client: AuthedSocket,
+    body: unknown,
+    event: string,
+    project: (payload: unknown) => Record<string, unknown>,
+  ): void {
+    try {
+      const principal = client.data[REALTIME_SOCKET_PRINCIPAL] ?? null;
+      if (principal === null || principal.kind !== 'user') return;
+      const room = requireJoinedRoom(client, body);
+      client.to(room).emit(event, {
+        user_id: principal.userId.toString(),
+        practice_room_item_id: readId(body, 'practice_room_item_id').toString(),
+        ...project(body),
+      });
+    } catch {
+      // 휘발성 메시지는 오류를 돌려주지 않는다. 흘리고 잊는다.
+    }
+  }
+
   @SubscribeMessage('practice:annotationDelete')
   async deleteAnnotation(
     @ConnectedSocket() client: AuthedSocket,
@@ -285,6 +335,31 @@ function readId(body: unknown, field: string): bigint {
     throw new RealtimeRoomAccessError('REALTIME_ROOM_UNKNOWN', `${field}가 필요합니다.`);
   }
   return BigInt(value);
+}
+
+/** 정규화 좌표. 0~1 밖이면 악보 밖이라 버린다. */
+function readUnit(body: unknown, field: string): number {
+  const value = (body as Record<string, unknown> | null)?.[field];
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+    throw new RealtimeRoomAccessError('REALTIME_ROOM_UNKNOWN', `${field}가 올바르지 않습니다.`);
+  }
+  return value;
+}
+
+function readPoints(body: unknown): Array<{ x: number; y: number }> {
+  const value = (body as Record<string, unknown> | null)?.points;
+  if (!Array.isArray(value)) {
+    throw new RealtimeRoomAccessError('REALTIME_ROOM_UNKNOWN', 'points가 필요합니다.');
+  }
+  return value
+    .filter(
+      (point): point is { x: number; y: number } =>
+        typeof point === 'object' &&
+        point !== null &&
+        typeof (point as { x: unknown }).x === 'number' &&
+        typeof (point as { y: unknown }).y === 'number',
+    )
+    .map((point) => ({ x: point.x, y: point.y }));
 }
 
 function readString(body: unknown, field: string): string {

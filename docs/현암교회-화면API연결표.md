@@ -68,7 +68,7 @@
 | 팀 설정 | `.../teams/:teamId/settings` | session-roles CRUD · members CRUD | **Leader** 또는 ORG_MANAGE | — |
 | 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST /worship/songs/{songId}/restore` · `DELETE /worship/songs/{songId}` | JWT · ORG_MANAGE(쓰기·복원) | — |
 | 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{songId}` · aliases · renditions · scores · parts CRUD · `GET /worship/songs/{songId}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
-| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · **나눔 `/worship/practice-room-items/{itemId}/comments`** · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join`·`presence`·`leave` · `commentCreate`/`commentCreated` · `annotationDelete` · `follow`/`followed` (cursor·strokeDraft는 DEFER) |
+| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · **나눔 `/worship/practice-room-items/{itemId}/comments`** · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join`·`presence`·`leave` · `commentCreate`/`commentCreated` · `annotationDelete` · `follow`/`followed` · `cursor`·`strokeDraft`(휘발성) · `itemVersionCreated`·`setlistChangesImported` |
 | 찬양팀 관리 | `/worship/manage/teams` | `/worship/teams` CRUD | ORG_MANAGE | — |
 
 - 곡 검색은 `primary_title`과 `SongAlias.title`을 함께 매칭하고 응답에 매칭된 별칭을 포함한다.
@@ -76,7 +76,7 @@
 - `GET /worship/service-occurrences`는 폐기한다. 예배 회차는 `Praise`가 소유한다.
 - 홈은 `GET /worship/me/assignments` **한 번**으로 끝난다. 예전에는 팀 목록 → 팀별 예배 → 예배별 편성을 따로 불러 팀 2개·예배 4개면 11번이었다. 경고에 필요한 빈 자리 수와 불가·애매인 사람까지 응답에 실어 카드마다 다시 묻지 않는다.
 - "내가 인도자인가"는 팀 응답이 아니라 `GET .../members`에서 내 항목을 찾아 판단한다. 어차피 명단이 필요한 화면들이라 호출이 늘지 않는다.
-- 연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `roomItem*`·`itemVersionCreated`·`setlistChangesImported` 소켓 발행은 HTTP/Outbox 후속(DEFER).
+- 연습방 주석 **생성**은 HTTP POST가 없고 소켓 `practice:annotationCreate`만 쓴다. `itemVersionCreated`·`setlistChangesImported`는 해당 HTTP가 커밋 뒤에 발행한다.
 - `practice:follow`는 인도자 화면 따라가기다. 방 상태(현재 Cue·페이지)를 서버가 들고 팔로우 중인 클라이언트만 반영한다.
 
 ---
@@ -146,4 +146,4 @@
 | (없음 — P4-22 해소) | 충전·원장 HTTP는 §7·OpenAPI 기준 |
 | 교회/카페 감사 로그 조회 API | 스펙 Method 표 없음 |
 | CafeSetting REST | 미계약(서비스·seed만) |
-| 연습방 roomItem/version/setlistChanges 소켓 발행 | DEFER(HTTP 후 Outbox). MANUAL_EDIT HTTP는 P7에서 붙였다 |
+| 연습방 version/setlistChanges 소켓 발행 | 완료(HTTP 커밋 뒤 발행) |

@@ -1,4 +1,5 @@
 import type { PrismaService } from '@/common/database';
+import type { RealtimeEmitter } from '@/common/realtime';
 import type { PermissionGrantService } from '@/identity/auth';
 
 import { PracticeVersionService } from './practice-version.service';
@@ -30,7 +31,7 @@ function harness(
       findFirst: jest.fn().mockResolvedValue({
         current_version_id:
           options.currentVersionId === undefined ? 321n : options.currentVersionId,
-        practiceRoom: { setList: { worship_team_id: 31n } },
+        practiceRoom: { id: 301n, setList: { worship_team_id: 31n } },
       }),
       updateMany: jest.fn().mockResolvedValue({ count: options.swapped ?? 1 }),
     },
@@ -52,7 +53,14 @@ function harness(
     hasOrganizationManagementGrant: jest.fn().mockResolvedValue(false),
   } as unknown as PermissionGrantService;
 
-  return { client, service: new PracticeVersionService(prisma, grants) };
+  // 발행은 커밋 뒤에 일어난다. 여기서는 호출 여부만 본다.
+  const realtimeEmitter = { emitToRooms: jest.fn() } as unknown as RealtimeEmitter;
+
+  return {
+    client,
+    realtimeEmitter,
+    service: new PracticeVersionService(prisma, grants, realtimeEmitter),
+  };
 }
 
 describe('PracticeVersionService', () => {
@@ -160,6 +168,35 @@ describe('PracticeVersionService', () => {
         expectedCurrentVersionId: 321n,
       }),
     ).rejects.toBeInstanceOf(PracticeForbiddenError);
+  });
+
+  it('커밋 뒤에 방에 알린다', async () => {
+    const { realtimeEmitter, service } = harness();
+
+    await service.createManualEdit({
+      actorUserId: 41n,
+      practiceRoomItemId: 311n,
+      expectedCurrentVersionId: 321n,
+    });
+
+    expect(realtimeEmitter.emitToRooms).toHaveBeenCalledWith(
+      ['practice:301'],
+      'practice:itemVersionCreated',
+      { practice_room_item_id: '311', practice_item_version_id: '322' },
+    );
+  });
+
+  it('충돌로 실패하면 알리지 않는다 — 안 바뀐 걸 바뀌었다고 하면 안 된다', async () => {
+    const { realtimeEmitter, service } = harness({ currentVersionId: 999n });
+
+    await expect(
+      service.createManualEdit({
+        actorUserId: 41n,
+        practiceRoomItemId: 311n,
+        expectedCurrentVersionId: 321n,
+      }),
+    ).rejects.toBeInstanceOf(PracticeConflictError);
+    expect(realtimeEmitter.emitToRooms).not.toHaveBeenCalled();
   });
 
   it('없는 곡이면 404다', async () => {

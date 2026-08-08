@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, PracticeVersionSource } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
+import { practiceRoom as practiceRoomName, RealtimeEmitter } from '@/common/realtime';
 import { PermissionGrantService } from '@/identity/auth';
 
 import { isWorshipLeader } from '../teams/worship-leader';
@@ -38,6 +39,7 @@ export class PracticeVersionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly permissionGrantService: PermissionGrantService,
+    private readonly realtimeEmitter: RealtimeEmitter,
   ) {}
 
   async createManualEdit(
@@ -46,13 +48,15 @@ export class PracticeVersionService {
     this.validateId(input.practiceRoomItemId, 'practiceRoomItemId');
     this.validateId(input.expectedCurrentVersionId, 'expectedCurrentVersionId');
 
-    return this.prisma.$transaction(
+    const created = await this.prisma.$transaction(
       async (transaction) => {
         const item = await transaction.practiceRoomItem.findFirst({
           where: { id: input.practiceRoomItemId, deleted_at: null },
           select: {
             current_version_id: true,
-            practiceRoom: { select: { setList: { select: { worship_team_id: true } } } },
+            practiceRoom: {
+              select: { id: true, setList: { select: { worship_team_id: true } } },
+            },
           },
         });
         if (item === null) throw new PracticeNotFoundError('연습방 곡을 찾을 수 없습니다.');
@@ -125,10 +129,29 @@ export class PracticeVersionService {
           throw new PracticeConflictError('다른 사람이 먼저 고쳤습니다.');
         }
 
-        return { practiceItemVersionId: created.id };
+        return { practiceItemVersionId: created.id, practiceRoomId: item.practiceRoom.id };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+
+    /*
+     * 방에 있는 사람에게 알린다. **커밋 뒤에 쏜다** — 트랜잭션 안에서 발행하면
+     * 롤백됐는데 화면만 새 버전을 보는 상태가 남는다.
+     */
+    try {
+      this.realtimeEmitter.emitToRooms(
+        [practiceRoomName(created.practiceRoomId)],
+        'practice:itemVersionCreated',
+        {
+          practice_room_item_id: input.practiceRoomItemId.toString(),
+          practice_item_version_id: created.practiceItemVersionId.toString(),
+        },
+      );
+    } catch {
+      /* 소켓이 없는 환경(테스트 등) — 발행 실패로 요청을 깨지 않는다 */
+    }
+
+    return { practiceItemVersionId: created.practiceItemVersionId };
   }
 
   private validateId(value: bigint, field: string): void {

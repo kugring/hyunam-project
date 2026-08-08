@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, PracticeVersionSource } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
+import { practiceRoom as practiceRoomName, RealtimeEmitter } from '@/common/realtime';
 import { PermissionGrantService } from '@/identity/auth';
 
 import { isWorshipLeader } from '../teams/worship-leader';
@@ -48,6 +49,7 @@ export class PracticeChangesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly permissionGrantService: PermissionGrantService,
+    private readonly realtimeEmitter: RealtimeEmitter,
   ) {}
 
   async preview(
@@ -86,7 +88,7 @@ export class PracticeChangesService {
       throw new PracticeInputError('expected_change_count가 올바르지 않습니다.');
     }
 
-    return this.prisma.$transaction(
+    const result = await this.prisma.$transaction(
       async (transaction) => {
         const room = await this.loadRoom(transaction, input.practiceRoomId);
         await this.requireLeader(input.actorUserId, room.worshipTeamId);
@@ -146,6 +148,30 @@ export class PracticeChangesService {
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
+
+    /*
+     * 방에 있는 사람에게 알린다. **커밋 뒤에 쏜다** — 트랜잭션 안에서 발행하면
+     * 롤백됐는데 화면만 바뀐 상태가 남는다.
+     *
+     * 실패해도 가져오기 자체를 되돌리지 않는다. 알림이 못 갔다고 이미 반영된 콘티를
+     * 물릴 수는 없고, 화면은 새로고침하면 맞다.
+     */
+    if (result.applied > 0) {
+      this.announce(input.practiceRoomId, result.applied);
+    }
+    return result;
+  }
+
+  private announce(practiceRoomId: bigint, applied: number): void {
+    try {
+      this.realtimeEmitter.emitToRooms(
+        [practiceRoomName(practiceRoomId)],
+        'practice:setlistChangesImported',
+        { practice_room_id: practiceRoomId.toString(), applied_count: applied },
+      );
+    } catch {
+      /* 서버가 아직 안 떴거나 소켓이 없는 환경(테스트 등) — 발행 실패로 요청을 깨지 않는다 */
+    }
   }
 
   /**

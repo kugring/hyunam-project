@@ -228,6 +228,74 @@ describe('PracticeGateway', () => {
     });
   });
 
+  it('커서는 보낸 사람을 뺀 방에만 흘린다', async () => {
+    const { gateway, socket } = harness();
+    const client = socket('s1', 41n);
+    await gateway.join(client as never, { practice_room_id: '301' });
+    client.relay.emit.mockClear();
+
+    gateway.cursor(client as never, {
+      practice_room_id: '301',
+      practice_room_item_id: '311',
+      x: 0.4,
+      y: 0.8,
+    });
+
+    expect(client.relay.emit).toHaveBeenCalledWith('practice:cursor', {
+      user_id: '41',
+      practice_room_item_id: '311',
+      x: 0.4,
+      y: 0.8,
+    });
+  });
+
+  it('악보 밖 좌표는 버린다 — 오류를 돌려주지 않고 조용히 흘린다', async () => {
+    const { gateway, socket } = harness();
+    const client = socket('s1', 41n);
+    await gateway.join(client as never, { practice_room_id: '301' });
+    client.relay.emit.mockClear();
+
+    gateway.cursor(client as never, {
+      practice_room_id: '301',
+      practice_room_item_id: '311',
+      x: 1.5,
+      y: 0.5,
+    });
+
+    expect(client.relay.emit).not.toHaveBeenCalled();
+  });
+
+  it('참가하지 않은 방에는 커서도 못 흘린다', () => {
+    const { gateway, socket } = harness();
+    const client = socket('s1', 41n);
+
+    gateway.cursor(client as never, {
+      practice_room_id: '301',
+      practice_room_item_id: '311',
+      x: 0.1,
+      y: 0.1,
+    });
+
+    expect(client.relay.emit).not.toHaveBeenCalled();
+  });
+
+  it('그리는 중 선은 길이를 잘라 흘린다', async () => {
+    const { gateway, socket } = harness();
+    const client = socket('s1', 41n);
+    await gateway.join(client as never, { practice_room_id: '301' });
+    client.relay.emit.mockClear();
+
+    gateway.strokeDraft(client as never, {
+      practice_room_id: '301',
+      practice_room_item_id: '311',
+      color: 'var(--worship-pen-red)',
+      points: Array.from({ length: 500 }, (_, index) => ({ x: index / 500, y: 0.5 })),
+    });
+
+    const payload = client.relay.emit.mock.calls[0][1] as { points: unknown[] };
+    expect(payload.points).toHaveLength(400);
+  });
+
   it('로그인하지 않은 소켓은 연습방에 못 들어온다', async () => {
     const { gateway, socket } = harness();
 

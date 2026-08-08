@@ -1,4 +1,5 @@
 import type { PrismaService } from '@/common/database';
+import type { RealtimeEmitter } from '@/common/realtime';
 import type { PermissionGrantService } from '@/identity/auth';
 
 import { PracticeChangesService } from './practice-changes.service';
@@ -82,7 +83,14 @@ function harness(options: {
     hasOrganizationManagementGrant: jest.fn().mockResolvedValue(false),
   } as unknown as PermissionGrantService;
 
-  return { client, service: new PracticeChangesService(prisma, grants) };
+  // 발행은 커밋 뒤에 일어난다. 여기서는 호출 여부만 본다.
+  const realtimeEmitter = { emitToRooms: jest.fn() } as unknown as RealtimeEmitter;
+
+  return {
+    client,
+    realtimeEmitter,
+    service: new PracticeChangesService(prisma, grants, realtimeEmitter),
+  };
 }
 
 describe('PracticeChangesService', () => {
@@ -213,6 +221,32 @@ describe('PracticeChangesService', () => {
       data: { deleted_at: NOW },
     });
     expect(client.practiceItemVersion.create).not.toHaveBeenCalled();
+  });
+
+  it('가져온 게 있으면 커밋 뒤에 방에 알린다', async () => {
+    const { realtimeEmitter, service } = harness({
+      cues: [trackCue(61n, { note: '2절부터 셋잇단' })],
+      items: [{ id: 311n, cue_id: 61n, fingerprint: fingerprintOf(61n, null) }],
+    });
+
+    await service.import({ actorUserId: 1n, practiceRoomId: 301n, expectedChangeCount: 1 }, NOW);
+
+    expect(realtimeEmitter.emitToRooms).toHaveBeenCalledWith(
+      ['practice:301'],
+      'practice:setlistChangesImported',
+      { practice_room_id: '301', applied_count: 1 },
+    );
+  });
+
+  it('가져올 게 없으면 알리지 않는다', async () => {
+    const { realtimeEmitter, service } = harness({
+      cues: [trackCue(61n)],
+      items: [{ id: 311n, cue_id: 61n, fingerprint: fingerprintOf(61n, null) }],
+    });
+
+    await service.import({ actorUserId: 1n, practiceRoomId: 301n, expectedChangeCount: 0 }, NOW);
+
+    expect(realtimeEmitter.emitToRooms).not.toHaveBeenCalled();
   });
 
   it('ADDED는 항목을 만들고 v1 버전을 붙인다', async () => {
