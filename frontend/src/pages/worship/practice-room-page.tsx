@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +9,10 @@ import { SkeletonStack } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { PenPicker, ScoreCanvas, PEN_COLORS, type Stroke } from '@/components/worship/score-canvas';
 import { formatSeoulDateTime } from '@/features/worship/d-day';
+import {
+  usePracticeSocket,
+  type PracticeParticipant,
+} from '@/features/worship/use-practice-socket';
 import {
   createPracticeComment,
   getPracticeRoom,
@@ -41,6 +45,21 @@ export function WorshipPracticeRoomPage() {
   const [color, setColor] = useState<string>(PEN_COLORS[0].value);
   const [strokesByItem, setStrokesByItem] = useState<Map<string, Stroke[]>>(new Map());
   const [followLeader, setFollowLeader] = useState(true);
+  // 나눔은 곡별이지만 소켓은 방 단위라, 들어온 글을 곡 키로 나눠 담는다.
+  const [commentsByItem, setCommentsByItem] = useState<Map<string, PracticeComment[]>>(new Map());
+
+  const addComment = useCallback((comment: PracticeComment) => {
+    setCommentsByItem((prev) => {
+      const next = new Map(prev);
+      const list = next.get(comment.practice_room_item_id) ?? [];
+      // 내가 쓴 글은 HTTP 응답으로 이미 붙었다. 소켓 echo가 겹치지 않게 id로 거른다.
+      if (list.some((item) => item.id === comment.id)) return prev;
+      next.set(comment.practice_room_item_id, [...list, comment]);
+      return next;
+    });
+  }, []);
+
+  const { participants, connected } = usePracticeSocket(practiceRoomId, addComment);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -105,10 +124,11 @@ export function WorshipPracticeRoomPage() {
           </Link>
           <h1 className="mt-1 text-2xl font-bold">연습방</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Badge variant={room.status === 'OPEN' ? 'success' : 'warning'}>
             {room.status === 'OPEN' ? '진행 중' : '종료'}
           </Badge>
+          <PresenceBar participants={participants} connected={connected} />
           {/* "지금 몇 페이지요?"를 없애는 토글 */}
           <Button
             type="button"
@@ -160,7 +180,14 @@ export function WorshipPracticeRoomPage() {
               <ScoreSurface item={selected} strokes={strokes} color={color} onStroke={addStroke} />
 
               {/* 나눔은 악보 아래에 둔다. 악보를 가리면 연습이 끊긴다. */}
-              <CommentPanel item={selected} />
+              <CommentPanel
+                item={selected}
+                comments={commentsByItem.get(selected.id) ?? null}
+                onLoaded={(items) =>
+                  setCommentsByItem((prev) => new Map(prev).set(selected.id, items))
+                }
+                onCreated={addComment}
+              />
             </>
           )}
         </div>
@@ -263,21 +290,62 @@ function ScoreSurface({
  * 곡을 바꾸면 그 곡의 나눔으로 갈아탄다 — 목록이 곡에 매달려 있어야
  * "몇 번째 곡 얘기였지"를 되묻지 않는다.
  */
-function CommentPanel({ item }: { item: PracticeRoomItem }) {
-  const [comments, setComments] = useState<PracticeComment[]>([]);
+function PresenceBar({
+  participants,
+  connected,
+}: {
+  participants: PracticeParticipant[];
+  connected: boolean;
+}) {
+  if (!connected) {
+    // 실시간이 꺼져 있으면 숨기지 않고 그대로 말한다. 빈 명단을 보여 주면
+    // "아무도 없다"로 읽혀 더 헷갈린다.
+    return <span className="text-sm text-muted-foreground">혼자 보는 중</span>;
+  }
+
+  return (
+    <p className="flex flex-wrap items-center gap-1.5 text-sm" aria-live="polite">
+      <span className="text-muted-foreground">함께 보는 중 {participants.length}명</span>
+      {participants.map((person) => (
+        <span
+          key={person.user_id}
+          className="rounded-full border border-[var(--worship-item-border)] bg-[var(--worship-item-bg)] px-2.5 py-0.5 text-xs"
+        >
+          {person.name ?? '(이름 없음)'}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function CommentPanel({
+  item,
+  comments,
+  onLoaded,
+  onCreated,
+}: {
+  item: PracticeRoomItem;
+  comments: PracticeComment[] | null;
+  onLoaded: (items: PracticeComment[]) => void;
+  onCreated: (comment: PracticeComment) => void;
+}) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
+    // 이미 받아 둔 곡이면 다시 부르지 않는다. 곡을 오가며 매번 재조회하면
+    // 소켓으로 들어온 새 글이 응답에 덮여 사라진다.
+    if (comments !== null) return;
     const controller = new AbortController();
-    setDraft('');
     listPracticeComments(item.id, { signal: controller.signal })
-      .then((response) => setComments(response.data.items))
+      .then((response) => onLoaded(response.data.items))
       .catch(() => {
-        if (!controller.signal.aborted) setComments([]);
+        if (!controller.signal.aborted) onLoaded([]);
       });
     return () => controller.abort();
-  }, [item.id]);
+  }, [item.id, comments, onLoaded]);
+
+  useEffect(() => setDraft(''), [item.id]);
 
   async function send() {
     const content = draft.trim();
@@ -285,7 +353,7 @@ function CommentPanel({ item }: { item: PracticeRoomItem }) {
     setSending(true);
     try {
       const created = await createPracticeComment(item.id, { content });
-      setComments((prev) => [...prev, created.data]);
+      onCreated(created.data);
       setDraft('');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '남기지 못했습니다.');
@@ -294,6 +362,8 @@ function CommentPanel({ item }: { item: PracticeRoomItem }) {
     }
   }
 
+  const items = comments ?? [];
+
   return (
     <section className="rounded-xl border border-[var(--worship-item-border)] bg-[var(--worship-panel)] p-4">
       <h2 className="text-sm font-semibold">
@@ -301,12 +371,12 @@ function CommentPanel({ item }: { item: PracticeRoomItem }) {
       </h2>
 
       <ul className="mt-3 flex flex-col gap-2" aria-live="polite">
-        {comments.length === 0 && (
+        {items.length === 0 && (
           <li className="text-sm text-muted-foreground">
             아직 없습니다. 이 곡에서 맞춰야 할 걸 남겨 주세요.
           </li>
         )}
-        {comments.map((comment) => (
+        {items.map((comment) => (
           <li key={comment.id} className="text-sm">
             <span className="font-medium">{comment.author_name ?? '(이름 없음)'}</span>
             <span className="ml-2 text-xs text-muted-foreground">

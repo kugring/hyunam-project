@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { ChurchModule } from '@/church';
+import { RealtimeModule } from '@/common/realtime';
 import { IdentityModule } from '@/identity';
 
 import { AvailabilityService } from './availability';
@@ -15,6 +16,7 @@ import { PracticeRoomGuard, WorshipLeaderGuard, WorshipTeamAccessGuard } from '.
 import {
   PracticeAnnotationService,
   PracticeCommentService,
+  PracticeGateway,
   PracticeAnnotationsController,
   PracticeChangesService,
   PracticeQueryService,
@@ -47,9 +49,9 @@ const WORSHIP_GUARDS = [WorshipTeamAccessGuard, WorshipLeaderGuard, PracticeRoom
 const WORSHIP_SERVICES = [SessionRoleService, WorshipTeamQueryService, PraiseService, PraiseQueryService, CueService, SetListService, SetListQueryService, TrackStepService, LineupService, LineupSlotService, LineupQueryService, AvailabilityService, PraiseCommentService, SongService, RenditionService, SongQueryService, PracticeRoomService, PracticeQueryService, PracticeChangesService, PracticeAnnotationService, PracticeCommentService];
 
 @Module({
-  imports: [IdentityModule, ChurchModule],
+  imports: [IdentityModule, ChurchModule, RealtimeModule],
   controllers: [WorshipTeamsController, PraisesController, SetListsController, LineupsController, PracticeRoomsController, PracticeAnnotationsController, SongsController],
-  providers: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS, WorshipDomainErrorRegistration],
+  providers: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS, PracticeGateway, WorshipDomainErrorRegistration],
   exports: [...WORSHIP_SERVICES, ...WORSHIP_GUARDS],
 })
 export class WorshipModule {}

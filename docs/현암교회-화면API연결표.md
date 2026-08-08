@@ -68,7 +68,7 @@
 | 팀 설정 | `.../teams/:teamId/settings` | session-roles CRUD · members CRUD | **Leader** 또는 ORG_MANAGE | — |
 | 곡 라이브러리 | `/worship/songs` | `GET\|POST\|PATCH /worship/songs`(`q`·`status`·`tag[]`) · `GET /worship/songs/tags` · `POST /worship/songs/{songId}/restore` · `DELETE /worship/songs/{songId}` | JWT · ORG_MANAGE(쓰기·복원) | — |
 | 곡 상세 | `/worship/songs/:songId` | `GET /worship/songs/{songId}` · aliases · renditions · scores · parts CRUD · `GET /worship/songs/{songId}/usages`(부른 예배 이력) | JWT · ORG_MANAGE(쓰기) | — |
-| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join` · presence/cursor/strokeDraft · annotation* · follow · leave |
+| 연습방 | `.../practice/:practiceRoomId` | `/worship/practice-rooms*` · annotations GET · renders · setlist-changes · **나눔 `/worship/practice-room-items/{itemId}/comments`** · 악보 바이트 `GET /files/:id/download`(버전 `source_file_id`) · 업로드 `POST /files`→`POST .../versions` | PracticeRoomGuard · FileAccessGuard | `practice:join`·`presence`·`leave` · `commentCreate`/`commentCreated` · `annotationDelete` (cursor·strokeDraft·follow는 DEFER) |
 | 찬양팀 관리 | `/worship/manage/teams` | `/worship/teams` CRUD | ORG_MANAGE | — |
 
 - 곡 검색은 `primary_title`과 `SongAlias.title`을 함께 매칭하고 응답에 매칭된 별칭을 포함한다.

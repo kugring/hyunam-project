@@ -34,5 +34,6 @@ export {
   PracticeCommentService,
   type PracticeCommentView,
 } from './practice-comment.service';
+export { PracticeGateway, type PracticePresenceEntry } from './practice.gateway';
 export { PracticeRoomsController } from './practice-rooms.controller';
 export { PracticeAnnotationsController } from './practice-annotations.controller';
