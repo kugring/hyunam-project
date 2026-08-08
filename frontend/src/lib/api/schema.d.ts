@@ -1608,6 +1608,233 @@ export interface paths {
         patch: operations["WorshipTeamsController_patchSessionRole"];
         trace?: never;
     };
+    "/worship/teams/{id}/praises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 예배 목록 (월 범위) */
+        get: operations["PraisesController_list"];
+        put?: never;
+        /** 예배 생성 (인도자) */
+        post: operations["PraisesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/praises/{praiseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 예배 상세 */
+        get: operations["PraisesController_getOne"];
+        put?: never;
+        post?: never;
+        /** 예배 보관 (인도자) */
+        delete: operations["PraisesController_archive"];
+        options?: never;
+        head?: never;
+        /** 예배 날짜·시각 수정 (인도자) */
+        patch: operations["PraisesController_patch"];
+        trace?: never;
+    };
+    "/worship/praises/{praiseId}/word": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 주제·말씀 입력 (인도자 또는 직책 레벨 90+) */
+        patch: operations["PraisesController_setWord"];
+        trace?: never;
+    };
+    "/worship/praises/{praiseId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 팀원 의견·곡 추천 목록 */
+        get: operations["PraisesController_listComments"];
+        put?: never;
+        /** 의견 작성 (팀 구성원) */
+        post: operations["PraisesController_addComment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/praises/{praiseId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 의견 삭제 (본인 또는 인도자) */
+        delete: operations["PraisesController_removeComment"];
+        options?: never;
+        head?: never;
+        /** 의견 수정 (본인만) */
+        patch: operations["PraisesController_patchComment"];
+        trace?: never;
+    };
+    "/worship/praises/{praiseId}/setlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 예배 콘티 조회 */
+        get: operations["SetListsController_getByPraise"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 콘티 수정 (인도자) */
+        patch: operations["SetListsController_patch"];
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/cues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 곡 Cue 추가 (인도자) */
+        post: operations["SetListsController_addTrack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/moments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 멘트·기도·구역 Cue 추가 (인도자) */
+        post: operations["SetListsController_addMoment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/cues/{cueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cue 제외 (인도자). 종속 진행표도 함께 접는다 */
+        delete: operations["SetListsController_removeCue"];
+        options?: never;
+        head?: never;
+        /** 넘김 약속 설정 (인도자) */
+        patch: operations["SetListsController_setExit"];
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/cues/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 일괄 재배열 (인도자). 곡과 멘트를 가리지 않고 활성 Cue 전체를 받는다 */
+        post: operations["SetListsController_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/setlists/{setlistId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 템플릿·과거 콘티 가져오기 (인도자). 깊은 복사다 */
+        post: operations["SetListsController_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/teams/{id}/setlist-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 재사용 템플릿 목록 (praise_id가 NULL인 콘티) */
+        get: operations["SetListsController_listTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2801,6 +3028,156 @@ export interface components {
             name?: string;
             /** @enum {string} */
             category?: "LEAD" | "INSTRUMENT" | "VOCAL" | "TECH" | "OTHER";
+        };
+        PraiseDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            worship_team_id: string;
+            title: string;
+            /** @description ISO 8601 */
+            scheduled_at: string;
+            theme: string | null;
+            scripture_reference: string | null;
+            sermon_note: string | null;
+            word_set_by_user_id: string | null;
+            word_set_at: string | null;
+        };
+        PraiseListResponseDto: {
+            items: components["schemas"]["PraiseDto"][];
+        };
+        CreatePraiseBodyDto: {
+            title: string;
+            /** @description 날짜와 시각 (ISO 8601) */
+            scheduled_at: string;
+        };
+        PatchPraiseBodyDto: {
+            title?: string;
+            /** @description 날짜와 시각 (ISO 8601) */
+            scheduled_at?: string;
+        };
+        SetPraiseWordBodyDto: {
+            theme?: string | null;
+            scripture_reference?: string | null;
+            sermon_note?: string | null;
+        };
+        PraiseCommentDto: {
+            /** @example 41 */
+            id: string;
+            /** @example 41 */
+            author_user_id: string;
+            author_name: string | null;
+            content: string;
+            song_id: string | null;
+            song_title: string | null;
+            parent_id: string | null;
+            /** @description ISO 8601 */
+            created_at: string;
+        };
+        PraiseCommentListResponseDto: {
+            items: components["schemas"]["PraiseCommentDto"][];
+        };
+        CreatePraiseCommentBodyDto: {
+            content: string;
+            /** @description 곡을 콕 집어 추천할 때 */
+            song_id?: string | null;
+            /** @description 답글 대상 */
+            parent_id?: string | null;
+        };
+        PatchPraiseCommentBodyDto: {
+            content: string;
+        };
+        TrackStepDto: {
+            /** @example 41 */
+            id: string;
+            sort_order: number;
+            part_id: string | null;
+            part_code: string | null;
+            label: string | null;
+            repeat_count: number;
+            note: string | null;
+        };
+        CueDto: {
+            /** @example 41 */
+            id: string;
+            sort_order: number;
+            /** @enum {string} */
+            kind: "TRACK" | "MOMENT";
+            song_id: string | null;
+            song_title: string | null;
+            rendition_id: string | null;
+            rendition_artist: string | null;
+            performance_key: string | null;
+            moment_type: string | null;
+            content: string | null;
+            assigned_user_id: string | null;
+            exit_type: string;
+            exit_key: string | null;
+            exit_note: string | null;
+            duration_seconds: number | null;
+            note: string | null;
+            track_steps: components["schemas"]["TrackStepDto"][];
+        };
+        SetListDto: {
+            /** @example 41 */
+            id: string;
+            /** @description NULL이면 재사용 템플릿 */
+            praise_id: string | null;
+            /** @example 41 */
+            worship_team_id: string;
+            title: string;
+            note: string | null;
+            cues: components["schemas"]["CueDto"][];
+            /** @description 저장하지 않고 활성 Cue 합산으로 파생 */
+            total_duration_seconds: number;
+            /** @description 소요시간 미정 Cue 개수 */
+            duration_unknown_count: number;
+        };
+        PatchSetListBodyDto: {
+            title?: string;
+            note?: string | null;
+        };
+        AddTrackCueBodyDto: {
+            /** @example 41 */
+            song_id: string;
+            rendition_id?: string | null;
+            performance_key?: string | null;
+            duration_seconds?: number | null;
+            note?: string | null;
+        };
+        AddMomentCueBodyDto: {
+            /** @enum {string} */
+            moment_type: "SPEECH" | "PRAYER" | "SHARING" | "SCRIPTURE" | "SECTION" | "FREE";
+            content?: string | null;
+            assigned_user_id?: string | null;
+            duration_seconds?: number | null;
+            note?: string | null;
+        };
+        SetCueExitBodyDto: {
+            /** @enum {string} */
+            exit_type: "STOP" | "SEGUE" | "FADE" | "MODULATE" | "FREE";
+            exit_key?: string | null;
+            exit_note?: string | null;
+        };
+        ReorderCuesBodyDto: {
+            /** @description 활성 Cue 전체를 새 순서대로 */
+            ordered_ids: string[];
+            /** @description 보낸 시점의 활성 Cue 개수. 어긋나면 409 */
+            expected_item_count: number;
+        };
+        CopySetListBodyDto: {
+            /** @description 비우면 새 템플릿 */
+            praise_id?: string | null;
+            title?: string;
+        };
+        SetListTemplateDto: {
+            /** @example 41 */
+            id: string;
+            title: string;
+            note: string | null;
+        };
+        SetListTemplateListResponseDto: {
+            items: components["schemas"]["SetListTemplateDto"][];
         };
     };
     responses: never;
@@ -5789,6 +6166,458 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionRoleDto"];
+                };
+            };
+        };
+    };
+    PraisesController_list: {
+        parameters: {
+            query?: {
+                /** @description 이 시각 이후 (ISO 8601) */
+                from?: string;
+                /** @description 이 시각 미만 (ISO 8601) */
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseListResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePraiseBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchPraiseBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_setWord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPraiseWordBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_listComments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseCommentListResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_addComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePraiseCommentBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseCommentListResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_removeComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    PraisesController_patchComment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchPraiseCommentBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PraiseCommentListResponseDto"];
+                };
+            };
+        };
+    };
+    SetListsController_getByPraise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                praiseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchSetListBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_addTrack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddTrackCueBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_addMoment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMomentCueBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_removeCue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    SetListsController_setExit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+                cueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCueExitBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderCuesBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                setlistId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopySetListBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListDto"];
+                };
+            };
+        };
+    };
+    SetListsController_listTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetListTemplateListResponseDto"];
                 };
             };
         };

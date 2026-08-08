@@ -29,3 +29,11 @@ export {
   type ReorderTrackStepsInput,
   type UpdateTrackStepInput,
 } from './track-step.service';
+export * from './dto/setlists.dto';
+export {
+  SetListQueryService,
+  type CueView,
+  type SetListView,
+  type TrackStepView,
+} from './setlist-query.service';
+export { SetListsController } from './setlists.controller';

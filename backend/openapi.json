@@ -5522,6 +5522,884 @@
           }
         ]
       }
+    },
+    "/worship/teams/{id}/praises": {
+      "get": {
+        "operationId": "PraisesController_list",
+        "summary": "예배 목록 (월 범위)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "이 시각 이후 (ISO 8601)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "이 시각 미만 (ISO 8601)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraisesController_create",
+        "summary": "예배 생성 (인도자)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{praiseId}": {
+      "get": {
+        "operationId": "PraisesController_getOne",
+        "summary": "예배 상세",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "PraisesController_patch",
+        "summary": "예배 날짜·시각 수정 (인도자)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraisesController_archive",
+        "summary": "예배 보관 (인도자)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{praiseId}/word": {
+      "patch": {
+        "operationId": "PraisesController_setWord",
+        "summary": "주제·말씀 입력 (인도자 또는 직책 레벨 90+)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPraiseWordBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{praiseId}/comments": {
+      "get": {
+        "operationId": "PraisesController_listComments",
+        "summary": "팀원 의견·곡 추천 목록",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseCommentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "PraisesController_addComment",
+        "summary": "의견 작성 (팀 구성원)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePraiseCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseCommentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{praiseId}/comments/{commentId}": {
+      "patch": {
+        "operationId": "PraisesController_patchComment",
+        "summary": "의견 수정 (본인만)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchPraiseCommentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PraiseCommentListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PraisesController_removeComment",
+        "summary": "의견 삭제 (본인 또는 인도자)",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "commentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-praises"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/praises/{praiseId}/setlist": {
+      "get": {
+        "operationId": "SetListsController_getByPraise",
+        "summary": "예배 콘티 조회",
+        "parameters": [
+          {
+            "name": "praiseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}": {
+      "patch": {
+        "operationId": "SetListsController_patch",
+        "summary": "콘티 수정 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchSetListBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/cues": {
+      "post": {
+        "operationId": "SetListsController_addTrack",
+        "summary": "곡 Cue 추가 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTrackCueBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/moments": {
+      "post": {
+        "operationId": "SetListsController_addMoment",
+        "summary": "멘트·기도·구역 Cue 추가 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMomentCueBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/cues/{cueId}": {
+      "patch": {
+        "operationId": "SetListsController_setExit",
+        "summary": "넘김 약속 설정 (인도자)",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCueExitBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "SetListsController_removeCue",
+        "summary": "Cue 제외 (인도자). 종속 진행표도 함께 접는다",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/cues/reorder": {
+      "post": {
+        "operationId": "SetListsController_reorder",
+        "summary": "일괄 재배열 (인도자). 곡과 멘트를 가리지 않고 활성 Cue 전체를 받는다",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCuesBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/setlists/{setlistId}/copy": {
+      "post": {
+        "operationId": "SetListsController_copy",
+        "summary": "템플릿·과거 콘티 가져오기 (인도자). 깊은 복사다",
+        "parameters": [
+          {
+            "name": "setlistId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopySetListBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/teams/{id}/setlist-templates": {
+      "get": {
+        "operationId": "SetListsController_listTemplates",
+        "summary": "재사용 템플릿 목록 (praise_id가 NULL인 콘티)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetListTemplateListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-setlists"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
     }
   },
   "info": {
@@ -9835,6 +10713,586 @@
             ]
           }
         }
+      },
+      "PraiseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "worship_team_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "scheduled_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          },
+          "theme": {
+            "type": "string",
+            "nullable": true
+          },
+          "scripture_reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "sermon_note": {
+            "type": "string",
+            "nullable": true
+          },
+          "word_set_by_user_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "word_set_at": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "worship_team_id",
+          "title",
+          "scheduled_at",
+          "theme",
+          "scripture_reference",
+          "sermon_note",
+          "word_set_by_user_id",
+          "word_set_at"
+        ]
+      },
+      "PraiseListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePraiseBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "scheduled_at": {
+            "type": "string",
+            "description": "날짜와 시각 (ISO 8601)"
+          }
+        },
+        "required": [
+          "title",
+          "scheduled_at"
+        ]
+      },
+      "PatchPraiseBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "scheduled_at": {
+            "type": "string",
+            "description": "날짜와 시각 (ISO 8601)"
+          }
+        }
+      },
+      "SetPraiseWordBodyDto": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "scripture_reference": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "sermon_note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PraiseCommentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "author_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "author_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string"
+          },
+          "song_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "song_title": {
+            "type": "string",
+            "nullable": true
+          },
+          "parent_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "author_user_id",
+          "author_name",
+          "content",
+          "song_id",
+          "song_title",
+          "parent_id",
+          "created_at"
+        ]
+      },
+      "PraiseCommentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PraiseCommentDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CreatePraiseCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "song_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "곡을 콕 집어 추천할 때"
+          },
+          "parent_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "답글 대상"
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "PatchPraiseCommentBodyDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "TrackStepDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "part_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "part_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "repeat_count": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "sort_order",
+          "part_id",
+          "part_code",
+          "label",
+          "repeat_count",
+          "note"
+        ]
+      },
+      "CueDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "sort_order": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TRACK",
+              "MOMENT"
+            ]
+          },
+          "song_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "song_title": {
+            "type": "string",
+            "nullable": true
+          },
+          "rendition_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "rendition_artist": {
+            "type": "string",
+            "nullable": true
+          },
+          "performance_key": {
+            "type": "string",
+            "nullable": true
+          },
+          "moment_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigned_user_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "exit_type": {
+            "type": "string"
+          },
+          "exit_key": {
+            "type": "string",
+            "nullable": true
+          },
+          "exit_note": {
+            "type": "string",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "track_steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackStepDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "sort_order",
+          "kind",
+          "song_id",
+          "song_title",
+          "rendition_id",
+          "rendition_artist",
+          "performance_key",
+          "moment_type",
+          "content",
+          "assigned_user_id",
+          "exit_type",
+          "exit_key",
+          "exit_note",
+          "duration_seconds",
+          "note",
+          "track_steps"
+        ]
+      },
+      "SetListDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "praise_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "NULL이면 재사용 템플릿"
+          },
+          "worship_team_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "cues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CueDto"
+            }
+          },
+          "total_duration_seconds": {
+            "type": "number",
+            "description": "저장하지 않고 활성 Cue 합산으로 파생"
+          },
+          "duration_unknown_count": {
+            "type": "number",
+            "description": "소요시간 미정 Cue 개수"
+          }
+        },
+        "required": [
+          "id",
+          "praise_id",
+          "worship_team_id",
+          "title",
+          "note",
+          "cues",
+          "total_duration_seconds",
+          "duration_unknown_count"
+        ]
+      },
+      "PatchSetListBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AddTrackCueBodyDto": {
+        "type": "object",
+        "properties": {
+          "song_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "rendition_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "performance_key": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "song_id"
+        ]
+      },
+      "AddMomentCueBodyDto": {
+        "type": "object",
+        "properties": {
+          "moment_type": {
+            "type": "string",
+            "enum": [
+              "SPEECH",
+              "PRAYER",
+              "SHARING",
+              "SCRIPTURE",
+              "SECTION",
+              "FREE"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "nullable": true
+          },
+          "assigned_user_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 36000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "moment_type"
+        ]
+      },
+      "SetCueExitBodyDto": {
+        "type": "object",
+        "properties": {
+          "exit_type": {
+            "type": "string",
+            "enum": [
+              "STOP",
+              "SEGUE",
+              "FADE",
+              "MODULATE",
+              "FREE"
+            ]
+          },
+          "exit_key": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "exit_note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "exit_type"
+        ]
+      },
+      "ReorderCuesBodyDto": {
+        "type": "object",
+        "properties": {
+          "ordered_ids": {
+            "description": "활성 Cue 전체를 새 순서대로",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_item_count": {
+            "type": "number",
+            "description": "보낸 시점의 활성 Cue 개수. 어긋나면 409"
+          }
+        },
+        "required": [
+          "ordered_ids",
+          "expected_item_count"
+        ]
+      },
+      "CopySetListBodyDto": {
+        "type": "object",
+        "properties": {
+          "praise_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "비우면 새 템플릿"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "SetListTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "note"
+        ]
+      },
+      "SetListTemplateListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetListTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       }
     }
   }

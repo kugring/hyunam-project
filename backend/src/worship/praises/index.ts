@@ -13,3 +13,10 @@ export {
   type SetPraiseWordInput,
   type UpdatePraiseInput,
 } from './praise.service';
+export * from './dto/praises.dto';
+export {
+  PraiseQueryService,
+  type PraiseCommentView,
+  type PraiseView,
+} from './praise-query.service';
+export { PraisesController } from './praises.controller';
