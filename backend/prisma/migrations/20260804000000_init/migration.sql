@@ -71,7 +71,7 @@ CREATE TABLE `user_permission_grants` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `grantee_user_id` BIGINT NOT NULL,
     `permission_code` VARCHAR(80) NOT NULL,
-    `scope_type` ENUM('GLOBAL', 'TEAM', 'PRAISE', 'CHOIR', 'DEPARTMENT', 'OTHER', 'RESOURCE') NOT NULL,
+    `scope_type` ENUM('GLOBAL', 'TEAM', 'WORSHIP', 'DEPARTMENT', 'OTHER', 'RESOURCE') NOT NULL,
     `scope_id` BIGINT NULL,
     `can_delegate` BOOLEAN NOT NULL DEFAULT false,
     `grant_source` ENUM('MANUAL', 'ORG_LEADER') NOT NULL DEFAULT 'MANUAL',
@@ -109,7 +109,7 @@ CREATE TABLE `audit_logs` (
 -- CreateTable
 CREATE TABLE `teams` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `team_type` ENUM('PRAISE', 'CHOIR', 'DEPARTMENT', 'OTHER') NOT NULL,
+    `team_type` ENUM('WORSHIP', 'DEPARTMENT', 'OTHER') NOT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
@@ -119,7 +119,7 @@ CREATE TABLE `teams` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `praises` (
+CREATE TABLE `worship_teams` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `team_id` BIGINT NOT NULL,
     `name` VARCHAR(150) NOT NULL,
@@ -128,235 +128,301 @@ CREATE TABLE `praises` (
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `praises_team_id_deleted_at_idx`(`team_id`, `deleted_at`),
+    INDEX `worship_teams_team_id_deleted_at_idx`(`team_id`, `deleted_at`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `praise_members` (
+CREATE TABLE `worship_team_members` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `praise_id` BIGINT NOT NULL,
+    `worship_team_id` BIGINT NOT NULL,
     `user_id` BIGINT NOT NULL,
-    `part` VARCHAR(80) NULL,
+    `default_session_role_id` BIGINT NULL,
     `is_leader` BOOLEAN NOT NULL DEFAULT false,
     `joined_at` DATETIME(3) NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `praise_members_praise_id_user_id_deleted_at_idx`(`praise_id`, `user_id`, `deleted_at`),
-    INDEX `praise_members_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
+    INDEX `worship_team_members_worship_team_id_user_id_deleted_at_idx`(`worship_team_id`, `user_id`, `deleted_at`),
+    INDEX `worship_team_members_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
+    INDEX `worship_team_members_default_session_role_id_idx`(`default_session_role_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `session_roles` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `worship_team_id` BIGINT NOT NULL,
+    `name` VARCHAR(80) NOT NULL,
+    `category` ENUM('LEAD', 'INSTRUMENT', 'VOCAL', 'TECH', 'OTHER') NOT NULL,
+    `sort_order` INTEGER NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `session_roles_worship_team_id_sort_order_deleted_at_idx`(`worship_team_id`, `sort_order`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `praises` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `worship_team_id` BIGINT NOT NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `scheduled_at` DATETIME(3) NOT NULL,
+    `theme` VARCHAR(200) NULL,
+    `scripture_reference` VARCHAR(150) NULL,
+    `sermon_note` TEXT NULL,
+    `word_set_by_user_id` BIGINT NULL,
+    `word_set_at` DATETIME(3) NULL,
+    `created_by_id` BIGINT NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `praises_worship_team_id_scheduled_at_deleted_at_idx`(`worship_team_id`, `scheduled_at`, `deleted_at`),
+    INDEX `praises_created_by_id_idx`(`created_by_id`),
+    INDEX `praises_word_set_by_user_id_idx`(`word_set_by_user_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `set_lists` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `praise_id` BIGINT NULL,
+    `worship_team_id` BIGINT NOT NULL,
+    `title` VARCHAR(200) NOT NULL,
+    `note` TEXT NULL,
+    `created_by_id` BIGINT NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `set_lists_praise_id_deleted_at_idx`(`praise_id`, `deleted_at`),
+    INDEX `set_lists_worship_team_id_deleted_at_idx`(`worship_team_id`, `deleted_at`),
+    INDEX `set_lists_created_by_id_idx`(`created_by_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `cues` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `set_list_id` BIGINT NOT NULL,
+    `sort_order` INTEGER NOT NULL,
+    `kind` ENUM('TRACK', 'MOMENT') NOT NULL,
+    `song_id` BIGINT NULL,
+    `rendition_id` BIGINT NULL,
+    `performance_key` VARCHAR(20) NULL,
+    `moment_type` ENUM('SPEECH', 'PRAYER', 'SHARING', 'SCRIPTURE', 'SECTION', 'FREE') NULL,
+    `content` TEXT NULL,
+    `assigned_user_id` BIGINT NULL,
+    `exit_type` ENUM('STOP', 'SEGUE', 'FADE', 'MODULATE', 'FREE') NOT NULL DEFAULT 'STOP',
+    `exit_key` VARCHAR(20) NULL,
+    `exit_note` VARCHAR(200) NULL,
+    `duration_seconds` INTEGER NULL,
+    `note` TEXT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `cues_set_list_id_sort_order_deleted_at_idx`(`set_list_id`, `sort_order`, `deleted_at`),
+    INDEX `cues_song_id_deleted_at_idx`(`song_id`, `deleted_at`),
+    INDEX `cues_rendition_id_idx`(`rendition_id`),
+    INDEX `cues_assigned_user_id_idx`(`assigned_user_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `track_steps` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `cue_id` BIGINT NOT NULL,
+    `sort_order` INTEGER NOT NULL,
+    `part_id` BIGINT NULL,
+    `label` VARCHAR(60) NULL,
+    `repeat_count` INTEGER NOT NULL DEFAULT 1,
+    `note` VARCHAR(200) NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `track_steps_cue_id_sort_order_deleted_at_idx`(`cue_id`, `sort_order`, `deleted_at`),
+    INDEX `track_steps_part_id_idx`(`part_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `lineups` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `praise_id` BIGINT NOT NULL,
+    `status` ENUM('DRAFT', 'CONFIRMED') NOT NULL,
+    `note` TEXT NULL,
+    `created_by_id` BIGINT NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `lineups_praise_id_deleted_at_idx`(`praise_id`, `deleted_at`),
+    INDEX `lineups_created_by_id_idx`(`created_by_id`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `lineup_slots` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `lineup_id` BIGINT NOT NULL,
+    `session_role_id` BIGINT NOT NULL,
+    `user_id` BIGINT NULL,
+    `note` VARCHAR(200) NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `lineup_slots_lineup_id_session_role_id_deleted_at_idx`(`lineup_id`, `session_role_id`, `deleted_at`),
+    INDEX `lineup_slots_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `availabilities` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `worship_team_id` BIGINT NOT NULL,
+    `user_id` BIGINT NOT NULL,
+    `target_date` DATE NOT NULL,
+    `status` ENUM('AVAILABLE', 'UNAVAILABLE', 'MAYBE') NOT NULL,
+    `note` VARCHAR(200) NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `availabilities_worship_team_id_target_date_deleted_at_idx`(`worship_team_id`, `target_date`, `deleted_at`),
+    INDEX `availabilities_user_id_target_date_deleted_at_idx`(`user_id`, `target_date`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `praise_comments` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `praise_id` BIGINT NOT NULL,
+    `author_user_id` BIGINT NOT NULL,
+    `content` TEXT NOT NULL,
+    `song_id` BIGINT NULL,
+    `parent_id` BIGINT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `praise_comments_praise_id_deleted_at_idx`(`praise_id`, `deleted_at`),
+    INDEX `praise_comments_song_id_deleted_at_idx`(`song_id`, `deleted_at`),
+    INDEX `praise_comments_author_user_id_idx`(`author_user_id`),
+    INDEX `praise_comments_parent_id_idx`(`parent_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
 CREATE TABLE `songs` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `title` VARCHAR(200) NOT NULL,
-    `artist` VARCHAR(150) NULL,
-    `default_key` VARCHAR(20) NULL,
-    `tags` JSON NULL,
+    `primary_title` VARCHAR(200) NOT NULL,
     `note` TEXT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `songs_title_deleted_at_idx`(`title`, `deleted_at`),
+    INDEX `songs_primary_title_deleted_at_idx`(`primary_title`, `deleted_at`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `service_occurrences` (
+CREATE TABLE `song_aliases` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `title` VARCHAR(150) NOT NULL,
-    `service_type` VARCHAR(80) NULL,
-    `starts_at` DATETIME(3) NOT NULL,
-    `location` VARCHAR(150) NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `service_occurrences_starts_at_deleted_at_idx`(`starts_at`, `deleted_at`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `praise_setlists` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `praise_id` BIGINT NOT NULL,
-    `service_occurrence_id` BIGINT NULL,
-    `title` VARCHAR(200) NOT NULL,
-    `service_date` DATE NOT NULL,
-    `scripture_reference` VARCHAR(150) NULL,
-    `theme` VARCHAR(200) NULL,
-    `leader_note` TEXT NULL,
-    `created_by_id` BIGINT NOT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `praise_setlists_praise_id_service_date_deleted_at_idx`(`praise_id`, `service_date`, `deleted_at`),
-    INDEX `praise_setlists_service_occurrence_id_deleted_at_idx`(`service_occurrence_id`, `deleted_at`),
-    INDEX `praise_setlists_created_by_id_idx`(`created_by_id`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `praise_setlist_items` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `praise_setlist_id` BIGINT NOT NULL,
     `song_id` BIGINT NOT NULL,
-    `sort_order` INTEGER NOT NULL,
-    `performance_key` VARCHAR(20) NULL,
-    `tempo_note` VARCHAR(100) NULL,
-    `repeat_note` VARCHAR(200) NULL,
-    `duration_seconds` INTEGER NULL,
-    `source_score_file_id` BIGINT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `praise_setlist_items_praise_setlist_id_sort_order_deleted_at_idx`(`praise_setlist_id`, `sort_order`, `deleted_at`),
-    INDEX `praise_setlist_items_song_id_deleted_at_idx`(`song_id`, `deleted_at`),
-    INDEX `praise_setlist_items_source_score_file_id_idx`(`source_score_file_id`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `praise_lineups` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `praise_id` BIGINT NOT NULL,
-    `service_occurrence_id` BIGINT NULL,
-    `service_date` DATE NOT NULL,
-    `status` ENUM('DRAFT', 'CONFIRMED') NOT NULL,
-    `note` TEXT NULL,
-    `created_by_id` BIGINT NOT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `praise_lineups_praise_id_service_date_deleted_at_idx`(`praise_id`, `service_date`, `deleted_at`),
-    INDEX `praise_lineups_service_occurrence_id_deleted_at_idx`(`service_occurrence_id`, `deleted_at`),
-    INDEX `praise_lineups_created_by_id_idx`(`created_by_id`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `praise_lineup_assignments` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `praise_lineup_id` BIGINT NOT NULL,
-    `user_id` BIGINT NOT NULL,
-    `part` VARCHAR(80) NOT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `praise_lineup_assignments_praise_lineup_id_user_id_part_dele_idx`(`praise_lineup_id`, `user_id`, `part`, `deleted_at`),
-    INDEX `praise_lineup_assignments_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `choirs` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `team_id` BIGINT NOT NULL,
-    `name` VARCHAR(150) NOT NULL,
-    `description` TEXT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `choirs_team_id_deleted_at_idx`(`team_id`, `deleted_at`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `choir_members` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `choir_id` BIGINT NOT NULL,
-    `user_id` BIGINT NOT NULL,
-    `voice_part` ENUM('SOPRANO', 'ALTO', 'TENOR', 'BASS', 'CONDUCTOR', 'ACCOMPANIST', 'OTHER') NOT NULL,
-    `is_conductor` BOOLEAN NOT NULL DEFAULT false,
-    `is_accompanist` BOOLEAN NOT NULL DEFAULT false,
-    `is_leader` BOOLEAN NOT NULL DEFAULT false,
-    `joined_at` DATETIME(3) NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `choir_members_choir_id_user_id_deleted_at_idx`(`choir_id`, `user_id`, `deleted_at`),
-    INDEX `choir_members_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `choir_setlists` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `choir_id` BIGINT NOT NULL,
-    `service_occurrence_id` BIGINT NULL,
-    `title` VARCHAR(200) NOT NULL,
-    `service_date` DATE NOT NULL,
-    `note` TEXT NULL,
-    `created_by_id` BIGINT NOT NULL,
-    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
-    `deleted_at` DATETIME(3) NULL,
-
-    INDEX `choir_setlists_choir_id_service_date_deleted_at_idx`(`choir_id`, `service_date`, `deleted_at`),
-    INDEX `choir_setlists_service_occurrence_id_deleted_at_idx`(`service_occurrence_id`, `deleted_at`),
-    INDEX `choir_setlists_created_by_id_idx`(`created_by_id`),
-    PRIMARY KEY (`id`)
-) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
--- CreateTable
-CREATE TABLE `choir_setlist_pieces` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `choir_setlist_id` BIGINT NOT NULL,
     `title` VARCHAR(200) NOT NULL,
     `sort_order` INTEGER NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `song_aliases_song_id_sort_order_deleted_at_idx`(`song_id`, `sort_order`, `deleted_at`),
+    INDEX `song_aliases_title_deleted_at_idx`(`title`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `renditions` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `song_id` BIGINT NOT NULL,
+    `artist` VARCHAR(150) NULL,
+    `original_key` VARCHAR(20) NULL,
     `duration_seconds` INTEGER NULL,
-    `score_file_id` BIGINT NULL,
-    `note` TEXT NULL,
+    `youtube_url` VARCHAR(500) NULL,
+    `source_note` VARCHAR(200) NULL,
+    `is_primary` BOOLEAN NOT NULL DEFAULT false,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `choir_setlist_pieces_choir_setlist_id_sort_order_deleted_at_idx`(`choir_setlist_id`, `sort_order`, `deleted_at`),
-    INDEX `choir_setlist_pieces_score_file_id_idx`(`score_file_id`),
+    INDEX `renditions_song_id_deleted_at_idx`(`song_id`, `deleted_at`),
+    INDEX `renditions_song_id_is_primary_deleted_at_idx`(`song_id`, `is_primary`, `deleted_at`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `choir_lineups` (
+CREATE TABLE `rendition_scores` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `choir_id` BIGINT NOT NULL,
-    `service_occurrence_id` BIGINT NULL,
-    `service_date` DATE NOT NULL,
-    `status` ENUM('DRAFT', 'CONFIRMED') NOT NULL,
-    `note` TEXT NULL,
-    `created_by_id` BIGINT NOT NULL,
+    `rendition_id` BIGINT NOT NULL,
+    `file_id` BIGINT NOT NULL,
+    `key` VARCHAR(20) NULL,
+    `page_count` INTEGER NULL,
+    `sort_order` INTEGER NOT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `choir_lineups_choir_id_service_date_deleted_at_idx`(`choir_id`, `service_date`, `deleted_at`),
-    INDEX `choir_lineups_service_occurrence_id_deleted_at_idx`(`service_occurrence_id`, `deleted_at`),
-    INDEX `choir_lineups_created_by_id_idx`(`created_by_id`),
+    INDEX `rendition_scores_rendition_id_sort_order_deleted_at_idx`(`rendition_id`, `sort_order`, `deleted_at`),
+    INDEX `rendition_scores_file_id_idx`(`file_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `choir_lineup_assignments` (
+CREATE TABLE `parts` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
-    `choir_lineup_id` BIGINT NOT NULL,
-    `user_id` BIGINT NOT NULL,
-    `voice_part` ENUM('SOPRANO', 'ALTO', 'TENOR', 'BASS', 'CONDUCTOR', 'ACCOMPANIST', 'OTHER') NOT NULL,
+    `rendition_id` BIGINT NOT NULL,
+    `code` ENUM('INTRO', 'A', 'B', 'C', 'D', 'BRIDGE', 'INTERLUDE', 'OUTRO', 'FREE') NOT NULL,
+    `label` VARCHAR(60) NULL,
+    `sort_order` INTEGER NOT NULL,
+    `note` VARCHAR(200) NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    INDEX `choir_lineup_assignments_choir_lineup_id_user_id_deleted_at_idx`(`choir_lineup_id`, `user_id`, `deleted_at`),
-    INDEX `choir_lineup_assignments_user_id_deleted_at_idx`(`user_id`, `deleted_at`),
+    INDEX `parts_rendition_id_sort_order_deleted_at_idx`(`rendition_id`, `sort_order`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `tags` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(60) NOT NULL,
+    `kind` ENUM('GENRE', 'MOOD', 'USE') NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `tags_kind_name_deleted_at_idx`(`kind`, `name`, `deleted_at`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `song_tags` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `song_id` BIGINT NOT NULL,
+    `tag_id` BIGINT NOT NULL,
+    `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updated_at` DATETIME(3) NOT NULL,
+    `deleted_at` DATETIME(3) NULL,
+
+    INDEX `song_tags_song_id_tag_id_deleted_at_idx`(`song_id`, `tag_id`, `deleted_at`),
+    INDEX `song_tags_tag_id_deleted_at_idx`(`tag_id`, `deleted_at`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -495,8 +561,9 @@ CREATE TABLE `cafe_ledger_transactions` (
     `deleted_at` DATETIME(3) NULL,
 
     UNIQUE INDEX `cafe_ledger_transactions_idempotency_key_key`(`idempotency_key`),
-    INDEX `cafe_ledger_transactions_source_type_source_id_idx`(`source_type`, `source_id`),
     UNIQUE INDEX `cafe_ledger_transactions_reversal_of_transaction_id_key`(`reversal_of_transaction_id`),
+    INDEX `cafe_ledger_transactions_source_type_source_id_idx`(`source_type`, `source_id`),
+    INDEX `cafe_ledger_transactions_reversal_of_transaction_id_idx`(`reversal_of_transaction_id`),
     INDEX `cafe_ledger_transactions_actor_user_id_idx`(`actor_user_id`),
     INDEX `cafe_ledger_transactions_actor_cafe_account_id_idx`(`actor_cafe_account_id`),
     INDEX `cafe_ledger_transactions_occurred_at_idx`(`occurred_at`),
@@ -959,8 +1026,7 @@ CREATE TABLE `photos` (
 CREATE TABLE `practice_rooms` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `team_id` BIGINT NOT NULL,
-    `praise_setlist_id` BIGINT NULL,
-    `choir_setlist_id` BIGINT NULL,
+    `set_list_id` BIGINT NOT NULL,
     `status` ENUM('OPEN', 'CLOSED', 'ARCHIVED') NOT NULL,
     `opened_by_user_id` BIGINT NOT NULL,
     `opened_at` DATETIME(3) NOT NULL,
@@ -970,8 +1036,7 @@ CREATE TABLE `practice_rooms` (
     `deleted_at` DATETIME(3) NULL,
 
     INDEX `practice_rooms_team_id_status_deleted_at_idx`(`team_id`, `status`, `deleted_at`),
-    INDEX `practice_rooms_praise_setlist_id_idx`(`praise_setlist_id`),
-    INDEX `practice_rooms_choir_setlist_id_idx`(`choir_setlist_id`),
+    INDEX `practice_rooms_set_list_id_idx`(`set_list_id`),
     INDEX `practice_rooms_opened_by_user_id_idx`(`opened_by_user_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -980,16 +1045,14 @@ CREATE TABLE `practice_rooms` (
 CREATE TABLE `practice_room_items` (
     `id` BIGINT NOT NULL AUTO_INCREMENT,
     `practice_room_id` BIGINT NOT NULL,
-    `praise_setlist_item_id` BIGINT NULL,
-    `choir_setlist_piece_id` BIGINT NULL,
+    `cue_id` BIGINT NOT NULL,
     `current_version_id` BIGINT NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
     INDEX `practice_room_items_practice_room_id_deleted_at_idx`(`practice_room_id`, `deleted_at`),
-    INDEX `practice_room_items_praise_setlist_item_id_deleted_at_idx`(`praise_setlist_item_id`, `deleted_at`),
-    INDEX `practice_room_items_choir_setlist_piece_id_deleted_at_idx`(`choir_setlist_piece_id`, `deleted_at`),
+    INDEX `practice_room_items_cue_id_deleted_at_idx`(`cue_id`, `deleted_at`),
     INDEX `practice_room_items_current_version_id_idx`(`current_version_id`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -1015,10 +1078,10 @@ CREATE TABLE `practice_item_versions` (
     `updated_at` DATETIME(3) NOT NULL,
     `deleted_at` DATETIME(3) NULL,
 
-    UNIQUE INDEX `uq_practice_item_versions_number`(`practice_room_item_id`, `version_number`),
     INDEX `practice_item_versions_previous_version_id_idx`(`previous_version_id`),
     INDEX `practice_item_versions_source_file_id_idx`(`source_file_id`),
     INDEX `practice_item_versions_created_by_user_id_idx`(`created_by_user_id`),
+    UNIQUE INDEX `uq_practice_item_versions_number`(`practice_room_item_id`, `version_number`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -1100,85 +1163,109 @@ ALTER TABLE `user_permission_grants` ADD CONSTRAINT `user_permission_grants_revo
 ALTER TABLE `audit_logs` ADD CONSTRAINT `audit_logs_actor_user_id_fkey` FOREIGN KEY (`actor_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praises` ADD CONSTRAINT `praises_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_teams` ADD CONSTRAINT `worship_teams_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_members` ADD CONSTRAINT `praise_members_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_members` ADD CONSTRAINT `praise_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlists` ADD CONSTRAINT `praise_setlists_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `worship_team_members` ADD CONSTRAINT `worship_team_members_default_session_role_id_fkey` FOREIGN KEY (`default_session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlists` ADD CONSTRAINT `praise_setlists_service_occurrence_id_fkey` FOREIGN KEY (`service_occurrence_id`) REFERENCES `service_occurrences`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `session_roles` ADD CONSTRAINT `session_roles_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlists` ADD CONSTRAINT `praise_setlists_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlist_items` ADD CONSTRAINT `praise_setlist_items_praise_setlist_id_fkey` FOREIGN KEY (`praise_setlist_id`) REFERENCES `praise_setlists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlist_items` ADD CONSTRAINT `praise_setlist_items_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praises` ADD CONSTRAINT `praises_word_set_by_user_id_fkey` FOREIGN KEY (`word_set_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_setlist_items` ADD CONSTRAINT `praise_setlist_items_source_score_file_id_fkey` FOREIGN KEY (`source_score_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_lineups` ADD CONSTRAINT `praise_lineups_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_lineups` ADD CONSTRAINT `praise_lineups_service_occurrence_id_fkey` FOREIGN KEY (`service_occurrence_id`) REFERENCES `service_occurrences`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `set_lists` ADD CONSTRAINT `set_lists_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_lineups` ADD CONSTRAINT `praise_lineups_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_lineup_assignments` ADD CONSTRAINT `praise_lineup_assignments_praise_lineup_id_fkey` FOREIGN KEY (`praise_lineup_id`) REFERENCES `praise_lineups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `praise_lineup_assignments` ADD CONSTRAINT `praise_lineup_assignments_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choirs` ADD CONSTRAINT `choirs_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `cues` ADD CONSTRAINT `cues_assigned_user_id_fkey` FOREIGN KEY (`assigned_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_members` ADD CONSTRAINT `choir_members_choir_id_fkey` FOREIGN KEY (`choir_id`) REFERENCES `choirs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_members` ADD CONSTRAINT `choir_members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `track_steps` ADD CONSTRAINT `track_steps_part_id_fkey` FOREIGN KEY (`part_id`) REFERENCES `parts`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_setlists` ADD CONSTRAINT `choir_setlists_choir_id_fkey` FOREIGN KEY (`choir_id`) REFERENCES `choirs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineups` ADD CONSTRAINT `lineups_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_setlists` ADD CONSTRAINT `choir_setlists_service_occurrence_id_fkey` FOREIGN KEY (`service_occurrence_id`) REFERENCES `service_occurrences`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineups` ADD CONSTRAINT `lineups_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_setlists` ADD CONSTRAINT `choir_setlists_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_lineup_id_fkey` FOREIGN KEY (`lineup_id`) REFERENCES `lineups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_setlist_pieces` ADD CONSTRAINT `choir_setlist_pieces_choir_setlist_id_fkey` FOREIGN KEY (`choir_setlist_id`) REFERENCES `choir_setlists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_session_role_id_fkey` FOREIGN KEY (`session_role_id`) REFERENCES `session_roles`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_setlist_pieces` ADD CONSTRAINT `choir_setlist_pieces_score_file_id_fkey` FOREIGN KEY (`score_file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `lineup_slots` ADD CONSTRAINT `lineup_slots_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_lineups` ADD CONSTRAINT `choir_lineups_choir_id_fkey` FOREIGN KEY (`choir_id`) REFERENCES `choirs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_worship_team_id_fkey` FOREIGN KEY (`worship_team_id`) REFERENCES `worship_teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_lineups` ADD CONSTRAINT `choir_lineups_service_occurrence_id_fkey` FOREIGN KEY (`service_occurrence_id`) REFERENCES `service_occurrences`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `availabilities` ADD CONSTRAINT `availabilities_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_lineups` ADD CONSTRAINT `choir_lineups_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_praise_id_fkey` FOREIGN KEY (`praise_id`) REFERENCES `praises`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_lineup_assignments` ADD CONSTRAINT `choir_lineup_assignments_choir_lineup_id_fkey` FOREIGN KEY (`choir_lineup_id`) REFERENCES `choir_lineups`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_author_user_id_fkey` FOREIGN KEY (`author_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `choir_lineup_assignments` ADD CONSTRAINT `choir_lineup_assignments_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `praise_comments` ADD CONSTRAINT `praise_comments_parent_id_fkey` FOREIGN KEY (`parent_id`) REFERENCES `praise_comments`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `song_aliases` ADD CONSTRAINT `song_aliases_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `renditions` ADD CONSTRAINT `renditions_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `rendition_scores` ADD CONSTRAINT `rendition_scores_file_id_fkey` FOREIGN KEY (`file_id`) REFERENCES `file_objects`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `parts` ADD CONSTRAINT `parts_rendition_id_fkey` FOREIGN KEY (`rendition_id`) REFERENCES `renditions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_song_id_fkey` FOREIGN KEY (`song_id`) REFERENCES `songs`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `song_tags` ADD CONSTRAINT `song_tags_tag_id_fkey` FOREIGN KEY (`tag_id`) REFERENCES `tags`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `departments` ADD CONSTRAINT `departments_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1346,10 +1433,7 @@ ALTER TABLE `photos` ADD CONSTRAINT `photos_file_id_fkey` FOREIGN KEY (`file_id`
 ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_praise_setlist_id_fkey` FOREIGN KEY (`praise_setlist_id`) REFERENCES `praise_setlists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_choir_setlist_id_fkey` FOREIGN KEY (`choir_setlist_id`) REFERENCES `choir_setlists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_set_list_id_fkey` FOREIGN KEY (`set_list_id`) REFERENCES `set_lists`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_opened_by_user_id_fkey` FOREIGN KEY (`opened_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1358,10 +1442,7 @@ ALTER TABLE `practice_rooms` ADD CONSTRAINT `practice_rooms_opened_by_user_id_fk
 ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_practice_room_id_fkey` FOREIGN KEY (`practice_room_id`) REFERENCES `practice_rooms`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_praise_setlist_item_id_fkey` FOREIGN KEY (`praise_setlist_item_id`) REFERENCES `praise_setlist_items`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_choir_setlist_piece_id_fkey` FOREIGN KEY (`choir_setlist_piece_id`) REFERENCES `choir_setlist_pieces`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_cue_id_fkey` FOREIGN KEY (`cue_id`) REFERENCES `cues`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `practice_room_items` ADD CONSTRAINT `practice_room_items_current_version_id_fkey` FOREIGN KEY (`current_version_id`) REFERENCES `practice_item_versions`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
@@ -1393,6 +1474,7 @@ ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_file_id_fkey` FO
 -- AddForeignKey
 ALTER TABLE `practice_renders` ADD CONSTRAINT `practice_renders_requested_by_user_id_fkey` FOREIGN KEY (`requested_by_user_id`) REFERENCES `users`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+
 -- ManualCheckConstraints
 ALTER TABLE `user_permission_grants`
     ADD CONSTRAINT `chk_user_permission_grants_scope` CHECK ((`scope_type` = 'GLOBAL' AND `scope_id` IS NULL) OR (`scope_type` <> 'GLOBAL' AND `scope_id` IS NOT NULL)),
@@ -1414,11 +1496,18 @@ ALTER TABLE `cafe_orders`
 ALTER TABLE `church_media`
     ADD CONSTRAINT `chk_church_media_source` CHECK ((`source_type` = 'YOUTUBE_LINK' AND `external_url` IS NOT NULL AND `file_id` IS NULL) OR (`source_type` = 'FILE' AND `file_id` IS NOT NULL AND `external_url` IS NULL));
 
-ALTER TABLE `practice_rooms`
-    ADD CONSTRAINT `chk_practice_rooms_setlist_owner` CHECK ((`praise_setlist_id` IS NOT NULL AND `choir_setlist_id` IS NULL) OR (`praise_setlist_id` IS NULL AND `choir_setlist_id` IS NOT NULL));
+-- Cue는 곡(TRACK)과 순서(MOMENT)를 한 테이블에 담는다. 채워지는 필드가 kind에 따라 갈리므로
+-- cafe_orders의 결제수단 배타성과 같은 모양으로 DB가 지킨다.
+ALTER TABLE `cues`
+    ADD CONSTRAINT `chk_cues_kind_payload` CHECK ((`kind` = 'TRACK' AND `song_id` IS NOT NULL AND `moment_type` IS NULL AND `content` IS NULL AND `assigned_user_id` IS NULL) OR (`kind` = 'MOMENT' AND `moment_type` IS NOT NULL AND `song_id` IS NULL AND `rendition_id` IS NULL AND `performance_key` IS NULL));
 
-ALTER TABLE `practice_room_items`
-    ADD CONSTRAINT `chk_practice_room_items_source` CHECK ((`praise_setlist_item_id` IS NOT NULL AND `choir_setlist_piece_id` IS NULL) OR (`praise_setlist_item_id` IS NULL AND `choir_setlist_piece_id` IS NOT NULL));
+-- TrackStep은 Part를 고르거나 자유 입력(label) 중 하나는 있어야 진행표 한 줄이 성립한다.
+ALTER TABLE `track_steps`
+    ADD CONSTRAINT `chk_track_steps_part_or_label` CHECK (`part_id` IS NOT NULL OR `label` IS NOT NULL),
+    ADD CONSTRAINT `chk_track_steps_repeat_count` CHECK (`repeat_count` >= 1);
+
+-- 성가대 통합(D-1)으로 practice_rooms·practice_room_items의 이중 nullable FK가
+-- set_list_id·cue_id NOT NULL이 되어 배타성 CHECK가 필요 없어졌다.
 
 -- ManualActiveUniqueConstraints
 ALTER TABLE `user_oauth_accounts`
@@ -1430,13 +1519,9 @@ ALTER TABLE `user_permission_grants`
     ADD COLUMN `active_grant_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
     ADD UNIQUE INDEX `uq_user_permission_grants_active_grant` (`grantee_user_id`, `permission_code`, `scope_type`, `active_grant_scope_id`, `grant_source`, `active_grant_key`);
 
-ALTER TABLE `praises`
+ALTER TABLE `worship_teams`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_praises_active_team` (`team_id`, `active_unique_key`);
-
-ALTER TABLE `choirs`
-    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_choirs_active_team` (`team_id`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_worship_teams_active_team` (`team_id`, `active_unique_key`);
 
 ALTER TABLE `departments`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
@@ -1446,25 +1531,61 @@ ALTER TABLE `others`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
     ADD UNIQUE INDEX `uq_others_active_team` (`team_id`, `active_unique_key`);
 
-ALTER TABLE `praise_members`
+ALTER TABLE `worship_team_members`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_praise_members_active_user` (`praise_id`, `user_id`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_worship_team_members_active_user` (`worship_team_id`, `user_id`, `active_unique_key`);
 
-ALTER TABLE `praise_setlist_items`
+ALTER TABLE `session_roles`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_praise_setlist_items_active_sort` (`praise_setlist_id`, `sort_order`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_session_roles_active_name` (`worship_team_id`, `name`, `active_unique_key`);
 
-ALTER TABLE `praise_lineup_assignments`
+-- praise_id가 NULL이면 재사용 템플릿이다. MySQL은 유일 제약에서 NULL 중복을 허용하므로
+-- 이 인덱스 하나가 "템플릿 여러 개 / 예배당 콘티 1개"를 그대로 표현한다.
+ALTER TABLE `set_lists`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_praise_lineup_assignments_active_user_part` (`praise_lineup_id`, `user_id`, `part`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_set_lists_active_praise` (`praise_id`, `active_unique_key`);
 
-ALTER TABLE `choir_lineup_assignments`
+ALTER TABLE `cues`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_choir_lineup_assignments_active_user_voice_part` (`choir_lineup_id`, `user_id`, `voice_part`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_cues_active_sort` (`set_list_id`, `sort_order`, `active_unique_key`);
 
-ALTER TABLE `choir_members`
+ALTER TABLE `track_steps`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_choir_members_active_user` (`choir_id`, `user_id`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_track_steps_active_sort` (`cue_id`, `sort_order`, `active_unique_key`);
+
+ALTER TABLE `lineups`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_lineups_active_praise` (`praise_id`, `active_unique_key`);
+
+-- user_id가 NULL이면 "아직 미정"이다. NULL 중복이 허용되므로 같은 역할의 빈 자리를
+-- 여러 개 둘 수 있고, 사람이 배정되면 그때부터 중복 배정이 막힌다.
+ALTER TABLE `lineup_slots`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_lineup_slots_active_role_user` (`lineup_id`, `session_role_id`, `user_id`, `active_unique_key`);
+
+ALTER TABLE `availabilities`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_availabilities_active_user_date` (`worship_team_id`, `user_id`, `target_date`, `active_unique_key`);
+
+ALTER TABLE `song_aliases`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_song_aliases_active_title` (`song_id`, `title`, `active_unique_key`);
+
+ALTER TABLE `rendition_scores`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_rendition_scores_active_sort` (`rendition_id`, `sort_order`, `active_unique_key`);
+
+ALTER TABLE `parts`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_parts_active_sort` (`rendition_id`, `sort_order`, `active_unique_key`);
+
+ALTER TABLE `tags`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_tags_active_name_kind` (`name`, `kind`, `active_unique_key`);
+
+ALTER TABLE `song_tags`
+    ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
+    ADD UNIQUE INDEX `uq_song_tags_active_pair` (`song_id`, `tag_id`, `active_unique_key`);
 
 ALTER TABLE `department_members`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
@@ -1490,5 +1611,4 @@ ALTER TABLE `cafe_menu_option_groups`
 
 ALTER TABLE `practice_room_items`
     ADD COLUMN `active_unique_key` TINYINT GENERATED ALWAYS AS (CASE WHEN `deleted_at` IS NULL THEN 1 ELSE NULL END) STORED,
-    ADD UNIQUE INDEX `uq_practice_room_items_active_praise_source` (`practice_room_id`, `praise_setlist_item_id`, `active_unique_key`),
-    ADD UNIQUE INDEX `uq_practice_room_items_active_choir_source` (`practice_room_id`, `choir_setlist_piece_id`, `active_unique_key`);
+    ADD UNIQUE INDEX `uq_practice_room_items_active_cue` (`practice_room_id`, `cue_id`, `active_unique_key`);

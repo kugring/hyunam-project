@@ -27,8 +27,9 @@ export const REQUIRED_CHECKS = [
   'chk_point_charge_requests_amount',
   'chk_cafe_orders_payment_owner',
   'chk_church_media_source',
-  'chk_practice_rooms_setlist_owner',
-  'chk_practice_room_items_source',
+  'chk_cues_kind_payload',
+  'chk_track_steps_part_or_label',
+  'chk_track_steps_repeat_count',
 ];
 
 export const REQUIRED_LEDGER_UNIQUES = [
@@ -53,15 +54,22 @@ export const REQUIRED_PLAIN_UNIQUES = ['uq_practice_item_versions_number'];
 export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_user_oauth_accounts_active_provider_account',
   'uq_user_permission_grants_active_grant',
-  'uq_praises_active_team',
-  'uq_choirs_active_team',
+  'uq_worship_teams_active_team',
   'uq_departments_active_team',
   'uq_others_active_team',
-  'uq_praise_members_active_user',
-  'uq_praise_setlist_items_active_sort',
-  'uq_praise_lineup_assignments_active_user_part',
-  'uq_choir_lineup_assignments_active_user_voice_part',
-  'uq_choir_members_active_user',
+  'uq_worship_team_members_active_user',
+  'uq_session_roles_active_name',
+  'uq_set_lists_active_praise',
+  'uq_cues_active_sort',
+  'uq_track_steps_active_sort',
+  'uq_lineups_active_praise',
+  'uq_lineup_slots_active_role_user',
+  'uq_availabilities_active_user_date',
+  'uq_song_aliases_active_title',
+  'uq_rendition_scores_active_sort',
+  'uq_parts_active_sort',
+  'uq_tags_active_name_kind',
+  'uq_song_tags_active_pair',
   'uq_department_members_active_user',
   'uq_other_members_active_user',
   'uq_cafe_accounts_active_user',
@@ -69,8 +77,7 @@ export const REQUIRED_ACTIVE_UNIQUES = [
   'uq_cafe_accounts_active_pin',
   'uq_cafe_ledger_accounts_active_system_type',
   'uq_cafe_menu_option_groups_active_pair',
-  'uq_practice_room_items_active_praise_source',
-  'uq_practice_room_items_active_choir_source',
+  'uq_practice_room_items_active_cue',
 ];
 
 const EXPECTED_POSITIONS = new Map([
@@ -165,7 +172,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
   const schemaSet = new Set(schemaTables);
   const migrationSet = new Set(migrationTables);
 
-  if (schemaTables.length !== 59) {
+  if (schemaTables.length !== 63) {
     errors.push(`Prisma table 수 불일치: ${schemaTables.length}`);
   }
 
@@ -196,7 +203,7 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     0,
   );
 
-  if (physicalColumnCount !== 582) {
+  if (physicalColumnCount !== 613) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 
