@@ -6854,10 +6854,292 @@
         ]
       }
     },
+    "/worship/practice-rooms/{id}/setlist-changes": {
+      "get": {
+        "operationId": "PracticeRoomsController_previewChanges",
+        "summary": "원본 콘티와 스냅샷 차이 미리보기 (조회만, 데이터를 바꾸지 않는다)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSetListChangeListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-rooms/{id}/import-setlist-changes": {
+      "post": {
+        "operationId": "PracticeRoomsController_importChanges",
+        "summary": "확인한 콘티 변경 가져오기 (인도자). 어긋나면 409",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSetListChangesBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSetListChangesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
     "/worship/practice-rooms/{id}/close": {
       "post": {
         "operationId": "PracticeRoomsController_close",
         "summary": "연습방 닫기 (인도자)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteWorshipResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-item-versions/{id}/annotations": {
+      "get": {
+        "operationId": "PracticeAnnotationsController_listAnnotations",
+        "summary": "선택 곡 버전의 주석 초기 로드 (생성은 소켓이 맡는다)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeAnnotationListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-item-versions/{id}/renders": {
+      "post": {
+        "operationId": "PracticeAnnotationsController_requestRender",
+        "summary": "중간 합성 요청. 접수만 하고 파일은 작업이 만든다",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestRenderResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "get": {
+        "operationId": "PracticeAnnotationsController_listRenders",
+        "summary": "곡 버전의 중간·최종 합성 목록",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRenderListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/worship/practice-annotations/{id}": {
+      "patch": {
+        "operationId": "PracticeAnnotationsController_updateNote",
+        "summary": "저장된 메모 수정 (작성자 또는 인도자)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAnnotationNoteBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeAnnotationNoteDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "worship-practice"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "PracticeAnnotationsController_remove",
+        "summary": "주석 삭제 (작성자 또는 인도자)",
         "parameters": [
           {
             "name": "id",
@@ -12858,6 +13140,279 @@
           "opened_at",
           "closed_at",
           "items"
+        ]
+      },
+      "PracticeSetListChangeDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ADDED",
+              "REMOVED",
+              "CHANGED"
+            ],
+            "description": "원본에만 있음 · 방에만 있음 · 요약이 달라짐"
+          },
+          "cue_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "practice_room_item_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "ADDED에는 아직 항목이 없다",
+            "pattern": "^[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "artist": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "cue_id",
+          "practice_room_item_id",
+          "title",
+          "artist"
+        ]
+      },
+      "PracticeSetListChangeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "practice_room_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSetListChangeDto"
+            }
+          },
+          "expected_change_count": {
+            "type": "number",
+            "description": "가져오기가 요구하는 값. 그 사이 또 바뀌면 409"
+          }
+        },
+        "required": [
+          "practice_room_id",
+          "changes",
+          "expected_change_count"
+        ]
+      },
+      "ImportSetListChangesBodyDto": {
+        "type": "object",
+        "properties": {
+          "expected_change_count": {
+            "type": "number",
+            "description": "미리보기에서 본 변경 개수. 어긋나면 409"
+          }
+        },
+        "required": [
+          "expected_change_count"
+        ]
+      },
+      "ImportSetListChangesResponseDto": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "number",
+            "description": "실제로 반영한 변경 개수"
+          }
+        },
+        "required": [
+          "applied"
+        ]
+      },
+      "PracticeAnnotationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "page_number": {
+            "type": "number"
+          },
+          "annotation_type": {
+            "type": "string",
+            "enum": [
+              "STROKE",
+              "NOTE"
+            ]
+          },
+          "author_user_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "author_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "color": {
+            "type": "string"
+          },
+          "path": {
+            "type": "object",
+            "nullable": true,
+            "description": "STROKE의 정규화 0~1 좌표 배열. NOTE는 비어 있다"
+          },
+          "x": {
+            "type": "string",
+            "nullable": true,
+            "description": "NOTE 위치. 소수 문자열"
+          },
+          "y": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "page_number",
+          "annotation_type",
+          "author_user_id",
+          "author_name",
+          "color",
+          "path",
+          "x",
+          "y",
+          "text",
+          "created_at"
+        ]
+      },
+      "PracticeAnnotationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeAnnotationDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RequestRenderResponseDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "description": "접수 여부. 파일은 합성 작업이 만든다"
+          },
+          "render_type": {
+            "type": "string",
+            "enum": [
+              "INTERMEDIATE",
+              "FINAL"
+            ]
+          }
+        },
+        "required": [
+          "accepted",
+          "render_type"
+        ]
+      },
+      "PracticeRenderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "description": "합성 결과. 바이트는 /files/:id/download",
+            "pattern": "^[0-9]+$"
+          },
+          "render_type": {
+            "type": "string",
+            "enum": [
+              "INTERMEDIATE",
+              "FINAL"
+            ]
+          },
+          "requested_by_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "file_id",
+          "render_type",
+          "requested_by_user_id",
+          "created_at"
+        ]
+      },
+      "PracticeRenderListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeRenderDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UpdateAnnotationNoteBodyDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "PracticeAnnotationNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
         ]
       },
       "TagDto": {

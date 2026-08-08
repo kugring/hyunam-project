@@ -1,20 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import {
-  CueKind,
-  Prisma,
-  PracticeRoomStatus,
-  PracticeVersionSource,
-} from '@prisma/client';
+import { Prisma, PracticeRoomStatus, PracticeVersionSource } from '@prisma/client';
 
 import { PrismaService } from '@/common/database';
 import { PermissionGrantService } from '@/identity/auth';
 
 import { isWorshipLeader } from '../teams/worship-leader';
-import {
-  buildExitSignature,
-  buildTrackStepSignature,
-  computePracticeSourceFingerprint,
-} from './practice-fingerprint';
+import { loadPracticeSourceCues } from './practice-source';
 import {
   PracticeForbiddenError,
   PracticeInputError,
@@ -73,7 +64,7 @@ export class PracticeRoomService {
         });
         if (!allowed) throw new PracticeForbiddenError('연습방을 열 권한이 없습니다.');
 
-        const cues = await this.loadTrackCues(transaction, input.setListId);
+        const cues = await loadPracticeSourceCues(transaction, input.setListId);
         if (cues.length === 0) {
           throw new PracticeInputError('곡이 하나도 없는 콘티로는 연습방을 열 수 없습니다.');
         }
@@ -91,7 +82,7 @@ export class PracticeRoomService {
 
         for (const cue of cues) {
           const item = await transaction.practiceRoomItem.create({
-            data: { practice_room_id: room.id, cue_id: cue.id },
+            data: { practice_room_id: room.id, cue_id: cue.cueId },
             select: { id: true },
           });
           const version = await transaction.practiceItemVersion.create({
@@ -150,100 +141,6 @@ export class PracticeRoomService {
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
     );
-  }
-
-  /**
-   * 스냅샷 원본을 모은다. 곡 제목·아티스트는 `Song`·`Rendition`에서 가져오고
-   * 악보는 그 출처본의 첫 악보를 쓴다(`Cue.rendition_id`가 비면 대표 출처본).
-   */
-  private async loadTrackCues(
-    transaction: Prisma.TransactionClient,
-    setListId: bigint,
-  ): Promise<
-    Array<{
-      id: bigint;
-      title: string;
-      artist: string | null;
-      sortOrder: number;
-      performanceKey: string | null;
-      itemNote: string | null;
-      fileId: bigint | null;
-      fingerprint: string;
-    }>
-  > {
-    const cues = await transaction.cue.findMany({
-      where: { set_list_id: setListId, kind: CueKind.TRACK, deleted_at: null },
-      orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
-      select: {
-        id: true,
-        sort_order: true,
-        performance_key: true,
-        note: true,
-        exit_type: true,
-        exit_key: true,
-        exit_note: true,
-        song: { select: { primary_title: true } },
-        rendition: {
-          select: {
-            artist: true,
-            scores: {
-              where: { deleted_at: null },
-              orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
-              take: 1,
-              select: { file: { select: { id: true, checksum: true } } },
-            },
-          },
-        },
-        trackSteps: {
-          where: { deleted_at: null },
-          orderBy: [{ sort_order: 'asc' }, { id: 'asc' }],
-          select: {
-            label: true,
-            repeat_count: true,
-            part: { select: { code: true } },
-          },
-        },
-      },
-    });
-
-    return cues.map((cue) => {
-      const score = cue.rendition?.scores[0] ?? null;
-      const trackSteps = cue.trackSteps.map((step) =>
-        buildTrackStepSignature({
-          partCode: step.part?.code ?? null,
-          label: step.label,
-          repeatCount: step.repeat_count,
-        }),
-      );
-      const title = cue.song?.primary_title ?? '(제목 없음)';
-      const artist = cue.rendition?.artist ?? null;
-
-      return {
-        id: cue.id,
-        title,
-        artist,
-        sortOrder: cue.sort_order,
-        performanceKey: cue.performance_key,
-        itemNote: cue.note,
-        fileId: score?.file.id ?? null,
-        fingerprint: computePracticeSourceFingerprint({
-          cueId: cue.id,
-          title,
-          artist,
-          sortOrder: cue.sort_order,
-          performanceKey: cue.performance_key,
-          itemNote: cue.note,
-          exitSignature: buildExitSignature({
-            exitType: cue.exit_type,
-            exitKey: cue.exit_key,
-            exitNote: cue.exit_note,
-          }),
-          trackSteps,
-          fileId: score?.file.id ?? null,
-          fileChecksum: score?.file.checksum ?? null,
-        }),
-      };
-    });
   }
 
   private validateId(value: bigint, field: string): void {

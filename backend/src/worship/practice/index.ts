@@ -18,4 +18,17 @@ export {
   type PracticeRoomItemView,
   type PracticeRoomView,
 } from './practice-query.service';
+export {
+  PracticeChangesService,
+  type PracticeChangeKind,
+  type PracticeSetListChange,
+  type PracticeSetListChangeView,
+} from './practice-changes.service';
+export { loadPracticeSourceCues, type PracticeSourceCue } from './practice-source';
+export {
+  PracticeAnnotationService,
+  type PracticeAnnotationView,
+  type PracticeRenderView,
+} from './practice-annotation.service';
 export { PracticeRoomsController } from './practice-rooms.controller';
+export { PracticeAnnotationsController } from './practice-annotations.controller';

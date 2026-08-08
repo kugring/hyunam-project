@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PracticeRoomStatus } from '@prisma/client';
+import { PracticeAnnotationType, PracticeRenderType, PracticeRoomStatus } from '@prisma/client';
+import { Type } from 'class-transformer';
+import { IsInt, IsString, Length, Min } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
 
@@ -42,6 +44,151 @@ export class PracticeRoomItemDto {
 
   @ApiIdProperty({ nullable: true, description: '악보 바이트는 /files/:id/download' })
   source_file_id!: string | null;
+}
+
+export class PracticeItemVersionIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  id!: string;
+}
+
+export class PracticeAnnotationIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  id!: string;
+}
+
+export class PracticeAnnotationDto {
+  @ApiIdProperty()
+  id!: string;
+
+  @ApiProperty()
+  page_number!: number;
+
+  @ApiProperty({ enum: PracticeAnnotationType })
+  annotation_type!: PracticeAnnotationType;
+
+  @ApiIdProperty()
+  author_user_id!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  author_name!: string | null;
+
+  @ApiProperty()
+  color!: string;
+
+  @ApiProperty({
+    nullable: true,
+    type: Object,
+    description: 'STROKE의 정규화 0~1 좌표 배열. NOTE는 비어 있다',
+  })
+  path!: unknown;
+
+  @ApiProperty({ nullable: true, type: String, description: 'NOTE 위치. 소수 문자열' })
+  x!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  y!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  text!: string | null;
+
+  @ApiProperty({ description: 'ISO 8601' })
+  created_at!: string;
+}
+
+export class PracticeAnnotationListResponseDto {
+  @ApiProperty({ type: [PracticeAnnotationDto] })
+  items!: PracticeAnnotationDto[];
+}
+
+export class PracticeAnnotationNoteDto {
+  @ApiIdProperty()
+  id!: string;
+
+  @ApiProperty()
+  text!: string;
+}
+
+export class UpdateAnnotationNoteBodyDto {
+  @ApiProperty({ maxLength: 2000 })
+  @IsString()
+  @Length(1, 2000)
+  text!: string;
+}
+
+export class PracticeRenderDto {
+  @ApiIdProperty()
+  id!: string;
+
+  @ApiIdProperty({ description: '합성 결과. 바이트는 /files/:id/download' })
+  file_id!: string;
+
+  @ApiProperty({ enum: PracticeRenderType })
+  render_type!: PracticeRenderType;
+
+  @ApiIdProperty({ nullable: true })
+  requested_by_user_id!: string | null;
+
+  @ApiProperty({ description: 'ISO 8601' })
+  created_at!: string;
+}
+
+export class PracticeRenderListResponseDto {
+  @ApiProperty({ type: [PracticeRenderDto] })
+  items!: PracticeRenderDto[];
+}
+
+export class RequestRenderResponseDto {
+  @ApiProperty({ description: '접수 여부. 파일은 합성 작업이 만든다' })
+  accepted!: boolean;
+
+  @ApiProperty({ enum: PracticeRenderType })
+  render_type!: PracticeRenderType;
+}
+
+export class PracticeSetListChangeDto {
+  @ApiProperty({
+    enum: ['ADDED', 'REMOVED', 'CHANGED'],
+    description: '원본에만 있음 · 방에만 있음 · 요약이 달라짐',
+  })
+  kind!: 'ADDED' | 'REMOVED' | 'CHANGED';
+
+  @ApiIdProperty()
+  cue_id!: string;
+
+  @ApiIdProperty({ nullable: true, description: 'ADDED에는 아직 항목이 없다' })
+  practice_room_item_id!: string | null;
+
+  @ApiProperty()
+  title!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  artist!: string | null;
+}
+
+export class PracticeSetListChangeListResponseDto {
+  @ApiIdProperty()
+  practice_room_id!: string;
+
+  @ApiProperty({ type: [PracticeSetListChangeDto] })
+  changes!: PracticeSetListChangeDto[];
+
+  @ApiProperty({ description: '가져오기가 요구하는 값. 그 사이 또 바뀌면 409' })
+  expected_change_count!: number;
+}
+
+export class ImportSetListChangesBodyDto {
+  @ApiProperty({ description: '미리보기에서 본 변경 개수. 어긋나면 409' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  expected_change_count!: number;
+}
+
+export class ImportSetListChangesResponseDto {
+  @ApiProperty({ description: '실제로 반영한 변경 개수' })
+  applied!: number;
 }
 
 export class PracticeRoomDto {

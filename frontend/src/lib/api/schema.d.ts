@@ -1957,6 +1957,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/worship/practice-rooms/{id}/setlist-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 원본 콘티와 스냅샷 차이 미리보기 (조회만, 데이터를 바꾸지 않는다) */
+        get: operations["PracticeRoomsController_previewChanges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-rooms/{id}/import-setlist-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 확인한 콘티 변경 가져오기 (인도자). 어긋나면 409 */
+        post: operations["PracticeRoomsController_importChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/worship/practice-rooms/{id}/close": {
         parameters: {
             query?: never;
@@ -1972,6 +2006,59 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-item-versions/{id}/annotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 선택 곡 버전의 주석 초기 로드 (생성은 소켓이 맡는다) */
+        get: operations["PracticeAnnotationsController_listAnnotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-item-versions/{id}/renders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 곡 버전의 중간·최종 합성 목록 */
+        get: operations["PracticeAnnotationsController_listRenders"];
+        put?: never;
+        /** 중간 합성 요청. 접수만 하고 파일은 작업이 만든다 */
+        post: operations["PracticeAnnotationsController_requestRender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/worship/practice-annotations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 주석 삭제 (작성자 또는 인도자) */
+        delete: operations["PracticeAnnotationsController_remove"];
+        options?: never;
+        head?: never;
+        /** 저장된 메모 수정 (작성자 또는 인도자) */
+        patch: operations["PracticeAnnotationsController_updateNote"];
         trace?: never;
     };
     "/worship/songs": {
@@ -3687,6 +3774,91 @@ export interface components {
             opened_at: string;
             closed_at: string | null;
             items: components["schemas"]["PracticeRoomItemDto"][];
+        };
+        PracticeSetListChangeDto: {
+            /**
+             * @description 원본에만 있음 · 방에만 있음 · 요약이 달라짐
+             * @enum {string}
+             */
+            kind: "ADDED" | "REMOVED" | "CHANGED";
+            /** @example 41 */
+            cue_id: string;
+            /**
+             * @description ADDED에는 아직 항목이 없다
+             * @example 41
+             */
+            practice_room_item_id: string | null;
+            title: string;
+            artist: string | null;
+        };
+        PracticeSetListChangeListResponseDto: {
+            /** @example 41 */
+            practice_room_id: string;
+            changes: components["schemas"]["PracticeSetListChangeDto"][];
+            /** @description 가져오기가 요구하는 값. 그 사이 또 바뀌면 409 */
+            expected_change_count: number;
+        };
+        ImportSetListChangesBodyDto: {
+            /** @description 미리보기에서 본 변경 개수. 어긋나면 409 */
+            expected_change_count: number;
+        };
+        ImportSetListChangesResponseDto: {
+            /** @description 실제로 반영한 변경 개수 */
+            applied: number;
+        };
+        PracticeAnnotationDto: {
+            /** @example 41 */
+            id: string;
+            page_number: number;
+            /** @enum {string} */
+            annotation_type: "STROKE" | "NOTE";
+            /** @example 41 */
+            author_user_id: string;
+            author_name: string | null;
+            color: string;
+            /** @description STROKE의 정규화 0~1 좌표 배열. NOTE는 비어 있다 */
+            path: Record<string, never> | null;
+            /** @description NOTE 위치. 소수 문자열 */
+            x: string | null;
+            y: string | null;
+            text: string | null;
+            /** @description ISO 8601 */
+            created_at: string;
+        };
+        PracticeAnnotationListResponseDto: {
+            items: components["schemas"]["PracticeAnnotationDto"][];
+        };
+        RequestRenderResponseDto: {
+            /** @description 접수 여부. 파일은 합성 작업이 만든다 */
+            accepted: boolean;
+            /** @enum {string} */
+            render_type: "INTERMEDIATE" | "FINAL";
+        };
+        PracticeRenderDto: {
+            /** @example 41 */
+            id: string;
+            /**
+             * @description 합성 결과. 바이트는 /files/:id/download
+             * @example 41
+             */
+            file_id: string;
+            /** @enum {string} */
+            render_type: "INTERMEDIATE" | "FINAL";
+            /** @example 41 */
+            requested_by_user_id: string | null;
+            /** @description ISO 8601 */
+            created_at: string;
+        };
+        PracticeRenderListResponseDto: {
+            items: components["schemas"]["PracticeRenderDto"][];
+        };
+        UpdateAnnotationNoteBodyDto: {
+            text: string;
+        };
+        PracticeAnnotationNoteDto: {
+            /** @example 41 */
+            id: string;
+            text: string;
         };
         TagDto: {
             name: string;
@@ -7433,6 +7605,52 @@ export interface operations {
             };
         };
     };
+    PracticeRoomsController_previewChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSetListChangeListResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeRoomsController_importChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSetListChangesBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSetListChangesResponseDto"];
+                };
+            };
+        };
+    };
     PracticeRoomsController_close: {
         parameters: {
             query?: never;
@@ -7450,6 +7668,115 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_listAnnotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeAnnotationListResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_listRenders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeRenderListResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_requestRender: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestRenderResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteWorshipResponseDto"];
+                };
+            };
+        };
+    };
+    PracticeAnnotationsController_updateNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAnnotationNoteBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeAnnotationNoteDto"];
                 };
             };
         };
