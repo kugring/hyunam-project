@@ -38,7 +38,7 @@ export function KioskHeader({
                 "transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
                 "active:scale-[0.96]",
                 active
-                  ? "border-2 border-transparent bg-background text-cta shadow-xs"
+                  ? "border-2 border-transparent bg-background text-area-jraum-text shadow-xs"
                   : "border-2 border-white/50 bg-white/30 text-cta-foreground backdrop-blur-[2px] hover:bg-white/40",
               )}
             >

@@ -15,6 +15,7 @@ import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatPoint } from '@/lib/format';
 import { toast } from 'sonner';
+import { archiveCafeAccount, isLive, restoreCafeAccount } from '@/lib/api/resources/keeper';
 import { KEEPER_ACCOUNTS, type KeeperAccount } from '@/features/jraum/keeper-fixtures';
 
 type KindFilter = 'ALL' | 'PERSONAL' | 'GROUP' | 'DELETED';
@@ -73,9 +74,16 @@ export function KeeperAccountsPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              setAccounts((prev) => prev.map((a) => (a.id === r.id ? { ...a, deleted: false } : a)));
-              toast.success('계정을 복원했습니다. (fixture)');
+            onClick={async () => {
+              try {
+                await restoreCafeAccount(r.id);
+                setAccounts((prev) =>
+                  prev.map((a) => (a.id === r.id ? { ...a, deleted: false } : a)),
+                );
+                toast.success('계정을 복원했습니다.');
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '복원하지 못했습니다.');
+              }
             }}
           >
             복원
@@ -84,9 +92,17 @@ export function KeeperAccountsPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              setAccounts((prev) => prev.map((a) => (a.id === r.id ? { ...a, deleted: true } : a)));
-              toast.message('계정을 보관했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
+            onClick={async () => {
+              try {
+                // 지갑 잔액과 원장 기록은 남는다 — 포인트는 불변 복식 원장이 진실 원천이다.
+                await archiveCafeAccount(r.id);
+                setAccounts((prev) =>
+                  prev.map((a) => (a.id === r.id ? { ...a, deleted: true } : a)),
+                );
+                toast.success('계정을 보관했습니다.');
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '보관하지 못했습니다.');
+              }
             }}
           >
             삭제
@@ -100,6 +116,11 @@ export function KeeperAccountsPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">CafeAccount</h1>
+          {!isLive() && (
+            <p className="mt-2 text-sm text-warning-text">
+              예시 데이터입니다. 보관·복원은 서버에 연결해야 반영됩니다.
+            </p>
+          )}
           <p className="mt-1 text-muted-foreground">PIN·카페지기·잔액은 계정이 소유합니다</p>
         </div>
         <Button size="md" onClick={() => setCreateOpen(true)}>

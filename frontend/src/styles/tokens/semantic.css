@@ -56,9 +56,15 @@
 /* ------------------------------------------------------------------ *
  * Jraum — ember 오렌지 + taupe 표면 (Figma 11:161) + roast 본문 전경
  * 본문/메뉴명 = roast/800(#462d1e). taupe/12는 거의 검정이라 금지.
- * primary/cta 배경 = ember/9(주황 유지). 그 위 글자만 white.
- * (ember/9+white 본문 AA 미달 — 키오스크 대형 CTA 브랜드 예외, verify:tokens 기록)
- * 적용·금지·플로우: docs/현암교회-키오스크디자인.md
+ * primary/cta 배경 = ember/9(주황 유지). 그 위 글자는 roast/900.
+ *
+ * J-02(2026-08-09): ember/9 + white는 2.27:1로 대형 텍스트 3:1도 미달이라
+ * "브랜드 예외"로 방어되지 않았다. 전경만 roast/900으로 뒤집어 6.94:1을
+ * 얻는다. 오렌지 배경 면적은 그대로다. ring도 ember/9이면 크림 위 2.24:1,
+ * 주황 위 1.00:1로 보이지 않아 roast/800으로 옮긴다.
+ * 크림 배경 위 주황 "글자"는 text-cta(2.24)가 아니라 area-jraum-text(10.95).
+ * 근거·대안 측정: docs/작업지시/J-00-제이라움-디자인개선-계획.md §2.2
+ * 적용·금지·권장: docs/현암교회-키오스크디자인.md §4 · §5-1
  * ------------------------------------------------------------------ */
 [data-theme="jraum"] {
   --foreground: var(--roast-800);
@@ -68,15 +74,15 @@
   --price: var(--roast-600);
 
   --primary: var(--ember-9);
-  --primary-foreground: var(--white-a12);
+  --primary-foreground: var(--roast-900);
   --secondary: var(--taupe-3);
   --secondary-foreground: var(--roast-800);
-  --ring: var(--ember-9);
+  --ring: var(--roast-800);
   --accent: var(--ember-3);
   --accent-foreground: var(--roast-800);
 
   --cta: var(--ember-9);
-  --cta-foreground: var(--white-a12);
+  --cta-foreground: var(--roast-900);
   --highlight: var(--gold-500);
   --highlight-foreground: var(--ink-1000);
 

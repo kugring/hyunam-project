@@ -299,7 +299,7 @@ export function ChurchHomePage() {
 
             <Reveal
               variant="fade-right"
-              className="relative min-h-[20rem] overflow-hidden rounded-[13px] bg-foreground p-[50px] text-primary-foreground"
+              className="relative min-h-[20rem] overflow-hidden rounded-[13px] bg-media-band p-[50px] text-primary-foreground"
             >
               <img alt=""
                 src={HOME_IMAGES.worship}

@@ -146,7 +146,7 @@ export function MenuOptionDialog({
                   value={g.id}
                   className={cn(
                     'h-11 rounded-none border-b-2 border-transparent bg-transparent px-3 text-base font-medium text-muted-foreground shadow-none lg:h-12 lg:px-4 lg:text-lg',
-                    'data-[state=active]:border-cta data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-cta data-[state=active]:shadow-none',
+                    'data-[state=active]:border-cta data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-area-jraum-text data-[state=active]:shadow-none',
                   )}
                 >
                   {g.name}
@@ -174,7 +174,7 @@ export function MenuOptionDialog({
                           'relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-4 text-center transition-[border-color,background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] lg:min-h-24',
                           'active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                           on
-                            ? 'border-cta bg-cta/8 text-cta'
+                            ? 'border-cta bg-cta/8 text-area-jraum-text'
                             : 'border-border bg-card text-muted-foreground hover:bg-muted/50',
                         )}
                       >
@@ -183,7 +183,7 @@ export function MenuOptionDialog({
                             <Check className="size-3.5" aria-hidden />
                           </span>
                         )}
-                        <span className={cn('text-lg font-semibold lg:text-xl', on && 'text-cta')}>
+                        <span className={cn('text-lg font-semibold lg:text-xl', on && 'text-area-jraum-text')}>
                           {o.name}
                         </span>
                         {o.extraPrice ? (

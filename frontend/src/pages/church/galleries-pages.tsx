@@ -66,7 +66,7 @@ export function ChurchGalleryDetailPage() {
             className="group relative aspect-square overflow-hidden rounded-xl bg-muted text-left transition-[transform,opacity] duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:opacity-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span className="absolute inset-0 bg-foreground/10 transition-colors duration-[var(--duration-fast)] group-hover:bg-foreground/20" />
-            <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-foreground/55 px-3 py-2.5 text-primary-foreground">
+            <span className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-media-scrim-strong px-3 py-2.5 text-primary-foreground">
               <span className="text-sm font-medium">{photo.caption}</span>
               <span className="text-xs text-primary-foreground/80">미리보기</span>
             </span>

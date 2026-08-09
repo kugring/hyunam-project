@@ -24,8 +24,8 @@ const badge = cva(
   {
     variants: {
       temperature: {
-        hot: 'bg-temp-hot-bg text-cta-foreground', 
-        cold: 'bg-temp-cold-bg text-cta-foreground',
+        hot: 'bg-temp-hot-bg text-temp-hot-text',
+        cold: 'bg-temp-cold-bg text-temp-cold-text',
       },
       size: {
         /* 장바구니 썸네일 위 — Figma 161:18433 ≈ 7.5px */

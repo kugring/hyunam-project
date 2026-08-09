@@ -6,6 +6,7 @@ import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatKstDateTime } from '@/lib/format';
 import { toast } from 'sonner';
+import { archivePromotion, isLive, restorePromotion } from '@/lib/api/resources/keeper';
 import { KEEPER_PROMOTIONS, type KeeperPromotion } from '@/features/jraum/keeper-catalog-fixtures';
 
 type Filter = 'ACTIVE' | 'DELETED' | 'ALL';
@@ -49,9 +50,14 @@ export function KeeperPromotionsPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              setRows((prev) => prev.map((p) => (p.id === r.id ? { ...p, deleted: false } : p)));
-              toast.success('프로모션을 복원했습니다.');
+            onClick={async () => {
+              try {
+                await restorePromotion(r.id);
+                setRows((prev) => prev.map((p) => (p.id === r.id ? { ...p, deleted: false } : p)));
+                toast.success('프로모션을 복원했습니다.');
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '복원하지 못했습니다.');
+              }
             }}
           >
             복원
@@ -60,9 +66,14 @@ export function KeeperPromotionsPage() {
           <Button
             size="sm"
             variant="outline"
-            onClick={() => {
-              setRows((prev) => prev.map((p) => (p.id === r.id ? { ...p, deleted: true } : p)));
-              toast.message('프로모션을 보관했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
+            onClick={async () => {
+              try {
+                await archivePromotion(r.id);
+                setRows((prev) => prev.map((p) => (p.id === r.id ? { ...p, deleted: true } : p)));
+                toast.success('프로모션을 보관했습니다.');
+              } catch (error) {
+                toast.error(error instanceof Error ? error.message : '보관하지 못했습니다.');
+              }
             }}
           >
             삭제
@@ -75,6 +86,11 @@ export function KeeperPromotionsPage() {
     <div className="flex flex-col gap-4">
       <div>
         <h1 className="text-2xl font-semibold">프로모션</h1>
+        {!isLive() && (
+          <p className="mt-2 text-sm text-warning-text">
+            예시 데이터입니다. 보관·복원은 서버에 연결해야 반영됩니다.
+          </p>
+        )}
         <p className="mt-1 text-muted-foreground">조건·혜택·기간 · soft-delete</p>
       </div>
       <DataTable

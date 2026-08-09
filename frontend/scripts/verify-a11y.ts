@@ -58,6 +58,21 @@ const SMALL_TEXT = /\btext-(xs|sm|base)\b/;
  * worship은 부모에서 상속된 text-sm(같은 줄에 크기 없음)을 놓치면 안 된다.
  */
 const AREA_SOLID_AS_TEXT = /\btext-area-(church|jraum|worship)(?!-text)(?![\w-])/;
+/**
+ * `--foreground`는 **글자색** 토큰이라 라이트에서 어둡고 다크에서 밝다.
+ * 이걸 면으로 쓰고 그 위에 흰 글자를 얹으면 다크에서 흰 배경 + 흰 글자가 된다.
+ * (실측: 교회 홈 예배시간 카드 1.05:1 — 글자가 완전히 사라짐)
+ *
+ * 각각은 정상 토큰이라 개별 검사를 통과한다. 위험한 것은 **조합**이다.
+ * 두 모드에서 항상 어두운 면이 필요하면 `--media-band` 계열을 쓴다.
+ *
+ * 같은 요소에 흰 전경까지 얹힌 경우만 잡는다. `bg-foreground/55`를 글자 없는
+ * 모달 오버레이·hover 베일로 쓰는 것은 대비 결함이 아니라서 제외한다
+ * (넓게 잡으면 kiosk 다이얼로그 4곳이 오탐으로 걸린다).
+ * 자식에만 흰 글자가 있는 경우는 정적으로 알 수 없고 verify:render-contrast 가 실측으로 잡는다.
+ */
+const FOREGROUND_AS_SURFACE = /\bbg-foreground(\/\d+)?(?![\w-])/;
+const LIGHT_ON_SURFACE = /\btext-primary-foreground(?![\w-])/;
 
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replace(/\\/g, '/');
@@ -90,7 +105,18 @@ for (const file of walk(SRC)) {
       });
     }
 
-    // 3) img에 alt 없음 — JSX에서 속성이 다음 줄에 올 수 있으므로 열린 태그 블록을 본다
+    // 3) 글자색 토큰을 면으로 사용 — 모드 전환 시 전경과 함께 뒤집혀 글자가 사라진다
+    if (FOREGROUND_AS_SURFACE.test(line) && LIGHT_ON_SURFACE.test(line)) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'foreground-as-surface',
+        detail:
+          'bg-foreground는 글자색 토큰을 면으로 쓴 것이라 다크에서 밝은 면이 됩니다. 두 모드에서 어두운 면은 media-band 계열을 쓰세요.',
+      });
+    }
+
+    // 4) img에 alt 없음 — JSX에서 속성이 다음 줄에 올 수 있으므로 열린 태그 블록을 본다
     if (/<img\b/.test(line) && !/\balt=/.test(line)) {
       const window = lines.slice(i, i + 12).join('\n');
       const selfClosing = /<img\b[\s\S]*?\/>/.exec(window);
@@ -106,7 +132,7 @@ for (const file of walk(SRC)) {
     }
   });
 
-  // 4) 아이콘만 있는 button에 접근 가능한 이름이 없음
+  // 5) 아이콘만 있는 button에 접근 가능한 이름이 없음
   //    여는 태그부터 첫 자식까지를 보고, 텍스트 없이 아이콘 컴포넌트만 있으면 라벨을 요구한다.
   for (const m of source.matchAll(/<button\b([^>]*)>\s*([\s\S]{0,120}?)<\/button>/g)) {
     const attrs = m[1];
@@ -131,7 +157,7 @@ const byRule = findings.reduce<Record<string, number>>((acc, f) => {
   return acc;
 }, {});
 
-console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 4종`);
+console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 5종`);
 
 if (findings.length === 0) {
   console.log('접근성 검사 통과');

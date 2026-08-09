@@ -105,7 +105,7 @@ export function KioskStartSettings({ className }: { className?: string }) {
 
           <div className="flex flex-col gap-4 px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <Volume2 className="size-4 text-cta" aria-hidden />
+              <Volume2 className="size-4 text-area-jraum-text" aria-hidden />
               유튜브 음악
             </div>
             <Input

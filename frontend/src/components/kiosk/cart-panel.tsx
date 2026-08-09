@@ -186,7 +186,7 @@ export function CartPanel({
           <h2 className="text-[1.75rem] text-cta-foreground">장바구니</h2>
           <AnimatedTally
             value={count}
-            className="inline-flex rounded-full bg-background px-3 py-0.5 text-xl tabular-nums text-cta"
+            className="inline-flex rounded-full bg-background px-3 py-0.5 text-xl tabular-nums text-area-jraum-text"
           >
             <span
               key={count}

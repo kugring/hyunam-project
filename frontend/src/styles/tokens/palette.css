@@ -154,7 +154,8 @@
   --warmgray-11: #e1d6d7;
   --warmgray-12: #fbf8f8;
 
-  /* Jraum · ember/9·10·11 고정(solid+흰글자 AA). soft 1–8·텍스트 12만 뒤집기 */
+  /* Jraum · ember/9·10·11 고정(solid). soft 1–8·텍스트 12만 뒤집기.
+     주의: ember/9 + 흰글자는 2.27:1로 AA가 아니다. 전경은 roast/900. (J-02) */
   --ember-1: #1f0e00;
   --ember-2: #2a1400;
   --ember-3: #3d1e00;
@@ -177,13 +178,15 @@
   --taupe-11: #e0d6d3;
   --taupe-12: #fff3e8;
 
-  /* roast 본문·가격 — dark에서 밝은 크림/테라코타로 뒤집기 */
+  /* roast 본문·가격 — dark에서 밝은 크림/테라코타로 뒤집기.
+     roast/900은 예외로 뒤집지 않는다: 유일한 용도가 고정 solid인 ember/9 위
+     전경(cta/primary-foreground)이라, 배경이 안 뒤집는데 글자만 뒤집으면
+     dark에서 2.2:1이 된다. ember/9·10·11과 같은 "고정" 취급. (J-02) */
   --roast-100: #2a1c12;
   --roast-300: #5c3a22;
   --roast-600: #e2b090;
   --roast-700: #e8c9a8;
   --roast-800: #f3e6d4;
-  --roast-900: #faf0e4;
 
   --mist-50: #0e1a18;
   --mist-100: #1a2824;

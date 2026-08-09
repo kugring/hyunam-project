@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatPoint, formatWon } from '@/lib/format';
 import { toast } from 'sonner';
+import { cancelPointCharge, completePointCharge, isLive } from '@/lib/api/resources/keeper';
 import {
   KEEPER_POINT_CHARGES,
   type KeeperPointCharge,
@@ -34,15 +35,31 @@ export function KeeperPointChargesPage() {
   const [accountName, setAccountName] = useState('임재혁');
   const [amount, setAmount] = useState('10000');
 
-  function complete(id: string) {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'COMPLETED' } : r)));
-    toast.success('충전을 완료했습니다. (fixture)');
+  /**
+   * 충전 완료·취소.
+   *
+   * 서버가 받아들인 뒤에 화면을 바꾼다. 5분이 지난 요청은 `EXPIRED`라 서버가 거절하는데,
+   * 낙관적으로 처리하면 화면에만 '완료'로 남아 포인트가 들어간 줄 알게 된다.
+   */
+  async function run(
+    id: string,
+    action: (id: string) => Promise<unknown>,
+    next: 'COMPLETED' | 'CANCELLED',
+    done: string,
+  ) {
+    try {
+      await action(id);
+      setRows((prev) => prev.map((row) => (row.id === id ? { ...row, status: next } : row)));
+      toast.success(done);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '처리하지 못했습니다.');
+    }
   }
 
-  function cancel(id: string) {
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'CANCELLED' } : r)));
-    toast.message('충전 요청을 취소했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
-  }
+  const complete = (id: string) =>
+    void run(id, completePointCharge, 'COMPLETED', '충전을 완료했습니다.');
+  const cancel = (id: string) =>
+    void run(id, cancelPointCharge, 'CANCELLED', '충전 요청을 취소했습니다.');
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,6 +67,11 @@ export function KeeperPointChargesPage() {
         <div>
           <h1 className="text-2xl font-semibold">충전 요청</h1>
           <p className="mt-1 text-muted-foreground">5분 WAITING만 완료 가능 · 직접 충전 별도</p>
+          {!isLive() && (
+            <p className="mt-2 text-sm text-warning-text">
+              예시 데이터입니다. 실제 충전은 서버에 연결해야 처리됩니다.
+            </p>
+          )}
         </div>
         <Button size="md" onClick={() => setDirectOpen(true)}>
           직접 충전

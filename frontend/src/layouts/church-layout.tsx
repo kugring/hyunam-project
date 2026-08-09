@@ -189,12 +189,17 @@ export function ChurchLayout() {
     <div className="flex min-h-dvh flex-col bg-background font-sans text-foreground">
       <header className="fixed inset-x-0 top-0 z-50">
         {/* top_nav_bg — slideDown 200ms, 높이 240px */}
+        {/*
+          히어로 위(홈 최상단)에서만 투명하다. 그 밖에는 반드시 면을 깐다.
+          면이 없으면 내비 글자가 아래로 지나가는 콘텐츠 위에 그대로 떠서
+          대비가 "무엇이 지나가는가"에 종속된다(실측 1.26:1 — C-00 N1).
+        */}
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 hidden overflow-hidden bg-background transition-[height] duration-200 ease-out lg:block',
-            'border-t border-[oklch(0.9_0.005_15)] shadow-[0_12px_12px_-17px_oklch(0_0_0_/_0.25)]',
-            menuOpen ? 'h-[240px]' : 'h-0 border-transparent shadow-none',
+            'pointer-events-none absolute inset-x-0 top-0 overflow-hidden bg-background transition-[height] duration-200 ease-out',
+            'border-b border-border shadow-sm',
+            menuOpen ? 'h-24 lg:h-[240px]' : navOn ? 'h-24' : 'h-0 border-transparent shadow-none',
           )}
         />
 
@@ -203,7 +208,7 @@ export function ChurchLayout() {
             to="/church"
             className={cn(
               'relative z-20 shrink-0 text-xl font-semibold tracking-tight transition-colors duration-200',
-              navOn ? 'text-[oklch(0.42_0.02_15)]' : 'text-primary-foreground',
+              navOn ? 'text-foreground' : 'text-primary-foreground',
             )}
           >
             현암교회
@@ -234,8 +239,8 @@ export function ChurchLayout() {
                       className={cn(
                         'flex h-24 items-center text-base font-semibold transition-colors duration-200',
                         navOn
-                          ? 'text-[oklch(0.45_0.018_15)] hover:text-[oklch(0.72_0.065_12)]'
-                          : 'text-primary-foreground hover:text-[oklch(0.72_0.065_12)]',
+                          ? 'text-foreground hover:text-area-church-text'
+                          : 'text-primary-foreground',
                       )}
                     >
                       {link.label}
@@ -261,7 +266,7 @@ export function ChurchLayout() {
                                 'block py-[0.35em] text-base font-normal leading-[1.8] transition-colors duration-200',
                                 childActive
                                   ? 'text-foreground'
-                                  : 'text-[oklch(0.55_0.01_15)] hover:text-[oklch(0.28_0.01_15)]',
+                                  : 'text-muted-foreground hover:text-foreground',
                               )}
                               onClick={() => setMenuOpen(false)}
                             >
@@ -290,9 +295,9 @@ export function ChurchLayout() {
                     'text-sm font-semibold transition-colors',
                     navOn
                       ? active
-                        ? 'text-primary'
+                        ? 'text-area-church-text'
                         : 'text-muted-foreground'
-                      : 'text-primary-foreground/90',
+                      : 'text-primary-foreground',
                   )}
                 >
                   {link.label}
