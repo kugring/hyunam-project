@@ -23,12 +23,12 @@ export function KeeperCashRequestsPage() {
 
   function confirm(id: string) {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'CONFIRMED' } : r)));
-    toast.success('현금 수납을 확인했습니다. 주문이 확정됩니다. (fixture)');
+    toast.message('현금 수납을 확인했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
   }
 
   function cancel(id: string) {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'CANCELLED' } : r)));
-    toast.message('현금 요청을 취소했습니다.');
+    toast.message('현금 요청을 취소했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
   }
 
   return (

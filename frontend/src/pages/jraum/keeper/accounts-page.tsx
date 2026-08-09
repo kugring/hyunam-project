@@ -86,7 +86,7 @@ export function KeeperAccountsPage() {
             variant="outline"
             onClick={() => {
               setAccounts((prev) => prev.map((a) => (a.id === r.id ? { ...a, deleted: true } : a)));
-              toast.message('계정을 보관(소프트 삭제)했습니다.');
+              toast.message('계정을 보관했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
             }}
           >
             삭제

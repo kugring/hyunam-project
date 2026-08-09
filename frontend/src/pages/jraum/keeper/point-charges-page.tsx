@@ -41,7 +41,7 @@ export function KeeperPointChargesPage() {
 
   function cancel(id: string) {
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'CANCELLED' } : r)));
-    toast.message('충전 요청을 취소했습니다.');
+    toast.message('충전 요청을 취소했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
   }
 
   return (

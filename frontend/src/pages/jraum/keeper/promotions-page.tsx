@@ -62,7 +62,7 @@ export function KeeperPromotionsPage() {
             variant="outline"
             onClick={() => {
               setRows((prev) => prev.map((p) => (p.id === r.id ? { ...p, deleted: true } : p)));
-              toast.message('프로모션을 보관했습니다.');
+              toast.message('프로모션을 보관했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
             }}
           >
             삭제

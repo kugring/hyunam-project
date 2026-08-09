@@ -26,7 +26,7 @@ export function KeeperMenusPage() {
           stopped={r.stopped}
           onStop={async () => {
             setMenus((prev) => prev.map((m) => (m.id === r.id ? { ...m, stopped: true } : m)));
-            toast.message('판매 중지했습니다. (soft-delete fixture)');
+            toast.message('판매를 중지했습니다 — 예시 화면이라 서버에 저장되지 않습니다.');
           }}
           onResume={async () => {
             setMenus((prev) => prev.map((m) => (m.id === r.id ? { ...m, stopped: false } : m)));

@@ -119,25 +119,43 @@ async function measurePage(page) {
   return page.evaluate(
     ({ aa, largeAa }) => {
       const clampByte = (n) => Math.max(0, Math.min(255, Math.round(n)));
-      /** rgb/rgba + 브라우저가 돌려주는 oklab() 을 sRGB로 */
+      /**
+       * rgb/rgba + 브라우저가 돌려주는 oklab()·oklch() 를 sRGB로.
+       *
+       * oklch를 빼먹으면 `bg-[oklch(...)]` 면이 "배경 없음"으로 읽혀 흰색 폴백에
+       * 합성된다. 실제로 어두운 푸터 위 흰 로고가 1.02:1 오탐으로 잡혔다.
+       */
       const parseCssColor = (s) => {
         const str = String(s).trim();
         const rgb = str.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)$/i);
         if (rgb) {
           return { rgb: [+rgb[1], +rgb[2], +rgb[3]], a: rgb[4] == null ? 1 : +rgb[4] };
         }
+        const num = '[-\\d.]+%?';
         const ok = str.match(
-          /^oklab\(\s*([-\d.]+%?)\s+([-\d.]+)\s+([-\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i,
+          new RegExp(
+            `^okl(ab|ch)\\(\\s*(${num})\\s+(${num})\\s+(${num})(?:\\s*/\\s*(${num}))?\\s*\\)$`,
+            'i',
+          ),
         );
         if (ok) {
-          let L = parseFloat(ok[1]);
-          if (String(ok[1]).includes('%')) L /= 100;
-          const a = parseFloat(ok[2]);
-          const b = parseFloat(ok[3]);
+          const isLch = ok[1].toLowerCase() === 'ch';
+          let L = parseFloat(ok[2]);
+          if (String(ok[2]).includes('%')) L /= 100;
+          let a = parseFloat(ok[3]);
+          let b = parseFloat(ok[4]);
+          if (isLch) {
+            /* oklch(L C H) → oklab: a = C·cos(H), b = C·sin(H) */
+            let C = a;
+            if (String(ok[3]).includes('%')) C = (C / 100) * 0.4;
+            const H = (b * Math.PI) / 180;
+            a = C * Math.cos(H);
+            b = C * Math.sin(H);
+          }
           let alpha = 1;
-          if (ok[4] != null) {
-            alpha = parseFloat(ok[4]);
-            if (String(ok[4]).includes('%')) alpha /= 100;
+          if (ok[5] != null) {
+            alpha = parseFloat(ok[5]);
+            if (String(ok[5]).includes('%')) alpha /= 100;
           }
           // oklab → linear sRGB → sRGB (CSS Color 4)
           const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
