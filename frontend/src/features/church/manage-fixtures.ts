@@ -11,6 +11,8 @@ export type ManageUser = {
 
 export type ManagePosition = {
   id: string;
+  /** 서버가 쓰는 이름. 화면 이름과 별개이고 만든 뒤에는 바꾸지 않는다. */
+  code: string;
   name: string;
   authority_level: number;
   display_order: number;
@@ -89,12 +91,13 @@ export const MANAGE_USERS: ManageUser[] = [
   },
 ];
 
+/** 코드·레벨은 `prisma/seed-data.json`의 실제 시드와 맞춘다. 어긋나면 화면이 거짓말한다. */
 export const MANAGE_POSITIONS: ManagePosition[] = [
-  { id: '1', name: '담임목사', authority_level: 100, display_order: 1 },
-  { id: '2', name: '부목사', authority_level: 90, display_order: 2 },
-  { id: '3', name: '교육목사', authority_level: 80, display_order: 3 },
-  { id: '4', name: '장로', authority_level: 70, display_order: 4 },
-  { id: '5', name: '성도', authority_level: 10, display_order: 8 },
+  { id: '1', code: 'SENIOR_PASTOR', name: '담임목사', authority_level: 100, display_order: 10 },
+  { id: '2', code: 'PASTOR', name: '목사', authority_level: 90, display_order: 20 },
+  { id: '3', code: 'EVANGELIST', name: '전도사', authority_level: 80, display_order: 30 },
+  { id: '4', code: 'ELDER', name: '장로', authority_level: 70, display_order: 40 },
+  { id: '5', code: 'KWONSA', name: '권사', authority_level: 60, display_order: 50 },
 ];
 
 export const MANAGE_PERMISSIONS: ManagePermission[] = [

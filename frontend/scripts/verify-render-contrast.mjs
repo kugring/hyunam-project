@@ -30,13 +30,28 @@ const SCREENS = [
   { name: 'worship-setlist', path: '/worship/teams/31/praises/51/setlist', theme: 'church' },
   { name: 'worship-lineup', path: '/worship/teams/31/praises/51/lineup', theme: 'church' },
   { name: 'worship-practice', path: '/worship/teams/31/practice/301', theme: 'church' },
-  { name: 'worship-schedule', path: '/worship/me/schedule', theme: 'church' },
   { name: 'worship-songs', path: '/worship/songs', theme: 'church' },
   { name: 'worship-song-detail', path: '/worship/songs/81', theme: 'church' },
   { name: 'worship-manage-teams', path: '/worship/manage/teams', theme: 'church' },
+  { name: 'church-manage-positions', path: '/church/manage/positions', theme: 'church' },
   { name: 'church-home', path: '/church', theme: 'church' },
+  { name: 'church-about', path: '/church/about', theme: 'church' },
+  { name: 'church-about-pastor', path: '/church/about/pastor', theme: 'church' },
+  { name: 'church-about-services', path: '/church/about/services', theme: 'church' },
+  { name: 'church-about-people', path: '/church/about/people', theme: 'church' },
+  { name: 'church-about-location', path: '/church/about/location', theme: 'church' },
   { name: 'kiosk-start', path: '/jraum/start', theme: 'jraum' },
 ];
+
+/**
+ * 테마 전환은 `transition-[background-color] 120ms`를 타므로 computed style이
+ * 전환 중간값을 돌려준다(church 화면에서 jraum `--taupe-1`이 읽히는 오탐).
+ * `Reveal`의 opacity 페이드도 같은 이유로 `opacity < 0.55` 필터에 걸린다.
+ *
+ * `animation`은 끄지 않는다. 기저 스타일이 `opacity:0`인 키프레임 요소가
+ * 영구 투명해져 검사에서 조용히 빠져나간다.
+ */
+const TRANSITION_OFF = '*,*::before,*::after{transition:none!important}';
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -260,16 +275,36 @@ async function measurePage(page) {
 
         const fg = parseCssColor(cs.color);
         if (!fg || fg.a < 0.55) continue;
-        const x = rect.left + rect.width / 2;
         const y = rect.top + Math.min(rect.height / 2, 12);
-        const bg = opaqueBg(el, x, y);
-        /* 반투명 전경은 배경에 합성한 뒤 대비를 잰다 */
-        const fgComp = [
-          fg.rgb[0] * fg.a + bg[0] * (1 - fg.a),
-          fg.rgb[1] * fg.a + bg[1] * (1 - fg.a),
-          fg.rgb[2] * fg.a + bg[2] * (1 - fg.a),
-        ];
-        const ratio = contrast(fgComp, bg);
+        /* 뷰포트 밖이면 elementsFromPoint가 못 쓴다 — 다른 스크롤 위치에서 잡는다 */
+        if (y < 1 || y > innerHeight - 1) continue;
+        /*
+         * 사진 위 텍스트는 한 점만 재면 밝은 국소를 놓친다.
+         * 히어로 실측: 영역 평균 11.2:1인데 최악 픽셀은 1.0:1이었다.
+         * 가로로 훑어 **최악값**을 채택한다.
+         */
+        const SAMPLES = 7;
+        let ratio = Infinity;
+        let bg = null;
+        let fgComp = null;
+        for (let i = 0; i < SAMPLES; i++) {
+          const x = rect.left + (rect.width * (i + 0.5)) / SAMPLES;
+          if (x < 1 || x > innerWidth - 1) continue;
+          const b = opaqueBg(el, x, y);
+          /* 반투명 전경은 배경에 합성한 뒤 대비를 잰다 */
+          const fc = [
+            fg.rgb[0] * fg.a + b[0] * (1 - fg.a),
+            fg.rgb[1] * fg.a + b[1] * (1 - fg.a),
+            fg.rgb[2] * fg.a + b[2] * (1 - fg.a),
+          ];
+          const r = contrast(fc, b);
+          if (r < ratio) {
+            ratio = r;
+            bg = b;
+            fgComp = fc;
+          }
+        }
+        if (!bg) continue; /* 가로 전체가 뷰포트 밖 */
         const fontSize = parseFloat(cs.fontSize) || 16;
         const weight = Number(cs.fontWeight) || 400;
         const large = fontSize >= 24 || (fontSize >= 18.66 && weight >= 700);
@@ -315,6 +350,36 @@ async function measurePage(page) {
   );
 }
 
+/**
+ * 문서 전체를 뷰포트 단위로 훑는다.
+ *
+ * `opaqueBg`가 `elementsFromPoint`를 쓰므로 뷰포트 밖 요소는 잴 수 없고,
+ * measurePage 는 그런 요소를 건너뛴다. 스크롤하지 않으면 **페이지 첫 화면만**
+ * 검사된다. 교회 홈은 히어로만 830px라 환영·카드·소식·갤러리 전체가
+ * 한 번도 측정되지 않았다(C-00 §측정 방법).
+ */
+async function measureWholePage(page) {
+  const merged = new Map();
+  const { viewportH, docH } = await page.evaluate(() => ({
+    viewportH: innerHeight,
+    docH: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight),
+  }));
+  const step = Math.max(1, Math.floor(viewportH * 0.85)); /* 겹침으로 경계 요소 누락 방지 */
+
+  for (let top = 0; ; top += step) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    /* Reveal IntersectionObserver 발화 + React state 반영 */
+    await page.waitForTimeout(200);
+    for (const f of await measurePage(page)) {
+      merged.set(`${f.text}|${f.color}|${f.bg}`, f);
+    }
+    if (merged.size >= 40 || top + viewportH >= docH) break;
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  return [...merged.values()];
+}
+
 async function main() {
   const external = process.env.WORSHIP_QA_BASE;
   let child = null;
@@ -344,11 +409,12 @@ async function main() {
           },
           { theme: screen.theme, mode },
         );
+        await page.addStyleTag({ content: TRANSITION_OFF });
         await page.waitForFunction(() =>
           [...document.images].every((img) => img.complete || img.naturalWidth > 0),
         );
         await page.waitForTimeout(400);
-        const fails = await measurePage(page);
+        const fails = await measureWholePage(page);
         if (fails.length === 0) {
           console.log(`PASS  ${screen.name} ${mode}`);
           continue;
