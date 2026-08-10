@@ -92,7 +92,8 @@ export function PinKeypad({
       )}
       {locked && (
         <p role="alert" className="-mt-3 text-lg text-destructive-text">
-          입력 시도가 많아 잠겼습니다. 카페지기에게 문의해 주세요.
+          {/* 얼마나 기다려야 하는지 알려야 손님이 카운터로 갈지 판단할 수 있다 (J-08) */}
+          PIN을 5번 틀려 5분 동안 잠겼습니다. 기다리거나 카페지기에게 말씀해 주세요.
         </p>
       )}
 

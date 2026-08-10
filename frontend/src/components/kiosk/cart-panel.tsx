@@ -287,8 +287,9 @@ export function CartPanel({
               '[animation:fade-in_var(--duration-base)_var(--ease-out)_both] motion-reduce:animate-none',
           )}
         >
-          <p className="text-lg text-foreground">장바구니가 비어 있습니다</p>
-          <p className="text-base text-muted-foreground">메뉴를 선택하면 여기에 담깁니다.</p>
+          {/* 빈 화면은 사실 진술이 아니라 다음 행동을 가르치는 자리다 (J-08) */}
+          <p className="text-lg text-foreground">담은 메뉴가 없습니다</p>
+          <p className="text-base text-muted-foreground">왼쪽에서 메뉴를 눌러 담아 주세요.</p>
         </div>
       ) : (
         <ul ref={listRef} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
