@@ -1,11 +1,16 @@
+/**
+ * ManageUser — `UserSummaryDto`와 같은 모양.
+ *
+ * `orgs`는 어느 DTO에도 없다. 소속은 `GET /users/{id}/memberships`가 따로 주는데
+ * 목록에서 사용자마다 부르면 N+1이라, 목록에서는 보여주지 않고 상세에서만 쓴다.
+ */
 export type ManageUser = {
   id: string;
   name: string;
-  nickname: string;
-  email: string;
-  phone: string;
-  position: { name: string; authority_level: number };
-  orgs: string[];
+  nickname: string | null;
+  email: string | null;
+  phone: string | null;
+  position: { id: string; code: string; name: string; authority_level: number };
   deleted_at: string | null;
 };
 
@@ -71,8 +76,7 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '현암',
     email: 'pastor@hyunam.example',
     phone: '010-1000-0001',
-    position: { name: '담임목사', authority_level: 100 },
-    orgs: ['남선교회'],
+    position: { id: '1', code: 'SENIOR_PASTOR', name: '담임목사', authority_level: 100 },
     deleted_at: null,
   },
   {
@@ -81,8 +85,7 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '은혜',
     email: 'edu@hyunam.example',
     phone: '010-1000-0002',
-    position: { name: '교육목사', authority_level: 80 },
-    orgs: ['초등부'],
+    position: { id: '3', code: 'EVANGELIST', name: '교육목사', authority_level: 80 },
     deleted_at: null,
   },
   {
@@ -91,8 +94,7 @@ export const MANAGE_USERS: ManageUser[] = [
     nickname: '보관',
     email: 'archive@hyunam.example',
     phone: '010-1000-0003',
-    position: { name: '성도', authority_level: 10 },
-    orgs: [],
+    position: { id: '8', code: 'MEMBER', name: '성도', authority_level: 10 },
     deleted_at: '2026-07-01T10:00:00+09:00',
   },
 ];

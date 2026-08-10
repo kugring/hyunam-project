@@ -401,6 +401,20 @@
             }
           },
           {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "description": "기본 ACTIVE. 보관 목록은 DELETED",
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "DELETED",
+                "ALL"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -9054,6 +9068,11 @@
           "phone": {
             "type": "string",
             "nullable": true
+          },
+          "deleted_at": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-01T10:00:00.000Z"
           },
           "position": {
             "$ref": "#/components/schemas/UserPositionDto"

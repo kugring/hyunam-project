@@ -44,7 +44,7 @@ export function ManagePermissionsPage() {
   const [revoking, setRevoking] = useState<PermissionGrant | null>(null);
 
   const grants = useList(listPermissionGrants, []);
-  const users = useList(listUsers, []);
+  const users = useList((signal) => listUsers('ACTIVE', signal), []);
 
   const nameOf = useMemo(() => {
     const byId = new Map(users.items.map((user) => [user.id, user.name]));

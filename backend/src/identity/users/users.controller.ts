@@ -59,6 +59,7 @@ export class UsersController {
     return this.userQueryService.listUsers({
       actorUserId: principal.userId,
       q: query.q,
+      scope: query.scope,
       cursor: query.cursor,
       limit: query.limit,
     });

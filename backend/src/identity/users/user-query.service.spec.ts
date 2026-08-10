@@ -13,6 +13,7 @@ function userRow(overrides: Record<string, unknown> = {}) {
     nickname: '길동',
     email: 'hong@example.com',
     phone_number: '01012345678',
+    deleted_at: null,
     churchPosition: {
       id: 2n,
       code: 'MEMBER',
@@ -118,5 +119,59 @@ describe('UserQueryService', () => {
     expect(result.items).toHaveLength(3);
     expect(result.items.map((item) => item.kind)).toEqual(['worship', 'department', 'other']);
     expect(result.items[0]?.role_or_part).toBe('메인 건반');
+  });
+
+  /*
+   * 여기 있는 셋은 전에 없던 동작이다. scope가 없어서 보관된 사용자를 요청할 길이
+   * 없었고, 그래서 `POST /users/{id}/restore`는 복원할 대상을 고를 수 없는 라우트였다.
+   */
+  it('기본 범위는 활성 사용자만이다', async () => {
+    const prisma = { user: { findMany: jest.fn().mockResolvedValue([]) } };
+    await service(prisma).listUsers({ actorUserId: 1n });
+
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ deleted_at: null }) }),
+    );
+  });
+
+  it('DELETED 범위는 보관된 사용자만 찾는다', async () => {
+    const prisma = { user: { findMany: jest.fn().mockResolvedValue([]) } };
+    await service(prisma).listUsers({ actorUserId: 1n, scope: 'DELETED' });
+
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ deleted_at: { not: null } }),
+      }),
+    );
+  });
+
+  it('ALL 범위는 보관 여부로 거르지 않는다', async () => {
+    const prisma = { user: { findMany: jest.fn().mockResolvedValue([]) } };
+    await service(prisma).listUsers({ actorUserId: 1n, scope: 'ALL' });
+
+    const where = prisma.user.findMany.mock.calls[0][0].where;
+    expect(where).not.toHaveProperty('deleted_at');
+  });
+
+  it('직책이 보관돼도 사용자가 목록에서 사라지지 않는다', async () => {
+    // 전에는 churchPosition: { deleted_at: null }이 걸려 있어서, 직책 하나를 보관하면
+    // 그 직책을 가진 성도가 통째로 사라졌다. 사용 여부는 사용자의 deleted_at으로만 본다.
+    const prisma = { user: { findMany: jest.fn().mockResolvedValue([]) } };
+    await service(prisma).listUsers({ actorUserId: 1n });
+
+    const where = prisma.user.findMany.mock.calls[0][0].where;
+    expect(where).not.toHaveProperty('churchPosition');
+  });
+
+  it('보관된 사용자도 상세로 열린다', async () => {
+    // 복원 화면이 성립하려면 보관된 사용자를 볼 수 있어야 한다.
+    const archived = userRow({ deleted_at: new Date('2026-07-01T10:00:00.000Z') });
+    const prisma = { user: { findFirst: jest.fn().mockResolvedValue(archived) } };
+    const user = await service(prisma).getUser(41n, 41n);
+
+    expect(user.deleted_at).toBe('2026-07-01T10:00:00.000Z');
+    expect(prisma.user.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 41n } }),
+    );
   });
 });

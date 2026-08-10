@@ -23,6 +23,9 @@ export function ManageAuditPage() {
     <div className="flex flex-col gap-4">
       <ManagePageHeader title="감사 로그" description="읽기 전용 관리 행위 기록(fixture)." />
       <DataTable caption="감사 로그" columns={columns} rows={MANAGE_AUDIT} rowKey={(r) => r.id} />
+      <p className="text-sm text-muted-foreground">
+        예시 데이터입니다. 감사 로그 조회 API가 아직 없어 화면 골격만 있습니다.
+      </p>
     </div>
   );
 }

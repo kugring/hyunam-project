@@ -106,28 +106,71 @@ export function revokePermission(id: string): Ok<{ deleted: boolean }> {
 }
 
 /**
- * 위임 화면이 쓰는 최소 사용자 정보.
+ * 사용자. `UserSummaryDto`와 같은 모양이다.
  *
- * 위임 API는 이름이 아니라 `user_id`를 주고받는다. 표에 ID를 적어 두면 누구에게 무슨
- * 권한을 줬는지 사람이 읽을 수 없어서, 이름을 붙이려면 사용자 목록이 함께 필요하다.
- *
- * `UserSummaryDto` 전체를 그대로 쓰지 않고 쓰는 두 필드만 둔다 — fixture(`ManageUser`)와
- * 서버 응답의 모양이 조금 달라서, 넓게 잡으면 캐스트로 우기게 된다.
+ * 위임 화면도 이걸 쓴다 — 위임 API는 이름이 아니라 `user_id`를 주고받아서, 표에 ID를
+ * 적어 두면 누구에게 무슨 권한을 줬는지 사람이 읽을 수 없다.
  */
 export interface UserSummary {
   id: string;
   name: string;
+  nickname: string | null;
+  email: string | null;
+  phone: string | null;
+  /** 보관 시각. `null`이면 활성이다. */
+  deleted_at: string | null;
+  position: { id: string; code: string; name: string; authority_level: number };
 }
 
-export async function listUsers(signal?: AbortSignal): Promise<UserSummary[]> {
+/** 목록 범위. 보관 탭이 성립하려면 서버가 보관된 사용자를 줄 수 있어야 한다. */
+export type UserScope = 'ACTIVE' | 'DELETED' | 'ALL';
+
+export async function listUsers(
+  scope: UserScope = 'ACTIVE',
+  signal?: AbortSignal,
+): Promise<UserSummary[]> {
   const config = getApiConfig();
-  if (!config.live) return MANAGE_USERS.map(({ id, name }) => ({ id, name }));
+  if (!config.live) {
+    return MANAGE_USERS.filter((user) => {
+      if (scope === 'ALL') return true;
+      return scope === 'DELETED' ? user.deleted_at !== null : user.deleted_at === null;
+    });
+  }
   const response = await apiRequest<{ items: UserSummary[] }>({
-    path: '/users',
+    path: `/users?scope=${scope}`,
     signal,
     config,
   });
-  return response.data.items.map(({ id, name }) => ({ id, name }));
+  return response.data.items;
+}
+
+export interface UserMembership {
+  kind: 'worship' | 'department' | 'other';
+  organization_id: string;
+  organization_name: string;
+  member_id: string;
+  role_or_part: string | null;
+  is_leader: boolean;
+}
+
+/**
+ * 사용자 소속.
+ *
+ * 목록에는 넣지 않는다 — 사용자마다 부르면 N+1이다. 상세에서만 쓴다.
+ * fixture 모드에서는 소속을 알 방법이 없어 빈 목록이다.
+ */
+export async function listUserMemberships(
+  userId: string,
+  signal?: AbortSignal,
+): Promise<UserMembership[]> {
+  const config = getApiConfig();
+  if (!config.live) return [];
+  const response = await apiRequest<{ items: UserMembership[] }>({
+    path: `/users/${userId}/memberships`,
+    signal,
+    config,
+  });
+  return response.data.items;
 }
 
 export function archiveUser(id: string): Ok<{ deleted: boolean }> {

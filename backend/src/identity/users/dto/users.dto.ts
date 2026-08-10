@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -25,6 +26,18 @@ export class ListUsersQueryDto {
   @IsString()
   @MaxLength(100)
   q?: string;
+
+  /*
+   * 보관된 사용자를 요청할 길이 없으면 `POST /users/{id}/restore`가 도달 불가능해진다 —
+   * 복원 버튼은 있는데 복원할 대상을 못 고른다.
+   */
+  @ApiPropertyOptional({
+    enum: ['ACTIVE', 'DELETED', 'ALL'],
+    description: '기본 ACTIVE. 보관 목록은 DELETED',
+  })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'DELETED', 'ALL'])
+  scope?: 'ACTIVE' | 'DELETED' | 'ALL';
 
   @ApiPropertyOptional({ description: 'cursor 페이지네이션' })
   @IsOptional()
@@ -97,6 +110,10 @@ export class UserSummaryDto {
 
   @ApiPropertyOptional({ nullable: true, type: String })
   phone!: string | null;
+
+  /** 보관 시각. `null`이면 활성이다. 사용 여부는 이것으로만 판단한다. */
+  @ApiPropertyOptional({ nullable: true, type: String, example: '2026-07-01T10:00:00.000Z' })
+  deleted_at!: string | null;
 
   @ApiProperty({ type: UserPositionDto })
   position!: UserPositionDto;

@@ -2586,6 +2586,8 @@ export interface components {
             nickname?: string | null;
             email?: string | null;
             phone?: string | null;
+            /** @example 2026-07-01T10:00:00.000Z */
+            deleted_at?: string | null;
             position: components["schemas"]["UserPositionDto"];
         };
         PageInfoDto: {
@@ -4597,6 +4599,8 @@ export interface operations {
             query?: {
                 /** @description 이름·닉네임·이메일·연락처 부분일치 */
                 q?: string;
+                /** @description 기본 ACTIVE. 보관 목록은 DELETED */
+                scope?: "ACTIVE" | "DELETED" | "ALL";
                 /** @description cursor 페이지네이션 */
                 cursor?: string;
                 /** @description 1~100, 기본 20 */

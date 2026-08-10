@@ -475,7 +475,7 @@ function CreateMediaDialog({
   const [preacherKind, setPreacherKind] = useState<'NONE' | 'STAFF' | 'GUEST'>('NONE');
   const [preacherUserId, setPreacherUserId] = useState('');
   const [preacherName, setPreacherName] = useState('');
-  const users = useList(listUsers, []);
+  const users = useList((signal) => listUsers('ACTIVE', signal), []);
 
   useEffect(() => {
     if (open) {
