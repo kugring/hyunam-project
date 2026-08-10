@@ -1,76 +1,130 @@
-/**
- * 시드 스켈레톤 — 최초 카페지기, CafeSetting 싱글톤, 공용 게스트 계정.
- * 실제 비밀번호·PIN은 환경에 맞게 채워 넣을 것. 골격 단계 최소 시드.
- * 실행: npm run db:seed (DB 준비 후)
- */
-import { PrismaClient, Role } from '@prisma/client';
-import * as argon2 from 'argon2';
-import { pinLookup as computePinLookup } from '../src/auth/pin.util';
+import { CafeLedgerAccountType, PrismaClient, TagKind } from '@prisma/client';
+
+import seedData from './seed-data.json';
+import songSeed from './seed-songs.json';
 
 const prisma = new PrismaClient();
 
-// 실제 인증(src/auth/pin.util)과 동일한 HMAC 규칙을 써야 시드 계정이 PIN 로그인 가능.
-const PIN_SECRET = process.env.PIN_LOOKUP_SECRET ?? '';
-if (!PIN_SECRET) {
-  throw new Error('PIN_LOOKUP_SECRET 환경변수가 필요합니다 (.env 확인).');
-}
-function pinLookup(pin: string): string {
-  return computePinLookup(pin, PIN_SECRET);
+async function main(): Promise<void> {
+  await prisma.$transaction(async (transaction) => {
+    await Promise.all([
+      ...seedData.church_positions.map((position) =>
+        transaction.churchPosition.upsert({
+          where: { code: position.code },
+          create: position,
+          update: {
+            name: position.name,
+            authority_level: position.authority_level,
+            display_order: position.display_order,
+            deleted_at: null,
+          },
+        }),
+      ),
+      ...seedData.cafe_settings.map((setting) =>
+        transaction.cafeSetting.upsert({
+          where: { key: setting.key },
+          create: setting,
+          update: {
+            value: setting.value,
+            deleted_at: null,
+          },
+        }),
+      ),
+    ]);
+
+    for (const ledgerAccount of seedData.cafe_ledger_accounts) {
+      const accountType = CafeLedgerAccountType[
+        ledgerAccount.account_type as keyof typeof CafeLedgerAccountType
+      ];
+      const existing = await transaction.cafeLedgerAccount.findFirst({
+        where: { account_type: accountType, deleted_at: null },
+        select: { id: true },
+      });
+      if (existing === null) {
+        await transaction.cafeLedgerAccount.create({
+          data: { account_type: accountType, name: ledgerAccount.name },
+        });
+      } else {
+        await transaction.cafeLedgerAccount.update({
+          where: { id: existing.id },
+          data: { name: ledgerAccount.name, deleted_at: null },
+        });
+      }
+    }
+
+    await seedSongs(transaction);
+  });
 }
 
-async function main() {
-  // 1) CafeSetting 싱글톤 1행
-  const settingCount = await prisma.cafeSetting.count();
-  if (settingCount === 0) {
-    await prisma.cafeSetting.create({ data: { is_all_free: false } });
-    console.log('✓ CafeSetting 생성');
+/**
+ * 곡 카탈로그 시드.
+ *
+ * **곡은 팀 소유가 아니라 전역이다.** 청년부가 등록한 곡을 성가대도 쓴다.
+ *
+ * 제목으로 upsert한다. 여러 번 돌려도 곡이 겹쳐 늘지 않아야 하고, 팀이 화면에서
+ * 붙인 출처본·태그를 시드가 지워서도 안 된다 — 그래서 이미 있는 곡은 **건드리지 않는다.**
+ */
+async function seedSongs(
+  transaction: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0],
+): Promise<void> {
+  const tagIds = new Map<string, bigint>();
+  for (const tag of songSeed.tags) {
+    const kind = TagKind[tag.kind as keyof typeof TagKind];
+    const existing = await transaction.tag.findFirst({
+      where: { name: tag.name, kind, deleted_at: null },
+      select: { id: true },
+    });
+    tagIds.set(
+      tag.name,
+      existing?.id ??
+        (await transaction.tag.create({ data: { name: tag.name, kind }, select: { id: true } })).id,
+    );
   }
 
-  // 2) 최초 카페지기 (password: changeme / pin: 0000 — 반드시 교체)
-  const keeperPin = '0000';
-  const keeper = await prisma.user.upsert({
-    where: { pin_lookup: pinLookup(keeperPin) },
-    update: {},
-    create: {
-      name: '최초관리자',
-      role: Role.CAFE_KEEPER,
-      password_hash: await argon2.hash('changeme'),
-      pin_hash: await argon2.hash(keeperPin),
-      pin_lookup: pinLookup(keeperPin),
-    },
-  });
-  console.log(`✓ 카페지기: ${keeper.id}`);
-
-  // 3) 공용 게스트 계정 (현금 전용, 호출명은 주문 시 성경 인물로 부여)
-  const guestPin = '9999';
-  await prisma.user.upsert({
-    where: { pin_lookup: pinLookup(guestPin) },
-    update: {},
-    create: {
-      name: '게스트',
-      is_guest: true,
-      pin_hash: await argon2.hash(guestPin),
-      pin_lookup: pinLookup(guestPin),
-    },
-  });
-  console.log('✓ 공용 게스트 계정');
-
-  // 4) 샘플 메뉴 (스모크 테스트·개발용)
-  if ((await prisma.menu.count()) === 0) {
-    await prisma.menu.createMany({
-      data: [
-        { name: '아메리카노', price: 3000, category: '커피', display_order: 1 },
-        { name: '카페라떼', price: 3500, category: '커피', display_order: 2 },
-      ],
+  for (const song of songSeed.songs) {
+    const existing = await transaction.song.findFirst({
+      where: { primary_title: song.primary_title, deleted_at: null },
+      select: { id: true },
     });
-    console.log('✓ 샘플 메뉴');
+    if (existing !== null) continue;
+
+    const created = await transaction.song.create({
+      data: { primary_title: song.primary_title },
+      select: { id: true },
+    });
+
+    for (const [index, title] of song.aliases.entries()) {
+      await transaction.songAlias.create({
+        data: { song_id: created.id, title, sort_order: index + 1 },
+      });
+    }
+
+    for (const rendition of song.renditions) {
+      await transaction.rendition.create({
+        data: {
+          song_id: created.id,
+          artist: rendition.artist,
+          // 확인하지 못한 키는 비워 둔다. 잘못된 키가 콘티에 실리면 연습 때 사고가 난다.
+          original_key: rendition.original_key,
+          source_note: 'source_note' in rendition ? rendition.source_note : null,
+          is_primary: rendition.is_primary,
+        },
+      });
+    }
+
+    for (const tagName of song.tags) {
+      const tagId = tagIds.get(tagName);
+      if (tagId === undefined) continue;
+      await transaction.songTag.create({ data: { song_id: created.id, tag_id: tagId } });
+    }
   }
 }
 
 main()
-  .then(() => prisma.$disconnect())
-  .catch(async (e) => {
-    console.error(e);
+  .catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
     await prisma.$disconnect();
-    process.exit(1);
   });

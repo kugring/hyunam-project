@@ -1,0 +1,215 @@
+/*
+ * Hyunam curated primitives — Figma Hyunam Design
+ * Church: rose / warmgray (node 9:88, 12-step)
+ * Jraum: ember / taupe (node 11:161, 12-step solid rows)
+ * 표면 soft는 .dark에서 뒤집힌다. ember/9·10·11· rose/9·10 은 고정(solid).
+ * ember/12는 area-jraum-text용으로 .dark에서 뒤집는다.
+ */
+
+:root {
+  /* ---- Church (Figma 9:88 solid) ---- */
+  --rose-1: #fefcfd;
+  --rose-2: #fdf8f8;
+  --rose-3: #f9eced;
+  --rose-4: #f9e0e2;
+  --rose-5: #f3d4d6;
+  --rose-6: #ebc6c9;
+  --rose-7: #e0b4b8;
+  --rose-8: #d39da3;
+  --rose-9: #ca949a;
+  --rose-10: #be898f;
+  --rose-11: #936167;
+  --rose-12: #55292f;
+
+  --warmgray-1: #fffcfc;
+  --warmgray-2: #fbf8f8;
+  --warmgray-3: #f4efef;
+  --warmgray-4: #eee7e7;
+  --warmgray-5: #e7dfdf;
+  --warmgray-6: #e1d6d7;
+  --warmgray-7: #d8cbcb;
+  --warmgray-8: #c7b6b7;
+  --warmgray-9: #9a8788;
+  --warmgray-10: #8f7d7e;
+  --warmgray-11: #6d5f5f;
+  --warmgray-12: #281d1d;
+
+  /* ---- Jraum (Figma 11:161 solid rows) ---- */
+  /* accent orange — row y=192 */
+  --ember-1: #fffcfa;
+  --ember-2: #fff5eb;
+  --ember-3: #ffe9d1;
+  --ember-4: #ffd9b6;
+  --ember-5: #ffcb9f;
+  --ember-6: #ffbc83;
+  --ember-7: #ffa251;
+  --ember-8: #ff8800;
+  --ember-9: #ff8904;
+  --ember-10: #f67e00;
+  --ember-11: #c55b00;
+  --ember-12: #5e2a00;
+
+  /* neutral taupe — row y=296 */
+  --taupe-1: #fff7ed;
+  --taupe-2: #fff3e8;
+  --taupe-3: #ffe9df;
+  --taupe-4: #fbe2d7;
+  --taupe-5: #f4dad0;
+  --taupe-6: #e0d6d3;
+  --taupe-7: #dec9c1;
+  --taupe-8: #cdb5ab;
+  --taupe-9: #9c8881;
+  --taupe-10: #947d74;
+  --taupe-11: #6f615b;
+  --taupe-12: #241f1d;
+
+  /*
+   * jraum 본문·가격 전경 (시안 P6-20)
+   * Figma taupe/12(#241f1d)는 거의 검정이라 본문에 쓰지 않는다.
+   * 밝은 배경 메뉴명 = roast/800, 가격 = roast/600.
+   */
+  --roast-100: #f3e6d4;
+  --roast-300: #e2c19a;
+  --roast-500: #b06d2e;
+  --roast-600: #a05f41;
+  --roast-700: #5c3a22;
+  --roast-800: #462d1e;
+  --roast-900: #2a1c12;
+
+  /* ---- Legacy / Worship (후속 재설계 전까지 유지) ---- */
+  --mist-50: #f3f6f4;
+  --mist-100: #e6ebe8;
+  --mist-200: #d0d9d4;
+  --mist-400: #8a9a93;
+  --mist-600: #4a5a54;
+  --mist-800: #24302c;
+
+  --chalk-50: #f7f8fa;
+  --chalk-100: #ebeef2;
+  --chalk-200: #d2d8e0;
+  --chalk-400: #8b95a3;
+  --chalk-600: #4a5563;
+  --chalk-800: #1f2933;
+  --chalk-900: #121820;
+
+  --ink-1000: #0e1a18;
+
+  --teal-100: #dceae9;
+  --teal-300: #a8c9c8;
+  --teal-500: #2a7a7c;
+  --teal-700: #145a5c;
+  --teal-900: #0c2f30;
+
+  --coral-100: #f8d9d2;
+  --coral-300: #e89a86;
+  --coral-500: #d45a3c;
+  --coral-700: #9a3420;
+
+  --gold-100: #f3e8c8;
+  --gold-300: #e0c57a;
+  --gold-500: #c9a227;
+  --gold-700: #6b5410;
+
+  /* Worship B안 — Cobalt Archive. 500=면·악센트, 700=본문 AA 텍스트 */
+  --cobalt-100: #e8f0fc;
+  --cobalt-300: #8eb0ef;
+  --cobalt-500: #2563eb;
+  --cobalt-700: #1e3a8a;
+  --cobalt-900: #172554;
+
+  --wine-100: #ebd6dc;
+  --wine-300: #c48a9a;
+  --wine-500: #8e3f56;
+  --wine-700: #5c2436;
+
+  --leaf-100: #dcebcc;
+  --leaf-300: #a3c47a;
+  --leaf-500: #5f8a32;
+  --leaf-700: #3a561c;
+
+  --lichen-200: #d4e0d1;
+  --lichen-500: #7d9b76;
+}
+
+.dark {
+  /* Church 표면 soft 뒤집기 · rose/9·10 고정 */
+  --rose-1: #1f1416;
+  --rose-2: #2a1a1c;
+  --rose-3: #3d2428;
+  --rose-4: #4a2c30;
+  --rose-5: #5c383c;
+  --rose-6: #6d454a;
+  --rose-7: #8a5a60;
+  --rose-8: #a07076;
+  --rose-12: #f9eced;
+
+  --warmgray-1: #1a1414;
+  --warmgray-2: #221a1a;
+  --warmgray-3: #2e2424;
+  --warmgray-4: #3a2e2e;
+  --warmgray-5: #463838;
+  --warmgray-6: #544545;
+  --warmgray-7: #6a5858;
+  --warmgray-8: #8a7576;
+  --warmgray-11: #e1d6d7;
+  --warmgray-12: #fbf8f8;
+
+  /* Jraum · ember/9·10·11 고정(solid). soft 1–8·텍스트 12만 뒤집기.
+     주의: ember/9 + 흰글자는 2.27:1로 AA가 아니다. 전경은 roast/900. (J-02) */
+  --ember-1: #1f0e00;
+  --ember-2: #2a1400;
+  --ember-3: #3d1e00;
+  --ember-4: #4a2800;
+  --ember-5: #5c3400;
+  --ember-6: #6d4200;
+  --ember-7: #8a5600;
+  --ember-8: #a86800;
+  /* area-jraum-text용 — light ember/12(#5e2a00)는 어두운 배경에서 1.57:1 */
+  --ember-12: #ffe9d1;
+
+  --taupe-1: #1a1412;
+  --taupe-2: #221a18;
+  --taupe-3: #2e2420;
+  --taupe-4: #3a2e28;
+  --taupe-5: #463832;
+  --taupe-6: #544540;
+  --taupe-7: #6a5850;
+  --taupe-8: #8a7570;
+  --taupe-11: #e0d6d3;
+  --taupe-12: #fff3e8;
+
+  /* roast 본문·가격 — dark에서 밝은 크림/테라코타로 뒤집기.
+     roast/900은 예외로 뒤집지 않는다: 유일한 용도가 고정 solid인 ember/9 위
+     전경(cta/primary-foreground)이라, 배경이 안 뒤집는데 글자만 뒤집으면
+     dark에서 2.2:1이 된다. ember/9·10·11과 같은 "고정" 취급. (J-02) */
+  --roast-100: #2a1c12;
+  --roast-300: #5c3a22;
+  --roast-600: #e2b090;
+  --roast-700: #e8c9a8;
+  --roast-800: #f3e6d4;
+
+  --mist-50: #0e1a18;
+  --mist-100: #1a2824;
+  --mist-200: #2f3f3a;
+  --mist-600: #a8b5af;
+  --mist-800: #e6ebe8;
+
+  --chalk-50: #121820;
+  --chalk-100: #1f2933;
+  --chalk-200: #334155;
+  --chalk-600: #94a3b8;
+  --chalk-800: #e2e8f0;
+  --chalk-900: #f1f5f9;
+
+  --gold-100: #5c4a12;
+  --gold-700: #f3e8c8;
+
+  --leaf-100: #2a3d14;
+  --leaf-700: #dcebcc;
+
+  --wine-100: #3d1824;
+  --wine-700: #ebd6dc;
+
+  --cobalt-100: #172554;
+  --cobalt-700: #bfdbfe;
+}

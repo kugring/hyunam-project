@@ -1,0 +1,67 @@
+{
+  "church_positions": [
+    {
+      "code": "SENIOR_PASTOR",
+      "name": "담임목사",
+      "authority_level": 100,
+      "display_order": 10
+    },
+    {
+      "code": "PASTOR",
+      "name": "목사",
+      "authority_level": 90,
+      "display_order": 20
+    },
+    {
+      "code": "EVANGELIST",
+      "name": "전도사",
+      "authority_level": 80,
+      "display_order": 30
+    },
+    {
+      "code": "ELDER",
+      "name": "장로",
+      "authority_level": 70,
+      "display_order": 40
+    },
+    {
+      "code": "KWONSA",
+      "name": "권사",
+      "authority_level": 60,
+      "display_order": 50
+    },
+    {
+      "code": "ORDAINED_DEACON",
+      "name": "안수집사",
+      "authority_level": 55,
+      "display_order": 60
+    },
+    {
+      "code": "DEACON",
+      "name": "집사",
+      "authority_level": 50,
+      "display_order": 70
+    },
+    {
+      "code": "MEMBER",
+      "name": "성도",
+      "authority_level": 10,
+      "display_order": 80
+    }
+  ],
+  "cafe_ledger_accounts": [
+    { "account_type": "POINT_ISSUANCE", "name": "포인트 발행" },
+    { "account_type": "SALES_CLEARING", "name": "매출 정산" },
+    { "account_type": "ADJUSTMENT", "name": "수동 조정" }
+  ],
+  "cafe_settings": [
+    { "key": "pin_account_max_attempts", "value": 5 },
+    { "key": "pin_account_lock_seconds", "value": 300 },
+    { "key": "pin_kiosk_max_attempts", "value": 20 },
+    { "key": "pin_kiosk_window_seconds", "value": 300 },
+    { "key": "point_charge_min_amount", "value": 1000 },
+    { "key": "point_charge_max_amount", "value": 1000000 },
+    { "key": "point_charge_unit", "value": 100 },
+    { "key": "weekly_free_week_start", "value": "SUNDAY" }
+  ]
+}

@@ -1,0 +1,15 @@
+/*
+ * 웹폰트
+ * ONE Mobile POP — 원스토어 제공, 상업적 이용 가능(폰트 파일 재판매·수정·재배포 금지).
+ * 출처: https://www.onestorecorp.com/sv/fordev_font/
+ * 파일: public/fonts/ONE-Mobile-POP.woff (noonnu/jsDelivr 배포본)
+ * 적용: 키오스크 셸 `.font-kiosk` / `--font-kiosk` 만 (Church·keeper 본문은 Pretendard).
+ */
+
+@font-face {
+  font-family: 'ONE Mobile POP';
+  src: url('/fonts/ONE-Mobile-POP.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

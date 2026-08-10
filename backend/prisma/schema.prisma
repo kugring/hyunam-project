@@ -1,7 +1,8 @@
-// 현암교회 Prisma 스키마 — 카페(제이라움) + 교회 단일 스키마, 단일 MySQL DB.
-// 원본 설계: ../../현암교회-데이터모델.md (검토 완료본 전사).
-// 테이블/컬럼은 snake_case. Order·User 등 MySQL 예약어 충돌 회피용으로 @@map 사용.
-
+// FK 참조 동작 규칙: onDelete는 관계마다 정하고, onUpdate는 전부 NoAction이다.
+//
+// 모든 PK가 BigInt @default(autoincrement())라 값이 바뀌는 일이 없어 ON UPDATE CASCADE는
+// 발동할 수 없다. 그런데 MySQL 8은 참조 동작이 걸린 컬럼에 CHECK 제약을 허용하지 않아
+// (error 3823), 죽은 설정 때문에 chk_cues_kind_payload 같은 불변식을 DB에 둘 수 없었다.
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,513 +12,1568 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ── enums ─────────────────────────────────────
-enum Role {
-  USER
-  CAFE_KEEPER
-}
-
-enum OrderStatus {
-  PENDING
-  APPROVED
-  REFUNDED
-  CANCELLED
-}
-
-enum PayMethod {
-  POINT
-  CASH
-}
-
-enum PointChargeStatus {
-  PENDING
-  APPROVED
-  DECLINED
-}
-
-enum AuthProvider {
-  LOCAL
+enum OAuthProvider {
   KAKAO
   NAVER
   GOOGLE
 }
 
-enum PricingSource {
-  NORMAL
-  EVENT_FREE
-  WEEKLY_FREE
+enum PermissionScopeType {
+  GLOBAL
+  TEAM
+  WORSHIP
+  DEPARTMENT
+  OTHER
+  RESOURCE
 }
 
-enum PointDirection {
-  CREDIT
-  DEBIT
+enum PermissionGrantSource {
+  MANUAL
+  ORG_LEADER
 }
 
-enum PointHistoryRefType {
-  ORDER
-  POINT_CHARGE
+enum TeamType {
+  WORSHIP
+  DEPARTMENT
+  OTHER
 }
 
-enum OptionSelectionMode {
-  SINGLE
-  MULTI
+enum LineupStatus {
+  DRAFT
+  CONFIRMED
 }
 
-enum PromotionType {
+enum SessionRoleCategory {
+  LEAD
+  INSTRUMENT
+  VOCAL
+  TECH
+  OTHER
+}
+
+enum CueKind {
+  TRACK
+  MOMENT
+}
+
+enum MomentType {
+  SPEECH
+  PRAYER
+  SHARING
+  SCRIPTURE
+  SECTION
   FREE
-  AMOUNT_OFF
 }
 
-enum PromotionScope {
-  ALL_MENUS
-  MENU
+enum CueExitType {
+  STOP
+  SEGUE
+  FADE
+  MODULATE
+  FREE
 }
 
-enum WorshipMaterialSourceType {
+enum PartCode {
+  INTRO
+  A
+  B
+  C
+  D
+  BRIDGE
+  INTERLUDE
+  OUTRO
+  FREE
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNAVAILABLE
+  MAYBE
+}
+
+enum TagKind {
+  GENRE
+  MOOD
+  USE
+}
+
+enum DepartmentCategory {
+  AGENCY
+  CHURCH_SCHOOL
+  MISSION
+  OTHER
+}
+
+enum CafeAccountType {
+  USER
+  TEAM
+}
+
+enum CafeLedgerAccountType {
+  CUSTOMER_WALLET
+  POINT_ISSUANCE
+  SALES_CLEARING
+  ADJUSTMENT
+}
+
+enum CafeLedgerTransactionType {
+  POINT_CHARGE
+  ORDER_PAYMENT
+  ORDER_CANCELLATION
+  ORDER_REFUND
+  MANUAL_ADJUSTMENT
+  REVERSAL
+}
+
+enum LedgerEntryDirection {
+  DEBIT
+  CREDIT
+}
+
+enum PointChargeRequestStatus {
+  WAITING
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum CashOrderRequestStatus {
+  WAITING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  POINT
+  CASH
+}
+
+enum CafeOrderStatus {
+  WAITING
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum WeeklyFreeUsageType {
+  APPLIED
+  REVERSED
+}
+
+enum FileAccessScope {
+  PUBLIC
+  POSITION_LEVEL
+  TEAM_MEMBER
+}
+
+enum ChurchMediaType {
+  SERMON
+  SPECIAL_EVENT
+}
+
+enum ChurchMediaSourceType {
   YOUTUBE_LINK
   FILE
 }
 
-enum WorshipServiceCategory {
-  SUNDAY_MORNING
-  SUNDAY_EVENING
-  WEDNESDAY
-  DAWN_PRAYER
-  SPECIAL
-  OTHER
+enum PracticeRoomStatus {
+  OPEN
+  CLOSED
+  ARCHIVED
 }
 
-enum TeamMemberPart {
-  VOCAL
-  GUITAR
-  BASS
-  DRUM
-  KEYBOARD
-  OTHER
+enum PracticeVersionSource {
+  SETLIST_SNAPSHOT
+  PREVIOUS_PRACTICE
+  SETLIST_SYNC
+  MANUAL_EDIT
 }
 
-// ── 카페 (제이라움) ────────────────────────────
+enum PracticeAnnotationType {
+  STROKE
+  NOTE
+}
+
+enum PracticeRenderType {
+  INTERMEDIATE
+  FINAL
+}
+
 model User {
-  id               String   @id @default(cuid())
-  email            String?  @unique
-  nickname         String?  @unique
-  name             String
-  phone_number     String?
-  department_id    String?
-  position         String?
-  pin_hash         String?
-  pin_lookup       String?  @unique
-  password_hash    String?
-  role             Role     @default(USER)
-  point            Int      @default(0)
-  profile_image    String?
-  is_active        Boolean  @default(true)
-  is_staff         Boolean  @default(false)
-  is_team          Boolean  @default(false) // 용도·판별 기준 미정, 1차는 필드만 존재
-  is_guest         Boolean  @default(false)
-  is_media_staff   Boolean  @default(false) // 교회: 예배자료·공지 관리
-  is_clergy        Boolean  @default(false) // 교역자: is_media_staff와 별개 축
-  is_group_account Boolean  @default(false) // 부서 공용 카페 주문 계정(password 없음)
-  created_at       DateTime @default(now())
-  updated_at       DateTime @updatedAt
+  id           BigInt    @id @default(autoincrement())
+  name         String    @db.VarChar(100)
+  nickname     String?   @db.VarChar(100)
+  email        String?   @db.VarChar(320)
+  phone_number String?   @db.VarChar(30)
+  position_id  BigInt
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
 
-  department        Department?            @relation(fields: [department_id], references: [id])
-  accounts          Account[]
-  orders            Order[]                @relation("OrderUser")
-  processed_orders  Order[]                @relation("OrderProcessor")
-  point_charges     PointCharge[]          @relation("ChargeUser")
-  approved_charges  PointCharge[]          @relation("ChargeKeeper")
-  free_usages       WeeklyFreeDrinkUsage[]
-  point_histories   PointHistory[]
-  worship_materials WorshipMaterial[]
-  notices           Notice[]
-  team_memberships  TeamMember[]
-  praise_setlists   PraiseSetlist[]
+  churchPosition              ChurchPosition           @relation(fields: [position_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  oauthAccounts               UserOAuthAccount[]
+  sessions                    UserSession[]
+  permissionGrants            UserPermissionGrant[]    @relation("PermissionGrantee")
+  permissionGrantsGiven       UserPermissionGrant[]    @relation("PermissionGranter")
+  permissionGrantsRevoked     UserPermissionGrant[]    @relation("PermissionRevoker")
+  auditLogs                   AuditLog[]
+  worshipTeamMemberships      WorshipTeamMember[]
+  praisesCreated              Praise[]                 @relation("PraiseCreator")
+  praiseWordsSet              Praise[]                 @relation("PraiseWordSetter")
+  setListsCreated             SetList[]
+  cuesAssigned                Cue[]
+  lineupsCreated              Lineup[]
+  lineupSlots                 LineupSlot[]
+  availabilities              Availability[]
+  praiseCommentsAuthored      PraiseComment[]
+  departmentMemberships       DepartmentMember[]
+  otherMemberships            OtherMember[]
+  cafeAccounts                CafeAccount[]
+  ledgerTransactionsActed     CafeLedgerTransaction[]
+  pointChargeRequestsMade     PointChargeRequest[]     @relation("PointChargeRequester")
+  pointChargeRequestsResolved PointChargeRequest[]     @relation("PointChargeResolver")
+  cashOrderRequestsConfirmed  CashOrderRequest[]
+  cafeOrdersCreated           CafeOrder[]
+  orderStatusChanges          CafeOrderStatusHistory[]
+  filesUploaded               FileObject[]
+  noticesCreated              Notice[]
+  communityPostsAuthored      CommunityPost[]
+  bulletinsCreated            Bulletin[]
+  churchMediaCreated          ChurchMedia[]
+  churchMediaPreached         ChurchMedia[]            @relation("ChurchMediaPreacher")
+  resourceFilesCreated        ResourceFile[]
+  galleriesCreated            Gallery[]
+  practiceRoomsOpened         PracticeRoom[]
+  practiceItemVersionsCreated PracticeItemVersion[]
+  practiceAnnotationsAuthored PracticeAnnotation[]
+  practiceCommentsAuthored    PracticeComment[]
+  practiceRendersRequested    PracticeRender[]
 
-  @@index([is_guest])
-  @@index([department_id])
+  @@index([position_id, deleted_at])
+  @@index([name, deleted_at])
+  @@index([email, deleted_at])
   @@map("users")
 }
 
-model Account {
-  id                  String       @id @default(cuid())
-  user_id             String
-  provider            AuthProvider
-  provider_account_id String
-  user                User         @relation(fields: [user_id], references: [id])
+model UserOAuthAccount {
+  id                  BigInt        @id @default(autoincrement())
+  user_id             BigInt
+  provider            OAuthProvider
+  provider_account_id String        @db.VarChar(255)
+  provider_email      String?       @db.VarChar(320)
+  last_login_at       DateTime?     @db.DateTime(3)
+  created_at          DateTime      @default(now()) @db.DateTime(3)
+  updated_at          DateTime      @updatedAt @db.DateTime(3)
+  deleted_at          DateTime?     @db.DateTime(3)
 
-  @@unique([provider, provider_account_id])
-  @@index([user_id])
-  @@map("accounts")
+  user User @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([user_id, deleted_at])
+  @@index([provider, provider_account_id, deleted_at])
+  @@map("user_oauth_accounts")
 }
 
-/// 부서/단체(여전도회·남전도회 등). 생성·구성원 배정은 is_media_staff.
+model UserSession {
+  id                 BigInt    @id @default(autoincrement())
+  user_id            BigInt
+  refresh_token_hash String    @db.VarChar(255)
+  expires_at         DateTime  @db.DateTime(3)
+  last_used_at       DateTime? @db.DateTime(3)
+  user_agent         String?   @db.VarChar(500)
+  ip_address         String?   @db.VarChar(45)
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([user_id, deleted_at, expires_at])
+  @@map("user_sessions")
+}
+
+model ChurchPosition {
+  id              BigInt    @id @default(autoincrement())
+  code            String    @unique @db.VarChar(50)
+  name            String    @db.VarChar(100)
+  authority_level Int
+  display_order   Int
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
+
+  users User[]
+
+  @@index([authority_level, deleted_at])
+  @@map("church_positions")
+}
+
+model UserPermissionGrant {
+  id                 BigInt                @id @default(autoincrement())
+  grantee_user_id    BigInt
+  permission_code    String                @db.VarChar(80)
+  scope_type         PermissionScopeType
+  scope_id           BigInt?
+  can_delegate       Boolean               @default(false)
+  grant_source       PermissionGrantSource @default(MANUAL)
+  granted_by_user_id BigInt
+  reason             String?               @db.VarChar(500)
+  revoked_by_user_id BigInt?
+  created_at         DateTime              @default(now()) @db.DateTime(3)
+  updated_at         DateTime              @updatedAt @db.DateTime(3)
+  deleted_at         DateTime?             @db.DateTime(3)
+
+  grantee   User  @relation("PermissionGrantee", fields: [grantee_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  grantedBy User  @relation("PermissionGranter", fields: [granted_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revokedBy User? @relation("PermissionRevoker", fields: [revoked_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([grantee_user_id, permission_code, scope_type, scope_id, deleted_at])
+  @@index([granted_by_user_id])
+  @@index([revoked_by_user_id])
+  @@map("user_permission_grants")
+}
+
+model AuditLog {
+  id            BigInt    @id @default(autoincrement())
+  actor_user_id BigInt?
+  action        String    @db.VarChar(100)
+  target_type   String    @db.VarChar(100)
+  target_id     BigInt?
+  metadata      Json?
+  occurred_at   DateTime  @db.DateTime(3)
+  created_at    DateTime  @default(now()) @db.DateTime(3)
+  updated_at    DateTime  @updatedAt @db.DateTime(3)
+  deleted_at    DateTime? @db.DateTime(3)
+
+  actor User? @relation(fields: [actor_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([actor_user_id, occurred_at])
+  @@index([target_type, target_id, occurred_at])
+  @@map("audit_logs")
+}
+
+model Team {
+  id         BigInt    @id @default(autoincrement())
+  team_type  TeamType
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  worshipTeams  WorshipTeam[]
+  departments   Department[]
+  others        Other[]
+  cafeAccounts  CafeAccount[]
+  practiceRooms PracticeRoom[]
+
+  @@index([team_type, deleted_at])
+  @@map("teams")
+}
+
+model WorshipTeam {
+  id          BigInt    @id @default(autoincrement())
+  team_id     BigInt
+  name        String    @db.VarChar(150)
+  description String?   @db.Text
+  created_at  DateTime  @default(now()) @db.DateTime(3)
+  updated_at  DateTime  @updatedAt @db.DateTime(3)
+  deleted_at  DateTime? @db.DateTime(3)
+
+  team           Team                @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  members        WorshipTeamMember[]
+  sessionRoles   SessionRole[]
+  praises        Praise[]
+  setLists       SetList[]
+  availabilities Availability[]
+
+  @@index([team_id, deleted_at])
+  @@map("worship_teams")
+}
+
+model WorshipTeamMember {
+  id                      BigInt    @id @default(autoincrement())
+  worship_team_id         BigInt
+  user_id                 BigInt
+  default_session_role_id BigInt?
+  is_leader               Boolean   @default(false)
+  joined_at               DateTime? @db.DateTime(3)
+  created_at              DateTime  @default(now()) @db.DateTime(3)
+  updated_at              DateTime  @updatedAt @db.DateTime(3)
+  deleted_at              DateTime? @db.DateTime(3)
+
+  worshipTeam        WorshipTeam  @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user               User         @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  defaultSessionRole SessionRole? @relation(fields: [default_session_role_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([worship_team_id, user_id, deleted_at])
+  @@index([user_id, deleted_at])
+  @@index([default_session_role_id])
+  @@map("worship_team_members")
+}
+
+model SessionRole {
+  id              BigInt              @id @default(autoincrement())
+  worship_team_id BigInt
+  name            String              @db.VarChar(80)
+  category        SessionRoleCategory
+  sort_order      Int
+  created_at      DateTime            @default(now()) @db.DateTime(3)
+  updated_at      DateTime            @updatedAt @db.DateTime(3)
+  deleted_at      DateTime?           @db.DateTime(3)
+
+  worshipTeam    WorshipTeam         @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lineupSlots    LineupSlot[]
+  defaultMembers WorshipTeamMember[]
+
+  @@index([worship_team_id, sort_order, deleted_at])
+  @@map("session_roles")
+}
+
+model Praise {
+  id                  BigInt    @id @default(autoincrement())
+  worship_team_id     BigInt
+  title               String    @db.VarChar(200)
+  scheduled_at        DateTime  @db.DateTime(3)
+  theme               String?   @db.VarChar(200)
+  scripture_reference String?   @db.VarChar(150)
+  sermon_note         String?   @db.Text
+  word_set_by_user_id BigInt?
+  word_set_at         DateTime? @db.DateTime(3)
+  created_by_id       BigInt
+  created_at          DateTime  @default(now()) @db.DateTime(3)
+  updated_at          DateTime  @updatedAt @db.DateTime(3)
+  deleted_at          DateTime? @db.DateTime(3)
+
+  worshipTeam WorshipTeam     @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy   User            @relation("PraiseCreator", fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  wordSetBy   User?           @relation("PraiseWordSetter", fields: [word_set_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  setLists    SetList[]
+  lineups     Lineup[]
+  comments    PraiseComment[]
+
+  @@index([worship_team_id, scheduled_at, deleted_at])
+  @@index([created_by_id])
+  @@index([word_set_by_user_id])
+  @@map("praises")
+}
+
+model SetList {
+  id              BigInt    @id @default(autoincrement())
+  praise_id       BigInt?
+  worship_team_id BigInt
+  title           String    @db.VarChar(200)
+  note            String?   @db.Text
+  created_by_id   BigInt
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
+
+  praise        Praise?        @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  worshipTeam   WorshipTeam    @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy     User           @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cues          Cue[]
+  practiceRooms PracticeRoom[]
+
+  @@index([praise_id, deleted_at])
+  @@index([worship_team_id, deleted_at])
+  @@index([created_by_id])
+  @@map("set_lists")
+}
+
+model Cue {
+  id               BigInt      @id @default(autoincrement())
+  set_list_id      BigInt
+  sort_order       Int
+  kind             CueKind
+  song_id          BigInt?
+  rendition_id     BigInt?
+  performance_key  String?     @db.VarChar(20)
+  moment_type      MomentType?
+  content          String?     @db.Text
+  assigned_user_id BigInt?
+  exit_type        CueExitType @default(STOP)
+  exit_key         String?     @db.VarChar(20)
+  exit_note        String?     @db.VarChar(200)
+  duration_seconds Int?
+  note             String?     @db.Text
+  created_at       DateTime    @default(now()) @db.DateTime(3)
+  updated_at       DateTime    @updatedAt @db.DateTime(3)
+  deleted_at       DateTime?   @db.DateTime(3)
+
+  setList           SetList            @relation(fields: [set_list_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  song              Song?              @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  rendition         Rendition?         @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  assignedUser      User?              @relation(fields: [assigned_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  trackSteps        TrackStep[]
+  practiceRoomItems PracticeRoomItem[]
+
+  @@index([set_list_id, sort_order, deleted_at])
+  @@index([song_id, deleted_at])
+  @@index([rendition_id])
+  @@index([assigned_user_id])
+  @@map("cues")
+}
+
+model TrackStep {
+  id           BigInt    @id @default(autoincrement())
+  cue_id       BigInt
+  sort_order   Int
+  part_id      BigInt?
+  label        String?   @db.VarChar(60)
+  repeat_count Int       @default(1)
+  note         String?   @db.VarChar(200)
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
+
+  cue  Cue   @relation(fields: [cue_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  part Part? @relation(fields: [part_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([cue_id, sort_order, deleted_at])
+  @@index([part_id])
+  @@map("track_steps")
+}
+
+model Lineup {
+  id            BigInt       @id @default(autoincrement())
+  praise_id     BigInt
+  status        LineupStatus
+  note          String?      @db.Text
+  created_by_id BigInt
+  created_at    DateTime     @default(now()) @db.DateTime(3)
+  updated_at    DateTime     @updatedAt @db.DateTime(3)
+  deleted_at    DateTime?    @db.DateTime(3)
+
+  praise    Praise       @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy User         @relation(fields: [created_by_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  slots     LineupSlot[]
+
+  @@index([praise_id, deleted_at])
+  @@index([created_by_id])
+  @@map("lineups")
+}
+
+model LineupSlot {
+  id              BigInt    @id @default(autoincrement())
+  lineup_id       BigInt
+  session_role_id BigInt
+  user_id         BigInt?
+  note            String?   @db.VarChar(200)
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
+
+  lineup      Lineup      @relation(fields: [lineup_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  sessionRole SessionRole @relation(fields: [session_role_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user        User?       @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([lineup_id, session_role_id, deleted_at])
+  @@index([user_id, deleted_at])
+  @@map("lineup_slots")
+}
+
+model Availability {
+  id              BigInt             @id @default(autoincrement())
+  worship_team_id BigInt
+  user_id         BigInt
+  target_date     DateTime           @db.Date
+  status          AvailabilityStatus
+  note            String?            @db.VarChar(200)
+  created_at      DateTime           @default(now()) @db.DateTime(3)
+  updated_at      DateTime           @updatedAt @db.DateTime(3)
+  deleted_at      DateTime?          @db.DateTime(3)
+
+  worshipTeam WorshipTeam @relation(fields: [worship_team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user        User        @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([worship_team_id, target_date, deleted_at])
+  @@index([user_id, target_date, deleted_at])
+  @@map("availabilities")
+}
+
+model PraiseComment {
+  id             BigInt    @id @default(autoincrement())
+  praise_id      BigInt
+  author_user_id BigInt
+  content        String    @db.Text
+  song_id        BigInt?
+  parent_id      BigInt?
+  created_at     DateTime  @default(now()) @db.DateTime(3)
+  updated_at     DateTime  @updatedAt @db.DateTime(3)
+  deleted_at     DateTime? @db.DateTime(3)
+
+  praise  Praise          @relation(fields: [praise_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  author  User            @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  song    Song?           @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  parent  PraiseComment?  @relation("PraiseCommentThread", fields: [parent_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  replies PraiseComment[] @relation("PraiseCommentThread")
+
+  @@index([praise_id, deleted_at])
+  @@index([song_id, deleted_at])
+  @@index([author_user_id])
+  @@index([parent_id])
+  @@map("praise_comments")
+}
+
+model Song {
+  id            BigInt    @id @default(autoincrement())
+  primary_title String    @db.VarChar(200)
+  note          String?   @db.Text
+  created_at    DateTime  @default(now()) @db.DateTime(3)
+  updated_at    DateTime  @updatedAt @db.DateTime(3)
+  deleted_at    DateTime? @db.DateTime(3)
+
+  aliases    SongAlias[]
+  renditions Rendition[]
+  songTags   SongTag[]
+  cues       Cue[]
+  comments   PraiseComment[]
+
+  @@index([primary_title, deleted_at])
+  @@map("songs")
+}
+
+model SongAlias {
+  id         BigInt    @id @default(autoincrement())
+  song_id    BigInt
+  title      String    @db.VarChar(200)
+  sort_order Int
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  song Song @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([song_id, sort_order, deleted_at])
+  @@index([title, deleted_at])
+  @@map("song_aliases")
+}
+
+model Rendition {
+  id               BigInt    @id @default(autoincrement())
+  song_id          BigInt
+  artist           String?   @db.VarChar(150)
+  original_key     String?   @db.VarChar(20)
+  duration_seconds Int?
+  youtube_url      String?   @db.VarChar(500)
+  source_note      String?   @db.VarChar(200)
+  is_primary       Boolean   @default(false)
+  created_at       DateTime  @default(now()) @db.DateTime(3)
+  updated_at       DateTime  @updatedAt @db.DateTime(3)
+  deleted_at       DateTime? @db.DateTime(3)
+
+  song   Song             @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  scores RenditionScore[]
+  parts  Part[]
+  cues   Cue[]
+
+  @@index([song_id, deleted_at])
+  @@index([song_id, is_primary, deleted_at])
+  @@map("renditions")
+}
+
+model RenditionScore {
+  id           BigInt    @id @default(autoincrement())
+  rendition_id BigInt
+  file_id      BigInt
+  key          String?   @db.VarChar(20)
+  page_count   Int?
+  sort_order   Int
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
+
+  rendition Rendition  @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  file      FileObject @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([rendition_id, sort_order, deleted_at])
+  @@index([file_id])
+  @@map("rendition_scores")
+}
+
+model Part {
+  id           BigInt    @id @default(autoincrement())
+  rendition_id BigInt
+  code         PartCode
+  label        String?   @db.VarChar(60)
+  sort_order   Int
+  note         String?   @db.VarChar(200)
+  created_at   DateTime  @default(now()) @db.DateTime(3)
+  updated_at   DateTime  @updatedAt @db.DateTime(3)
+  deleted_at   DateTime? @db.DateTime(3)
+
+  rendition  Rendition   @relation(fields: [rendition_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  trackSteps TrackStep[]
+
+  @@index([rendition_id, sort_order, deleted_at])
+  @@map("parts")
+}
+
+model Tag {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @db.VarChar(60)
+  kind       TagKind
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  songTags SongTag[]
+
+  @@index([kind, name, deleted_at])
+  @@map("tags")
+}
+
+model SongTag {
+  id         BigInt    @id @default(autoincrement())
+  song_id    BigInt
+  tag_id     BigInt
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  song Song @relation(fields: [song_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  tag  Tag  @relation(fields: [tag_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([song_id, tag_id, deleted_at])
+  @@index([tag_id, deleted_at])
+  @@map("song_tags")
+}
+
 model Department {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String?
-  is_active   Boolean  @default(true)
-  created_at  DateTime @default(now())
+  id          BigInt             @id @default(autoincrement())
+  team_id     BigInt
+  name        String             @db.VarChar(150)
+  category    DepartmentCategory
+  description String?            @db.Text
+  contact     String?            @db.VarChar(200)
+  sort_order  Int
+  created_at  DateTime           @default(now()) @db.DateTime(3)
+  updated_at  DateTime           @updatedAt @db.DateTime(3)
+  deleted_at  DateTime?          @db.DateTime(3)
 
-  members User[]
+  team    Team               @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  members DepartmentMember[]
 
+  @@index([team_id, deleted_at])
+  @@index([category, sort_order, deleted_at])
   @@map("departments")
 }
 
-/// 싱글톤 1행
+model DepartmentMember {
+  id            BigInt    @id @default(autoincrement())
+  department_id BigInt
+  user_id       BigInt
+  role          String?   @db.VarChar(100)
+  is_leader     Boolean   @default(false)
+  created_at    DateTime  @default(now()) @db.DateTime(3)
+  updated_at    DateTime  @updatedAt @db.DateTime(3)
+  deleted_at    DateTime? @db.DateTime(3)
+
+  department Department @relation(fields: [department_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user       User       @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([department_id, user_id, deleted_at])
+  @@index([user_id, deleted_at])
+  @@map("department_members")
+}
+
+model Other {
+  id          BigInt    @id @default(autoincrement())
+  team_id     BigInt
+  name        String    @db.VarChar(150)
+  description String?   @db.Text
+  created_at  DateTime  @default(now()) @db.DateTime(3)
+  updated_at  DateTime  @updatedAt @db.DateTime(3)
+  deleted_at  DateTime? @db.DateTime(3)
+
+  team    Team          @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  members OtherMember[]
+
+  @@index([team_id, deleted_at])
+  @@map("others")
+}
+
+model OtherMember {
+  id         BigInt    @id @default(autoincrement())
+  other_id   BigInt
+  user_id    BigInt
+  role       String?   @db.VarChar(100)
+  is_leader  Boolean   @default(false)
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  other Other @relation(fields: [other_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([other_id, user_id, deleted_at])
+  @@index([user_id, deleted_at])
+  @@map("other_members")
+}
+
+model CafeAccount {
+  id                  BigInt          @id @default(autoincrement())
+  account_type        CafeAccountType
+  user_id             BigInt?
+  team_id             BigInt?
+  display_name        String          @db.VarChar(150)
+  pin_hash            String          @db.VarChar(255)
+  pin_lookup          String          @db.Char(64)
+  pin_change_required Boolean         @default(true)
+  is_keeper           Boolean         @default(false)
+  created_at          DateTime        @default(now()) @db.DateTime(3)
+  updated_at          DateTime        @updatedAt @db.DateTime(3)
+  deleted_at          DateTime?       @db.DateTime(3)
+
+  user               User?                   @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  team               Team?                   @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  wallet             CafeWallet?
+  ledgerTransactions CafeLedgerTransaction[]
+  chargeRequests     PointChargeRequest[]
+  orders             CafeOrder[]
+  weeklyFreeUsages   WeeklyFreeUsage[]
+
+  @@index([user_id, deleted_at])
+  @@index([team_id, deleted_at])
+  @@index([pin_lookup, deleted_at])
+  @@index([is_keeper, deleted_at])
+  @@map("cafe_accounts")
+}
+
+model CafeWallet {
+  id                         BigInt    @id @default(autoincrement())
+  cafe_account_id            BigInt    @unique
+  customer_ledger_account_id BigInt    @unique
+  balance                    BigInt    @default(0)
+  version                    BigInt    @default(0)
+  created_at                 DateTime  @default(now()) @db.DateTime(3)
+  updated_at                 DateTime  @updatedAt @db.DateTime(3)
+  deleted_at                 DateTime? @db.DateTime(3)
+
+  cafeAccount           CafeAccount         @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  customerLedgerAccount CafeLedgerAccount   @relation("WalletCustomerLedgerAccount", fields: [customer_ledger_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledgerAccounts        CafeLedgerAccount[] @relation("LedgerAccountWallet")
+
+  @@map("cafe_wallets")
+}
+
+model CafeLedgerAccount {
+  id             BigInt                @id @default(autoincrement())
+  account_type   CafeLedgerAccountType
+  cafe_wallet_id BigInt?               @unique
+  name           String                @db.VarChar(150)
+  created_at     DateTime              @default(now()) @db.DateTime(3)
+  updated_at     DateTime              @updatedAt @db.DateTime(3)
+  deleted_at     DateTime?             @db.DateTime(3)
+
+  cafeWallet        CafeWallet?       @relation("LedgerAccountWallet", fields: [cafe_wallet_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  customerForWallet CafeWallet?       @relation("WalletCustomerLedgerAccount")
+  entries           CafeLedgerEntry[]
+
+  @@index([cafe_wallet_id, deleted_at])
+  @@index([account_type, deleted_at])
+  @@map("cafe_ledger_accounts")
+}
+
+model CafeLedgerTransaction {
+  id                         BigInt                    @id @default(autoincrement())
+  transaction_type           CafeLedgerTransactionType
+  source_type                String                    @db.VarChar(80)
+  source_id                  BigInt
+  idempotency_key            String                    @unique @db.VarChar(120)
+  reversal_of_transaction_id BigInt?                   @unique
+  actor_user_id              BigInt?
+  actor_cafe_account_id      BigInt?
+  metadata                   Json?
+  occurred_at                DateTime                  @db.DateTime(3)
+  created_at                 DateTime                  @default(now()) @db.DateTime(3)
+  updated_at                 DateTime                  @updatedAt @db.DateTime(3)
+  deleted_at                 DateTime?                 @db.DateTime(3)
+
+  reversalOf       CafeLedgerTransaction?  @relation("LedgerReversal", fields: [reversal_of_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reversals        CafeLedgerTransaction[] @relation("LedgerReversal")
+  actorUser        User?                   @relation(fields: [actor_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  actorCafeAccount CafeAccount?            @relation(fields: [actor_cafe_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  chargeRequest    PointChargeRequest?
+  entries          CafeLedgerEntry[]
+
+  @@index([source_type, source_id])
+  @@index([reversal_of_transaction_id])
+  @@index([actor_user_id])
+  @@index([actor_cafe_account_id])
+  @@index([occurred_at])
+  @@map("cafe_ledger_transactions")
+}
+
+model CafeLedgerEntry {
+  id                    BigInt               @id @default(autoincrement())
+  ledger_transaction_id BigInt
+  ledger_account_id     BigInt
+  direction             LedgerEntryDirection
+  amount                BigInt
+  balance_after         BigInt?
+  created_at            DateTime             @default(now()) @db.DateTime(3)
+  updated_at            DateTime             @updatedAt @db.DateTime(3)
+  deleted_at            DateTime?            @db.DateTime(3)
+
+  ledgerTransaction CafeLedgerTransaction @relation(fields: [ledger_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledgerAccount     CafeLedgerAccount     @relation(fields: [ledger_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([ledger_transaction_id])
+  @@index([ledger_account_id, created_at])
+  @@map("cafe_ledger_entries")
+}
+
+model PointChargeRequest {
+  id                                 BigInt                   @id @default(autoincrement())
+  cafe_account_id                    BigInt
+  amount                             BigInt
+  status                             PointChargeRequestStatus
+  requested_by_user_id               BigInt?
+  resolved_by_user_id                BigInt?
+  expires_at                         DateTime                 @db.DateTime(3)
+  resolved_at                        DateTime?                @db.DateTime(3)
+  idempotency_key                    String                   @unique @db.VarChar(120)
+  idempotency_fingerprint            String                   @db.Char(64)
+  resolution_idempotency_key         String?                  @unique @db.VarChar(120)
+  resolution_idempotency_fingerprint String?                  @db.Char(64)
+  ledger_transaction_id              BigInt?                  @unique
+  note                               String?                  @db.VarChar(500)
+  created_at                         DateTime                 @default(now()) @db.DateTime(3)
+  updated_at                         DateTime                 @updatedAt @db.DateTime(3)
+  deleted_at                         DateTime?                @db.DateTime(3)
+
+  cafeAccount       CafeAccount            @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  requestedBy       User?                  @relation("PointChargeRequester", fields: [requested_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  resolvedBy        User?                  @relation("PointChargeResolver", fields: [resolved_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  ledgerTransaction CafeLedgerTransaction? @relation(fields: [ledger_transaction_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([cafe_account_id, status, expires_at])
+  @@index([requested_by_user_id])
+  @@index([resolved_by_user_id])
+  @@map("point_charge_requests")
+}
+
+model MenuCategory {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @db.VarChar(100)
+  sort_order Int
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  menus CafeMenu[]
+
+  @@index([sort_order, deleted_at])
+  @@map("menu_categories")
+}
+
+model CafeMenu {
+  id            BigInt    @id @default(autoincrement())
+  category_id   BigInt
+  name          String    @db.VarChar(150)
+  base_price    BigInt
+  description   String?   @db.Text
+  image_file_id BigInt?
+  sort_order    Int
+  created_at    DateTime  @default(now()) @db.DateTime(3)
+  updated_at    DateTime  @updatedAt @db.DateTime(3)
+  deleted_at    DateTime? @db.DateTime(3)
+
+  category     MenuCategory          @relation(fields: [category_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  imageFile    FileObject?           @relation(fields: [image_file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  optionGroups CafeMenuOptionGroup[]
+  orderItems   CafeOrderItem[]
+
+  @@index([category_id, sort_order, deleted_at])
+  @@index([image_file_id])
+  @@map("cafe_menus")
+}
+
+model OptionGroup {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @db.VarChar(100)
+  required   Boolean
+  min_select Int
+  max_select Int
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
+
+  options CafeOption[]
+  menus   CafeMenuOptionGroup[]
+
+  @@index([deleted_at])
+  @@map("option_groups")
+}
+
+model CafeOption {
+  id               BigInt    @id @default(autoincrement())
+  option_group_id  BigInt
+  name             String    @db.VarChar(100)
+  additional_price BigInt
+  is_default       Boolean   @default(false)
+  sort_order       Int
+  created_at       DateTime  @default(now()) @db.DateTime(3)
+  updated_at       DateTime  @updatedAt @db.DateTime(3)
+  deleted_at       DateTime? @db.DateTime(3)
+
+  optionGroup      OptionGroup           @relation(fields: [option_group_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  orderItemOptions CafeOrderItemOption[]
+
+  @@index([option_group_id, sort_order, deleted_at])
+  @@map("cafe_options")
+}
+
+model CafeMenuOptionGroup {
+  id              BigInt    @id @default(autoincrement())
+  menu_id         BigInt
+  option_group_id BigInt
+  sort_order      Int
+  created_at      DateTime  @default(now()) @db.DateTime(3)
+  updated_at      DateTime  @updatedAt @db.DateTime(3)
+  deleted_at      DateTime? @db.DateTime(3)
+
+  menu        CafeMenu    @relation(fields: [menu_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  optionGroup OptionGroup @relation(fields: [option_group_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([menu_id, option_group_id, deleted_at])
+  @@index([option_group_id, deleted_at])
+  @@map("cafe_menu_option_groups")
+}
+
+model Promotion {
+  id             BigInt    @id @default(autoincrement())
+  name           String    @db.VarChar(150)
+  promotion_type String    @db.VarChar(80)
+  conditions     Json
+  benefit        Json
+  starts_at      DateTime  @db.DateTime(3)
+  ends_at        DateTime? @db.DateTime(3)
+  priority       Int       @default(0)
+  created_at     DateTime  @default(now()) @db.DateTime(3)
+  updated_at     DateTime  @updatedAt @db.DateTime(3)
+  deleted_at     DateTime? @db.DateTime(3)
+
+  adjustments CafeOrderAdjustment[]
+
+  @@index([starts_at, ends_at, priority, deleted_at])
+  @@map("promotions")
+}
+
 model CafeSetting {
-  id            String   @id @default(cuid())
-  is_all_free   Boolean  @default(false)
-  updated_at    DateTime @updatedAt
-  updated_by_id String?
+  id         BigInt    @id @default(autoincrement())
+  key        String    @unique @db.VarChar(100)
+  value      Json
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
 
   @@map("cafe_settings")
 }
 
-model Menu {
-  id            String   @id @default(cuid())
-  name          String
-  image_url     String? // FileObject 미참조, URL 문자열 (결정 21A)
-  category      String?
-  price         Int
-  is_active     Boolean  @default(true)
-  is_sold_out   Boolean  @default(false)
-  is_season     Boolean?
-  is_free       Boolean  @default(false)
-  display_order Int      @default(0)
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+model CashOrderRequest {
+  id                                 BigInt                 @id @default(autoincrement())
+  request_number                     String                 @unique @db.VarChar(40)
+  call_name                          String                 @db.VarChar(100)
+  status                             CashOrderRequestStatus
+  cart_snapshot                      Json
+  subtotal_amount                    BigInt
+  discount_amount                    BigInt
+  total_amount                       BigInt
+  idempotency_key                    String                 @unique @db.VarChar(120)
+  idempotency_fingerprint            String                 @db.Char(64)
+  resolution_idempotency_key         String?                @unique @db.VarChar(120)
+  resolution_idempotency_fingerprint String?                @db.Char(64)
+  expires_at                         DateTime               @db.DateTime(3)
+  confirmed_by_user_id               BigInt?
+  confirmed_at                       DateTime?              @db.DateTime(3)
+  cafe_order_id                      BigInt?                @unique
+  created_at                         DateTime               @default(now()) @db.DateTime(3)
+  updated_at                         DateTime               @updatedAt @db.DateTime(3)
+  deleted_at                         DateTime?              @db.DateTime(3)
 
-  menu_options MenuOption[]
-  order_items  OrderItem[]
-  promotions   Promotion[]
+  confirmedBy User?      @relation(fields: [confirmed_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cafeOrder   CafeOrder? @relation(fields: [cafe_order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([is_active, is_sold_out, display_order])
-  @@map("menus")
+  @@index([status, expires_at])
+  @@index([confirmed_by_user_id])
+  @@map("cash_order_requests")
 }
 
-model OptionGroup {
-  id             String              @id @default(cuid())
-  name           String              @unique
-  selection_mode OptionSelectionMode @default(SINGLE)
-  is_required    Boolean             @default(false)
-  display_order  Int                 @default(0)
-  options        Option[]
+model CafeOrder {
+  id                      BigInt          @id @default(autoincrement())
+  order_number            String          @unique @db.VarChar(40)
+  idempotency_key         String          @unique @db.VarChar(120)
+  idempotency_fingerprint String          @db.Char(64)
+  cafe_account_id         BigInt?
+  call_name               String?         @db.VarChar(100)
+  payment_method          PaymentMethod
+  status                  CafeOrderStatus
+  subtotal_amount         BigInt
+  discount_amount         BigInt
+  total_amount            BigInt
+  reordered_from_order_id BigInt?
+  completed_at            DateTime?       @db.DateTime(3)
+  cancelled_at            DateTime?       @db.DateTime(3)
+  refunded_at             DateTime?       @db.DateTime(3)
+  created_by_user_id      BigInt?
+  created_at              DateTime        @default(now()) @db.DateTime(3)
+  updated_at              DateTime        @updatedAt @db.DateTime(3)
+  deleted_at              DateTime?       @db.DateTime(3)
 
-  @@map("option_groups")
-}
+  cafeAccount      CafeAccount?             @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reorderedFrom    CafeOrder?               @relation("OrderReorder", fields: [reordered_from_order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reorders         CafeOrder[]              @relation("OrderReorder")
+  createdBy        User?                    @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cashOrderRequest CashOrderRequest?
+  items            CafeOrderItem[]
+  adjustments      CafeOrderAdjustment[]
+  statusHistory    CafeOrderStatusHistory[]
+  weeklyFreeUsages WeeklyFreeUsage[]
 
-model Option {
-  id            String      @id @default(cuid())
-  group_id      String
-  name          String
-  price         Int         @default(0)
-  is_active     Boolean     @default(true)
-  is_sold_out   Boolean     @default(false)
-  display_order Int         @default(0)
-  group         OptionGroup @relation(fields: [group_id], references: [id])
-
-  menu_options       MenuOption[]
-  order_item_options OrderItemOption[]
-
-  @@index([group_id, is_active, display_order])
-  @@map("options")
-}
-
-/// 메뉴–옵션 연결 + 메뉴별 기본 선택
-model MenuOption {
-  menu_id    String
-  option_id  String
-  is_default Boolean @default(false)
-
-  menu   Menu   @relation(fields: [menu_id], references: [id], onDelete: Cascade)
-  option Option @relation(fields: [option_id], references: [id], onDelete: Cascade)
-
-  @@id([menu_id, option_id])
-  @@index([menu_id, is_default])
-  @@map("menu_options")
-}
-
-model Order {
-  id              String      @id @default(cuid())
-  user_id         String
-  status          OrderStatus @default(PENDING)
-  pay_method      PayMethod
-  total_price     Int
-  call_name       String?
-  reason          String?
-  processed_by_id String?
-  created_at      DateTime    @default(now())
-  updated_at      DateTime    @updatedAt
-  processed_at    DateTime?
-
-  user            User                  @relation("OrderUser", fields: [user_id], references: [id])
-  processed_by    User?                 @relation("OrderProcessor", fields: [processed_by_id], references: [id])
-  items           OrderItem[]
-  free_usage      WeeklyFreeDrinkUsage?
-  point_histories PointHistory[]
-
-  @@index([created_at])
+  @@index([cafe_account_id, created_at])
   @@index([status, created_at])
-  @@index([status, pay_method, created_at]) // queue_ahead 핫 쿼리 (PENDING+POINT)
-  @@index([user_id, status])
-  @@map("orders")
+  @@index([reordered_from_order_id])
+  @@index([created_by_user_id])
+  @@map("cafe_orders")
 }
 
-model OrderItem {
-  id             String        @id @default(cuid())
-  order_id       String
-  menu_id        String
-  quantity       Int
-  unit_price     Int
-  free_quantity  Int           @default(0)
-  item_total     Int
-  pricing_source PricingSource @default(NORMAL)
+model CafeOrderItem {
+  id                       BigInt    @id @default(autoincrement())
+  order_id                 BigInt
+  menu_id                  BigInt?
+  menu_name_snapshot       String    @db.VarChar(150)
+  menu_category_snapshot   String?   @db.VarChar(100)
+  base_unit_price_snapshot BigInt
+  quantity                 Int
+  gross_amount             BigInt
+  discount_amount          BigInt
+  net_amount               BigInt
+  created_at               DateTime  @default(now()) @db.DateTime(3)
+  updated_at               DateTime  @updatedAt @db.DateTime(3)
+  deleted_at               DateTime? @db.DateTime(3)
 
-  order   Order             @relation(fields: [order_id], references: [id], onDelete: Cascade)
-  menu    Menu              @relation(fields: [menu_id], references: [id], onDelete: Restrict)
-  options OrderItemOption[]
+  order   CafeOrder             @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  menu    CafeMenu?             @relation(fields: [menu_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  options CafeOrderItemOption[]
 
+  @@index([order_id])
   @@index([menu_id])
-  @@index([order_id])
-  @@index([pricing_source])
-  @@map("order_items")
+  @@map("cafe_order_items")
 }
 
-model OrderItemOption {
-  id            String @id @default(cuid())
-  order_item_id String
-  option_id     String
-  quantity      Int    @default(1)
-  unit_price    Int
+model CafeOrderItemOption {
+  id                         BigInt    @id @default(autoincrement())
+  order_item_id              BigInt
+  option_id                  BigInt?
+  option_group_name_snapshot String    @db.VarChar(100)
+  option_name_snapshot       String    @db.VarChar(100)
+  option_unit_price_snapshot BigInt
+  quantity                   Int
+  created_at                 DateTime  @default(now()) @db.DateTime(3)
+  updated_at                 DateTime  @updatedAt @db.DateTime(3)
+  deleted_at                 DateTime? @db.DateTime(3)
 
-  order_item OrderItem @relation(fields: [order_item_id], references: [id], onDelete: Cascade)
-  option     Option    @relation(fields: [option_id], references: [id], onDelete: Restrict)
+  orderItem CafeOrderItem @relation(fields: [order_item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  option    CafeOption?   @relation(fields: [option_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([option_id])
   @@index([order_item_id])
-  @@map("order_item_options")
+  @@index([option_id])
+  @@map("cafe_order_item_options")
 }
 
-model PointCharge {
-  id           String            @id @default(cuid())
-  user_id      String
-  keeper_id    String?
-  amount       Int
-  status       PointChargeStatus @default(PENDING)
-  reason       String?
-  created_at   DateTime          @default(now())
-  processed_at DateTime?
+model CafeOrderAdjustment {
+  id                      BigInt    @id @default(autoincrement())
+  order_id                BigInt
+  promotion_id            BigInt?
+  adjustment_type         String    @db.VarChar(80)
+  promotion_name_snapshot String?   @db.VarChar(150)
+  amount                  BigInt
+  metadata                Json?
+  created_at              DateTime  @default(now()) @db.DateTime(3)
+  updated_at              DateTime  @updatedAt @db.DateTime(3)
+  deleted_at              DateTime? @db.DateTime(3)
 
-  user            User           @relation("ChargeUser", fields: [user_id], references: [id])
-  keeper          User?          @relation("ChargeKeeper", fields: [keeper_id], references: [id])
-  point_histories PointHistory[]
+  order     CafeOrder  @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  promotion Promotion? @relation(fields: [promotion_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([status])
-  @@index([user_id, status])
-  @@map("point_charges")
-}
-
-// 이중 FK: ref_type=ORDER면 order_id만, POINT_CHARGE면 point_charge_id만 채운다(정확히 하나).
-// user.point 불변식은 유저 행 잠금(SELECT … FOR UPDATE)+단일 트랜잭션으로 보장.
-model PointHistory {
-  id              String              @id @default(cuid())
-  user_id         String
-  direction       PointDirection
-  amount          Int
-  balance_after   Int
-  ref_type        PointHistoryRefType
-  order_id        String?
-  point_charge_id String?
-  note            String?
-  created_at      DateTime            @default(now())
-
-  user         User         @relation(fields: [user_id], references: [id])
-  order        Order?       @relation(fields: [order_id], references: [id])
-  point_charge PointCharge? @relation(fields: [point_charge_id], references: [id])
-
-  @@index([user_id, created_at])
-  @@index([direction, created_at])
   @@index([order_id])
-  @@index([point_charge_id])
-  @@map("point_histories")
+  @@index([promotion_id])
+  @@map("cafe_order_adjustments")
 }
 
-model WeeklyFreeDrinkUsage {
-  id         String   @id @default(cuid())
-  user_id    String
-  week_start DateTime
-  order_id   String   @unique
-  created_at DateTime @default(now())
+model CafeOrderStatusHistory {
+  id                      BigInt    @id @default(autoincrement())
+  order_id                BigInt
+  from_status             String?   @db.VarChar(40)
+  to_status               String    @db.VarChar(40)
+  idempotency_key         String?   @unique @db.VarChar(120)
+  idempotency_fingerprint String?   @db.Char(64)
+  changed_by_user_id      BigInt?
+  reason                  String?   @db.VarChar(500)
+  occurred_at             DateTime  @db.DateTime(3)
+  created_at              DateTime  @default(now()) @db.DateTime(3)
+  updated_at              DateTime  @updatedAt @db.DateTime(3)
+  deleted_at              DateTime? @db.DateTime(3)
 
-  user  User  @relation(fields: [user_id], references: [id])
-  order Order @relation(fields: [order_id], references: [id])
+  order     CafeOrder @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  changedBy User?     @relation(fields: [changed_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@unique([user_id, week_start])
-  @@map("weekly_free_drink_usages")
+  @@index([order_id, occurred_at])
+  @@index([changed_by_user_id])
+  @@map("cafe_order_status_histories")
 }
 
-model Promotion {
-  id         String         @id @default(cuid())
-  name       String
-  type       PromotionType
-  scope      PromotionScope
-  menu_id    String?
-  amount_off Int?
-  is_enabled Boolean        @default(true)
-  starts_at  DateTime?
-  ends_at    DateTime?
-  created_at DateTime       @default(now())
-  updated_at DateTime       @updatedAt
+model WeeklyFreeUsage {
+  id                BigInt              @id @default(autoincrement())
+  cafe_account_id   BigInt
+  order_id          BigInt
+  week_start        DateTime            @db.Date
+  amount            BigInt
+  usage_type        WeeklyFreeUsageType
+  reverses_usage_id BigInt?
+  created_at        DateTime            @default(now()) @db.DateTime(3)
+  updated_at        DateTime            @updatedAt @db.DateTime(3)
+  deleted_at        DateTime?           @db.DateTime(3)
 
-  menu Menu? @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+  cafeAccount   CafeAccount       @relation(fields: [cafe_account_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  order         CafeOrder         @relation(fields: [order_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reversesUsage WeeklyFreeUsage?  @relation("WeeklyUsageReversal", fields: [reverses_usage_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  reversedBy    WeeklyFreeUsage[] @relation("WeeklyUsageReversal")
 
-  @@index([is_enabled, starts_at, ends_at])
-  @@index([scope, menu_id])
-  @@map("promotions")
+  @@index([cafe_account_id, week_start, usage_type, deleted_at])
+  @@index([order_id])
+  @@index([reverses_usage_id])
+  @@map("weekly_free_usages")
 }
 
-// ── 교회 ───────────────────────────────────────
-model WorshipMaterial {
-  id               String                    @id @default(cuid())
-  title            String
-  service_category WorshipServiceCategory
-  service_date     DateTime
-  preacher_name    String?
-  series_name      String?
-  source_type      WorshipMaterialSourceType
-  youtube_url      String?
-  file_id          String?
-  is_active        Boolean                   @default(true)
-  display_order    Int                       @default(0)
-  created_by_id    String
-  created_at       DateTime                  @default(now())
-  updated_at       DateTime                  @updatedAt
+model FileObject {
+  id                      BigInt          @id @default(autoincrement())
+  storage_key             String          @unique @db.VarChar(500)
+  original_name           String          @db.VarChar(255)
+  mime_type               String          @db.VarChar(150)
+  size                    BigInt
+  checksum                String          @db.VarChar(128)
+  access_scope            FileAccessScope
+  minimum_authority_level Int?
+  uploaded_by_user_id     BigInt
+  created_at              DateTime        @default(now()) @db.DateTime(3)
+  updated_at              DateTime        @updatedAt @db.DateTime(3)
+  deleted_at              DateTime?       @db.DateTime(3)
 
-  file       FileObject? @relation(fields: [file_id], references: [id])
-  created_by User        @relation(fields: [created_by_id], references: [id])
+  uploadedBy           User                  @relation(fields: [uploaded_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  renditionScores      RenditionScore[]
+  cafeMenus            CafeMenu[]
+  bulletins            Bulletin[]
+  churchMedia          ChurchMedia[]
+  resourceFiles        ResourceFile[]
+  photos               Photo[]
+  practiceItemVersions PracticeItemVersion[]
+  practiceRenders      PracticeRender[]
 
-  @@index([service_category, service_date])
-  @@index([is_active, service_date])
-  @@map("worship_materials")
+  @@index([uploaded_by_user_id, deleted_at])
+  @@index([access_scope, minimum_authority_level, deleted_at])
+  @@map("file_objects")
 }
 
 model Notice {
-  id            String   @id @default(cuid())
-  title         String
-  content       String   @db.Text
-  is_pinned     Boolean  @default(false)
-  is_active     Boolean  @default(true)
-  created_by_id String
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  id                 BigInt    @id @default(autoincrement())
+  title              String    @db.VarChar(250)
+  content            String    @db.Text
+  is_pinned          Boolean   @default(false)
+  created_by_user_id BigInt
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
 
-  created_by User @relation(fields: [created_by_id], references: [id])
+  createdBy User @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([is_active, is_pinned, created_at])
+  @@index([is_pinned, created_at, deleted_at])
+  @@index([created_by_user_id])
   @@map("notices")
 }
 
-model Team {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  is_active   Boolean  @default(true)
-  created_at  DateTime @default(now())
+model CommunityPost {
+  id             BigInt    @id @default(autoincrement())
+  title          String    @db.VarChar(250)
+  content        String    @db.Text
+  author_user_id BigInt
+  created_at     DateTime  @default(now()) @db.DateTime(3)
+  updated_at     DateTime  @updatedAt @db.DateTime(3)
+  deleted_at     DateTime? @db.DateTime(3)
 
-  members  TeamMember[]
-  setlists PraiseSetlist[]
+  author User @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@map("teams")
+  @@index([author_user_id, created_at, deleted_at])
+  @@map("community_posts")
 }
 
-model TeamMember {
-  id        String         @id @default(cuid())
-  team_id   String
-  user_id   String
-  part      TeamMemberPart @default(OTHER)
-  is_leader Boolean        @default(false)
-  is_active Boolean        @default(true)
-  joined_at DateTime       @default(now())
+model Bulletin {
+  id                 BigInt    @id @default(autoincrement())
+  title              String    @db.VarChar(250)
+  service_date       DateTime  @db.Date
+  file_id            BigInt
+  created_by_user_id BigInt
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
 
-  team Team @relation(fields: [team_id], references: [id], onDelete: Cascade)
-  user User @relation(fields: [user_id], references: [id])
+  file      FileObject @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy User       @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@unique([team_id, user_id])
-  @@index([team_id, is_active])
-  @@map("team_members")
+  @@index([service_date, deleted_at])
+  @@index([file_id])
+  @@index([created_by_user_id])
+  @@map("bulletins")
 }
 
-model Song {
-  id                    String   @id @default(cuid())
-  title                 String
-  original_key          String?
-  artist                String?
-  bpm                   Int?
-  reference_youtube_url String?
-  is_active             Boolean  @default(true)
-  created_at            DateTime @default(now())
-  updated_at            DateTime @updatedAt
+model ChurchMedia {
+  id                 BigInt                @id @default(autoincrement())
+  media_type         ChurchMediaType
+  title              String                @db.VarChar(250)
+  description        String?               @db.Text
+  service_date       DateTime              @db.Date
+  source_type        ChurchMediaSourceType
+  external_url       String?               @db.VarChar(1000)
+  file_id            BigInt?
+  // 설교자. 내부 사역자는 FK로 잇고(직책이 바뀌면 과거 설교 표기도 따라 맞는다)
+  // 초청 강사는 User가 아니므로 이름만 적는다. 둘 다 채우면 어느 쪽을 보여줄지
+  // 모호해져 chk_church_media_preacher가 막는다.
+  preacher_user_id   BigInt?
+  preacher_name      String?               @db.VarChar(100)
+  created_by_user_id BigInt
+  created_at         DateTime              @default(now()) @db.DateTime(3)
+  updated_at         DateTime              @updatedAt @db.DateTime(3)
+  deleted_at         DateTime?             @db.DateTime(3)
 
-  setlist_entries PraiseSetlistSong[]
+  file      FileObject? @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  preacher  User?       @relation("ChurchMediaPreacher", fields: [preacher_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy User        @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([title])
-  @@index([is_active])
-  @@map("songs")
+  @@index([media_type, service_date, deleted_at])
+  @@index([file_id])
+  @@index([preacher_user_id])
+  @@index([created_by_user_id])
+  @@map("church_media")
 }
 
-model PraiseSetlist {
-  id                  String   @id @default(cuid())
-  team_id             String
-  title               String
-  service_date        DateTime
-  scripture_reference String?
-  theme               String?
-  leader_note         String?  @db.Text
-  is_active           Boolean  @default(true)
-  created_by_id       String
-  created_at          DateTime @default(now())
-  updated_at          DateTime @updatedAt
+model ResourceFile {
+  id                 BigInt    @id @default(autoincrement())
+  title              String    @db.VarChar(250)
+  description        String?   @db.Text
+  category           String?   @db.VarChar(100)
+  file_id            BigInt
+  created_by_user_id BigInt
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
 
-  team       Team                @relation(fields: [team_id], references: [id])
-  created_by User                @relation(fields: [created_by_id], references: [id])
-  songs      PraiseSetlistSong[]
+  file      FileObject @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy User       @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
-  @@index([team_id, service_date])
-  @@map("praise_setlists")
+  @@index([category, deleted_at])
+  @@index([file_id])
+  @@index([created_by_user_id])
+  @@map("resource_files")
 }
 
-// order 유니크는 앱 레벨 검증(재정렬 시 제약 충돌 회피). DB @@unique 미적용(결정 23A).
-model PraiseSetlistSong {
-  id                  String  @id @default(cuid())
-  setlist_id          String
-  song_id             String
-  order               Int
-  performance_key     String?
-  tempo_note          String?
-  repeat_note         String?
-  chord_chart_file_id String?
+model Gallery {
+  id                 BigInt    @id @default(autoincrement())
+  title              String    @db.VarChar(250)
+  description        String?   @db.Text
+  // 행사일. 수련회처럼 여러 날에 걸치는 앨범이 있어 기간으로 둔다.
+  // 둘 다 비어도 된다 — 언제 찍었는지 모르는 옛 사진도 올릴 수 있어야 한다.
+  // 끝만 있고 시작이 없는 건 말이 안 되므로 chk_galleries_event_period가 막는다.
+  event_start_date   DateTime? @db.Date
+  event_end_date     DateTime? @db.Date
+  cover_photo_id     BigInt?
+  created_by_user_id BigInt
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
 
-  setlist          PraiseSetlist @relation(fields: [setlist_id], references: [id], onDelete: Cascade)
-  song             Song          @relation(fields: [song_id], references: [id])
-  chord_chart_file FileObject?   @relation(fields: [chord_chart_file_id], references: [id])
+  coverPhoto Photo?  @relation("GalleryCoverPhoto", fields: [cover_photo_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy  User    @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  photos     Photo[] @relation("GalleryPhotos")
 
-  @@index([setlist_id, order])
-  @@index([song_id])
-  @@map("praise_setlist_songs")
+  @@index([cover_photo_id])
+  @@index([event_start_date, deleted_at])
+  @@index([created_by_user_id, created_at, deleted_at])
+  @@map("galleries")
 }
 
-// ── 카페·교회 공통 ─────────────────────────────
-model FileObject {
-  id            String   @id @default(cuid())
-  stored_name   String   @unique
-  original_name String
-  mime_type     String?
-  size          Int?
-  created_at    DateTime @default(now())
+model Photo {
+  id         BigInt    @id @default(autoincrement())
+  gallery_id BigInt
+  file_id    BigInt
+  caption    String?   @db.VarChar(500)
+  sort_order Int
+  created_at DateTime  @default(now()) @db.DateTime(3)
+  updated_at DateTime  @updatedAt @db.DateTime(3)
+  deleted_at DateTime? @db.DateTime(3)
 
-  worship_materials    WorshipMaterial[]
-  praise_setlist_songs PraiseSetlistSong[]
+  gallery           Gallery    @relation("GalleryPhotos", fields: [gallery_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  file              FileObject @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  coverForGalleries Gallery[]  @relation("GalleryCoverPhoto")
 
-  @@map("file_objects")
+  @@index([gallery_id, sort_order, deleted_at])
+  @@index([file_id])
+  @@map("photos")
+}
+
+model PracticeRoom {
+  id                BigInt             @id @default(autoincrement())
+  team_id           BigInt
+  set_list_id       BigInt
+  status            PracticeRoomStatus
+  opened_by_user_id BigInt
+  opened_at         DateTime           @db.DateTime(3)
+  closed_at         DateTime?          @db.DateTime(3)
+  created_at        DateTime           @default(now()) @db.DateTime(3)
+  updated_at        DateTime           @updatedAt @db.DateTime(3)
+  deleted_at        DateTime?          @db.DateTime(3)
+
+  team     Team               @relation(fields: [team_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  setList  SetList            @relation(fields: [set_list_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  openedBy User               @relation(fields: [opened_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  items    PracticeRoomItem[]
+
+  @@index([team_id, status, deleted_at])
+  @@index([set_list_id])
+  @@index([opened_by_user_id])
+  @@map("practice_rooms")
+}
+
+model PracticeRoomItem {
+  id                 BigInt    @id @default(autoincrement())
+  practice_room_id   BigInt
+  cue_id             BigInt
+  current_version_id BigInt?
+  created_at         DateTime  @default(now()) @db.DateTime(3)
+  updated_at         DateTime  @updatedAt @db.DateTime(3)
+  deleted_at         DateTime? @db.DateTime(3)
+
+  practiceRoom   PracticeRoom          @relation(fields: [practice_room_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  cue            Cue                   @relation(fields: [cue_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  currentVersion PracticeItemVersion?  @relation("CurrentPracticeItemVersion", fields: [current_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  versions       PracticeItemVersion[] @relation("PracticeItemVersions")
+  comments       PracticeComment[]
+
+  @@index([practice_room_id, deleted_at])
+  @@index([cue_id, deleted_at])
+  @@index([current_version_id])
+  @@map("practice_room_items")
+}
+
+model PracticeItemVersion {
+  id                    BigInt                @id @default(autoincrement())
+  practice_room_item_id BigInt
+  previous_version_id   BigInt?
+  version_source        PracticeVersionSource
+  version_number        Int
+  source_fingerprint    String                @db.Char(64)
+  source_file_id        BigInt?
+  title_snapshot        String                @db.VarChar(200)
+  artist_snapshot       String?               @db.VarChar(150)
+  sort_order            Int
+  performance_key       String?               @db.VarChar(20)
+  tempo_note            String?               @db.VarChar(100)
+  repeat_note           String?               @db.VarChar(200)
+  item_note             String?               @db.Text
+  created_by_user_id    BigInt
+  created_at            DateTime              @default(now()) @db.DateTime(3)
+  updated_at            DateTime              @updatedAt @db.DateTime(3)
+  deleted_at            DateTime?             @db.DateTime(3)
+
+  practiceRoomItem PracticeRoomItem      @relation("PracticeItemVersions", fields: [practice_room_item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  previousVersion  PracticeItemVersion?  @relation("PracticeVersionChain", fields: [previous_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  nextVersions     PracticeItemVersion[] @relation("PracticeVersionChain")
+  sourceFile       FileObject?           @relation(fields: [source_file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  createdBy        User                  @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  currentForItems  PracticeRoomItem[]    @relation("CurrentPracticeItemVersion")
+  annotations      PracticeAnnotation[]
+  renders          PracticeRender[]
+
+  @@unique([practice_room_item_id, version_number], map: "uq_practice_item_versions_number")
+  @@index([previous_version_id])
+  @@index([source_file_id])
+  @@index([created_by_user_id])
+  @@map("practice_item_versions")
+}
+
+model PracticeAnnotation {
+  id                       BigInt                 @id @default(autoincrement())
+  practice_item_version_id BigInt
+  page_number              Int
+  annotation_type          PracticeAnnotationType
+  author_user_id           BigInt
+  color                    String                 @db.VarChar(30)
+  path                     Json?
+  x                        Decimal?               @db.Decimal(10, 4)
+  y                        Decimal?               @db.Decimal(10, 4)
+  text                     String?                @db.Text
+  created_at               DateTime               @default(now()) @db.DateTime(3)
+  updated_at               DateTime               @updatedAt @db.DateTime(3)
+  deleted_at               DateTime?              @db.DateTime(3)
+
+  practiceItemVersion PracticeItemVersion @relation(fields: [practice_item_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  author              User                @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([practice_item_version_id, page_number, deleted_at])
+  @@index([author_user_id])
+  @@map("practice_annotations")
+}
+
+model PracticeComment {
+  id                    BigInt    @id @default(autoincrement())
+  practice_room_item_id BigInt
+  author_user_id        BigInt
+  content               String    @db.Text
+  created_at            DateTime  @default(now()) @db.DateTime(3)
+  updated_at            DateTime  @updatedAt @db.DateTime(3)
+  deleted_at            DateTime? @db.DateTime(3)
+
+  practiceRoomItem PracticeRoomItem @relation(fields: [practice_room_item_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  author           User             @relation(fields: [author_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([practice_room_item_id, deleted_at])
+  @@index([author_user_id])
+  @@map("practice_comments")
+}
+
+model PracticeRender {
+  id                       BigInt             @id @default(autoincrement())
+  practice_item_version_id BigInt
+  file_id                  BigInt
+  render_type              PracticeRenderType
+  requested_by_user_id     BigInt?
+  created_at               DateTime           @default(now()) @db.DateTime(3)
+  updated_at               DateTime           @updatedAt @db.DateTime(3)
+  deleted_at               DateTime?          @db.DateTime(3)
+
+  practiceItemVersion PracticeItemVersion @relation(fields: [practice_item_version_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  file                FileObject          @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  requestedBy         User?               @relation(fields: [requested_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([practice_item_version_id, render_type, deleted_at])
+  @@index([file_id])
+  @@index([requested_by_user_id])
+  @@map("practice_renders")
+}
+
+model OutboxEvent {
+  id             BigInt    @id @default(autoincrement())
+  aggregate_type String    @db.VarChar(100)
+  aggregate_id   BigInt
+  event_type     String    @db.VarChar(120)
+  payload        Json
+  published_at   DateTime? @db.DateTime(3)
+  retry_count    Int       @default(0)
+  created_at     DateTime  @default(now()) @db.DateTime(3)
+  updated_at     DateTime  @updatedAt @db.DateTime(3)
+  deleted_at     DateTime? @db.DateTime(3)
+
+  @@index([published_at, retry_count])
+  @@index([aggregate_type, aggregate_id])
+  @@map("outbox_events")
 }

@@ -1,32 +1,21 @@
-import { ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import type { AppEnvironment } from './common/config';
+import { configureHttpApp, configureOpenApi } from './common/http';
+import { configureRealtimeApp } from './common/realtime';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  const config = app.get(ConfigService);
+  configureHttpApp(app);
+  await configureRealtimeApp(app);
 
-  // API prefix — 기술스펙 §1.3: /api/...
-  app.setGlobalPrefix('api');
-
-  // CORS (레거시: hyunam.cloud, www.hyunam.cloud + 로컬)
-  const origins = config.get<string>('CORS_ORIGINS', '').split(',').filter(Boolean);
-  app.enableCors({ origin: origins.length ? origins : true, credentials: true });
-
-  // 공통 응답 엔벨로프 + 예외 필터 + 검증
-  app.useGlobalInterceptors(new ResponseInterceptor());
-  app.useGlobalFilters(new AllExceptionsFilter());
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }),
-  );
-
-  const port = config.get<number>('PORT', 4000);
-  await app.listen(port);
-  // eslint-disable-next-line no-console
-  console.log(`현암교회 백엔드 → http://localhost:${port}/api`);
+  const config = app.get<ConfigService<AppEnvironment, true>>(ConfigService);
+  configureOpenApi(app, config.get('NODE_ENV', { infer: true }));
+  const port = config.get('PORT', { infer: true });
+  // LAN·외부 기기 접속을 위해 모든 인터페이스에 바인딩한다.
+  await app.listen(port, '0.0.0.0');
 }
 
-bootstrap();
+void bootstrap();

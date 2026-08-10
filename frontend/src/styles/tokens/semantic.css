@@ -1,0 +1,175 @@
+/*
+ * Semantic 토큰 — 프로젝트 표준 이름
+ * 기준 문서: 현암교회-디자인토큰.md §2, §3, §4
+ *
+ * 규칙
+ * - 화면·컴포넌트는 이 파일의 이름만 사용한다. Primitive를 직접 쓰지 않는다.
+ * - 표면 Primitive는 palette.css의 .dark에서 뒤집힌다.
+ * - `[data-theme]`와 `.dark`는 반드시 같은 요소(`<html>`)에 둔다.
+ *
+ * 검증: `npm run verify:tokens`
+ */
+
+:root {
+  /*
+   * 상태 (§2.5) — Radix hue 유지, 네 모드 공통.
+   *
+   * 텍스트는 step 11이 아니라 **12**다. step 11은 step 1~2 위에서만 4.5:1을 보장하고
+   * 우리가 실제로 쓰는 배경은 step 3이라 라이트 모드에서 4.21~4.25로 내려앉는다
+   * (verify:render-contrast 실측). 배지 안의 글자도 글자라 WCAG 1.4.3 4.5:1이 적용된다.
+   */
+  --destructive-bg: var(--red-3);
+  --destructive-border: var(--red-7);
+  --destructive-text: var(--red-12);
+  --destructive: var(--red-9);
+  --destructive-foreground: var(--white-a12);
+
+  --success-bg: var(--green-3);
+  --success-border: var(--green-7);
+  --success-text: var(--green-12);
+  --success-solid: var(--green-9);
+  --success-foreground: var(--white-a12);
+
+  --warning-bg: var(--amber-3);
+  --warning-border: var(--amber-7);
+  --warning-text: var(--amber-12);
+  --warning-solid: var(--amber-9);
+  --warning-foreground: var(--black-a12);
+
+  --info-bg: var(--blue-3);
+  --info-border: var(--blue-7);
+  --info-text: var(--blue-12);
+  --info-solid: var(--blue-9);
+  --info-foreground: var(--white-a12);
+
+  /* 차트 (§2.6) — 의도된 다색 */
+  --chart-1: var(--rose-9);
+  --chart-2: var(--gold-500);
+  --chart-3: var(--coral-500);
+  --chart-4: var(--cobalt-500);
+  --chart-5: var(--wine-500);
+
+  --border-width: 1px;
+  --stroke-width: 2px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Jraum — ember 오렌지 + taupe 표면 (Figma 11:161) + roast 본문 전경
+ * 본문/메뉴명 = roast/800(#462d1e). taupe/12는 거의 검정이라 금지.
+ * primary/cta 배경 = ember/9(주황 유지). 그 위 글자는 roast/900.
+ *
+ * J-02(2026-08-09): ember/9 + white는 2.27:1로 대형 텍스트 3:1도 미달이라
+ * "브랜드 예외"로 방어되지 않았다. 전경만 roast/900으로 뒤집어 6.94:1을
+ * 얻는다. 오렌지 배경 면적은 그대로다. ring도 ember/9이면 크림 위 2.24:1,
+ * 주황 위 1.00:1로 보이지 않아 roast/800으로 옮긴다.
+ * 크림 배경 위 주황 "글자"는 text-cta(2.24)가 아니라 area-jraum-text(10.95).
+ * 근거·대안 측정: docs/작업지시/J-00-제이라움-디자인개선-계획.md §2.2
+ * 적용·금지·권장: docs/현암교회-키오스크디자인.md §4 · §5-1
+ * ------------------------------------------------------------------ */
+[data-theme="jraum"] {
+  --foreground: var(--roast-800);
+  --card-foreground: var(--roast-800);
+  --popover-foreground: var(--roast-800);
+  --second-foreground: var(--roast-700);
+  --price: var(--roast-600);
+
+  --primary: var(--ember-9);
+  --primary-foreground: var(--roast-900);
+  --secondary: var(--taupe-3);
+  --secondary-foreground: var(--roast-800);
+  --ring: var(--roast-800);
+  --accent: var(--ember-3);
+  --accent-foreground: var(--roast-800);
+
+  --cta: var(--ember-9);
+  --cta-foreground: var(--roast-900);
+  --highlight: var(--gold-500);
+  --highlight-foreground: var(--ink-1000);
+
+  --area-church: var(--rose-9);
+  --area-jraum: var(--ember-9);
+  --area-worship: var(--cobalt-500);
+  --area-tools: var(--taupe-11);
+  /* 영역 solid는 보더·배경용. 본문·라벨 텍스트는 *-text (AA 4.5) */
+  --area-church-text: var(--rose-12);
+  --area-jraum-text: var(--ember-12);
+  --area-worship-text: var(--cobalt-700);
+
+  /* J-06 표면 층: card/popover가 배경과 한 단 분리된다(taupe-2).
+     라이트에서 카드는 배경보다 "깊은" 종이 톤 — 이 방향이어야 .dark에서
+     카드가 배경보다 밝아지는 엘리베이션이 같은 선언으로 성립한다.
+     muted는 카드 면 위에서도 보이도록 taupe-3(secondary와 동일값 허용).
+     input은 폼 경계 3:1(1.4.11) — taupe-9는 dark 미반전이지만 양 모드 3.0+. */
+  --background: var(--taupe-1);
+  --card: var(--taupe-2);
+  --popover: var(--taupe-2);
+  --muted: var(--taupe-3);
+  --muted-foreground: var(--taupe-11);
+  --border: var(--taupe-7);
+  --input: var(--taupe-9);
+  --sidebar: var(--taupe-2);
+  --sidebar-foreground: var(--roast-800);
+  --sidebar-primary: var(--roast-800);
+  --sidebar-primary-foreground: var(--taupe-1);
+  --sidebar-accent: var(--taupe-3);
+  --sidebar-accent-foreground: var(--roast-800);
+  --sidebar-border: var(--taupe-7);
+  --sidebar-ring: var(--roast-800); /* ember-9 링은 보이지 않는다 — --ring과 동일 근거(J-02) */
+
+  --shadow-primary: rgb(255 137 4 / 0.35); /* ember-9 */
+  --shadow-accent: rgb(255 233 209 / 0.45); /* ember-3 */
+  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
+}
+
+/* ------------------------------------------------------------------ *
+ * Church — 더스트 로즈 + warmgray 표면 (Figma 9:88)
+ * ------------------------------------------------------------------ */
+[data-theme="church"] {
+  --foreground: var(--warmgray-12);
+  --card-foreground: var(--warmgray-12);
+  --popover-foreground: var(--warmgray-12);
+  --second-foreground: var(--warmgray-11);
+  --price: var(--warmgray-11);
+
+  /* interactive solid: rose/11+white(AA). rose/9+white는 2.45:1로 미달 */
+  --primary: var(--rose-11);
+  --primary-foreground: var(--white-a12);
+  --secondary: var(--rose-3);
+  --secondary-foreground: var(--warmgray-12);
+  --ring: var(--rose-11);
+  --accent: var(--rose-4);
+  --accent-foreground: var(--warmgray-12);
+
+  --cta: var(--rose-11);
+  --cta-foreground: var(--white-a12);
+  --highlight: var(--gold-500);
+  --highlight-foreground: var(--warmgray-12);
+
+  --area-church: var(--rose-9);
+  --area-jraum: var(--ember-9);
+  --area-worship: var(--cobalt-500);
+  --area-tools: var(--warmgray-11);
+  --area-church-text: var(--rose-12);
+  --area-jraum-text: var(--ember-12);
+  --area-worship-text: var(--cobalt-700);
+
+  --background: var(--warmgray-1);
+  --card: var(--warmgray-1);
+  --popover: var(--warmgray-1);
+  --muted: var(--warmgray-2);
+  --muted-foreground: var(--warmgray-11);
+  --border: var(--warmgray-7);
+  --input: var(--warmgray-7);
+  --sidebar: var(--warmgray-2);
+  --sidebar-foreground: var(--warmgray-12);
+  --sidebar-primary: var(--warmgray-12);
+  --sidebar-primary-foreground: var(--warmgray-1);
+  --sidebar-accent: var(--warmgray-3);
+  --sidebar-accent-foreground: var(--warmgray-12);
+  --sidebar-border: var(--warmgray-7);
+  --sidebar-ring: var(--rose-11);
+
+  --shadow-primary: rgb(147 97 103 / 0.35); /* rose-11 */
+  --shadow-accent: rgb(202 148 154 / 0.35); /* rose-9 */
+  --shadow-destructive: rgb(206 44 49 / 0.35); /* red-11 */
+}
