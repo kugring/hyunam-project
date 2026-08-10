@@ -246,7 +246,10 @@ export type ResourceRow = ResourceFile;
 export interface GalleryRow {
   id: string;
   title: string;
-  event_date: string;
+  description: string | null;
+  event_start_date: string | null;
+  event_end_date: string | null;
+  photo_count: number;
 }
 
 export function listResourceFiles(signal?: AbortSignal): Promise<ResourceFile[]> {
@@ -254,11 +257,7 @@ export function listResourceFiles(signal?: AbortSignal): Promise<ResourceFile[]>
 }
 
 export function listGalleryAlbums(signal?: AbortSignal): Promise<GalleryRow[]> {
-  return listOf(
-    '/church/galleries',
-    GALLERIES.map(({ id, title, event_date }) => ({ id, title, event_date })),
-    signal,
-  );
+  return listOf('/church/galleries', GALLERIES, signal);
 }
 
 export function archiveCommunityPost(id: string): Ok<{ deleted: boolean }> {
@@ -377,10 +376,55 @@ export function createMedia(body: ChurchMediaInput): Ok<{ id: string }> {
 }
 
 /*
- * 주보·자료실·갤러리 등록 라우트는 **백엔드에 아직 없다** (GET만 있다).
- * 여기서 함수를 만들어 두면 있는 것처럼 보이므로 만들지 않는다 — 라우트가 생기는
- * 스텝에서 함께 추가한다.
+ * 주보·자료실·갤러리 등록.
+ *
+ * 세 도메인 모두 서비스 계층은 이미 완성돼 있었고 HTTP 노출만 빠져 있었다 —
+ * 이번에 컨트롤러를 붙여 등록·수정·보관·복원이 전부 열렸다.
  */
+export interface BulletinInput {
+  title: string;
+  service_date: string;
+  file_id: string;
+}
+
+export function createBulletin(body: BulletinInput): Ok<{ id: string }> {
+  return write('/church/bulletins', 'POST', body);
+}
+
+export function archiveBulletin(id: string): Ok<{ deleted: boolean }> {
+  return write(`/church/bulletins/${id}`, 'DELETE');
+}
+
+export interface ResourceFileInput {
+  title: string;
+  file_id: string;
+  description?: string | null;
+  category?: string | null;
+}
+
+export function createResourceFile(body: ResourceFileInput): Ok<{ id: string }> {
+  return write('/church/resources', 'POST', body);
+}
+
+export function archiveResourceFile(id: string): Ok<{ deleted: boolean }> {
+  return write(`/church/resources/${id}`, 'DELETE');
+}
+
+export interface GalleryInput {
+  title: string;
+  description?: string | null;
+  /* 행사 기간. 둘 다 선택이고, 끝만 보내면 서버가 거절한다. */
+  event_start_date?: string | null;
+  event_end_date?: string | null;
+}
+
+export function createGallery(body: GalleryInput): Ok<{ id: string }> {
+  return write('/church/galleries', 'POST', body);
+}
+
+export function archiveGallery(id: string): Ok<{ deleted: boolean }> {
+  return write(`/church/galleries/${id}`, 'DELETE');
+}
 
 /** 자료 파일. 권한 확인 API가 스트리밍하므로 외부 공개 URL을 만들지 않는다. */
 export function resourceDownloadUrl(fileId: string): string {

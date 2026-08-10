@@ -1,40 +1,64 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  findGallery,
-  formatChurchDate,
-  GALLERIES,
-  GALLERY_PHOTOS,
-} from '@/features/church/content-fixtures';
+import { formatEventPeriod, GALLERY_PHOTOS } from '@/features/church/content-fixtures';
+import { listGalleryAlbums } from '@/lib/api/resources/church-admin';
+import { useList } from '@/lib/api/use-list';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { ViewerDialog } from '@/components/ui/viewer-dialog';
 import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';
 
 export function ChurchGalleriesListPage() {
+  const { status, items, error } = useList(listGalleryAlbums, []);
+
   return (
     <ContentLayout title="갤러리" description="교회 행사·예배 사진 앨범입니다.">
+      <PageStatus
+        status={status}
+        errorDescription={error ?? undefined}
+        emptyTitle="등록된 앨범이 없습니다"
+      >
       <ul className="grid gap-2 sm:grid-cols-2">
-        {GALLERIES.map((item) => (
+        {items.map((item) => (
           <li key={item.id}>
             <PostListItem
               to={`/church/galleries/${item.id}`}
               title={item.title}
-              summary={item.description}
-              meta={`${formatChurchDate(`${item.event_date}T00:00:00+09:00`)} · 사진 ${item.photo_count}장`}
-              imageUrl={item.cover_src}
+              summary={item.description ?? ''}
+              // 행사일이 없는 앨범이 있다. 빈 값을 걸러야 " · 사진 12장"처럼 앞에 구분자가 뜨지 않는다.
+              meta={[
+                formatEventPeriod(item.event_start_date, item.event_end_date),
+                `사진 ${item.photo_count}장`,
+              ]
+                .filter((part) => part !== '')
+                .join(' · ')}
             />
           </li>
         ))}
       </ul>
+      </PageStatus>
     </ContentLayout>
   );
 }
 
 export function ChurchGalleryDetailPage() {
   const { id } = useParams();
-  const gallery = findGallery(id);
+  const { status, items, error } = useList(listGalleryAlbums, []);
+  const gallery = items.find((album) => album.id === id);
+  /*
+   * 사진은 아직 fixture다. `GET /church/galleries/{id}`가 photos를 주지만 file_id만
+   * 있고, 이미지를 띄우려면 파일 스트리밍 URL과 뷰어를 함께 옮겨야 한다 — 앨범 목록과
+   * 사진 뷰어는 별개 작업이라 여기서는 앨범만 옮긴다.
+   */
   const [active, setActive] = useState<(typeof GALLERY_PHOTOS)[number] | null>(null);
+
+  if (status === 'loading' || status === 'error') {
+    return (
+      <ContentLayout title="갤러리">
+        <PageStatus status={status} errorDescription={error ?? undefined} />
+      </ContentLayout>
+    );
+  }
 
   if (!gallery) {
     return (
@@ -55,7 +79,12 @@ export function ChurchGalleryDetailPage() {
   return (
     <ContentLayout
       title={gallery.title}
-      description={`${formatChurchDate(`${gallery.event_date}T00:00:00+09:00`)} · ${gallery.description}`}
+      description={[
+        formatEventPeriod(gallery.event_start_date, gallery.event_end_date),
+        gallery.description,
+      ]
+        .filter((part) => part !== '' && part !== null)
+        .join(' · ')}
     >
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {GALLERY_PHOTOS.map((photo) => (

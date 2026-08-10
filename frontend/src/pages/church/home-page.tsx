@@ -21,6 +21,7 @@ import {
   MEDIA_ITEMS,
   NOTICE_POSTS,
   formatChurchDate,
+  formatEventPeriod,
 } from '@/features/church/content-fixtures';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -412,7 +413,7 @@ export function ChurchHomePage() {
                       <div className="relative z-10 p-5 text-primary-foreground">
                         <p className="font-medium tracking-tight">{album.title}</p>
                         <p className="mt-1 text-sm">
-                          {formatChurchDate(`${album.event_date}T00:00:00+09:00`)} · 사진 {album.photo_count}장
+                          {formatEventPeriod(album.event_start_date, album.event_end_date)} · 사진 {album.photo_count}장
                         </p>
                       </div>
                     </Link>

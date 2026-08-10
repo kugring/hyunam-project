@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { CashRequestCountdown } from '@/components/kiosk/cash-request-countdown';
-import { Badge } from '@/components/ui/badge';
+import { RequestCountdown, RequestStatusBadge } from '@/components/cafe/request-status';
 import { Button } from '@/components/ui/button';
 import { PageStatus } from '@/components/feedback/page-status';
 import { formatWon } from '@/lib/format';
@@ -11,13 +10,6 @@ import {
   type KeeperCashRequest,
 } from '@/features/jraum/keeper-fixtures';
 import { cancelCashRequest, confirmCashReceipt, isLive } from '@/lib/api/resources/keeper';
-
-const STATUS_VARIANT: Record<CashRequestStatus, 'warning' | 'success' | 'neutral' | 'destructive'> = {
-  WAITING: 'warning',
-  CONFIRMED: 'success',
-  CANCELLED: 'neutral',
-  EXPIRED: 'destructive',
-};
 
 export function KeeperCashRequestsPage() {
   const [rows, setRows] = useState<KeeperCashRequest[]>(KEEPER_CASH_REQUESTS);
@@ -78,19 +70,32 @@ export function KeeperCashRequestsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-semibold">{r.callName}</span>
-                  <Badge variant={STATUS_VARIANT[r.status]}>{r.status}</Badge>
+                  <RequestStatusBadge status={r.status} />
                 </div>
                 <span className="tabular-nums font-semibold">{formatWon(r.total)}</span>
               </div>
               <p className="text-base text-muted-foreground">{r.summary}</p>
               {r.status === 'WAITING' && (
                 <>
-                  <CashRequestCountdown expiresAt={r.expiresAt} />
+                  <RequestCountdown expiresAt={r.expiresAt} />
+                  {/* 수납 확인은 이 화면에서 가장 자주 누르는 버튼이다. 서서 쓰므로
+                      기본 44px보다 키운다 (연출지시서 카페지기 3) */}
                   <div className="flex flex-wrap gap-2">
-                    <Button size="md" disabled={busy === r.id} onClick={() => confirm(r.id)}>
+                    <Button
+                      size="md"
+                      className="h-12"
+                      disabled={busy === r.id}
+                      onClick={() => confirm(r.id)}
+                    >
                       현금 확인
                     </Button>
-                    <Button size="md" variant="outline" disabled={busy === r.id} onClick={() => cancel(r.id)}>
+                    <Button
+                      size="md"
+                      className="h-12"
+                      variant="outline"
+                      disabled={busy === r.id}
+                      onClick={() => cancel(r.id)}
+                    >
                       취소
                     </Button>
                   </div>

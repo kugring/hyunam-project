@@ -20,6 +20,9 @@ function storedGallery(overrides: Record<string, unknown> = {}) {
     id: GALLERY_ID,
     title: '2026 여름 수련회',
     description: null,
+    event_start_date: null,
+    event_end_date: null,
+    _count: { photos: 0 },
     cover_photo_id: null,
     created_by_user_id: ACTOR_ID,
     deleted_at: null,
@@ -70,6 +73,8 @@ describe('GalleryService.create와 update', () => {
     expect(transaction.gallery.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: {
+          event_start_date: null,
+          event_end_date: null,
           title: '2026 여름 수련회',
           description: '사진 모음',
           created_by_user_id: ACTOR_ID,

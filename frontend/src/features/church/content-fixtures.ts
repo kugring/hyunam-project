@@ -74,15 +74,22 @@ export type ResourceFile = {
 };
 
 /** Gallery — Prisma Gallery. event_date·photo_count·cover_src는 display-only. */
+/**
+ * Gallery — `GallerySummaryDto`와 같은 모양.
+ *
+ * `event_date` 한 칸이었는데 **기간**이 됐다. 수련회처럼 여러 날에 걸치는 앨범이 있고
+ * 둘 다 비어도 된다 — 언제 찍었는지 모르는 옛 사진도 올릴 수 있어야 한다.
+ *
+ * `photo_count`는 서버가 `_count`로 함께 준다(보관한 사진은 세지 않는다).
+ */
 export type Gallery = {
   id: string;
   title: string;
-  description: string;
-  /** display-only */
-  event_date: string;
-  /** display-only */
+  description: string | null;
+  event_start_date: string | null;
+  event_end_date: string | null;
   photo_count: number;
-  /** display-only — 정적 에셋 */
+  /** display-only — 정적 에셋. 실 서버에서는 cover_photo_id로 대체된다. */
   cover_src?: string;
 };
 
@@ -292,7 +299,8 @@ export const GALLERIES: Gallery[] = [
   {
     id: '801',
     title: '부활절 예배',
-    event_date: '2026-04-05',
+    event_start_date: '2026-04-05',
+    event_end_date: null,
     photo_count: 24,
     description: '부활절 연합 예배 사진입니다.',
     cover_src: '/church/gallery-1.png',
@@ -300,7 +308,8 @@ export const GALLERIES: Gallery[] = [
   {
     id: '802',
     title: '청년부 수련회',
-    event_date: '2026-05-17',
+    event_start_date: '2026-05-17',
+    event_end_date: null,
     photo_count: 48,
     description: '청년부 봄 수련회 앨범입니다.',
     cover_src: '/church/gallery-2.png',
@@ -357,4 +366,17 @@ export function formatChurchDate(iso: string) {
     month: 'long',
     day: 'numeric',
   }).format(new Date(iso));
+}
+
+/**
+ * 행사 기간을 한 줄로.
+ *
+ * 하루면 날짜 하나, 여러 날이면 `~`로 잇는다. 없으면 빈 문자열이라 호출부가
+ * `filter`로 걸러 낼 수 있다 — "날짜 미정"이라고 적으면 없는 정보가 자리를 차지한다.
+ */
+export function formatEventPeriod(start: string | null, end: string | null): string {
+  if (start === null) return '';
+  const from = formatChurchDate(`${start}T00:00:00+09:00`);
+  if (end === null || end === start) return from;
+  return `${from} ~ ${formatChurchDate(`${end}T00:00:00+09:00`)}`;
 }

@@ -61,11 +61,14 @@ export function OrderActionBar({
   }
 
   return (
+    // 「제공 완료」는 카페지기가 하루에 가장 많이 누르는 버튼이고, 서서 쓴다.
+    // 기본 44px보다 키운다 (연출지시서 카페지기 3 · J-07e)
     <div className="flex flex-wrap gap-2">
       {actions.map((action) => (
         <Button
           key={action}
           size="md"
+          className="h-12"
           variant={action === 'complete' ? 'primary' : action === 'cancel' ? 'outline' : 'destructive'}
           onClick={() => onAction(action)}
           disabled={disabled}

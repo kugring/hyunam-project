@@ -434,7 +434,43 @@ export interface paths {
         /** 주보 목록 (공개) */
         get: operations["BulletinsController_list"];
         put?: never;
+        /** 주보 등록 */
+        post: operations["BulletinsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/church/bulletins/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
+        /** 주보 보관 */
+        delete: operations["BulletinsController_remove"];
+        options?: never;
+        head?: never;
+        /** 주보 수정 */
+        patch: operations["BulletinsController_patch"];
+        trace?: never;
+    };
+    "/church/bulletins/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 주보 복원 (레벨 100) */
+        post: operations["BulletinsController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -505,7 +541,43 @@ export interface paths {
         /** 자료실 목록 (공개 메타데이터) */
         get: operations["ResourcesController_list"];
         put?: never;
+        /** 자료 등록 */
+        post: operations["ResourcesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/church/resources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
+        /** 자료 보관 */
+        delete: operations["ResourcesController_remove"];
+        options?: never;
+        head?: never;
+        /** 자료 수정 */
+        patch: operations["ResourcesController_patch"];
+        trace?: never;
+    };
+    "/church/resources/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 자료 복원 (레벨 100) */
+        post: operations["ResourcesController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -522,7 +594,8 @@ export interface paths {
         /** 갤러리 목록 (공개) */
         get: operations["GalleriesController_list"];
         put?: never;
-        post?: never;
+        /** 앨범 등록 */
+        post: operations["GalleriesController_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -540,6 +613,25 @@ export interface paths {
         get: operations["GalleriesController_getOne"];
         put?: never;
         post?: never;
+        /** 앨범 보관 */
+        delete: operations["GalleriesController_remove"];
+        options?: never;
+        head?: never;
+        /** 앨범 수정 */
+        patch: operations["GalleriesController_patch"];
+        trace?: never;
+    };
+    "/church/galleries/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 앨범 복원 (레벨 100) */
+        post: operations["GalleriesController_restore"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2686,6 +2778,26 @@ export interface components {
             items: components["schemas"]["BulletinDto"][];
             page_info: components["schemas"]["PageInfoDto"];
         };
+        CreateBulletinBodyDto: {
+            title: string;
+            /** @example 2026-08-03 */
+            service_date: string;
+            /**
+             * @description 업로드한 주보 파일
+             * @example 41
+             */
+            file_id: string;
+        };
+        PatchBulletinBodyDto: {
+            title?: string;
+            /** @example 2026-08-03 */
+            service_date?: string;
+            /** @example 41 */
+            file_id?: string;
+        };
+        DeleteBulletinResponseDto: {
+            deleted: boolean;
+        };
         ChurchMediaDto: {
             /** @example 41 */
             id: string;
@@ -2773,11 +2885,38 @@ export interface components {
             items: components["schemas"]["ResourceFileDto"][];
             page_info: components["schemas"]["PageInfoDto"];
         };
+        CreateResourceFileBodyDto: {
+            title: string;
+            /**
+             * @description 업로드한 자료 파일
+             * @example 41
+             */
+            file_id: string;
+            description?: string | null;
+            /** @example 안내 */
+            category?: string | null;
+        };
+        PatchResourceFileBodyDto: {
+            title?: string;
+            /** @example 41 */
+            file_id?: string;
+            description?: string | null;
+            category?: string | null;
+        };
+        DeleteResourceFileResponseDto: {
+            deleted: boolean;
+        };
         GallerySummaryDto: {
             /** @example 41 */
             id: string;
             title: string;
             description?: string | null;
+            /** @example 2026-04-05 */
+            event_start_date?: string | null;
+            /** @example 2026-04-06 */
+            event_end_date?: string | null;
+            /** @description 보관하지 않은 사진 수 */
+            photo_count: number;
             /** @example 41 */
             cover_photo_id: string | null;
             /** @example 41 */
@@ -2800,11 +2939,36 @@ export interface components {
             id: string;
             title: string;
             description?: string | null;
+            /** @example 2026-04-05 */
+            event_start_date?: string | null;
+            /** @example 2026-04-06 */
+            event_end_date?: string | null;
+            /** @description 보관하지 않은 사진 수 */
+            photo_count: number;
             /** @example 41 */
             cover_photo_id: string | null;
             /** @example 41 */
             created_by_user_id: string;
             photos: components["schemas"]["GalleryPhotoDto"][];
+        };
+        CreateGalleryBodyDto: {
+            title: string;
+            description?: string | null;
+            /** @example 2026-04-05 */
+            event_start_date?: string | null;
+            /** @example 2026-04-06 */
+            event_end_date?: string | null;
+        };
+        PatchGalleryBodyDto: {
+            title?: string;
+            description?: string | null;
+            /** @example 2026-04-05 */
+            event_start_date?: string | null;
+            /** @example 2026-04-06 */
+            event_end_date?: string | null;
+        };
+        DeleteGalleryResponseDto: {
+            deleted: boolean;
         };
         DepartmentDto: {
             /** @example 41 */
@@ -5007,6 +5171,96 @@ export interface operations {
             };
         };
     };
+    BulletinsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBulletinBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulletinDto"];
+                };
+            };
+        };
+    };
+    BulletinsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteBulletinResponseDto"];
+                };
+            };
+        };
+    };
+    BulletinsController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchBulletinBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulletinDto"];
+                };
+            };
+        };
+    };
+    BulletinsController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulletinDto"];
+                };
+            };
+        };
+    };
     ChurchMediaController_list: {
         parameters: {
             query?: {
@@ -5164,6 +5418,96 @@ export interface operations {
             };
         };
     };
+    ResourcesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateResourceFileBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceFileDto"];
+                };
+            };
+        };
+    };
+    ResourcesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteResourceFileResponseDto"];
+                };
+            };
+        };
+    };
+    ResourcesController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchResourceFileBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceFileDto"];
+                };
+            };
+        };
+    };
+    ResourcesController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResourceFileDto"];
+                };
+            };
+        };
+    };
     GalleriesController_list: {
         parameters: {
             query?: {
@@ -5186,6 +5530,29 @@ export interface operations {
             };
         };
     };
+    GalleriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGalleryBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySummaryDto"];
+                };
+            };
+        };
+    };
     GalleriesController_getOne: {
         parameters: {
             query?: never;
@@ -5203,6 +5570,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GalleryDetailDto"];
+                };
+            };
+        };
+    };
+    GalleriesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteGalleryResponseDto"];
+                };
+            };
+        };
+    };
+    GalleriesController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchGalleryBodyDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySummaryDto"];
+                };
+            };
+        };
+    };
+    GalleriesController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GallerySummaryDto"];
                 };
             };
         };

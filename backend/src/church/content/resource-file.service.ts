@@ -54,6 +54,10 @@ export interface ResourceFileRecord {
   category: string | null;
   fileId: bigint;
   createdByUserId: bigint;
+  createdAt: Date;
+  /* 응답 DTO가 파일 이름·크기를 싣는다 — 받기 전에 무엇을 받는지 알아야 한다. */
+  fileName: string;
+  fileSize: bigint;
   deletedAt: Date | null;
 }
 
@@ -64,6 +68,8 @@ interface StoredResourceFile {
   category: string | null;
   file_id: bigint;
   created_by_user_id: bigint;
+  created_at: Date;
+  file: { original_name: string; size: bigint };
   deleted_at: Date | null;
 }
 
@@ -218,6 +224,8 @@ export class ResourceFileService {
       category: true,
       file_id: true,
       created_by_user_id: true,
+      created_at: true,
+      file: { select: { original_name: true, size: true } },
       deleted_at: true,
     } as const;
   }
@@ -230,6 +238,9 @@ export class ResourceFileService {
       category: resource.category,
       fileId: resource.file_id,
       createdByUserId: resource.created_by_user_id,
+      createdAt: resource.created_at,
+      fileName: resource.file.original_name,
+      fileSize: resource.file.size,
       deletedAt: resource.deleted_at,
     };
   }

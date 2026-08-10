@@ -1,6 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { formatEventPeriod } from '@/features/church/content-fixtures';
+import {
+  CreateBulletinDialog,
+  CreateGalleryDialog,
+  CreateResourceDialog,
+} from '@/pages/church/manage/content-dialogs';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,9 +20,12 @@ import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';
 import { cn } from '@/lib/utils';
 import { useList } from '@/lib/api/use-list';
 import {
+  archiveBulletin,
   archiveCommunityPost,
+  archiveGallery,
   archiveMedia,
   archiveNotice,
+  archiveResourceFile,
   createMedia,
   createNotice,
   isLive,
@@ -225,7 +234,7 @@ export function ManageBulletinsPage() {
       load={listBulletins}
       caption="주보 관리"
       emptyTitle="등록된 주보가 없습니다"
-      columns={() => [
+      columns={(reload) => [
         { key: 'title', header: '제목', render: (r) => r.title },
         { key: 'date', header: '예배일', render: (r) => r.service_date },
         {
@@ -243,8 +252,15 @@ export function ManageBulletinsPage() {
               </a>
             ),
         },
+        {
+          key: 'actions',
+          header: '',
+          render: (r) => (
+            <ArchiveButton label={r.title} archive={() => archiveBulletin(r.id)} onDone={reload} />
+          ),
+        },
       ]}
-      pending="주보 등록 API가 아직 없어 여기서는 목록만 봅니다. 등록 라우트가 생기는 스텝에서 함께 붙입니다."
+      create={(props) => <CreateBulletinDialog {...props} />}
     />
   );
 }
@@ -286,7 +302,7 @@ export function ManageResourcesPage() {
       load={listResourceFiles}
       caption="자료실 관리"
       emptyTitle="등록된 자료가 없습니다"
-      columns={() => [
+      columns={(reload) => [
         { key: 'title', header: '제목', render: (r) => r.title },
         {
           key: 'file',
@@ -303,8 +319,19 @@ export function ManageResourcesPage() {
               </a>
             ),
         },
+        {
+          key: 'actions',
+          header: '',
+          render: (r) => (
+            <ArchiveButton
+              label={r.title}
+              archive={() => archiveResourceFile(r.id)}
+              onDone={reload}
+            />
+          ),
+        },
       ]}
-      pending="자료 등록 API가 아직 없어 여기서는 목록만 봅니다. 등록 라우트가 생기는 스텝에서 함께 붙입니다."
+      create={(props) => <CreateResourceDialog {...props} />}
     />
   );
 }
@@ -317,11 +344,26 @@ export function ManageGalleriesPage() {
       load={listGalleryAlbums}
       caption="갤러리 관리"
       emptyTitle="등록된 앨범이 없습니다"
-      columns={() => [
+      columns={(reload) => [
         { key: 'title', header: '제목', render: (r) => r.title },
-        { key: 'date', header: '행사일', render: (r) => r.event_date },
+        {
+          key: 'date',
+          header: '행사일',
+          render: (r) => {
+            const period = formatEventPeriod(r.event_start_date, r.event_end_date);
+            return period === '' ? <span className="text-muted-foreground">—</span> : period;
+          },
+        },
+        { key: 'photos', header: '사진', numeric: true, render: (r) => r.photo_count },
+        {
+          key: 'actions',
+          header: '',
+          render: (r) => (
+            <ArchiveButton label={r.title} archive={() => archiveGallery(r.id)} onDone={reload} />
+          ),
+        },
       ]}
-      pending="앨범 등록 API가 아직 없어 여기서는 목록만 봅니다. 등록 라우트가 생기는 스텝에서 함께 붙입니다."
+      create={(props) => <CreateGalleryDialog {...props} />}
     />
   );
 }

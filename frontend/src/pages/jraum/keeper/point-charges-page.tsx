@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { CashRequestCountdown } from '@/components/kiosk/cash-request-countdown';
+import { RequestCountdown, RequestStatusBadge } from '@/components/cafe/request-status';
 import { PageStatus } from '@/components/feedback/page-status';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,18 +15,7 @@ import {
 import { formatPoint, formatWon } from '@/lib/format';
 import { toast } from 'sonner';
 import { cancelPointCharge, completePointCharge, isLive } from '@/lib/api/resources/keeper';
-import {
-  KEEPER_POINT_CHARGES,
-  type KeeperPointCharge,
-  type PointChargeStatus,
-} from '@/features/jraum/keeper-fixtures';
-
-const VARIANT: Record<PointChargeStatus, 'warning' | 'success' | 'neutral' | 'destructive'> = {
-  WAITING: 'warning',
-  COMPLETED: 'success',
-  CANCELLED: 'neutral',
-  EXPIRED: 'destructive',
-};
+import { KEEPER_POINT_CHARGES, type KeeperPointCharge } from '@/features/jraum/keeper-fixtures';
 
 export function KeeperPointChargesPage() {
   const [rows, setRows] = useState<KeeperPointCharge[]>(KEEPER_POINT_CHARGES);
@@ -85,18 +73,19 @@ export function KeeperPointChargesPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-lg font-semibold">{r.accountName}</span>
-                  <Badge variant={VARIANT[r.status]}>{r.status}</Badge>
+                  <RequestStatusBadge status={r.status} />
                 </div>
                 <span className="tabular-nums font-semibold">{formatPoint(r.amount)}</span>
               </div>
               {r.status === 'WAITING' && (
                 <>
-                  <CashRequestCountdown expiresAt={r.expiresAt} />
+                  <RequestCountdown expiresAt={r.expiresAt} />
+                  {/* 충전 완료가 이 화면의 주 행동이다. 서서 쓰므로 기본 44px보다 키운다 */}
                   <div className="flex flex-wrap gap-2">
-                    <Button size="md" onClick={() => complete(r.id)}>
+                    <Button size="md" className="h-12" onClick={() => complete(r.id)}>
                       충전 완료
                     </Button>
-                    <Button size="md" variant="outline" onClick={() => cancel(r.id)}>
+                    <Button size="md" className="h-12" variant="outline" onClick={() => cancel(r.id)}>
                       취소
                     </Button>
                   </div>

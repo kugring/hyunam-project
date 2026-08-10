@@ -164,7 +164,16 @@ function plusMinutes(iso: string, minutes: number): string {
   return new Date(new Date(iso).getTime() + minutes * 60_000).toISOString();
 }
 
-const now = '2026-08-06T14:15:00+09:00';
+/*
+ * WAITING 요청의 기준 시각은 **화면을 여는 시점**이다 (J-07e).
+ *
+ * 고정 문자열('2026-08-06T14:15')이었을 때는 그 날짜가 지나는 순간부터 대기 요청이
+ * 전부 「만료됨」으로 굳었다. 홈의 만료 큐도 임박 표시도 영영 나오지 않는다 —
+ * 5분짜리 상태를 고정 시각으로 만들면 fixture가 화면에 대해 거짓말을 한다.
+ *
+ * 이미 만료된 행은 아래에 고정 리터럴로 따로 둔다. 그건 지나간 게 맞다.
+ */
+const now = new Date().toISOString();
 
 export const KEEPER_CASH_REQUESTS: KeeperCashRequest[] = [
   {

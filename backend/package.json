@@ -16,6 +16,7 @@
     "prisma:format": "prisma format --schema prisma/schema.prisma",
     "prisma:studio": "prisma studio",
     "prisma:validate": "prisma validate",
+    "db:verify-constraints": "node scripts/verify-db-constraints.mjs",
     "openapi:generate": "ts-node -r tsconfig-paths/register scripts/generate-openapi.ts",
     "db:check": "node scripts/database-safety.mjs",
     "db:migrate:test": "npm run db:check && prisma migrate deploy",

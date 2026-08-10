@@ -10,10 +10,17 @@ import {
   normalizeLimit,
 } from '@/common/http';
 
+import { formatDateOnly as formatDate } from '../content/bulletin-query.service';
+
 export interface GallerySummaryView {
   id: string;
   title: string;
   description: string | null;
+  /* 행사 기간. 하루짜리면 시작만 있고, 언제 찍었는지 모르면 둘 다 null이다. */
+  event_start_date: string | null;
+  event_end_date: string | null;
+  /* 사진 수는 `_count`로 함께 낸다 — 갤러리마다 따로 세면 N+1이다. */
+  photo_count: number;
   cover_photo_id: string | null;
   created_by_user_id: string;
 }
@@ -53,8 +60,12 @@ export class GalleryQueryService {
         id: true,
         title: true,
         description: true,
+        event_start_date: true,
+        event_end_date: true,
         cover_photo_id: true,
         created_by_user_id: true,
+        // 보관한 사진은 세지 않는다. 목록에 보이는 수와 들어가서 보는 수가 달라진다.
+        _count: { select: { photos: { where: { deleted_at: null } } } },
       },
     });
 
@@ -63,6 +74,9 @@ export class GalleryQueryService {
         id: row.id.toString(),
         title: row.title,
         description: row.description,
+        event_start_date: formatDateOnly(row.event_start_date),
+        event_end_date: formatDateOnly(row.event_end_date),
+        photo_count: row._count.photos,
         cover_photo_id: row.cover_photo_id === null ? null : row.cover_photo_id.toString(),
         created_by_user_id: row.created_by_user_id.toString(),
       })),
@@ -78,8 +92,12 @@ export class GalleryQueryService {
         id: true,
         title: true,
         description: true,
+        event_start_date: true,
+        event_end_date: true,
         cover_photo_id: true,
         created_by_user_id: true,
+        // 보관한 사진은 세지 않는다. 목록에 보이는 수와 들어가서 보는 수가 달라진다.
+        _count: { select: { photos: { where: { deleted_at: null } } } },
       },
     });
     if (gallery === null) throw new NotFoundException('갤러리를 찾을 수 없습니다.');
@@ -99,6 +117,10 @@ export class GalleryQueryService {
       id: gallery.id.toString(),
       title: gallery.title,
       description: gallery.description,
+      event_start_date: formatDateOnly(gallery.event_start_date),
+      event_end_date: formatDateOnly(gallery.event_end_date),
+      // 상세는 사진을 다 받으므로 목록과 같은 수가 나온다.
+      photo_count: photos.length,
       cover_photo_id:
         gallery.cover_photo_id === null ? null : gallery.cover_photo_id.toString(),
       created_by_user_id: gallery.created_by_user_id.toString(),
@@ -110,4 +132,9 @@ export class GalleryQueryService {
       })),
     };
   }
+}
+
+/** `Gallery`의 행사일은 비어 있을 수 있다. 날짜 포맷은 주보 쪽 것을 그대로 쓴다. */
+function formatDateOnly(value: Date | null): string | null {
+  return value === null ? null : formatDate(value);
 }

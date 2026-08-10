@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 
-import { ApiAmountProperty, ApiIdProperty } from '@/common/http';
+import { ApiAmountProperty, ApiIdProperty, IsIdString } from '@/common/http';
 
 export class ListResourcesQueryDto {
   @ApiPropertyOptional({ maxLength: 100 })
@@ -72,4 +72,71 @@ export class ResourceFileListResponseDto {
 
   @ApiProperty({ type: PageInfoDto })
   page_info!: PageInfoDto;
+}
+
+/*
+ * 자료실 쓰기. 서비스에는 이미 lifecycle이 다 있었고 HTTP 노출만 빠져 있었다.
+ *
+ * `category`는 자유 문자열이다(안내·교육 등). enum으로 묶으면 교회마다 다른 분류를
+ * 코드 배포 없이 못 늘린다.
+ */
+export class ResourceFileIdParamDto {
+  @ApiIdProperty()
+  @IsIdString()
+  id!: string;
+}
+
+export class CreateResourceFileBodyDto {
+  @ApiProperty({ maxLength: 250 })
+  @IsString()
+  @MaxLength(250)
+  title!: string;
+
+  @ApiIdProperty({ description: '업로드한 자료 파일' })
+  @IsIdString()
+  file_id!: string;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  description?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100, example: '안내' })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(100)
+  category?: string | null;
+}
+
+export class PatchResourceFileBodyDto {
+  @ApiPropertyOptional({ maxLength: 250 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(250)
+  title?: string;
+
+  @ApiIdProperty({ required: false })
+  @IsOptional()
+  @IsIdString()
+  file_id?: string;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  description?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String, maxLength: 100 })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(100)
+  category?: string | null;
+}
+
+export class DeleteResourceFileResponseDto {
+  @ApiProperty()
+  deleted!: boolean;
 }

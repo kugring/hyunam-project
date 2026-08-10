@@ -1430,6 +1430,163 @@
         "tags": [
           "church-bulletins"
         ]
+      },
+      "post": {
+        "operationId": "BulletinsController_create",
+        "summary": "주보 등록",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBulletinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-bulletins"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/bulletins/{id}": {
+      "patch": {
+        "operationId": "BulletinsController_patch",
+        "summary": "주보 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchBulletinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-bulletins"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "BulletinsController_remove",
+        "summary": "주보 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteBulletinResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-bulletins"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/bulletins/{id}/restore": {
+      "post": {
+        "operationId": "BulletinsController_restore",
+        "summary": "주보 복원 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulletinDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-bulletins"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
       }
     },
     "/church/media": {
@@ -1721,6 +1878,163 @@
         "tags": [
           "church-resources"
         ]
+      },
+      "post": {
+        "operationId": "ResourcesController_create",
+        "summary": "자료 등록",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateResourceFileBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceFileDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-resources"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/resources/{id}": {
+      "patch": {
+        "operationId": "ResourcesController_patch",
+        "summary": "자료 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchResourceFileBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceFileDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-resources"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ResourcesController_remove",
+        "summary": "자료 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResourceFileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-resources"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/resources/{id}/restore": {
+      "post": {
+        "operationId": "ResourcesController_restore",
+        "summary": "자료 복원 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceFileDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-resources"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
       }
     },
     "/church/galleries": {
@@ -1762,6 +2076,41 @@
         "tags": [
           "church-galleries"
         ]
+      },
+      "post": {
+        "operationId": "GalleriesController_create",
+        "summary": "앨범 등록",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGalleryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GallerySummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-galleries"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
       }
     },
     "/church/galleries/{id}": {
@@ -1794,6 +2143,126 @@
         },
         "tags": [
           "church-galleries"
+        ]
+      },
+      "patch": {
+        "operationId": "GalleriesController_patch",
+        "summary": "앨범 수정",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchGalleryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GallerySummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-galleries"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "GalleriesController_remove",
+        "summary": "앨범 보관",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteGalleryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-galleries"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
+        ]
+      }
+    },
+    "/church/galleries/{id}/restore": {
+      "post": {
+        "operationId": "GalleriesController_restore",
+        "summary": "앨범 복원 (레벨 100)",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "pattern": "^[0-9]+$",
+              "example": "41",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GallerySummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "church-galleries"
+        ],
+        "security": [
+          {
+            "access-token": []
+          }
         ]
       }
     },
@@ -9264,6 +9733,59 @@
           "page_info"
         ]
       },
+      "CreateBulletinBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "service_date": {
+            "type": "string",
+            "example": "2026-08-03"
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "description": "업로드한 주보 파일",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "title",
+          "service_date",
+          "file_id"
+        ]
+      },
+      "PatchBulletinBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "service_date": {
+            "type": "string",
+            "example": "2026-08-03"
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "DeleteBulletinResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
       "ChurchMediaDto": {
         "type": "object",
         "properties": {
@@ -9545,6 +10067,69 @@
           "page_info"
         ]
       },
+      "CreateResourceFileBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "description": "업로드한 자료 파일",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "안내"
+          }
+        },
+        "required": [
+          "title",
+          "file_id"
+        ]
+      },
+      "PatchResourceFileBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "file_id": {
+            "type": "string",
+            "example": "41",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          }
+        }
+      },
+      "DeleteResourceFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
       "GallerySummaryDto": {
         "type": "object",
         "properties": {
@@ -9559,6 +10144,20 @@
           "description": {
             "type": "string",
             "nullable": true
+          },
+          "event_start_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-05"
+          },
+          "event_end_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-06"
+          },
+          "photo_count": {
+            "type": "number",
+            "description": "보관하지 않은 사진 수"
           },
           "cover_photo_id": {
             "type": "string",
@@ -9575,6 +10174,7 @@
         "required": [
           "id",
           "title",
+          "photo_count",
           "cover_photo_id",
           "created_by_user_id"
         ]
@@ -9639,6 +10239,20 @@
             "type": "string",
             "nullable": true
           },
+          "event_start_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-05"
+          },
+          "event_end_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-06"
+          },
+          "photo_count": {
+            "type": "number",
+            "description": "보관하지 않은 사진 수"
+          },
           "cover_photo_id": {
             "type": "string",
             "example": "41",
@@ -9660,9 +10274,70 @@
         "required": [
           "id",
           "title",
+          "photo_count",
           "cover_photo_id",
           "created_by_user_id",
           "photos"
+        ]
+      },
+      "CreateGalleryBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "event_start_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-05"
+          },
+          "event_end_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-06"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "PatchGalleryBodyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 250
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "event_start_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-05"
+          },
+          "event_end_date": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-04-06"
+          }
+        }
+      },
+      "DeleteGalleryResponseDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
         ]
       },
       "DepartmentDto": {

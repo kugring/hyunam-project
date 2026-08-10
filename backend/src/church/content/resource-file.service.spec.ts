@@ -22,6 +22,8 @@ function storedResource(overrides: Record<string, unknown> = {}) {
     category: null,
     file_id: FILE_ID,
     created_by_user_id: ACTOR_ID,
+    created_at: new Date('2026-06-01T09:00:00.000Z'),
+    file: { original_name: 'guide.pdf', size: 1024n },
     deleted_at: null,
     ...overrides,
   };

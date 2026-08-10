@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Coins, Wallet } from 'lucide-react';
+import { URGENT_MS, remainingLabel, useNow } from '@/components/cafe/request-status';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatWon } from '@/lib/format';
@@ -22,9 +22,6 @@ import { cn } from '@/lib/utils';
  * 항상 "지금 놓치면 안 되는 것"이다. 제조 대기는 만료가 없으므로 아래에 둔다.
  */
 
-/** 이 시간 이하로 남으면 임박 취급 — 매장에서 뛰어야 하는 구간 */
-const URGENT_MS = 90_000;
-
 type QueueRow = {
   id: string;
   kind: 'cash' | 'charge';
@@ -33,22 +30,6 @@ type QueueRow = {
   expiresAt: string;
   to: string;
 };
-
-function useNow(intervalMs = 1000): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
-    return () => window.clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-function remainingLabel(ms: number): string {
-  if (ms <= 0) return '만료됨';
-  const m = Math.floor(ms / 60000);
-  const s = Math.floor((ms % 60000) / 1000);
-  return `${m}:${String(s).padStart(2, '0')} 남음`;
-}
 
 export function KeeperDashboardPage() {
   const now = useNow();
