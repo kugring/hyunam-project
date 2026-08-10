@@ -17,6 +17,14 @@ export interface ResourceFileView {
   category: string | null;
   file_id: string;
   created_by_user_id: string;
+  created_at: string;
+  /*
+   * 파일 이름과 크기를 함께 준다. 자료실은 **받으려고 오는 화면**인데 무엇을 받는지
+   * 모르고 누르게 하면 안 된다 — 이름으로 형식을 알고 크기로 지금 받을지 정한다.
+   * `FileObject` 관계가 이미 있어 조인 한 번이면 되고, 크기는 BIGINT라 문자열이다.
+   */
+  file_name: string;
+  file_size: string;
 }
 
 @Injectable()
@@ -53,6 +61,8 @@ export class ResourceFileQueryService {
         category: true,
         file_id: true,
         created_by_user_id: true,
+        created_at: true,
+        file: { select: { original_name: true, size: true } },
       },
     });
 
@@ -64,6 +74,9 @@ export class ResourceFileQueryService {
         category: row.category,
         file_id: row.file_id.toString(),
         created_by_user_id: row.created_by_user_id.toString(),
+        created_at: row.created_at.toISOString(),
+        file_name: row.file.original_name,
+        file_size: row.file.size.toString(),
       })),
       limit,
       (item) => [item.id],

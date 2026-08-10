@@ -9,6 +9,7 @@ import {
   RESOURCES,
   type CommunityPost,
   type Notice,
+  type ResourceFile,
 } from '@/features/church/content-fixtures';
 import {
   MANAGE_BULLETIN_FIXTURES,
@@ -161,7 +162,7 @@ export function archiveNotice(id: string): Ok<{ deleted: boolean }> {
  * 공지·자유게시판 타입은 `content-fixtures`가 갖고 있다. 여기서 다시 선언하면 정의가
  * 둘이 되고, 서버 응답에 필드가 늘 때 한쪽만 고쳐진다.
  */
-export type { CommunityPost, Notice };
+export type { CommunityPost, Notice, ResourceFile };
 
 export interface ChurchMedia {
   id: string;
@@ -248,11 +249,7 @@ export function archiveMedia(id: string): Ok<{ deleted: boolean }> {
  * 자료실·갤러리는 조회만 있다. 관리 화면에서 목록은 볼 수 있고 등록은 못 한다 —
  * 라우트가 생기는 스텝에서 등록 함수를 여기에 함께 붙인다.
  */
-export interface ResourceRow {
-  id: string;
-  title: string;
-  file_id: string | null;
-}
+export type ResourceRow = ResourceFile;
 
 export interface GalleryRow {
   id: string;
@@ -260,12 +257,8 @@ export interface GalleryRow {
   event_date: string;
 }
 
-export function listResourceFiles(signal?: AbortSignal): Promise<ResourceRow[]> {
-  return listOf(
-    '/church/resources',
-    RESOURCES.map(({ id, title, file_id }) => ({ id, title, file_id })),
-    signal,
-  );
+export function listResourceFiles(signal?: AbortSignal): Promise<ResourceFile[]> {
+  return listOf('/church/resources', RESOURCES, signal);
 }
 
 export function listGalleryAlbums(signal?: AbortSignal): Promise<GalleryRow[]> {

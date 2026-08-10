@@ -2746,6 +2746,15 @@ export interface components {
             file_id: string;
             /** @example 41 */
             created_by_user_id: string;
+            /** @example 2026-06-01T09:00:00.000Z */
+            created_at: string;
+            /** @example newcomer-guide.pdf */
+            file_name: string;
+            /**
+             * @description 바이트
+             * @example 3500
+             */
+            file_size: string;
         };
         ResourceFileListResponseDto: {
             items: components["schemas"]["ResourceFileDto"][];

@@ -9468,13 +9468,30 @@
             "type": "string",
             "example": "41",
             "pattern": "^[0-9]+$"
+          },
+          "created_at": {
+            "type": "string",
+            "example": "2026-06-01T09:00:00.000Z"
+          },
+          "file_name": {
+            "type": "string",
+            "example": "newcomer-guide.pdf"
+          },
+          "file_size": {
+            "type": "string",
+            "example": "3500",
+            "description": "바이트",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [
           "id",
           "title",
           "file_id",
-          "created_by_user_id"
+          "created_by_user_id",
+          "created_at",
+          "file_name",
+          "file_size"
         ]
       },
       "ResourceFileListResponseDto": {

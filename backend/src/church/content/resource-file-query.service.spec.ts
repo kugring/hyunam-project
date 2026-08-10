@@ -13,6 +13,8 @@ describe('ResourceFileQueryService', () => {
         category: '악보',
         file_id: 1n,
         created_by_user_id: 1n,
+        created_at: new Date('2026-06-01T09:00:00.000Z'),
+        file: { original_name: 'guide.pdf', size: 12345n },
       },
       {
         id: 2n,
@@ -21,6 +23,8 @@ describe('ResourceFileQueryService', () => {
         category: '악보',
         file_id: 1n,
         created_by_user_id: 1n,
+        created_at: new Date('2026-06-01T09:00:00.000Z'),
+        file: { original_name: 'guide.pdf', size: 12345n },
       },
       {
         id: 1n,
@@ -29,6 +33,8 @@ describe('ResourceFileQueryService', () => {
         category: '악보',
         file_id: 1n,
         created_by_user_id: 1n,
+        created_at: new Date('2026-06-01T09:00:00.000Z'),
+        file: { original_name: 'guide.pdf', size: 12345n },
       },
     ];
     const prisma = { resourceFile: { findMany: jest.fn().mockResolvedValue(rows) } };
