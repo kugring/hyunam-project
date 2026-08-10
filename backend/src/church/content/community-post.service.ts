@@ -37,6 +37,9 @@ export interface CommunityPostRecord {
   title: string;
   content: string;
   authorUserId: bigint;
+  createdAt: Date;
+  /** 응답 DTO가 공개 방문자용 작성자 이름을 싣는다. 닉네임 우선. */
+  authorName: string;
   deletedAt: Date | null;
 }
 
@@ -45,6 +48,8 @@ interface StoredCommunityPost {
   title: string;
   content: string;
   author_user_id: bigint;
+  created_at: Date;
+  author: { name: string; nickname: string | null };
   deleted_at: Date | null;
 }
 
@@ -206,6 +211,8 @@ export class CommunityPostService {
       title: true,
       content: true,
       author_user_id: true,
+      created_at: true,
+      author: { select: { name: true, nickname: true } },
       deleted_at: true,
     } as const;
   }
@@ -216,6 +223,8 @@ export class CommunityPostService {
       title: post.title,
       content: post.content,
       authorUserId: post.author_user_id,
+      createdAt: post.created_at,
+      authorName: post.author.nickname ?? post.author.name,
       deletedAt: post.deleted_at,
     };
   }

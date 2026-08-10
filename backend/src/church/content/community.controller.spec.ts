@@ -22,6 +22,7 @@ describe('CommunityController', () => {
           title: 't',
           content: 'c',
           authorUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         update: jest.fn().mockResolvedValue({
@@ -29,6 +30,7 @@ describe('CommunityController', () => {
           title: 't',
           content: 'c',
           authorUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         archive: jest.fn().mockResolvedValue({}),
@@ -43,6 +45,7 @@ describe('CommunityController', () => {
       title: 't',
       content: 'c',
       authorUserId: 11n,
+      createdAt: new Date('2026-08-03T09:00:00.000Z'),
       deletedAt: null,
     });
     await controller({ posts: { create } }).create(principal, { title: 't', content: 'c' });

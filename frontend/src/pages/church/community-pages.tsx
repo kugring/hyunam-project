@@ -1,21 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import {
-  COMMUNITY_POSTS,
-  findCommunityPost,
-  formatChurchDate,
-  teaser,
-} from '@/features/church/content-fixtures';
+import { formatChurchDate, teaser } from '@/features/church/content-fixtures';
+import { ApiClientError } from '@/lib/api/envelope';
+import { useList } from '@/lib/api/use-list';
 import { PageStatus } from '@/components/feedback/page-status';
 import {
   archiveCommunityPost,
   createCommunityPost,
+  getCommunityPost,
   isLive,
+  listCommunityPosts,
   updateCommunityPost,
+  type CommunityPost,
 } from '@/lib/api/resources/church-admin';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -37,6 +37,39 @@ import {
   PostListItem,
 } from '@/pages/church/content-layout';
 
+/** 상세와 수정이 같은 글 1건을 받는다. 두 번 쓰므로 여기 모아 둔다. */
+function useCommunityPost(id: string | undefined) {
+  const [post, setPost] = useState<CommunityPost | null | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (id === undefined) return;
+    const controller = new AbortController();
+    getCommunityPost(id, controller.signal)
+      .then(setPost)
+      .catch((cause: unknown) => {
+        if (controller.signal.aborted) return;
+        // 404만 "없는 글"이다. 그 외에는 오류로 남겨 다시 시도할 수 있게 한다.
+        const missing = cause instanceof ApiClientError && cause.status === 404;
+        setError(
+          missing ? null : cause instanceof Error ? cause.message : '불러오지 못했습니다.',
+        );
+        setPost(null);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  /*
+   * 없는 글과 못 불러온 글은 다르다. 404면 "없는 게시글"로 목록에 보내고,
+   * 그 외 실패는 오류 면을 띄운다 — 서버가 잠깐 죽었을 때 "글이 삭제됐다"고
+   * 읽히면 사용자가 자기 글을 찾다 포기한다.
+   */
+  const status: 'loading' | 'error' | 'ready' =
+    post === undefined ? 'loading' : post === null && error !== null ? 'error' : 'ready';
+
+  return { status, post: post ?? undefined, error };
+}
+
 const formSchema = z.object({
   title: z.string().trim().min(1, '제목을 입력해 주세요.').max(80),
   content: z.string().trim().min(1, '내용을 입력해 주세요.').max(4000),
@@ -46,18 +79,20 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function ChurchCommunityListPage() {
   const [q, setQ] = useState('');
+  const { status, items, error } = useList(listCommunityPosts, []);
+
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return COMMUNITY_POSTS;
-    return COMMUNITY_POSTS.filter(
+    if (!needle) return items;
+    return items.filter(
       (p) => p.title.toLowerCase().includes(needle) || p.content.toLowerCase().includes(needle),
     );
-  }, [q]);
+  }, [q, items]);
 
   return (
     <ContentLayout
       title="자유게시판"
-      description="성도 소통 게시판입니다. 작성·수정은 로그인 후 이용합니다(P7)."
+      description="성도 소통 게시판입니다."
       actions={
         <Button asChild>
           <Link to="/church/community/write">글 작성</Link>
@@ -76,9 +111,10 @@ export function ChurchCommunityListPage() {
       </ListFilters>
 
       <PageStatus
-        status={filtered.length === 0 ? 'empty' : 'ready'}
-        emptyTitle="글이 없습니다"
-        emptyDescription="첫 글을 남겨 보세요."
+        status={status === 'ready' && filtered.length === 0 ? 'empty' : status}
+        errorDescription={error ?? undefined}
+        emptyTitle={q === '' ? '글이 없습니다' : '검색 결과가 없습니다'}
+        emptyDescription={q === '' ? '첫 글을 남겨 보세요.' : '다른 키워드로 다시 찾아 보세요.'}
       >
         <ul className="flex flex-col">
           {filtered.map((post) => (
@@ -87,7 +123,7 @@ export function ChurchCommunityListPage() {
                 to={`/church/community/${post.id}`}
                 title={post.title}
                 summary={teaser(post.content)}
-                meta={`${post.author} · ${formatChurchDate(post.created_at)}`}
+                meta={`${post.author_name} · ${formatChurchDate(post.created_at)}`}
               />
             </li>
           ))}
@@ -101,7 +137,15 @@ export function ChurchCommunityDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [removing, setRemoving] = useState(false);
-  const post = findCommunityPost(id);
+  const { status, post, error } = useCommunityPost(id);
+
+  if (status === 'loading' || status === 'error') {
+    return (
+      <ContentLayout title="자유게시판" eyebrow="소식">
+        <PageStatus status={status} errorDescription={error ?? undefined} />
+      </ContentLayout>
+    );
+  }
 
   if (!post) {
     return (
@@ -122,7 +166,7 @@ export function ChurchCommunityDetailPage() {
   return (
     <ContentLayout title={post.title} eyebrow="소식">
       <div className="flex max-w-3xl flex-col gap-8">
-        <DetailMeta author={post.author} dateLabel={formatChurchDate(post.created_at)} />
+        <DetailMeta author={post.author_name} dateLabel={formatChurchDate(post.created_at)} />
         <article className="whitespace-pre-wrap text-base leading-[1.75] lg:text-md">{post.content}</article>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
@@ -255,7 +299,15 @@ export function ChurchCommunityWritePage() {
 
 export function ChurchCommunityEditPage() {
   const { id } = useParams();
-  const post = findCommunityPost(id);
+  const { status, post, error } = useCommunityPost(id);
+
+  if (status === 'loading' || status === 'error') {
+    return (
+      <ContentLayout title="자유게시판 수정">
+        <PageStatus status={status} errorDescription={error ?? undefined} />
+      </ContentLayout>
+    );
+  }
 
   if (!post) {
     return (

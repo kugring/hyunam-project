@@ -40,6 +40,9 @@ export interface NoticeRecord {
   content: string;
   isPinned: boolean;
   createdByUserId: bigint;
+  createdAt: Date;
+  /** 응답 DTO가 공개 방문자용 작성자 이름을 싣는다. 여기서도 같이 들고 다닌다. */
+  authorName: string;
   deletedAt: Date | null;
 }
 
@@ -49,6 +52,8 @@ interface StoredNotice {
   content: string;
   is_pinned: boolean;
   created_by_user_id: bigint;
+  created_at: Date;
+  createdBy: { name: string; nickname: string | null };
   deleted_at: Date | null;
 }
 
@@ -214,6 +219,8 @@ export class NoticeService {
       content: true,
       is_pinned: true,
       created_by_user_id: true,
+      created_at: true,
+      createdBy: { select: { name: true, nickname: true } },
       deleted_at: true,
     } as const;
   }
@@ -225,6 +232,8 @@ export class NoticeService {
       content: notice.content,
       isPinned: notice.is_pinned,
       createdByUserId: notice.created_by_user_id,
+      createdAt: notice.created_at,
+      authorName: notice.createdBy.nickname ?? notice.createdBy.name,
       deletedAt: notice.deleted_at,
     };
   }

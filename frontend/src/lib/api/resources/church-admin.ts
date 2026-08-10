@@ -2,14 +2,19 @@ import { apiRequest } from '@/lib/api/client';
 import { getApiConfig } from '@/lib/api/config';
 import type { ApiSuccess } from '@/lib/api/envelope';
 import { fixtureOk } from '@/lib/api/fixtures';
-import { GALLERIES, RESOURCES } from '@/features/church/content-fixtures';
+import {
+  COMMUNITY_POSTS,
+  GALLERIES,
+  NOTICE_POSTS,
+  RESOURCES,
+  type CommunityPost,
+  type Notice,
+} from '@/features/church/content-fixtures';
 import {
   MANAGE_BULLETIN_FIXTURES,
-  MANAGE_COMMUNITY_FIXTURES,
   MANAGE_DEPARTMENTS,
   MANAGE_GRANTS,
   MANAGE_MEDIA_FIXTURES,
-  MANAGE_NOTICE_FIXTURES,
   MANAGE_OTHERS,
   MANAGE_POSITIONS,
   MANAGE_USERS,
@@ -152,19 +157,11 @@ export function archiveNotice(id: string): Ok<{ deleted: boolean }> {
  * 자기 열을 정하고 여기서는 서버가 주는 그대로 넘긴다. fixture가 지어낸 `updated_at`·
  * `status_label` 같은 열이 여기서 걸러진다.
  */
-export interface Notice {
-  id: string;
-  title: string;
-  content: string;
-  is_pinned: boolean;
-}
-
-export interface CommunityPost {
-  id: string;
-  title: string;
-  content: string;
-  author_user_id: string;
-}
+/*
+ * 공지·자유게시판 타입은 `content-fixtures`가 갖고 있다. 여기서 다시 선언하면 정의가
+ * 둘이 되고, 서버 응답에 필드가 늘 때 한쪽만 고쳐진다.
+ */
+export type { CommunityPost, Notice };
 
 export interface ChurchMedia {
   id: string;
@@ -192,11 +189,47 @@ async function listOf<T>(path: string, fallback: T[], signal?: AbortSignal): Pro
 }
 
 export function listNotices(signal?: AbortSignal): Promise<Notice[]> {
-  return listOf('/church/notices', MANAGE_NOTICE_FIXTURES, signal);
+  return listOf('/church/notices', NOTICE_POSTS, signal);
+}
+
+/**
+ * 공지 단건.
+ *
+ * 목록에서 찾아 쓰지 않는다 — 목록은 커서 페이지라 오래된 공지는 첫 페이지에 없고,
+ * 그러면 "없는 공지입니다"가 뜬다. 앞뒤 글 이동은 목록으로 하되 본문은 여기서 받는다.
+ */
+export async function getNotice(id: string, signal?: AbortSignal): Promise<Notice> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const found = NOTICE_POSTS.find((item) => item.id === id);
+    if (found === undefined) throw new Error('공지를 찾을 수 없습니다.');
+    return found;
+  }
+  const response = await apiRequest<Notice>({ path: `/church/notices/${id}`, signal, config });
+  return response.data;
 }
 
 export function listCommunityPosts(signal?: AbortSignal): Promise<CommunityPost[]> {
-  return listOf('/church/community', MANAGE_COMMUNITY_FIXTURES, signal);
+  return listOf('/church/community', COMMUNITY_POSTS, signal);
+}
+
+/** 글 1건. 공지와 같은 이유로 목록에서 찾지 않는다 — 커서 첫 페이지 밖의 글도 열려야 한다. */
+export async function getCommunityPost(
+  id: string,
+  signal?: AbortSignal,
+): Promise<CommunityPost> {
+  const config = getApiConfig();
+  if (!config.live) {
+    const found = COMMUNITY_POSTS.find((item) => item.id === id);
+    if (found === undefined) throw new Error('게시글을 찾을 수 없습니다.');
+    return found;
+  }
+  const response = await apiRequest<CommunityPost>({
+    path: `/church/community/${id}`,
+    signal,
+    config,
+  });
+  return response.data;
 }
 
 export function listMedia(signal?: AbortSignal): Promise<ChurchMedia[]> {

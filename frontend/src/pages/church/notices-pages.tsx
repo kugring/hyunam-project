@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { findNotice, formatChurchDate, NOTICE_POSTS, teaser } from '@/features/church/content-fixtures';
+import { formatChurchDate, teaser, type Notice } from '@/features/church/content-fixtures';
+import { getNotice, listNotices } from '@/lib/api/resources/church-admin';
+import { useList } from '@/lib/api/use-list';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,14 +16,17 @@ import {
 
 export function ChurchNoticesListPage() {
   const [q, setQ] = useState('');
+  const { status, items, error } = useList(listNotices, []);
+
+  // 서버가 이미 고정글을 앞에 두고 내려주지만, 검색으로 걸러도 순서가 유지되도록 다시 정렬한다.
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    const list = [...NOTICE_POSTS].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
+    const list = [...items].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
     if (!needle) return list;
     return list.filter(
       (p) => p.title.toLowerCase().includes(needle) || p.content.toLowerCase().includes(needle),
     );
-  }, [q]);
+  }, [q, items]);
 
   return (
     <ContentLayout title="공지" description="교회 소식과 안내를 확인합니다." eyebrow="소식">
@@ -43,9 +48,10 @@ export function ChurchNoticesListPage() {
       </ListFilters>
 
       <PageStatus
-        status={filtered.length === 0 ? 'empty' : 'ready'}
-        emptyTitle="검색 결과가 없습니다"
-        emptyDescription="다른 키워드로 다시 찾아 보세요."
+        status={status === 'ready' && filtered.length === 0 ? 'empty' : status}
+        errorDescription={error ?? undefined}
+        emptyTitle={q === '' ? '등록된 공지가 없습니다' : '검색 결과가 없습니다'}
+        emptyDescription={q === '' ? undefined : '다른 키워드로 다시 찾아 보세요.'}
       >
         <ul className="flex flex-col">
           {filtered.map((post) => (
@@ -54,7 +60,7 @@ export function ChurchNoticesListPage() {
                 to={`/church/notices/${post.id}`}
                 title={post.title}
                 summary={teaser(post.content)}
-                meta={`${post.author} · ${formatChurchDate(post.created_at)}`}
+                meta={`${post.author_name} · ${formatChurchDate(post.created_at)}`}
                 badge={post.is_pinned ? '고정' : undefined}
               />
             </li>
@@ -67,10 +73,33 @@ export function ChurchNoticesListPage() {
 
 export function ChurchNoticeDetailPage() {
   const { id } = useParams();
-  const post = findNotice(id);
-  const index = NOTICE_POSTS.findIndex((p) => p.id === id);
-  const prev = index > 0 ? NOTICE_POSTS[index - 1] : undefined;
-  const next = index >= 0 && index < NOTICE_POSTS.length - 1 ? NOTICE_POSTS[index + 1] : undefined;
+  const [post, setPost] = useState<Notice | null | undefined>(undefined);
+  // 본문은 단건 조회로 받고, 앞뒤 글 이동만 목록에서 가져온다. 목록은 커서 페이지라
+  // 오래된 공지는 첫 페이지에 없다 — 이웃이 없으면 그 링크만 빠진다.
+  const { items: neighbours } = useList(listNotices, []);
+
+  useEffect(() => {
+    if (id === undefined) return;
+    const controller = new AbortController();
+    getNotice(id, controller.signal)
+      .then((found) => setPost(found))
+      .catch(() => {
+        if (!controller.signal.aborted) setPost(null);
+      });
+    return () => controller.abort();
+  }, [id]);
+
+  const index = neighbours.findIndex((p) => p.id === id);
+  const prev = index > 0 ? neighbours[index - 1] : undefined;
+  const next = index >= 0 && index < neighbours.length - 1 ? neighbours[index + 1] : undefined;
+
+  if (post === undefined) {
+    return (
+      <ContentLayout title="공지" eyebrow="소식">
+        <PageStatus status="loading" />
+      </ContentLayout>
+    );
+  }
 
   if (!post) {
     return (
@@ -92,16 +121,15 @@ export function ChurchNoticeDetailPage() {
   return (
     <ContentLayout title={post.title} eyebrow="소식">
       <div className="flex max-w-3xl flex-col gap-8">
-        <DetailMeta author={post.author} dateLabel={formatChurchDate(post.created_at)} />
+        <DetailMeta author={post.author_name} dateLabel={formatChurchDate(post.created_at)} />
         <article className="whitespace-pre-wrap text-base leading-[1.75] text-foreground lg:text-md">
           {post.content}
         </article>
-        {post.attachment_name ? (
-          <p className="border-y border-border py-5 text-sm">
-            첨부: <span className="font-medium">{post.attachment_name}</span>
-            <span className="ml-2 text-muted-foreground">(다운로드는 P7 연동)</span>
-          </p>
-        ) : null}
+        {/*
+          첨부 파일 표시를 뺐다. `NoticeDto`에 첨부가 없다 — 공지는 본문만 갖는다.
+          첨부가 필요하면 자료실(`ResourceFile`)이 그 역할이고, 공지에 붙이려면
+          모델부터 정해야 한다. fixture에만 있던 열이라 실 서버에서는 늘 비었다.
+        */}
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
           {prev ? (
             <Link to={`/church/notices/${prev.id}`} className="text-primary underline-offset-4 hover:underline">

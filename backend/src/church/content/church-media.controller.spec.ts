@@ -30,6 +30,7 @@ describe('ChurchMediaController', () => {
           externalUrl: 'https://youtu.be/x',
           fileId: null,
           createdByUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         update: jest.fn(),
@@ -51,6 +52,7 @@ describe('ChurchMediaController', () => {
       externalUrl: 'https://youtu.be/x',
       fileId: null,
       createdByUserId: 11n,
+      createdAt: new Date('2026-08-03T09:00:00.000Z'),
       deletedAt: null,
     });
     await controller({ media: { create } }).create(principal, {

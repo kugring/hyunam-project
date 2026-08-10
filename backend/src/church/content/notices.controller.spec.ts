@@ -24,6 +24,7 @@ describe('NoticesController', () => {
           content: 'c',
           isPinned: false,
           createdByUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         update: jest.fn().mockResolvedValue({
@@ -32,6 +33,7 @@ describe('NoticesController', () => {
           content: 'c',
           isPinned: true,
           createdByUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         archive: jest.fn().mockResolvedValue({}),
@@ -41,6 +43,7 @@ describe('NoticesController', () => {
           content: 'c',
           isPinned: false,
           createdByUserId: 11n,
+          createdAt: new Date('2026-08-03T09:00:00.000Z'),
           deletedAt: null,
         }),
         ...overrides.notices,
@@ -55,6 +58,7 @@ describe('NoticesController', () => {
       content: 'c',
       isPinned: true,
       createdByUserId: 11n,
+      createdAt: new Date('2026-08-03T09:00:00.000Z'),
       deletedAt: null,
     });
     await controller({ notices: { create } }).create(principal, {

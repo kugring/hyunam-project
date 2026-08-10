@@ -4,6 +4,7 @@ import type { PrismaService } from '@/common/database';
 import { encodeCursor } from '@/common/http';
 
 import { NoticeQueryService } from './notice-query.service';
+const FIXED_AT = new Date('2026-08-03T09:00:00.000Z');
 
 describe('NoticeQueryService', () => {
   it('목록은 고정글을 앞에 두고 복합 커서를 만든다', async () => {
@@ -14,6 +15,8 @@ describe('NoticeQueryService', () => {
         content: 'a',
         is_pinned: true,
         created_by_user_id: 1n,
+        created_at: FIXED_AT,
+        createdBy: { name: '이수진', nickname: '수진' },
       },
       {
         id: 2n,
@@ -21,6 +24,8 @@ describe('NoticeQueryService', () => {
         content: 'b',
         is_pinned: false,
         created_by_user_id: 1n,
+        created_at: FIXED_AT,
+        createdBy: { name: '이수진', nickname: '수진' },
       },
       {
         id: 1n,
@@ -28,6 +33,8 @@ describe('NoticeQueryService', () => {
         content: 'c',
         is_pinned: false,
         created_by_user_id: 1n,
+        created_at: FIXED_AT,
+        createdBy: { name: '이수진', nickname: '수진' },
       },
     ];
     const prisma = { notice: { findMany: jest.fn().mockResolvedValue(rows) } };

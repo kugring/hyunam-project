@@ -412,7 +412,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** 자유게시판 글 상세 (공개) */
+        get: operations["CommunityController_getOne"];
         put?: never;
         post?: never;
         /** 자유게시판 글 보관 */
@@ -2620,6 +2621,10 @@ export interface components {
             is_pinned: boolean;
             /** @example 41 */
             created_by_user_id: string;
+            /** @example 교회사무실 */
+            author_name: string;
+            /** @example 2026-08-03T09:00:00.000Z */
+            created_at: string;
         };
         NoticeListResponseDto: {
             items: components["schemas"]["NoticeDto"][];
@@ -2646,6 +2651,10 @@ export interface components {
             content: string;
             /** @example 41 */
             author_user_id: string;
+            /** @example 이수진 */
+            author_name: string;
+            /** @example 2026-08-03T09:00:00.000Z */
+            created_at: string;
         };
         CommunityPostListResponseDto: {
             items: components["schemas"]["CommunityPostDto"][];
@@ -4876,6 +4885,27 @@ export interface operations {
                 "application/json": components["schemas"]["CreateCommunityPostBodyDto"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunityPostDto"];
+                };
+            };
+        };
+    };
+    CommunityController_getOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

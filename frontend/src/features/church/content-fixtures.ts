@@ -1,13 +1,18 @@
 /** Notice — Prisma Notice. `author`·`attachment_name`은 표시용. */
+/*
+ * `NoticeDto`·`CommunityPostDto`와 같은 이름을 쓴다.
+ *
+ * 전에는 `author`였는데 서버는 `author_name`을 준다 — 공개 방문자가 `GET /users`(직책
+ * 레벨 100)를 못 부르기 때문에 백엔드가 이름을 조인해 함께 싣도록 바꿨다.
+ * `attachment_name`은 어느 DTO에도 없어 뺐다.
+ */
 export type Notice = {
   id: string;
   title: string;
   content: string;
-  author: string;
+  author_name: string;
   created_at: string;
-  is_pinned?: boolean;
-  /** display-only */
-  attachment_name?: string;
+  is_pinned: boolean;
 };
 
 /** CommunityPost — Prisma CommunityPost. */
@@ -15,7 +20,7 @@ export type CommunityPost = {
   id: string;
   title: string;
   content: string;
-  author: string;
+  author_name: string;
   created_at: string;
 };
 
@@ -148,25 +153,26 @@ export const NOTICE_POSTS: Notice[] = [
     title: '주일 예배 안내',
     content:
       '주일 1부·2부 예배는 평소와 같이 드립니다. 주차장 입구 안내를 확인해 주세요. 어린이부 예배는 별도 공간에서 진행됩니다.',
-    author: '교회사무실',
+    author_name: '교회사무실',
     created_at: '2026-08-03T09:00:00+09:00',
     is_pinned: true,
-    attachment_name: '주차안내.pdf',
   },
   {
     id: '202',
     title: '청년부 모임',
     content:
       '토요 저녁 7시에 청년부 모임이 있습니다. 새가족도 환영합니다. 문의는 청년부 리더에게 남겨 주세요.',
-    author: '청년부',
+    author_name: '청년부',
     created_at: '2026-08-02T18:00:00+09:00',
+    is_pinned: false,
   },
   {
     id: '203',
     title: '여름 성경학교 모집',
     content: '8월 중순 초등부 여름 성경학교를 엽니다. 신청서는 자료실에서도 받을 수 있습니다.',
-    author: '교육부',
+    author_name: '교육부',
     created_at: '2026-07-28T10:00:00+09:00',
+    is_pinned: false,
   },
 ];
 
@@ -175,14 +181,14 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
     id: '301',
     title: '새가족 환영 모임 후기',
     content: '따뜻한 환대와 함께하는 식사가 인상 깊었습니다. 다음에 오실 분들도 부담 없이 오세요.',
-    author: '이수진',
+    author_name: '이수진',
     created_at: '2026-08-04T21:00:00+09:00',
   },
   {
     id: '302',
     title: '찬양팀 연습 일정 문의',
     content: '예배팀 연습이 목요일인지 금요일인지 알려주시면 감사하겠습니다.',
-    author: '정민호',
+    author_name: '정민호',
     created_at: '2026-08-01T14:30:00+09:00',
   },
 ];

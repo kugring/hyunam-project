@@ -7,6 +7,7 @@ import {
   ChurchContentNotFoundError,
 } from './church-content.errors';
 import { CommunityPostService } from './community-post.service';
+const FIXED_AT = new Date('2026-08-03T09:00:00.000Z');
 
 const AUTHOR_ID = 7n;
 const OTHER_ID = 8n;
@@ -19,6 +20,8 @@ function storedPost(overrides: Record<string, unknown> = {}) {
     title: '기도 부탁드립니다',
     content: '가족을 위해 기도해 주세요.',
     author_user_id: AUTHOR_ID,
+    created_at: FIXED_AT,
+    author: { name: '이수진', nickname: '수진' },
     deleted_at: null,
     ...overrides,
   };
@@ -66,6 +69,8 @@ describe('CommunityPostService.create', () => {
       title: '기도 부탁드립니다',
       content: '가족을 위해 기도해 주세요.',
       authorUserId: AUTHOR_ID,
+      createdAt: new Date('2026-08-03T09:00:00.000Z'),
+      authorName: '수진',
       deletedAt: null,
     });
     expect(transaction.userPermissionGrant.findFirst).not.toHaveBeenCalled();

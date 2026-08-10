@@ -87,6 +87,13 @@ export class NoticeDto {
 
   @ApiIdProperty()
   created_by_user_id!: string;
+
+  /** 공개 방문자는 user_id를 이름으로 바꿀 수 없어 함께 싣는다. 닉네임 우선. */
+  @ApiProperty({ example: '교회사무실' })
+  author_name!: string;
+
+  @ApiProperty({ example: '2026-08-03T09:00:00.000Z' })
+  created_at!: string;
 }
 
 export class PageInfoDto {

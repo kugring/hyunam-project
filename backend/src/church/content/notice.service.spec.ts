@@ -9,6 +9,7 @@ import {
   ChurchContentNotFoundError,
 } from './church-content.errors';
 import { NoticeService } from './notice.service';
+const FIXED_AT = new Date('2026-08-03T09:00:00.000Z');
 
 const ACTOR_ID = 7n;
 const NOTICE_ID = 31n;
@@ -21,6 +22,8 @@ function storedNotice(overrides: Record<string, unknown> = {}) {
     content: '이번 주 예배는 오전 11시입니다.',
     is_pinned: false,
     created_by_user_id: ACTOR_ID,
+    created_at: FIXED_AT,
+    createdBy: { name: '이수진', nickname: '수진' },
     deleted_at: null,
     ...overrides,
   };
@@ -70,6 +73,8 @@ describe('NoticeService.create', () => {
       content: '이번 주 예배는 오전 11시입니다.',
       isPinned: false,
       createdByUserId: ACTOR_ID,
+      createdAt: new Date('2026-08-03T09:00:00.000Z'),
+      authorName: '수진',
       deletedAt: null,
     });
     expect(transaction.notice.create).toHaveBeenCalledWith(
@@ -79,6 +84,7 @@ describe('NoticeService.create', () => {
           content: '이번 주 예배는 오전 11시입니다.',
           is_pinned: false,
           created_by_user_id: ACTOR_ID,
+          // created_at은 넘기지 않는다 — Prisma @default(now())가 채운다.
         },
       }),
     );
@@ -160,7 +166,7 @@ describe('NoticeService.update', () => {
 
   it('타인 공지는 MEDIA_EDIT_ANY를 요구한다', async () => {
     const transaction = transactionHarness();
-    transaction.notice.findFirst.mockResolvedValue(storedNotice({ created_by_user_id: 999n }));
+    transaction.notice.findFirst.mockResolvedValue(storedNotice({ created_by_user_id: 999n, created_at: FIXED_AT, createdBy: { name: '이수진', nickname: '수진' } }));
 
     await service(transaction).update({
       actorUserId: ACTOR_ID,

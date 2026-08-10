@@ -53,6 +53,13 @@ export class CommunityController {
     });
   }
 
+  @Get(':id')
+  @ApiOperation({ summary: '자유게시판 글 상세 (공개)' })
+  @ApiOkResponse({ type: CommunityPostDto })
+  getOne(@Param() params: CommunityPostIdParamDto): Promise<CommunityPostDto> {
+    return this.communityPostQueryService.getPost(parseIdString(params.id, 'id'));
+  }
+
   @Post()
   @ApiBearerAuth(ACCESS_TOKEN_SECURITY_SCHEME)
   @UseGuards(JwtAuthGuard)
@@ -113,5 +120,7 @@ function toCommunityDto(record: CommunityPostRecord): CommunityPostDto {
     title: record.title,
     content: record.content,
     author_user_id: record.authorUserId.toString(),
+    created_at: record.createdAt.toISOString(),
+    author_name: record.authorName,
   };
 }

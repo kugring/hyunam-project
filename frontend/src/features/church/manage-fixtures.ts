@@ -146,16 +146,6 @@ export const MANAGE_GRANTS = [
  * 없다(있는 건 `is_pinned`다). fixture가 API보다 먼저 만들어져 표시용 필드를 지어낸
  * 자리라, 실 서버에 붙는 순간 열 셋 중 둘이 빈다.
  */
-export const MANAGE_NOTICE_FIXTURES = [
-  { id: '201', title: '주일 예배 안내', content: '오전 11시 본당', is_pinned: true },
-  { id: '202', title: '청년부 모임', content: '토요일 오후 7시', is_pinned: false },
-];
-
-export const MANAGE_COMMUNITY_FIXTURES = [
-  { id: '301', title: '새가족 환영 모임 후기', content: '반가웠습니다.', author_user_id: '42' },
-  { id: '302', title: '찬양팀 연습 일정 문의', content: '이번 주 연습 시간이 궁금합니다.', author_user_id: '43' },
-];
-
 export const MANAGE_BULLETIN_FIXTURES = [
   { id: '401', title: '2026년 8월 3일 주보', service_date: '2026-08-03', file_id: '9001' },
   { id: '402', title: '2026년 7월 27일 주보', service_date: '2026-07-27', file_id: '9002' },

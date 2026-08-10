@@ -140,5 +140,7 @@ function toNoticeDto(record: NoticeRecord): NoticeDto {
     content: record.content,
     is_pinned: record.isPinned,
     created_by_user_id: record.createdByUserId.toString(),
+    created_at: record.createdAt.toISOString(),
+    author_name: record.authorName,
   };
 }
