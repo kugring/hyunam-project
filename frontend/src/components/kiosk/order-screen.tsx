@@ -40,6 +40,8 @@ export type OrderScreenProps = {
   onCheckout: () => void;
   /** 포인트 잔액 부족 시 충전 흐름 */
   onCharge?: () => void;
+  /** 잔액 부족 시 장바구니를 유지한 채 현금으로 (J-05 F5) */
+  onSwitchToCash?: () => void;
   onExit?: () => void;
 };
 
@@ -72,6 +74,7 @@ export function OrderScreen({
   onRemove,
   onCheckout,
   onCharge,
+  onSwitchToCash,
   onExit,
 }: OrderScreenProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -202,6 +205,7 @@ export function OrderScreen({
         onRemove={onRemove}
         onCheckout={onCheckout}
         onCharge={onCharge}
+        onSwitchToCash={onSwitchToCash}
         onExit={onExit}
       />
     </div>

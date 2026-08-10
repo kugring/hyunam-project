@@ -81,11 +81,11 @@ export function WorshipSongsPage() {
             ['ARCHIVED', '보관함'],
           ] as const
         ).map(([value, label]) => (
+          // tabpanel이 없으므로 tab이 아니다 — 상태 필터 토글이다
           <button
             key={value}
             type="button"
-            role="tab"
-            aria-selected={status === value}
+            aria-pressed={status === value}
             onClick={() => setStatus(value)}
             className={cn(
               'min-h-10 rounded-lg border px-4 text-sm transition-colors',

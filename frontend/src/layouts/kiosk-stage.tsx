@@ -30,7 +30,15 @@ export function KioskStage({
       data-template="T-KioskStage"
       className={cn(
         'relative flex flex-col',
-        variant === 'fill' ? 'h-dvh overflow-hidden' : 'min-h-dvh',
+        /*
+         * fill은 키오스크 프레임(1180×820)을 꽉 채운다. 다만 `overflow-hidden`을
+         * 무조건 걸면 200% 확대 시(뷰포트 590×410 상당) 2패널이 세로로 쌓이면서
+         * 장바구니와 결제 버튼이 잘려 도달할 수 없다 (1.4.10 Reflow · J-03).
+         * 태블릿 가로 폭(lg) 위에서만 고정하고, 그 아래는 스크롤을 허용한다.
+         */
+        variant === 'fill'
+          ? 'min-h-dvh overflow-y-auto lg:h-dvh lg:overflow-hidden'
+          : 'min-h-dvh',
         className,
       )}
     >

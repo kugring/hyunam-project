@@ -37,8 +37,9 @@ export function KioskHeader({
                 "flex h-11 shrink-0 items-center justify-center rounded-full px-6 text-xl",
                 "transition-[background-color,border-color,color,transform,box-shadow] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
                 "active:scale-[0.96]",
+                /* 활성 = 면 + 글자색 + 굵기, 신호 3개 — 색 단독 금지(§5-1) */
                 active
-                  ? "border-2 border-transparent bg-background text-area-jraum-text shadow-xs"
+                  ? "border-2 border-transparent bg-background font-semibold text-area-jraum-text shadow-xs"
                   : "border-2 border-white/50 bg-white/30 text-cta-foreground backdrop-blur-[2px] hover:bg-white/40",
               )}
             >

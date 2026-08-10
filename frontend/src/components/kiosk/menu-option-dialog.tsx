@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { Check, ShoppingCart } from 'lucide-react';
 import { formatWon } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { RadioGroup } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { QuantityStepper } from '@/components/kiosk/quantity-stepper';
 import { TemperatureBadge } from '@/components/kiosk/temperature-badge';
@@ -40,6 +42,99 @@ export type MenuOptionDialogProps = {
     optionSummary: string;
   }) => void;
 };
+
+/*
+ * 옵션 선택 (J-03)
+ *
+ * 이전에는 `<button role="radio">`를 손으로 붙였다. 스크린리더에는 "라디오 1/4"로
+ * 안내되는데 방향키가 동작하지 않고 모든 항목이 탭 순서에 들어가, 안내와 실제
+ * 조작이 어긋났다(4.1.2). 단일 선택은 이미 설치돼 있는 Radix RadioGroup에
+ * 맡긴다 — roving tabindex·방향키·타입어헤드가 따라온다.
+ *
+ * 복수 선택은 라디오가 아니므로 `aria-pressed` 토글 버튼으로 둔다. 각각이 독립
+ * 토글이라 방향키 그룹 이동이 필요 없고, 네이티브 탭 순서가 맞는 동작이다.
+ *
+ * 카드 모양은 그대로다. 시각 표현은 §5-1(선택 = 면+보더+체크, 색 단독 금지).
+ */
+const choiceCard = [
+  'relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-4 text-center lg:min-h-24',
+  'transition-[border-color,background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+  'active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+].join(' ');
+
+const choiceOn = 'border-cta bg-cta/8 text-area-jraum-text';
+const choiceOff = 'border-border bg-card text-muted-foreground hover:bg-muted/50';
+
+function ChoiceBody({ option, on }: { option: CafeOption; on: boolean }) {
+  return (
+    <>
+      {on && (
+        <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-cta text-cta-foreground">
+          <Check className="size-3.5" aria-hidden />
+        </span>
+      )}
+      <span className={cn('text-lg font-semibold lg:text-xl', on && 'text-area-jraum-text')}>
+        {option.name}
+      </span>
+      {option.extraPrice ? (
+        <span className="text-sm tabular-nums opacity-80">+{formatWon(option.extraPrice)}</span>
+      ) : null}
+    </>
+  );
+}
+
+function OptionChoiceGroup({
+  group,
+  selected,
+  onToggle,
+}: {
+  group: OptionGroup;
+  selected: string[];
+  onToggle: (optionId: string) => void;
+}) {
+  if (group.multiple) {
+    return (
+      <div role="group" aria-label={group.name} className="grid grid-cols-2 gap-3">
+        {group.options.map((o) => {
+          const on = selected.includes(o.id);
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onToggle(o.id)}
+              className={cn(choiceCard, on ? choiceOn : choiceOff)}
+            >
+              <ChoiceBody option={o} on={on} />
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  return (
+    <RadioGroup
+      aria-label={group.name}
+      className="grid grid-cols-2 gap-3"
+      value={selected[0] ?? ''}
+      onValueChange={onToggle}
+    >
+      {group.options.map((o) => {
+        const on = selected[0] === o.id;
+        return (
+          <RadioGroupPrimitive.Item
+            key={o.id}
+            value={o.id}
+            className={cn(choiceCard, on ? choiceOn : choiceOff)}
+          >
+            <ChoiceBody option={o} on={on} />
+          </RadioGroupPrimitive.Item>
+        );
+      })}
+    </RadioGroup>
+  );
+}
 
 export function MenuOptionDialog({
   open,
@@ -156,43 +251,11 @@ export function MenuOptionDialog({
 
             {groups.map((g) => (
               <TabsContent key={g.id} value={g.id} className="mt-4">
-                <div
-                  role={g.multiple ? 'group' : 'radiogroup'}
-                  aria-label={g.name}
-                  className="grid grid-cols-2 gap-3"
-                >
-                  {g.options.map((o) => {
-                    const on = (selected[g.id] ?? []).includes(o.id);
-                    return (
-                      <button
-                        key={o.id}
-                        type="button"
-                        role={g.multiple ? 'checkbox' : 'radio'}
-                        aria-checked={on}
-                        onClick={() => toggle(g, o.id)}
-                        className={cn(
-                          'relative flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-4 text-center transition-[border-color,background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)] lg:min-h-24',
-                          'active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                          on
-                            ? 'border-cta bg-cta/8 text-area-jraum-text'
-                            : 'border-border bg-card text-muted-foreground hover:bg-muted/50',
-                        )}
-                      >
-                        {on && (
-                          <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-cta text-cta-foreground">
-                            <Check className="size-3.5" aria-hidden />
-                          </span>
-                        )}
-                        <span className={cn('text-lg font-semibold lg:text-xl', on && 'text-area-jraum-text')}>
-                          {o.name}
-                        </span>
-                        {o.extraPrice ? (
-                          <span className="text-sm tabular-nums opacity-80">+{formatWon(o.extraPrice)}</span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
+                <OptionChoiceGroup
+                  group={g}
+                  selected={selected[g.id] ?? []}
+                  onToggle={(optionId) => toggle(g, optionId)}
+                />
               </TabsContent>
             ))}
           </Tabs>

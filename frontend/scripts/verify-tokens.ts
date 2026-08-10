@@ -358,17 +358,8 @@ function checkContrast() {
   for (const theme of ['jraum', 'church'] as const) {
     for (const mode of ['light', 'dark'] as const) {
       for (const pair of PAIRS) {
-        /* jraum: 주황 ember/9 유지 + 흰 글자 — 브랜드 대형 CTA 예외 */
-        if (
-          theme === 'jraum' &&
-          pair.fg === 'primary-foreground' &&
-          pair.bg === 'primary'
-        ) {
-          notes.push(
-            `[jraum-${mode}] primary-foreground on primary: ember/9+white 브랜드 예외(본문 AA 미적용)`,
-          );
-          continue;
-        }
+        /* J-02: ember/9+white 2.27:1 브랜드 예외를 폐기했다. 전경이 roast/900
+           (6.94:1)이 되어 예외 없이 통과한다. 다시 예외를 넣지 않는다. */
         const fg = resolve(pair.fg, theme, mode);
         const bg = resolve(pair.bg, theme, mode);
         if (!fg || !bg) {

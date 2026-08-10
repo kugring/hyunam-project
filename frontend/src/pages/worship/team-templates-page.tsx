@@ -178,13 +178,14 @@ function ImportTemplateDialog({
           description="팀 홈에서 예배를 먼저 만들어 주세요."
         />
       ) : (
-        <ul className="flex flex-col gap-2" role="radiogroup" aria-label="가져갈 예배">
+        // radiogroup/radio role은 방향키·roving tabindex가 따라오지 않아
+        // 안내와 조작이 어긋난다. 목록은 목록으로 두고 선택은 aria-pressed로.
+        <ul className="flex flex-col gap-2" aria-label="가져갈 예배">
           {praises.map((praise) => (
             <li key={praise.id}>
               <button
                 type="button"
-                role="radio"
-                aria-checked={selected === praise.id}
+                aria-pressed={selected === praise.id}
                 onClick={() => setSelected(praise.id)}
                 className={cn(
                   'flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-left',

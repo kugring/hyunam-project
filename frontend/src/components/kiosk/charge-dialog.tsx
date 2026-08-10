@@ -3,6 +3,7 @@ import { Delete, X } from 'lucide-react';
 import { CashRequestCountdown } from '@/components/kiosk/cash-request-countdown';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useKioskSession } from '@/features/jraum/kiosk-session';
+import { isFixtureMode } from '@/lib/api/config';
 import { formatWon } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +34,8 @@ export type ChargeDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** 장바구니 결제금액(시안 「결제금액」). */
   paymentTotal: number;
+  /** 충전이 반영된 뒤 — 잔액 부족으로 왔으므로 결제 확인으로 되돌린다 (J-05 F4). */
+  onCharged?: () => void;
 };
 
 function digitsToAmount(digits: string): number {
@@ -47,7 +50,12 @@ function clampDigits(digits: string): string {
   return digits.replace(/^0+(?=\d)/, '') || (digits.startsWith('0') ? '0' : digits);
 }
 
-export function ChargeDialog({ open, onOpenChange, paymentTotal }: ChargeDialogProps) {
+export function ChargeDialog({
+  open,
+  onOpenChange,
+  paymentTotal,
+  onCharged,
+}: ChargeDialogProps) {
   const { account, setAccount } = useKioskSession();
   const [phase, setPhase] = useState<Phase>('select');
   const [digits, setDigits] = useState('');
@@ -104,6 +112,7 @@ export function ChargeDialog({ open, onOpenChange, paymentTotal }: ChargeDialogP
     if (!account || !valid) return;
     setAccount({ ...account, balance: account.balance + amount });
     onOpenChange(false);
+    onCharged?.();
   }
 
   return (
@@ -219,7 +228,11 @@ export function ChargeDialog({ open, onOpenChange, paymentTotal }: ChargeDialogP
         ) : (
           <div className="flex flex-col gap-5">
             {expiresAt && (
-              <CashRequestCountdown expiresAt={expiresAt} onExpire={() => setExpired(true)} />
+              <CashRequestCountdown
+                expiresAt={expiresAt}
+                announce
+                onExpire={() => setExpired(true)}
+              />
             )}
             <div className="flex flex-col items-center gap-1 rounded-[1.5rem] bg-area-jraum px-5 py-7 text-center text-primary-foreground">
               <p className="text-base text-primary-foreground/80">충전 요청 금액</p>
@@ -238,7 +251,8 @@ export function ChargeDialog({ open, onOpenChange, paymentTotal }: ChargeDialogP
             )}
             <p className="text-center font-sans text-sm text-muted-foreground">요청 번호 {requestId}</p>
             <div className="flex flex-col gap-2">
-              {!expired && (
+              {/* 실연동에서는 카페지기 승인이 소켓으로 온다 (J-03) */}
+              {!expired && isFixtureMode() && (
                 <button
                   type="button"
                   onClick={completeFixture}

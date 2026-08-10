@@ -14,7 +14,6 @@ type StatusFilter = 'ALL' | OrderStatus;
 export function KeeperOrdersPage() {
   const [status, setStatus] = useState<StatusFilter>('ALL');
   const [orders, setOrders] = useState<KeeperOrder[]>(KEEPER_ORDERS);
-  const [view, setView] = useState<'ready' | 'loading' | 'empty'>('ready');
 
   const filtered = useMemo(() => {
     if (status === 'ALL') return orders;
@@ -43,26 +42,7 @@ export function KeeperOrdersPage() {
         <p className="mt-1 text-muted-foreground">제조 대기 · 제공 완료 · 취소 · 환불</p>
       </div>
 
-      <ListFilters
-        actions={
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setView('loading');
-                window.setTimeout(() => setView('ready'), 600);
-              }}
-            >
-              로딩 미리보기
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => setView(view === 'empty' ? 'ready' : 'empty')}>
-              {view === 'empty' ? '목록 복원' : '빈 상태'}
-            </Button>
-          </div>
-        }
-      >
+      <ListFilters>
         <ListFilterField label="상태">
           <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
             <SelectTrigger>
@@ -80,7 +60,7 @@ export function KeeperOrdersPage() {
       </ListFilters>
 
       <PageStatus
-        status={view === 'loading' ? 'loading' : view === 'empty' || filtered.length === 0 ? 'empty' : 'ready'}
+        status={filtered.length === 0 ? 'empty' : 'ready'}
         emptyTitle="주문이 없습니다"
         emptyDescription="필터를 바꾸거나 새 주문을 기다려 주세요."
       >
@@ -97,7 +77,9 @@ export function KeeperOrdersPage() {
                 lines={o.lines}
                 onAction={(action) => applyAction(o.id, action)}
               />
-              <Button variant="link" size="sm" className="self-start" asChild>
+              {/* variant="link"는 text-primary(jraum=ember/9)라 크림 위 2.24:1이다.
+                  목록 행 액션이므로 ghost가 의미도 맞고 대비도 통과한다 (J-05 검증). */}
+              <Button variant="ghost" size="sm" className="self-start" asChild>
                 <Link to={`/jraum/keeper/orders/${o.id}`}>상세 보기</Link>
               </Button>
             </li>

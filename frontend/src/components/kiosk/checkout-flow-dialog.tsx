@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CashCallNameField } from '@/components/kiosk/cash-call-name-field';
 import { CashRequestCountdown } from '@/components/kiosk/cash-request-countdown';
 import { OrderResultPanel } from '@/components/kiosk/order-result-panel';
@@ -7,6 +7,7 @@ import { WalletBalanceChip } from '@/components/kiosk/wallet-balance-chip';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { quoteFixture } from '@/features/jraum/kiosk-fixtures';
+import { isFixtureMode } from '@/lib/api/config';
 import { useKioskSession } from '@/features/jraum/kiosk-session';
 import { formatWon } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -18,12 +19,29 @@ import { cn } from '@/lib/utils';
 
 export type CheckoutPhase = 'review' | 'processing' | 'cash-wait' | 'complete';
 
+/*
+ * 단계 전환 고지 (J-03)
+ *   Radix Dialog는 **열릴 때** 제목을 읽는다. 같은 모달 안에서 phase가 바뀌면
+ *   화면 내용이 통째로 갈리는데도 스크린리더는 아무 말도 하지 않는다.
+ *   그래서 전환마다 polite 영역에 한 줄을 쓴다 (4.1.3 Status Messages).
+ */
+const PHASE_NOTICE: Record<CheckoutPhase, string> = {
+  review: '',
+  processing: '결제를 처리하고 있습니다. 잠시만 기다려 주세요.',
+  'cash-wait': '카운터에서 현금을 결제해 주세요. 카페지기가 수납을 확인하면 주문이 확정됩니다.',
+  complete: '주문이 접수되었습니다.',
+};
+
 export type CheckoutFlowDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** 북마크 복원용 초기 phase. */
   initialPhase?: CheckoutPhase;
+  /** 부모가 phase를 알아야 유휴 타이머를 끌 수 있다 (J-05 F1). */
+  onPhaseChange?: (phase: CheckoutPhase) => void;
   onRequestCharge: () => void;
+  /** 잔액 부족 시 장바구니를 유지한 채 현금으로 (J-05 F5 · D3). */
+  onSwitchToCash?: () => void;
   onFinished: () => void;
 };
 
@@ -31,7 +49,9 @@ export function CheckoutFlowDialog({
   open,
   onOpenChange,
   initialPhase = 'review',
+  onPhaseChange,
   onRequestCharge,
+  onSwitchToCash,
   onFinished,
 }: CheckoutFlowDialogProps) {
   const {
@@ -52,19 +72,33 @@ export function CheckoutFlowDialog({
   const [expired, setExpired] = useState(false);
   const [localCashId, setLocalCashId] = useState<string | null>(null);
 
+  /*
+   * 열릴 때만 리셋한다. cashRequestId를 deps에 두면 submitCash가 ID를 만드는
+   * 순간 이 effect가 phase를 review로 되돌려 현금 경로가 진행 불가가 된다(J-06 FIX).
+   * 북마크 복원(localCashId 초기값)은 열리는 시점의 값이면 충분하다.
+   */
+  const cashRequestIdRef = useRef(cashRequestId);
+  cashRequestIdRef.current = cashRequestId;
   useEffect(() => {
     if (!open) return;
     setPhase(initialPhase);
     setCallError(undefined);
     setExpired(false);
-    setLocalCashId(cashRequestId);
-  }, [open, initialPhase, cashRequestId]);
+    setLocalCashId(cashRequestIdRef.current);
+  }, [open, initialPhase]);
 
   useEffect(() => {
     if (!open || phase !== 'processing') return;
     const id = window.setTimeout(() => setPhase('complete'), 1200);
     return () => window.clearTimeout(id);
   }, [open, phase]);
+
+  /* 부모(유휴 타이머)에게 현재 단계를 알린다 */
+  const onPhaseChangeRef = useRef(onPhaseChange);
+  onPhaseChangeRef.current = onPhaseChange;
+  useEffect(() => {
+    onPhaseChangeRef.current?.(phase);
+  }, [phase]);
 
   const quote = quoteFixture(lines);
   const insufficient =
@@ -111,6 +145,19 @@ export function CheckoutFlowDialog({
     onFinished();
   }
 
+  /*
+   * 현금 대기 중 이탈 = 요청 취소 (J-05 F3 · 흐름 §4).
+   * 만료된 요청은 이미 EXPIRED라 취소할 것이 없다.
+   */
+  function cancelRequest() {
+    const id = localCashId ?? cashRequestId;
+    if (!expired && id) {
+      // TODO(P7-02): cancelCashRequest(id) — 서버 CANCELLED 전이
+      void id;
+    }
+    finish();
+  }
+
   return (
     <Dialog
       open={open}
@@ -135,6 +182,11 @@ export function CheckoutFlowDialog({
           if (phase !== 'review') e.preventDefault();
         }}
       >
+        {/* 단계 전환 고지 — 항상 마운트된 채로 내용만 바뀌어야 낭독된다 */}
+        <p aria-live="polite" className="sr-only">
+          {PHASE_NOTICE[phase]}
+        </p>
+
         {phase === 'review' && (
           <div className="flex flex-col gap-5">
             <header className="flex flex-col gap-2 pr-8">
@@ -197,16 +249,24 @@ export function CheckoutFlowDialog({
             <div className="flex flex-col gap-2 pt-1">
               {paymentMethod === 'point' ? (
                 insufficient ? (
-                  <Button
-                    variant="cta"
-                    size="lg"
-                    onClick={() => {
-                      onOpenChange(false);
-                      onRequestCharge();
-                    }}
-                  >
-                    충전하기
-                  </Button>
+                  <>
+                    <Button
+                      variant="cta"
+                      size="lg"
+                      onClick={() => {
+                        onOpenChange(false);
+                        onRequestCharge();
+                      }}
+                    >
+                      충전하기
+                    </Button>
+                    {/* F5 — 장바구니를 유지한 채 현금으로. 다시 담게 하지 않는다 */}
+                    {onSwitchToCash && (
+                      <Button variant="outline" size="lg" onClick={onSwitchToCash}>
+                        현금으로 결제하기
+                      </Button>
+                    )}
+                  </>
                 ) : (
                   <Button variant="cta" size="lg" onClick={submitPoint}>
                     포인트로 주문하기
@@ -255,7 +315,11 @@ export function CheckoutFlowDialog({
             </header>
 
             {expiresAt && (
-              <CashRequestCountdown expiresAt={expiresAt} onExpire={() => setExpired(true)} />
+              <CashRequestCountdown
+                expiresAt={expiresAt}
+                announce
+                onExpire={() => setExpired(true)}
+              />
             )}
 
             <div className="flex flex-col items-center gap-1 rounded-[1.75rem] bg-area-jraum px-6 py-8 text-center text-primary-foreground">
@@ -263,7 +327,7 @@ export function CheckoutFlowDialog({
               <p className="text-5xl font-semibold tracking-tight tabular-nums">
                 {formatWon(quote.total)}
               </p>
-              <p className="mt-2 text-base text-primary-foreground/75">메뉴 {quote.lineCount}개</p>
+              <p className="mt-2 text-base text-primary-foreground/80">메뉴 {quote.lineCount}개</p>
             </div>
 
             {expired ? (
@@ -281,21 +345,20 @@ export function CheckoutFlowDialog({
             </p>
 
             <div className="flex flex-col gap-2">
-              {!expired && (
+              {/* 실연동에서는 카페지기 수납 확인이 소켓으로 온다 (J-03) */}
+              {!expired && isFixtureMode() && (
                 <Button variant="cta" size="lg" onClick={confirmCashFixture}>
                   수납 확인됨(검수)
                 </Button>
               )}
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => {
-                  reset();
-                  onOpenChange(false);
-                  onFinished();
-                }}
-              >
-                처음으로
+              {/*
+                F3 — 이전에는 라벨이 「처음으로」였고 세션만 비웠다. 손님은 취소된
+                줄 알지만 CashOrderRequest는 WAITING으로 남아 카페지기 화면에
+                유령 요청이 뜬다. 흐름 §4의 "사용자 취소 → CANCELLED"를 잇는다.
+                실연동(P7-02)에서 cancelCashRequest(id)를 여기에 붙인다.
+              */}
+              <Button variant="outline" size="lg" onClick={cancelRequest}>
+                {expired ? '처음으로' : '주문 취소하고 처음으로'}
               </Button>
             </div>
           </div>

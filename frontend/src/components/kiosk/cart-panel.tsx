@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogOut, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatPoint, formatWon } from '@/lib/format';
@@ -44,8 +44,9 @@ export function CartLine({
     <li
       data-node-id="161:18433"
       className={cn(
-        /* Figma: gap-20 · p-17 · rounded-12 · border · drop-shadow · items-end */
-        'flex items-end gap-5 rounded-xl border border-border bg-cta-foreground  p-[17px] shadow-xs',
+        /* Figma: gap-20 · p-17 · rounded-12 · border · drop-shadow · items-end.
+           카드 면은 card 토큰 — cta-foreground는 글자색이라 면으로 쓰지 않는다(J-06) */
+        'flex items-end gap-5 rounded-xl border border-border bg-card p-[17px] shadow-xs',
         'origin-top transition-[opacity,transform] duration-[var(--duration-base)]',
         entering &&
           '[animation:cart-line-in_var(--duration-slow)_var(--ease-out)_both] motion-reduce:animate-none',
@@ -75,6 +76,7 @@ export function CartLine({
             <span className="truncate text-lg leading-6 text-foreground">{line.name}</span>
             <button
               type="button"
+              data-remove-line={line.id}
               onClick={() => onRemove(line.id)}
               disabled={exiting}
               className={cn(
@@ -88,7 +90,7 @@ export function CartLine({
             </button>
           </div>
           {line.optionSummary ? (
-            <span className="text-xs leading-2 text-second-foreground">{line.optionSummary}</span>
+            <span className="text-xs text-second-foreground">{line.optionSummary}</span>
           ) : null}
         </div>
 
@@ -154,6 +156,7 @@ export function CartPanel({
   onRemove,
   onCheckout,
   onCharge,
+  onSwitchToCash,
   onExit,
   className,
 }: {
@@ -165,6 +168,8 @@ export function CartPanel({
   onCheckout: () => void;
   /** 포인트 잔액 부족 시 「충전하기」 */
   onCharge?: () => void;
+  /** 잔액 부족 시 장바구니를 유지한 채 현금으로 (J-05 F5 · D3) */
+  onSwitchToCash?: () => void;
   onExit?: () => void;
   className?: string;
 }) {
@@ -176,9 +181,54 @@ export function CartPanel({
   const presence = usePresenceList(lines, 'base');
   const listEmpty = presence.length === 0;
 
+  const listRef = useRef<HTMLUListElement>(null);
+  const checkoutRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  /*
+   * 행을 빼면 포커스가 사라진다 (J-03 · 2.4.3).
+   * X 버튼은 삭제 순간 `disabled`가 되고, disabled 요소는 포커스를 잃어
+   * 포커스가 <body>로 떨어진다. 키보드 사용자는 목록 처음부터 다시 탭한다.
+   * 다음 행의 빼기 버튼으로, 마지막 행이었으면 결제 버튼으로 옮긴다.
+   */
+  const focusAfterRemove = useCallback((removedId: string) => {
+    const root = listRef.current;
+    if (!root) return;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-remove-line]')];
+    const idx = buttons.findIndex((b) => b.dataset.removeLine === removedId);
+    const next = buttons[idx + 1] ?? buttons[idx - 1];
+    if (next) {
+      next.focus();
+      return;
+    }
+    /* 마지막 한 줄을 뺐다. 목록이 사라지고 결제 버튼도 disabled가 되므로
+       패널 자체로 옮긴다 — 스크린리더가 "장바구니 / 비어 있습니다"를 읽는다. */
+    const checkout = checkoutRef.current;
+    if (checkout && !checkout.disabled) checkout.focus();
+    else panelRef.current?.focus();
+  }, []);
+
+  const handleRemove = useCallback(
+    (id: string) => {
+      focusAfterRemove(id);
+      onRemove(id);
+    },
+    [focusAfterRemove, onRemove],
+  );
+
+  /* 담기·빼기·수량 변경을 한 곳에서 알린다. 상시 마운트라야 낭독된다 (4.1.3). */
+  const cartNotice = empty
+    ? ''
+    : `장바구니 ${count}개, 합계 ${formatWon(total)}`;
+
   return (
     <aside
-      className={cn('flex h-full flex-col border-l border-border bg-background', className)}
+      ref={panelRef}
+      tabIndex={-1}
+      className={cn(
+        'flex h-full flex-col border-l border-border bg-background focus:outline-none',
+        className,
+      )}
       aria-label="장바구니"
     >
       <header className="flex h-[72px] shrink-0 items-center justify-between gap-2 bg-cta px-5">
@@ -220,7 +270,10 @@ export function CartPanel({
           </div>
           <div className="flex flex-col text-right">
             <span className="text-sm text-muted-foreground">보유 포인트</span>
-            <span className="text-xl tabular-nums text-price">{formatPoint(account.balance)}</span>
+            {/* 충전 반영 순간 tally-tick — 숫자만 조용히 바뀌지 않게 (J-06) */}
+            <AnimatedTally value={account.balance} className="text-xl tabular-nums text-price">
+              {formatPoint(account.balance)}
+            </AnimatedTally>
           </div>
         </div>
       )}
@@ -238,7 +291,7 @@ export function CartPanel({
           <p className="text-base text-muted-foreground">메뉴를 선택하면 여기에 담깁니다.</p>
         </div>
       ) : (
-        <ul className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
+        <ul ref={listRef} className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
           {presence.map(({ item, entering, exiting }) => (
             <CartLine
               key={item.id}
@@ -246,11 +299,15 @@ export function CartPanel({
               entering={entering}
               exiting={exiting}
               onQuantityChange={onQuantityChange}
-              onRemove={onRemove}
+              onRemove={handleRemove}
             />
           ))}
         </ul>
       )}
+
+      <p aria-live="polite" className="sr-only">
+        {cartNotice}
+      </p>
 
       <div className="flex shrink-0 flex-col gap-5 px-5 py-6">
         <div className="flex items-center justify-between">
@@ -260,6 +317,7 @@ export function CartPanel({
           </AnimatedTally>
         </div>
         <button
+          ref={checkoutRef}
           type="button"
           onClick={needsCharge ? onCharge : onCheckout}
           disabled={empty || blocked || (needsCharge && !onCharge)}
@@ -278,9 +336,26 @@ export function CartPanel({
           </p>
         )}
         {needsCharge && (
-          <p role="status" className="text-sm text-destructive-text">
-            보유 포인트가 부족합니다. 충전 후 주문해 주세요.
-          </p>
+          <>
+            <p role="status" className="text-sm text-destructive-text">
+              보유 포인트가 부족합니다. 충전하거나 현금으로 주문해 주세요.
+            </p>
+            {/* F5 — 담은 메뉴를 유지한 채 현금으로 넘어간다 */}
+            {onSwitchToCash && (
+              <button
+                type="button"
+                onClick={onSwitchToCash}
+                className={cn(
+                  'w-full rounded-2xl border-2 border-border py-3 text-xl text-foreground',
+                  'transition-[background-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]',
+                  'hover:bg-muted active:scale-[0.98]',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                )}
+              >
+                현금으로 결제하기
+              </button>
+            )}
+          </>
         )}
         {blocked && (
           <p className="text-sm text-destructive-text">판매 중지된 항목을 빼야 결제할 수 있습니다.</p>

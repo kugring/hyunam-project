@@ -74,6 +74,55 @@ const AREA_SOLID_AS_TEXT = /\btext-area-(church|jraum|worship)(?!-text)(?![\w-])
 const FOREGROUND_AS_SURFACE = /\bbg-foreground(\/\d+)?(?![\w-])/;
 const LIGHT_ON_SURFACE = /\btext-primary-foreground(?![\w-])/;
 
+/**
+ * 전경 토큰을 **면**으로 사용 (J-06 회귀에서 나옴).
+ *
+ * `bg-cta-foreground`는 "CTA 위 글자색"을 배경으로 쓴 것이다. 흰색이던 시절에는
+ * 우연히 흰 카드처럼 보였지만, J-02에서 전경이 roast/900이 되자 장바구니 행과
+ * 카테고리 알약이 다크 브라운 면으로 깨졌다. 면이 필요하면 `bg-card`를 쓴다.
+ *
+ * `bg-foreground`는 위 FOREGROUND_AS_SURFACE가 이미 다루므로 여기서 제외한다.
+ *
+ * 면이 아닌 것은 걸지 않는다 — 넓게 잡으면 규칙이 무시당한다.
+ *   - `hover:`·`group-*:` 등 variant 접두사 → 상태 베일 (lookbehind로 `:` 배제)
+ *   - `/70` 같은 불투명도 → 틴트 (뒤에 `/` 배제)
+ *   - `h-px`·`w-px` 1px 장식선 → 본문 옆 괘선은 전경색이 맞다 (아래에서 스킵)
+ */
+const FOREGROUND_TOKEN_AS_BG =
+  /(?<![\w:-])bg-(cta|primary|secondary|accent|muted|card|popover)-foreground(?![\w/-])/;
+/** 1px 괘선은 면이 아니다 */
+const HAIRLINE = /\b[hw]-px\b/;
+
+/**
+ * `role="timer"`·`role="status"`에 `aria-live`를 얹은 경우 (J-03).
+ *
+ * 두 role 모두 암묵 live 의미를 갖는다. `timer`의 암묵값은 **off**인데
+ * `aria-live="polite"`로 덮으면 1초마다 바뀌는 내용이 매번 낭독된다.
+ * 실제로 5분 카운트다운이 300회 낭독됐고, 카페지기 목록에서는 행 수만큼
+ * 배수가 됐다. 임계값 알림이 필요하면 별도 sr-only 영역을 쓴다.
+ */
+const ROLE_TIMER = /role=(["'])timer\1/;
+const ARIA_LIVE = /aria-live=/;
+
+/**
+ * 같은 요소에 `aria-live`와 `aria-label`을 함께 둔 경우 (J-03).
+ *
+ * label이 접근 가능한 이름을 덮어써서, 내용이 바뀌어도 낭독되는 것은 값 하나뿐이고
+ * label 변경 자체는 live 낭독을 트리거하지 않는다. 둘 다 걸면 의도한 문장이
+ * 어느 쪽으로도 읽히지 않는다. 보이는 값은 aria-hidden, 문장은 sr-only 내용으로.
+ */
+const ARIA_LABEL = /aria-label=/;
+
+/**
+ * 손으로 붙인 radio·checkbox·tab role (J-03).
+ *
+ * `<button role="radio">`는 스크린리더에 "라디오 1/4"로 안내되지만 방향키·roving
+ * tabindex가 따라오지 않아 안내와 조작이 어긋난다(4.1.2). 프로젝트에 Radix
+ * RadioGroup·Checkbox·Tabs가 이미 설치돼 있으므로 그걸 쓴다. 독립 토글이면
+ * role 대신 `aria-pressed`가 맞다.
+ */
+const HAND_ROLLED_WIDGET_ROLE = /role=(["'])(radio|checkbox|tab|radiogroup|menuitem|option)\1/;
+
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file).replace(/\\/g, '/');
   const source = readFileSync(file, 'utf8');
@@ -113,6 +162,50 @@ for (const file of walk(SRC)) {
         rule: 'foreground-as-surface',
         detail:
           'bg-foreground는 글자색 토큰을 면으로 쓴 것이라 다크에서 밝은 면이 됩니다. 두 모드에서 어두운 면은 media-band 계열을 쓰세요.',
+      });
+    }
+
+    // 3-1) 전경 토큰을 면으로 사용 — 토큰 값이 바뀌면 면이 통째로 깨진다
+    const fgAsBg = HAIRLINE.test(line) ? null : line.match(FOREGROUND_TOKEN_AS_BG);
+    if (fgAsBg) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'foreground-token-as-bg',
+        detail: `${fgAsBg[0]}는 글자색 토큰을 배경으로 쓴 것입니다. 면은 bg-card·bg-muted 같은 표면 토큰을 쓰세요.`,
+      });
+    }
+
+    // 3-2) role="timer"에 aria-live — 매초 낭독
+    if (ROLE_TIMER.test(line) && ARIA_LIVE.test(line)) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'timer-aria-live',
+        detail:
+          'role="timer"의 암묵 aria-live는 off입니다. polite를 얹으면 매초 낭독됩니다. 임계값만 알리는 sr-only 영역을 따로 두세요.',
+      });
+    }
+
+    // 3-3) 같은 요소에 aria-live + aria-label
+    if (ARIA_LIVE.test(line) && ARIA_LABEL.test(line)) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'live-region-labelled',
+        detail:
+          'aria-live와 aria-label을 같은 요소에 두면 label이 이름을 덮어써 의도한 문장이 낭독되지 않습니다. 보이는 값은 aria-hidden, 문장은 sr-only 내용으로 나누세요.',
+      });
+    }
+
+    // 3-4) 손으로 붙인 위젯 role — 키보드 상호작용이 따라오지 않는다
+    const rolled = line.match(HAND_ROLLED_WIDGET_ROLE);
+    if (rolled) {
+      findings.push({
+        file: rel,
+        line: at,
+        rule: 'hand-rolled-widget-role',
+        detail: `role="${rolled[2]}"를 손으로 붙이면 방향키·roving tabindex가 따라오지 않습니다. 설치된 Radix 프리미티브를 쓰거나 독립 토글이면 aria-pressed를 쓰세요.`,
       });
     }
 
@@ -157,7 +250,7 @@ const byRule = findings.reduce<Record<string, number>>((acc, f) => {
   return acc;
 }, {});
 
-console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 5종`);
+console.log(`접근성 검사: ${walk(SRC).length}개 파일, 규칙 9종`);
 
 if (findings.length === 0) {
   console.log('접근성 검사 통과');

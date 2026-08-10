@@ -95,13 +95,18 @@
   --area-jraum-text: var(--ember-12);
   --area-worship-text: var(--cobalt-700);
 
+  /* J-06 표면 층: card/popover가 배경과 한 단 분리된다(taupe-2).
+     라이트에서 카드는 배경보다 "깊은" 종이 톤 — 이 방향이어야 .dark에서
+     카드가 배경보다 밝아지는 엘리베이션이 같은 선언으로 성립한다.
+     muted는 카드 면 위에서도 보이도록 taupe-3(secondary와 동일값 허용).
+     input은 폼 경계 3:1(1.4.11) — taupe-9는 dark 미반전이지만 양 모드 3.0+. */
   --background: var(--taupe-1);
-  --card: var(--taupe-1);
-  --popover: var(--taupe-1);
-  --muted: var(--taupe-2);
+  --card: var(--taupe-2);
+  --popover: var(--taupe-2);
+  --muted: var(--taupe-3);
   --muted-foreground: var(--taupe-11);
   --border: var(--taupe-7);
-  --input: var(--taupe-7);
+  --input: var(--taupe-9);
   --sidebar: var(--taupe-2);
   --sidebar-foreground: var(--roast-800);
   --sidebar-primary: var(--roast-800);
@@ -109,7 +114,7 @@
   --sidebar-accent: var(--taupe-3);
   --sidebar-accent-foreground: var(--roast-800);
   --sidebar-border: var(--taupe-7);
-  --sidebar-ring: var(--ember-9);
+  --sidebar-ring: var(--roast-800); /* ember-9 링은 보이지 않는다 — --ring과 동일 근거(J-02) */
 
   --shadow-primary: rgb(255 137 4 / 0.35); /* ember-9 */
   --shadow-accent: rgb(255 233 209 / 0.45); /* ember-3 */

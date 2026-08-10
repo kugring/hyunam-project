@@ -370,7 +370,9 @@ function AddTrackDialog({
           )}
         </Field>
 
-        <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto" role="radiogroup" aria-label="곡">
+        {/* radiogroup/radio role은 방향키·roving tabindex가 따라오지 않아
+            안내와 조작이 어긋난다. 목록은 목록으로 두고 선택은 aria-pressed로. */}
+        <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto" aria-label="곡">
           {songs.length === 0 && (
             <li className="text-sm text-muted-foreground">검색 결과가 없습니다.</li>
           )}
@@ -378,8 +380,7 @@ function AddTrackDialog({
             <li key={song.id}>
               <button
                 type="button"
-                role="radio"
-                aria-checked={picked?.id === song.id}
+                aria-pressed={picked?.id === song.id}
                 onClick={() => setPicked(song)}
                 className={cn(
                   'flex w-full flex-wrap items-baseline gap-2 rounded-lg border px-3 py-2 text-left text-sm',

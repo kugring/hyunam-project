@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatWon } from '@/lib/format';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,10 @@ import { Button } from '@/components/ui/button';
  *   완료 화면에는 "승인 대기"가 아니라 제조 대기와 앞선 팀 수를 표시한다.
  *   주문 거절·환불 취소 UI는 없다.
  *   자동 복귀 전 카운트다운과 계속하기 버튼을 제공한다 (§2).
+ *
+ * 연출 (키오스크디자인 §5-1 · J-06)
+ *   주문번호는 색 블록이 아니라 카페 주문표(점선 티켓)다 — 손님이 사진 찍는 화면.
+ *   성공 순간은 badge-pop 1회. 새 키프레임을 만들지 않고 기존 카탈로그를 배치한다.
  */
 
 export type OrderResultLine = { name: string; quantity: number };
@@ -53,16 +58,28 @@ export function OrderResultPanel({
   return (
     <section className={cn('flex w-full flex-col items-center gap-8 lg:gap-10', className)}>
       <div className="flex flex-col items-center gap-3 text-center">
-        <p className="text-lg font-medium text-area-jraum-text">JRAUM</p>
+        {ok ? (
+          <span
+            className="flex size-14 items-center justify-center rounded-full bg-area-jraum text-primary-foreground [animation:badge-pop_var(--duration-slow)_var(--ease-out)_both] motion-reduce:animate-none lg:size-16"
+            aria-hidden
+          >
+            <Check className="size-7 lg:size-8" strokeWidth={3} />
+          </span>
+        ) : (
+          <p className="text-lg font-medium text-area-jraum-text">JRAUM</p>
+        )}
         <h1 className="text-3xl font-semibold tracking-tight lg:text-5xl">
           {ok ? '주문이 접수되었습니다' : '주문을 완료하지 못했습니다'}
         </h1>
       </div>
 
       {ok && orderNumber && (
-        <div className="flex w-full max-w-md flex-col items-center gap-2 rounded-[1.75rem] bg-area-jraum px-6 py-8 text-primary-foreground">
-          <p className="text-base text-primary-foreground/80">주문 번호</p>
-          <p className="text-5xl font-semibold tracking-tight tabular-nums lg:text-6xl">{orderNumber}</p>
+        /* 주문표 티켓 — 점선 주황 보더 + 바닥면. 주황은 보더·번호 틴트로만 */
+        <div className="flex w-full max-w-md flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-area-jraum bg-background px-6 py-7">
+          <p className="text-base font-medium tracking-[0.18em] text-area-jraum-text">주문 번호</p>
+          <p className="text-5xl font-semibold tracking-tight tabular-nums text-foreground [animation:badge-pop_var(--duration-slow)_var(--ease-out)_both] motion-reduce:animate-none lg:text-6xl">
+            {orderNumber}
+          </p>
         </div>
       )}
 

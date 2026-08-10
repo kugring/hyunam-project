@@ -103,12 +103,15 @@ export function QuantityStepper({
         <Minus className={iconSize} />
       </button>
 
-      <span
-        aria-live="polite"
-        aria-label={`${label} 수량 ${value}개`}
-        className={cn(readout({ size }), tick && 'scale-110')}
-      >
-        {value}
+      {/*
+        aria-live와 aria-label을 같은 요소에 두면 안 된다 (J-03).
+        label이 접근 가능한 이름을 덮어써 내용 변경 낭독이 "3"만 되거나,
+        label 변경은 live 영역 낭독을 트리거하지 않아 아무 말도 안 하게 된다.
+        보이는 숫자는 aria-hidden, 낭독은 sr-only 내용이 담당한다.
+      */}
+      <span className={cn(readout({ size }), tick && 'scale-110')}>
+        <span aria-hidden="true">{value}</span>
+        <span aria-live="polite" className="sr-only">{`${label} ${value}개`}</span>
       </span>
 
       <button
