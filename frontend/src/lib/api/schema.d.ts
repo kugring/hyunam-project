@@ -2700,6 +2700,13 @@ export interface components {
             external_url?: string | null;
             /** @example 41 */
             file_id: string | null;
+            /**
+             * @description 내부 사역자일 때만
+             * @example 41
+             */
+            preacher_user_id: string | null;
+            /** @example 김현암 목사 */
+            preacher_name?: string | null;
             /** @example 41 */
             created_by_user_id: string;
         };
@@ -2718,6 +2725,9 @@ export interface components {
             external_url?: string | null;
             /** @example 41 */
             file_id?: string | null;
+            /** @example 41 */
+            preacher_user_id?: string | null;
+            preacher_name?: string | null;
             description?: string | null;
         };
         PatchChurchMediaBodyDto: {
@@ -2732,6 +2742,9 @@ export interface components {
             external_url?: string | null;
             /** @example 41 */
             file_id?: string | null;
+            /** @example 41 */
+            preacher_user_id?: string | null;
+            preacher_name?: string | null;
         };
         DeleteChurchMediaResponseDto: {
             deleted: boolean;

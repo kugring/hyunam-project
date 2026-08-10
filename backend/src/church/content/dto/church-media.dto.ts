@@ -75,6 +75,23 @@ export class CreateChurchMediaBodyDto {
   @IsIdString()
   file_id?: string | null;
 
+  /*
+   * 설교자는 둘 중 하나만 채운다. 내부 사역자면 FK, 초청 강사면 이름이다.
+   * 둘 다 채우면 DB CHECK(chk_church_media_preacher)가 거절한다.
+   */
+  @ApiIdProperty({ required: false, nullable: true })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsIdString()
+  preacher_user_id?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(100)
+  preacher_name?: string | null;
+
   @ApiPropertyOptional({ nullable: true, type: String })
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
@@ -124,6 +141,23 @@ export class PatchChurchMediaBodyDto {
   @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsIdString()
   file_id?: string | null;
+
+  /*
+   * 설교자는 둘 중 하나만 채운다. 내부 사역자면 FK, 초청 강사면 이름이다.
+   * 둘 다 채우면 DB CHECK(chk_church_media_preacher)가 거절한다.
+   */
+  @ApiIdProperty({ required: false, nullable: true })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsIdString()
+  preacher_user_id?: string | null;
+
+  @ApiPropertyOptional({ nullable: true, type: String })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(100)
+  preacher_name?: string | null;
 }
 
 export class ChurchMediaDto {
@@ -150,6 +184,13 @@ export class ChurchMediaDto {
 
   @ApiIdProperty({ nullable: true })
   file_id!: string | null;
+
+  @ApiIdProperty({ nullable: true, description: '내부 사역자일 때만' })
+  preacher_user_id!: string | null;
+
+  /** 내부 사역자면 '김현암 목사'처럼 직책까지 붙고, 초청 강사면 적어 둔 이름 그대로다. */
+  @ApiPropertyOptional({ nullable: true, type: String, example: '김현암 목사' })
+  preacher_name!: string | null;
 
   @ApiIdProperty()
   created_by_user_id!: string;

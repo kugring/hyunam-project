@@ -291,8 +291,12 @@ export function ChurchHomePage() {
                       {featuredSermon.title}
                     </h2>
                     <ul className="mt-5 space-y-1.5 text-[15px] text-primary-foreground">
-                      <li>{featuredSermon.description}</li>
-                      <li>{featuredSermon.preacher}</li>
+                      {featuredSermon.description !== null && (
+                        <li>{featuredSermon.description}</li>
+                      )}
+                      {featuredSermon.preacher_name !== null && (
+                        <li>{featuredSermon.preacher_name}</li>
+                      )}
                     </ul>
                   </>
                 ) : null}

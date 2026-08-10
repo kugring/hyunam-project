@@ -241,6 +241,7 @@ model User {
   communityPostsAuthored      CommunityPost[]
   bulletinsCreated            Bulletin[]
   churchMediaCreated          ChurchMedia[]
+  churchMediaPreached         ChurchMedia[]            @relation("ChurchMediaPreacher")
   resourceFilesCreated        ResourceFile[]
   galleriesCreated            Gallery[]
   practiceRoomsOpened         PracticeRoom[]
@@ -1335,16 +1336,23 @@ model ChurchMedia {
   source_type        ChurchMediaSourceType
   external_url       String?               @db.VarChar(1000)
   file_id            BigInt?
+  // 설교자. 내부 사역자는 FK로 잇고(직책이 바뀌면 과거 설교 표기도 따라 맞는다)
+  // 초청 강사는 User가 아니므로 이름만 적는다. 둘 다 채우면 어느 쪽을 보여줄지
+  // 모호해져 chk_church_media_preacher가 막는다.
+  preacher_user_id   BigInt?
+  preacher_name      String?               @db.VarChar(100)
   created_by_user_id BigInt
   created_at         DateTime              @default(now()) @db.DateTime(3)
   updated_at         DateTime              @updatedAt @db.DateTime(3)
   deleted_at         DateTime?             @db.DateTime(3)
 
   file      FileObject? @relation(fields: [file_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  preacher  User?       @relation("ChurchMediaPreacher", fields: [preacher_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
   createdBy User        @relation(fields: [created_by_user_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 
   @@index([media_type, service_date, deleted_at])
   @@index([file_id])
+  @@index([preacher_user_id])
   @@index([created_by_user_id])
   @@map("church_media")
 }
@@ -1373,6 +1381,11 @@ model Gallery {
   id                 BigInt    @id @default(autoincrement())
   title              String    @db.VarChar(250)
   description        String?   @db.Text
+  // 행사일. 수련회처럼 여러 날에 걸치는 앨범이 있어 기간으로 둔다.
+  // 둘 다 비어도 된다 — 언제 찍었는지 모르는 옛 사진도 올릴 수 있어야 한다.
+  // 끝만 있고 시작이 없는 건 말이 안 되므로 chk_galleries_event_period가 막는다.
+  event_start_date   DateTime? @db.Date
+  event_end_date     DateTime? @db.Date
   cover_photo_id     BigInt?
   created_by_user_id BigInt
   created_at         DateTime  @default(now()) @db.DateTime(3)
@@ -1384,6 +1397,7 @@ model Gallery {
   photos     Photo[] @relation("GalleryPhotos")
 
   @@index([cover_photo_id])
+  @@index([event_start_date, deleted_at])
   @@index([created_by_user_id, created_at, deleted_at])
   @@map("galleries")
 }

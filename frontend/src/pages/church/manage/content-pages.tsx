@@ -26,6 +26,7 @@ import {
   listMedia,
   listNotices,
   listResourceFiles,
+  listUsers,
   resourceDownloadUrl,
   type Bulletin,
   type ChurchMedia,
@@ -428,6 +429,11 @@ function CreateMediaDialog({
   const [url, setUrl] = useState('');
   const [fileId, setFileId] = useState('');
   const [description, setDescription] = useState('');
+  // 설교자는 내부 사역자와 초청 강사 중 하나다. 서버·DB CHECK가 둘 다 채우는 걸 막는다.
+  const [preacherKind, setPreacherKind] = useState<'NONE' | 'STAFF' | 'GUEST'>('NONE');
+  const [preacherUserId, setPreacherUserId] = useState('');
+  const [preacherName, setPreacherName] = useState('');
+  const users = useList(listUsers, []);
 
   useEffect(() => {
     if (open) {
@@ -438,6 +444,9 @@ function CreateMediaDialog({
       setUrl('');
       setFileId('');
       setDescription('');
+      setPreacherKind('NONE');
+      setPreacherUserId('');
+      setPreacherName('');
     }
   }, [open]);
 
@@ -464,11 +473,19 @@ function CreateMediaDialog({
           throw new Error(youtube ? '유튜브 주소를 입력해 주세요.' : '파일 ID를 입력해 주세요.');
         }
         const trimmedDescription = description.trim();
+        if (preacherKind === 'STAFF' && preacherUserId === '') {
+          throw new Error('설교자를 골라 주세요.');
+        }
+        if (preacherKind === 'GUEST' && preacherName.trim() === '') {
+          throw new Error('초청 강사 이름을 입력해 주세요.');
+        }
 
         await createMedia({
           media_type: mediaType,
           title: trimmedTitle,
           service_date: serviceDate,
+          preacher_user_id: preacherKind === 'STAFF' ? preacherUserId : null,
+          preacher_name: preacherKind === 'GUEST' ? preacherName.trim() : null,
           source_type: sourceType,
           // 고르지 않은 쪽은 비워 보낸다. 둘 다 채워 보내면 서버가 무엇을 쓰는지 화면이 모른다.
           external_url: youtube ? source : null,
@@ -555,13 +572,64 @@ function CreateMediaDialog({
           </Field>
         )}
 
+        <Field label="설교자" optional>
+          {(id) => (
+            <select
+              id={id}
+              value={preacherKind}
+              onChange={(event) =>
+                setPreacherKind(event.target.value as 'NONE' | 'STAFF' | 'GUEST')
+              }
+              className={selectClass}
+            >
+              <option value="NONE">지정 안 함</option>
+              <option value="STAFF">우리 교회 사역자</option>
+              <option value="GUEST">초청 강사</option>
+            </select>
+          )}
+        </Field>
+
+        {preacherKind === 'STAFF' && (
+          <Field label="사역자" hint="이름과 직책은 등록 후 자동으로 따라옵니다.">
+            {(id) => (
+              <select
+                id={id}
+                value={preacherUserId}
+                onChange={(event) => setPreacherUserId(event.target.value)}
+                className={selectClass}
+              >
+                <option value="">고르세요</option>
+                {users.items.map((user) => (
+                  <option key={user.id} value={user.id}>
+                    {user.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        )}
+
+        {preacherKind === 'GUEST' && (
+          <Field label="초청 강사 이름">
+            {(id) => (
+              <Input
+                id={id}
+                value={preacherName}
+                onChange={(event) => setPreacherName(event.target.value)}
+                placeholder="예: 김은혜 목사"
+                maxLength={100}
+              />
+            )}
+          </Field>
+        )}
+
         <Field label="설명" optional>
           {(id) => (
             <Input
               id={id}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="예: 강사 김은혜 목사"
+              placeholder="예: 여름 특별집회 첫째 날"
             />
           )}
         </Field>

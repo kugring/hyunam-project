@@ -149,3 +149,34 @@ function normalizeExternalUrl(externalUrl: string | null): string {
   }
   return normalized;
 }
+
+/**
+ * 설교자 판정. source와 같은 "둘 중 하나만" 구조라 나란히 둔다.
+ *
+ * DB CHECK(`chk_church_media_preacher`)가 최종 방어지만 여기서 먼저 거른다 —
+ * DB까지 가면 사용자에게 MySQL 오류 문구가 그대로 나간다.
+ *
+ * 둘 다 비는 건 허용한다. 설교자를 아직 모르는 영상도 올릴 수 있어야 한다.
+ */
+export function resolveChurchMediaPreacher(input: {
+  preacherUserId?: bigint | null;
+  preacherName?: string | null;
+}): { preacherUserId: bigint | null; preacherName: string | null } {
+  const name =
+    input.preacherName === undefined || input.preacherName === null
+      ? null
+      : input.preacherName.trim();
+  const hasName = name !== null && name !== '';
+  const hasUser = input.preacherUserId !== undefined && input.preacherUserId !== null;
+
+  if (hasUser && hasName) {
+    throw new ChurchMediaSourceError(
+      '내부 사역자와 초청 강사 이름 중 하나만 지정할 수 있습니다.',
+    );
+  }
+  if (hasUser) {
+    validateContentId(input.preacherUserId as bigint, 'preacherUserId');
+    return { preacherUserId: input.preacherUserId as bigint, preacherName: null };
+  }
+  return { preacherUserId: null, preacherName: hasName ? name : null };
+}

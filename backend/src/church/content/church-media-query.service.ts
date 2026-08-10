@@ -21,6 +21,12 @@ export interface ChurchMediaView {
   source_type: string;
   external_url: string | null;
   file_id: string | null;
+  /*
+   * 설교자. 내부 사역자면 User에서 이름·직책이 따라오고, 초청 강사면 이름만 있다.
+   * 공개 화면이 `GET /users`를 못 부르므로 여기서 이름을 만들어 보낸다.
+   */
+  preacher_user_id: string | null;
+  preacher_name: string | null;
   created_by_user_id: string;
 }
 
@@ -71,6 +77,13 @@ const mediaSelect = {
   source_type: true,
   external_url: true,
   file_id: true,
+  preacher_user_id: true,
+  preacher_name: true,
+  /*
+   * 설교자 User를 `deleted_at`으로 거르지 않는다 — 목사님이 교회를 떠나도
+   * 과거 설교의 설교자 표기는 남아야 한다.
+   */
+  preacher: { select: { name: true, churchPosition: { select: { name: true } } } },
   created_by_user_id: true,
 } as const;
 
@@ -83,6 +96,9 @@ function toView(row: {
   source_type: string;
   external_url: string | null;
   file_id: bigint | null;
+  preacher_user_id: bigint | null;
+  preacher_name: string | null;
+  preacher: { name: string; churchPosition: { name: string } } | null;
   created_by_user_id: bigint;
 }): ChurchMediaView {
   return {
@@ -93,6 +109,12 @@ function toView(row: {
     service_date: formatDateOnly(row.service_date),
     source_type: row.source_type,
     external_url: row.external_url,
+    preacher_user_id: row.preacher_user_id === null ? null : row.preacher_user_id.toString(),
+    // '김현암 목사'처럼 직책까지 붙인다. 이름만으로는 누구인지 덜 분명하다.
+    preacher_name:
+      row.preacher !== null
+        ? `${row.preacher.name} ${row.preacher.churchPosition.name}`
+        : row.preacher_name,
     file_id: row.file_id === null ? null : row.file_id.toString(),
     created_by_user_id: row.created_by_user_id.toString(),
   };

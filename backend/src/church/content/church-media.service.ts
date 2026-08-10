@@ -24,6 +24,7 @@ import {
   ChurchContentNotFoundError,
 } from './church-content.errors';
 import {
+  resolveChurchMediaPreacher,
   resolveChurchMediaSource,
   resolveChurchMediaSourceChange,
   type ChurchMediaSource,
@@ -40,6 +41,8 @@ export interface CreateChurchMediaInput {
   sourceType: ChurchMediaSourceType;
   externalUrl?: string | null;
   fileId?: bigint | null;
+  preacherUserId?: bigint | null;
+  preacherName?: string | null;
   description?: string | null;
 }
 
@@ -53,6 +56,8 @@ export interface UpdateChurchMediaInput {
   sourceType?: ChurchMediaSourceType;
   externalUrl?: string | null;
   fileId?: bigint | null;
+  preacherUserId?: bigint | null;
+  preacherName?: string | null;
 }
 
 export interface ChurchMediaIdentityInput {
@@ -69,6 +74,8 @@ export interface ChurchMediaRecord {
   sourceType: ChurchMediaSourceType;
   externalUrl: string | null;
   fileId: bigint | null;
+  preacherUserId: bigint | null;
+  preacherName: string | null;
   createdByUserId: bigint;
   deletedAt: Date | null;
 }
@@ -82,6 +89,8 @@ interface StoredChurchMedia {
   source_type: ChurchMediaSourceType;
   external_url: string | null;
   file_id: bigint | null;
+  preacher_user_id: bigint | null;
+  preacher_name: string | null;
   created_by_user_id: bigint;
   deleted_at: Date | null;
 }
@@ -102,6 +111,10 @@ export class ChurchMediaService {
       externalUrl: input.externalUrl,
       fileId: input.fileId,
     });
+    const preacher = resolveChurchMediaPreacher({
+      preacherUserId: input.preacherUserId,
+      preacherName: input.preacherName,
+    });
 
     return this.prisma.$transaction(async (transaction) => {
       await requireMediaAuthority(
@@ -120,6 +133,8 @@ export class ChurchMediaService {
           source_type: source.sourceType,
           external_url: source.externalUrl,
           file_id: source.fileId,
+          preacher_user_id: preacher.preacherUserId,
+          preacher_name: preacher.preacherName,
           created_by_user_id: input.actorUserId,
         },
         select: this.selection(),
@@ -149,12 +164,20 @@ export class ChurchMediaService {
         externalUrl: input.externalUrl,
         fileId: input.fileId,
       });
+      // 한쪽만 보내도 설교자를 바꾸려는 뜻이다(FK를 지우고 이름을 넣는 경우가 그렇다).
+      const preacherTouched =
+        input.preacherUserId !== undefined || input.preacherName !== undefined;
+      const preacher = resolveChurchMediaPreacher({
+        preacherUserId: input.preacherUserId,
+        preacherName: input.preacherName,
+      });
       if (
         title === undefined &&
         description === undefined &&
         serviceDate === undefined &&
         input.mediaType === undefined &&
-        source === null
+        source === null &&
+        !preacherTouched
       ) {
         throw new ChurchContentInputError('수정할 내용이 없습니다.');
       }
@@ -183,6 +206,19 @@ export class ChurchMediaService {
                 external_url: source.externalUrl,
                 file_id: source.fileId,
               }),
+          /*
+           * 설교자도 두 컬럼이 한 CHECK에 묶여 있어 한 묶음으로 쓴다. 한쪽만 바꾸면
+           * "FK와 이름이 둘 다 찬" 중간 상태가 생겨 DB가 거절한다.
+           *
+           * 어느 쪽도 안 보냈으면 건드리지 않는다 — 제목만 고치려던 요청이 설교자를
+           * 지우면 안 된다.
+           */
+          ...(preacherTouched
+            ? {
+                preacher_user_id: preacher.preacherUserId,
+                preacher_name: preacher.preacherName,
+              }
+            : {}),
         },
         select: this.selection(),
       });
@@ -273,6 +309,8 @@ export class ChurchMediaService {
       source_type: true,
       external_url: true,
       file_id: true,
+      preacher_user_id: true,
+      preacher_name: true,
       created_by_user_id: true,
       deleted_at: true,
     } as const;
@@ -288,6 +326,8 @@ export class ChurchMediaService {
       sourceType: media.source_type,
       externalUrl: media.external_url,
       fileId: media.file_id,
+      preacherUserId: media.preacher_user_id,
+      preacherName: media.preacher_name,
       createdByUserId: media.created_by_user_id,
       deletedAt: media.deleted_at,
     };

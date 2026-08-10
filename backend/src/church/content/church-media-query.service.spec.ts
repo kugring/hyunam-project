@@ -26,6 +26,9 @@ describe('ChurchMediaQueryService', () => {
             source_type: 'YOUTUBE_LINK',
             external_url: 'https://youtu.be/x',
             file_id: null,
+            preacher_user_id: null,
+            preacher_name: null,
+            preacher: null,
             created_by_user_id: 11n,
           },
         ]),
@@ -38,6 +41,8 @@ describe('ChurchMediaQueryService', () => {
       id: '1',
       service_date: '2026-08-03',
       file_id: null,
+      preacher_user_id: null,
+      preacher_name: null,
       created_by_user_id: '11',
     });
   });

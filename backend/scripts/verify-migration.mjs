@@ -27,6 +27,8 @@ export const REQUIRED_CHECKS = [
   'chk_point_charge_requests_amount',
   'chk_cafe_orders_payment_owner',
   'chk_church_media_source',
+  'chk_church_media_preacher',
+  'chk_galleries_event_period',
   'chk_cues_kind_payload',
   'chk_track_steps_part_or_label',
   'chk_track_steps_repeat_count',
@@ -165,6 +167,44 @@ function compareExactKeys(actualEntries, expected, label, errors) {
   }
 }
 
+/**
+ * migration SQL을 순서대로 재생해 각 테이블의 **최종 모양**을 만든다.
+ *
+ * init 하나뿐일 때는 `CREATE TABLE` 본문만 읽으면 됐다. 증분 migration이 생기면서
+ * `ALTER TABLE ... ADD COLUMN`으로 늘어난 컬럼이 "누락"으로 잡히기 시작했다 —
+ * 검증기가 DB가 보는 것과 같은 결과를 봐야 대조가 성립한다.
+ *
+ * DROP COLUMN은 아직 다루지 않는다. 컬럼을 지우는 migration이 생기면 그때 넣는다 —
+ * 없는 경우를 미리 지원하면 맞는지 확인할 방법이 없다.
+ */
+export function buildTableBlocks(sql) {
+  const blocks = new Map(
+    [...sql.matchAll(/CREATE TABLE `([^`]+)` \(([\s\S]*?)\) DEFAULT CHARACTER SET/g)].map(
+      (match) => [match[1], match[2]],
+    ),
+  );
+
+  for (const statement of sql.split(';')) {
+    const target = /ALTER TABLE `([^`]+)`/.exec(statement);
+    if (target === null) continue;
+    /*
+     * `GENERATED ALWAYS AS`는 건너뛴다. 활성 unique용 DB 전용 컬럼이라
+     * schema.prisma에는 없는 게 정상이고(Prisma가 모른다), 접어 넣으면
+     * "schema 밖 migration 컬럼"으로 잡힌다. 그쪽은 REQUIRED_ACTIVE_UNIQUES가 본다.
+     */
+    const added = [...statement.matchAll(/ADD COLUMN `([^`]+)`([^,\n]*)/g)].filter(
+      (match) => !/GENERATED ALWAYS AS/i.test(match[0]),
+    );
+    if (added.length === 0) continue;
+    const existing = blocks.get(target[1]);
+    if (existing === undefined) continue;
+    const lines = added.map((m) => `    \`${m[1]}\`${m[2]},`).join('\n');
+    blocks.set(target[1], `${existing}\n${lines}`);
+  }
+
+  return blocks;
+}
+
 export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSource }) {
   const errors = [];
   const schemaTables = parseSchemaTables(schema);
@@ -192,18 +232,14 @@ export function validateMigrationArtifacts({ schema, sql, lock, seedData, seedSo
     }
   }
 
-  const tableBlocks = new Map(
-    [...sql.matchAll(/CREATE TABLE `([^`]+)` \(([\s\S]*?)\) DEFAULT CHARACTER SET/g)].map(
-      (match) => [match[1], match[2]],
-    ),
-  );
+  const tableBlocks = buildTableBlocks(sql);
   const schemaColumns = parseSchemaTableColumns(schema);
   const physicalColumnCount = [...schemaColumns.values()].reduce(
     (sum, columns) => sum + columns.length,
     0,
   );
 
-  if (physicalColumnCount !== 620) {
+  if (physicalColumnCount !== 624) {
     errors.push(`Prisma 물리 컬럼 수 불일치: ${physicalColumnCount}`);
   }
 
@@ -371,17 +407,26 @@ export async function verifyCurrentMigration() {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
 
-  if (migrationDirectories.length !== 1 || migrationDirectories[0] !== '20260804000000_init') {
-    throw new Error(`현재 migration 디렉터리 계약 불일치: ${migrationDirectories.join(', ')}`);
+  /*
+   * 이름 순 = 적용 순이다(Prisma가 timestamp 접두사를 붙인다). 전부 이어 붙여
+   * DB가 보는 최종 모양으로 대조한다 — 전에는 init 하나로 못 박아 뒀는데,
+   * "스키마 변경을 그때그때 올린다"로 정하면서 그 계약이 틀리게 됐다.
+   */
+  if (!migrationDirectories.includes('20260804000000_init')) {
+    throw new Error(`init migration 없음: ${migrationDirectories.join(', ')}`);
   }
+  migrationDirectories.sort();
 
-  const [schema, sql, lock, seedText, seedSource] = await Promise.all([
+  const [schema, lock, seedText, seedSource, ...migrationSqls] = await Promise.all([
     readFile(path.join(backendRoot, 'prisma', 'schema.prisma'), 'utf8'),
-    readFile(path.join(migrationRoot, '20260804000000_init', 'migration.sql'), 'utf8'),
     readFile(path.join(migrationRoot, 'migration_lock.toml'), 'utf8'),
     readFile(path.join(backendRoot, 'prisma', 'seed-data.json'), 'utf8'),
     readFile(path.join(backendRoot, 'prisma', 'seed.ts'), 'utf8'),
+    ...migrationDirectories.map((name) =>
+      readFile(path.join(migrationRoot, name, 'migration.sql'), 'utf8'),
+    ),
   ]);
+  const sql = migrationSqls.join('\n');
 
   const errors = validateMigrationArtifacts({
     schema,

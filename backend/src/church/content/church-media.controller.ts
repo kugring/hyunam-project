@@ -169,6 +169,13 @@ function toMediaDto(record: ChurchMediaRecord): ChurchMediaDto {
     source_type: record.sourceType,
     external_url: record.externalUrl,
     file_id: record.fileId === null ? null : record.fileId.toString(),
+    preacher_user_id: record.preacherUserId === null ? null : record.preacherUserId.toString(),
+    /*
+     * 쓰기 응답은 방금 저장한 값을 그대로 돌려준다 — 조회(`ChurchMediaQueryService`)는
+     * 내부 사역자면 '김현암 목사'처럼 직책을 붙여 주지만, 여기서 같은 조인을 하려면
+     * 저장 트랜잭션에 관계 조회를 얹어야 한다. 목록을 다시 부르면 완성된 이름이 온다.
+     */
+    preacher_name: record.preacherName,
     created_by_user_id: record.createdByUserId.toString(),
   };
 }

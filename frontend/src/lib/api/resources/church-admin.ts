@@ -6,7 +6,9 @@ import {
   COMMUNITY_POSTS,
   GALLERIES,
   NOTICE_POSTS,
+  MEDIA_ITEMS,
   RESOURCES,
+  type ChurchMedia,
   type CommunityPost,
   type Notice,
   type ResourceFile,
@@ -15,7 +17,6 @@ import {
   MANAGE_BULLETIN_FIXTURES,
   MANAGE_DEPARTMENTS,
   MANAGE_GRANTS,
-  MANAGE_MEDIA_FIXTURES,
   MANAGE_OTHERS,
   MANAGE_POSITIONS,
   MANAGE_USERS,
@@ -162,18 +163,9 @@ export function archiveNotice(id: string): Ok<{ deleted: boolean }> {
  * 공지·자유게시판 타입은 `content-fixtures`가 갖고 있다. 여기서 다시 선언하면 정의가
  * 둘이 되고, 서버 응답에 필드가 늘 때 한쪽만 고쳐진다.
  */
-export type { CommunityPost, Notice, ResourceFile };
+export type { ChurchMedia, CommunityPost, Notice, ResourceFile };
 
-export interface ChurchMedia {
-  id: string;
-  media_type: 'SERMON' | 'SPECIAL_EVENT';
-  title: string;
-  service_date: string;
-  source_type: 'YOUTUBE_LINK' | 'FILE';
-  external_url: string | null;
-  file_id: string | null;
-  description: string | null;
-}
+
 
 export interface Bulletin {
   id: string;
@@ -234,7 +226,7 @@ export async function getCommunityPost(
 }
 
 export function listMedia(signal?: AbortSignal): Promise<ChurchMedia[]> {
-  return listOf('/church/media', MANAGE_MEDIA_FIXTURES, signal);
+  return listOf('/church/media', MEDIA_ITEMS, signal);
 }
 
 export function listBulletins(signal?: AbortSignal): Promise<Bulletin[]> {
@@ -374,6 +366,9 @@ export interface ChurchMediaInput {
   source_type: 'YOUTUBE_LINK' | 'FILE';
   external_url?: string | null;
   file_id?: string | null;
+  /* 설교자는 둘 중 하나만 채운다. 둘 다 보내면 서버가 거절한다. */
+  preacher_user_id?: string | null;
+  preacher_name?: string | null;
   description?: string | null;
 }
 

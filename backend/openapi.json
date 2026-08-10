@@ -9307,6 +9307,18 @@
             "nullable": true,
             "pattern": "^[0-9]+$"
           },
+          "preacher_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "description": "내부 사역자일 때만",
+            "pattern": "^[0-9]+$"
+          },
+          "preacher_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "김현암 목사"
+          },
           "created_by_user_id": {
             "type": "string",
             "example": "41",
@@ -9320,6 +9332,7 @@
           "service_date",
           "source_type",
           "file_id",
+          "preacher_user_id",
           "created_by_user_id"
         ]
       },
@@ -9376,6 +9389,16 @@
             "nullable": true,
             "pattern": "^[0-9]+$"
           },
+          "preacher_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "preacher_name": {
+            "type": "string",
+            "nullable": true
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -9426,6 +9449,16 @@
             "example": "41",
             "nullable": true,
             "pattern": "^[0-9]+$"
+          },
+          "preacher_user_id": {
+            "type": "string",
+            "example": "41",
+            "nullable": true,
+            "pattern": "^[0-9]+$"
+          },
+          "preacher_name": {
+            "type": "string",
+            "nullable": true
           }
         }
       },

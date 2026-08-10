@@ -32,17 +32,25 @@ export type Bulletin = {
   page_count: number;
 };
 
-/** ChurchMedia — Prisma ChurchMedia. preacher·duration_label은 display-only. */
+/**
+ * ChurchMedia — `ChurchMediaDto`와 같은 모양.
+ *
+ * `preacher`는 `preacher_name`이 됐다. 내부 사역자면 서버가 '김현암 목사'처럼 직책까지
+ * 붙여 주고, 초청 강사면 적어 둔 이름 그대로다. 설교자를 아직 모르면 `null`이다.
+ *
+ * `duration_label`은 뺐다 — DB에도 없고 영상 길이는 유튜브가 안다.
+ */
 export type ChurchMedia = {
   id: string;
   media_type: 'SERMON' | 'SPECIAL_EVENT';
   title: string;
-  description: string;
+  description: string | null;
   service_date: string;
-  /** display-only */
-  preacher: string;
-  /** display-only */
-  duration_label: string;
+  source_type: 'YOUTUBE_LINK' | 'FILE';
+  external_url: string | null;
+  file_id: string | null;
+  preacher_user_id: string | null;
+  preacher_name: string | null;
 };
 
 /**
@@ -211,37 +219,49 @@ export const MEDIA_ITEMS: ChurchMedia[] = [
     id: '501',
     media_type: 'SERMON',
     title: '말씀을 듣는 삶',
-    preacher: '김현암 목사',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: null,
+    file_id: null,
+    preacher_user_id: null,
+    preacher_name: '김현암 목사',
     service_date: '2026-08-03',
     description: '주일 오전 예배 설교입니다.',
-    duration_label: '38분',
   },
   {
     id: '502',
     media_type: 'SERMON',
     title: '함께 걷는 공동체',
-    preacher: '이은혜 목사',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: null,
+    file_id: null,
+    preacher_user_id: null,
+    preacher_name: '이은혜 목사',
     service_date: '2026-07-27',
     description: '공동체의 돌봄과 섬김에 관한 말씀입니다.',
-    duration_label: '35분',
   },
   {
     id: '601',
     media_type: 'SPECIAL_EVENT',
     title: '여름 특별집회 1일차',
-    preacher: '초청 강사',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: null,
+    file_id: null,
+    preacher_user_id: null,
+    preacher_name: '초청 강사',
     service_date: '2026-07-15',
     description: '여름 특별집회 첫째 날 영상입니다.',
-    duration_label: '62분',
   },
   {
     id: '602',
     media_type: 'SPECIAL_EVENT',
     title: '여름 특별집회 2일차',
-    preacher: '초청 강사',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: null,
+    file_id: null,
+    preacher_user_id: null,
+    preacher_name: '초청 강사',
     service_date: '2026-07-16',
     description: '여름 특별집회 둘째 날 영상입니다.',
-    duration_label: '58분',
   },
 ];
 

@@ -29,6 +29,9 @@ function storedMedia(overrides: Record<string, unknown> = {}) {
     source_type: ChurchMediaSourceType.YOUTUBE_LINK,
     external_url: YOUTUBE_URL,
     file_id: null,
+    preacher_user_id: null,
+    preacher_name: null,
+    preacher: null,
     created_by_user_id: ACTOR_ID,
     deleted_at: null,
     ...overrides,
@@ -85,6 +88,8 @@ describe('ChurchMediaService.create', () => {
           source_type: ChurchMediaSourceType.YOUTUBE_LINK,
           external_url: YOUTUBE_URL,
           file_id: null,
+          preacher_user_id: null,
+          preacher_name: null,
           created_by_user_id: ACTOR_ID,
         },
       }),
@@ -103,6 +108,8 @@ describe('ChurchMediaService.create', () => {
       serviceDate: SERVICE_DATE,
       sourceType: ChurchMediaSourceType.FILE,
       fileId: FILE_ID,
+      preacherUserId: null,
+      preacherName: null,
     });
 
     expect(transaction.fileObject.findFirst).toHaveBeenCalledWith({
@@ -115,6 +122,8 @@ describe('ChurchMediaService.create', () => {
           source_type: ChurchMediaSourceType.FILE,
           external_url: null,
           file_id: FILE_ID,
+          preacher_user_id: null,
+          preacher_name: null,
         }),
       }),
     );
@@ -132,6 +141,8 @@ describe('ChurchMediaService.create', () => {
         serviceDate: SERVICE_DATE,
         sourceType: ChurchMediaSourceType.FILE,
         fileId: FILE_ID,
+        preacherUserId: null,
+        preacherName: null,
       }),
     ).rejects.toThrow(ChurchContentInputError);
     expect(transaction.churchMedia.create).not.toHaveBeenCalled();
@@ -149,6 +160,8 @@ describe('ChurchMediaService.create', () => {
         sourceType: ChurchMediaSourceType.YOUTUBE_LINK,
         externalUrl: YOUTUBE_URL,
         fileId: FILE_ID,
+        preacherUserId: null,
+        preacherName: null,
       }),
     ).rejects.toThrow(ChurchMediaSourceError);
     expect(transaction.churchMedia.create).not.toHaveBeenCalled();
@@ -179,6 +192,8 @@ describe('ChurchMediaService.update', () => {
       churchMediaId: MEDIA_ID,
       sourceType: ChurchMediaSourceType.FILE,
       fileId: FILE_ID,
+      preacherUserId: null,
+      preacherName: null,
     });
 
     expect(transaction.churchMedia.update).toHaveBeenCalledWith(
@@ -187,6 +202,8 @@ describe('ChurchMediaService.update', () => {
           source_type: ChurchMediaSourceType.FILE,
           external_url: null,
           file_id: FILE_ID,
+          preacher_user_id: null,
+          preacher_name: null,
         },
       }),
     );
@@ -232,6 +249,8 @@ describe('ChurchMediaService.update', () => {
         churchMediaId: MEDIA_ID,
         sourceType: ChurchMediaSourceType.FILE,
         fileId: FILE_ID,
+        preacherUserId: null,
+        preacherName: null,
       }),
     ).rejects.toThrow(ChurchContentInputError);
     expect(transaction.churchMedia.update).not.toHaveBeenCalled();

@@ -22,10 +22,12 @@ test('현재 init migration과 seed 정적 계약을 검증한다', async () => 
    * 숫자를 올릴 때는 늘어난 만큼이 정확히 무엇인지 확인하고 함께 적는다.
    *
    * 63/613 → 64/620: P7-05에서 `PracticeComment`(컬럼 7개)를 추가했다.
+   * 620 → 624: P7-02c에서 설교자(`preacher_user_id`·`preacher_name`)와
+   *   갤러리 행사 기간(`event_start_date`·`event_end_date`)을 추가했다.
    */
   assert.deepEqual(result, {
     tables: 64,
-    columns: 620,
+    columns: 624,
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     plainUniques: REQUIRED_PLAIN_UNIQUES.length,
