@@ -160,6 +160,16 @@ export function ChurchHomePage() {
             )}
           />
           <div className="absolute inset-0 bg-media-scrim" aria-hidden />
+          {/*
+            텍스트 영역 국소 스크림 (C-00 §C-02 계약). 전면 농도를 올리면 사진이
+            죽으므로 텍스트가 놓이는 좌측만 그라디언트로 어둡게 한다. 이 레이어
+            덕에 아래 카피의 알파 없는 흰 글자가 사진 밝기와 무관하게 AA를 넘는다
+            (verify:render-contrast가 그라디언트를 점 합성해 실측).
+          */}
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-media-scrim-strong via-media-scrim to-transparent"
+            aria-hidden
+          />
           <div
             className={cn(
               'relative z-10 mx-auto flex h-full w-full max-w-[96rem] items-center px-6 pb-24 pt-28 lg:px-16 lg:pb-32',
@@ -168,7 +178,8 @@ export function ChurchHomePage() {
             )}
           >
             <div className="max-w-xl lg:ml-[min(10vw,10rem)]">
-              <p className="text-sm font-semibold tracking-[0.2em] text-primary-foreground/85">
+              {/* 사진 위 텍스트에 알파 감소 금지 — 배경이 밝을수록 대비가 1로 수렴한다 (C-00 §1.1) */}
+              <p className="text-sm font-semibold tracking-[0.2em] text-primary-foreground">
                 {HERO_COPY.brand}
               </p>
               <h1 className="mt-6 text-4xl font-semibold tracking-tight text-primary-foreground lg:text-[3.5rem] lg:leading-[1.2]">
@@ -182,11 +193,11 @@ export function ChurchHomePage() {
                 <p className="text-sm font-semibold text-primary-foreground">{ABOUT_MOTTO.label}</p>
                 <p className="mt-3 font-serif text-2xl font-semibold tracking-tight text-primary-foreground lg:text-[1.75rem]">
                   {ABOUT_MOTTO.title}
-                  <span className="ml-2 font-sans text-sm font-normal text-primary-foreground/65">
+                  <span className="ml-2 font-sans text-sm font-normal text-primary-foreground">
                     {ABOUT_MOTTO.verse_ref}
                   </span>
                 </p>
-                <p className="mt-3 font-serif text-base text-primary-foreground/90 lg:text-lg">
+                <p className="mt-3 font-serif text-base text-primary-foreground lg:text-lg">
                   {ABOUT_MOTTO.verse}
                 </p>
               </div>
@@ -212,7 +223,8 @@ export function ChurchHomePage() {
             <h2 className="text-[1.75rem] font-semibold tracking-tight text-foreground lg:text-[2.25rem]">
               <span className="block text-xl font-medium lg:text-2xl">할렐루야!</span>
               <span className="mt-3 block">
-                <b className="text-primary">현암교회</b>에 오신 것을 환영합니다.
+                {/* text-primary(rose/11)는 모드 불변이라 다크 사진 배경 위 2.19:1 — area-church-text(rose/12)는 모드별 AA */}
+                <b className="text-area-church-text">현암교회</b>에 오신 것을 환영합니다.
               </span>
             </h2>
             <p className="mt-5 max-w-xl text-[15px] text-muted-foreground">{ABOUT_INTRO.lead}</p>
@@ -258,16 +270,17 @@ export function ChurchHomePage() {
               variant="fade-left"
               className="relative flex min-h-[20rem] flex-col justify-between overflow-hidden rounded-[13px] bg-primary p-[50px] text-primary-foreground"
             >
-              <img alt=""
-                src={HOME_IMAGES.sermon}
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 object-cover opacity-40 mix-blend-soft-light"
-              />
+              {/*
+                텍스트 밑 soft-light 사진(opacity-40)은 제거했다. 블렌드 합성은
+                하네스가 검증할 수 없고, 흰 글자 vs primary는 6.61:1로 여유가
+                크지 않아 사진이 국소적으로 밝히면 2.09:1까지 무너졌다(C-02 실측).
+                로즈 솔리드 + serif 제목이 패널 위계를 만든다.
+              */}
               <div className="relative z-10">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="text-[15px] font-medium text-primary-foreground/85">금주의 주일설교</p>
+                  <p className="text-[15px] font-medium text-primary-foreground">금주의 주일설교</p>
                   {featuredSermon ? (
-                    <span className="text-sm text-primary-foreground/70">
+                    <span className="text-sm text-primary-foreground">
                       {formatChurchDate(`${featuredSermon.service_date}T00:00:00+09:00`)}
                     </span>
                   ) : null}
@@ -277,7 +290,7 @@ export function ChurchHomePage() {
                     <h2 className="mt-6 font-serif text-[1.75rem] font-semibold tracking-tight lg:text-[2rem]">
                       {featuredSermon.title}
                     </h2>
-                    <ul className="mt-5 space-y-1.5 text-[15px] text-primary-foreground/85">
+                    <ul className="mt-5 space-y-1.5 text-[15px] text-primary-foreground">
                       <li>{featuredSermon.description}</li>
                       <li>{featuredSermon.preacher}</li>
                     </ul>
@@ -387,9 +400,14 @@ export function ChurchHomePage() {
                       className="absolute inset-0 size-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                       <div className="absolute inset-0 bg-media-scrim" aria-hidden />
+                      {/* 캡션 국소 스크림 — 전면 40%로는 밝은 사진에서 3.31:1까지 무너진다 (C-02 실측) */}
+                      <div
+                        className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-media-band to-transparent"
+                        aria-hidden
+                      />
                       <div className="relative z-10 p-5 text-primary-foreground">
                         <p className="font-medium tracking-tight">{album.title}</p>
-                        <p className="mt-1 text-sm text-primary-foreground/75">
+                        <p className="mt-1 text-sm">
                           {formatChurchDate(`${album.event_date}T00:00:00+09:00`)} · 사진 {album.photo_count}장
                         </p>
                       </div>

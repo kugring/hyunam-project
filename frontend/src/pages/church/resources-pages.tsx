@@ -3,6 +3,7 @@ import { findResource, formatChurchDate, RESOURCES } from '@/features/church/con
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { isLive, resourceDownloadUrl } from '@/lib/api/resources/church-admin';
 import { BackLink, ContentLayout, PostListItem } from '@/pages/church/content-layout';
 
 export function ChurchResourcesListPage() {
@@ -60,12 +61,27 @@ export function ChurchResourceDetailPage() {
           <dd className="font-medium">{item.file_name}</dd>
         </div>
       </dl>
-      <Button
-        type="button"
-        onClick={() => toast.message('파일 다운로드는 P7 권한 확인 API와 연결합니다.')}
-      >
-        다운로드
-      </Button>
+      {/* 다운로드는 쓰기가 아니다 — 권한 확인 API가 스트리밍하는 GET이라 <a href>로 브라우저에 맡긴다. */}
+      {isLive() ? (
+        <Button asChild>
+          <a href={resourceDownloadUrl(item.file_id)} download={item.file_name}>
+            다운로드
+          </a>
+        </Button>
+      ) : (
+        // fixture 모드에는 서버가 없어 링크가 404가 된다. 내려받은 척하지 않는다.
+        <Button
+          type="button"
+          onClick={() => toast.error('실 서버에 연결해야 내려받을 수 있습니다.')}
+        >
+          다운로드
+        </Button>
+      )}
+      {!isLive() && (
+        <p className="text-sm text-muted-foreground">
+          지금은 예시 데이터입니다. 내려받기는 실 서버에 연결해야 처리됩니다.
+        </p>
+      )}
       <BackLink to="/church/resources" label="목록으로" />
     </ContentLayout>
   );

@@ -11,7 +11,7 @@ export function KeeperLoginPage() {
       <div>
         <h1 className="text-2xl font-semibold">카페지기 로그인</h1>
         <p className="mt-2 text-muted-foreground">
-          OAuth(JWT) 후 CafeAccount.is_keeper로 판정합니다. 실 인증은 P7에서 연결합니다.
+          교회 계정으로 로그인하면 카페지기 권한을 확인합니다. 실 인증은 P7에서 연결합니다.
         </p>
       </div>
       <div className="flex flex-col gap-2">

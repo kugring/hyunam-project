@@ -2,7 +2,19 @@ import { apiRequest } from '@/lib/api/client';
 import { getApiConfig } from '@/lib/api/config';
 import type { ApiSuccess } from '@/lib/api/envelope';
 import { fixtureOk } from '@/lib/api/fixtures';
-import { MANAGE_POSITIONS } from '@/features/church/manage-fixtures';
+import { GALLERIES, RESOURCES } from '@/features/church/content-fixtures';
+import {
+  MANAGE_BULLETIN_FIXTURES,
+  MANAGE_COMMUNITY_FIXTURES,
+  MANAGE_DEPARTMENTS,
+  MANAGE_GRANTS,
+  MANAGE_MEDIA_FIXTURES,
+  MANAGE_NOTICE_FIXTURES,
+  MANAGE_OTHERS,
+  MANAGE_POSITIONS,
+  MANAGE_USERS,
+  type ManageOrgRow,
+} from '@/features/church/manage-fixtures';
 
 /**
  * 교회 관리 쓰기.
@@ -86,6 +98,31 @@ export function revokePermission(id: string): Ok<{ deleted: boolean }> {
   return write(`/church/permission-grants/${id}/revoke`, 'POST');
 }
 
+/**
+ * 위임 화면이 쓰는 최소 사용자 정보.
+ *
+ * 위임 API는 이름이 아니라 `user_id`를 주고받는다. 표에 ID를 적어 두면 누구에게 무슨
+ * 권한을 줬는지 사람이 읽을 수 없어서, 이름을 붙이려면 사용자 목록이 함께 필요하다.
+ *
+ * `UserSummaryDto` 전체를 그대로 쓰지 않고 쓰는 두 필드만 둔다 — fixture(`ManageUser`)와
+ * 서버 응답의 모양이 조금 달라서, 넓게 잡으면 캐스트로 우기게 된다.
+ */
+export interface UserSummary {
+  id: string;
+  name: string;
+}
+
+export async function listUsers(signal?: AbortSignal): Promise<UserSummary[]> {
+  const config = getApiConfig();
+  if (!config.live) return MANAGE_USERS.map(({ id, name }) => ({ id, name }));
+  const response = await apiRequest<{ items: UserSummary[] }>({
+    path: '/users',
+    signal,
+    config,
+  });
+  return response.data.items.map(({ id, name }) => ({ id, name }));
+}
+
 export function archiveUser(id: string): Ok<{ deleted: boolean }> {
   return write(`/users/${id}`, 'DELETE');
 }
@@ -104,13 +141,132 @@ export function createNotice(body: NoticeInput): Ok<{ id: string }> {
   return write('/church/notices', 'POST', body);
 }
 
+export function archiveNotice(id: string): Ok<{ deleted: boolean }> {
+  return write(`/church/notices/${id}`, 'DELETE');
+}
+
+/**
+ * 콘텐츠 목록 조회.
+ *
+ * 관리 화면 6종이 각각 다른 필드를 쓰므로 공통 행 타입으로 뭉개지 않는다 — 화면이
+ * 자기 열을 정하고 여기서는 서버가 주는 그대로 넘긴다. fixture가 지어낸 `updated_at`·
+ * `status_label` 같은 열이 여기서 걸러진다.
+ */
+export interface Notice {
+  id: string;
+  title: string;
+  content: string;
+  is_pinned: boolean;
+}
+
+export interface CommunityPost {
+  id: string;
+  title: string;
+  content: string;
+  author_user_id: string;
+}
+
+export interface ChurchMedia {
+  id: string;
+  media_type: 'SERMON' | 'SPECIAL_EVENT';
+  title: string;
+  service_date: string;
+  source_type: 'YOUTUBE_LINK' | 'FILE';
+  external_url: string | null;
+  file_id: string | null;
+  description: string | null;
+}
+
+export interface Bulletin {
+  id: string;
+  title: string;
+  service_date: string;
+  file_id: string | null;
+}
+
+async function listOf<T>(path: string, fallback: T[], signal?: AbortSignal): Promise<T[]> {
+  const config = getApiConfig();
+  if (!config.live) return fallback;
+  const response = await apiRequest<{ items: T[] }>({ path, signal, config });
+  return response.data.items;
+}
+
+export function listNotices(signal?: AbortSignal): Promise<Notice[]> {
+  return listOf('/church/notices', MANAGE_NOTICE_FIXTURES, signal);
+}
+
+export function listCommunityPosts(signal?: AbortSignal): Promise<CommunityPost[]> {
+  return listOf('/church/community', MANAGE_COMMUNITY_FIXTURES, signal);
+}
+
+export function listMedia(signal?: AbortSignal): Promise<ChurchMedia[]> {
+  return listOf('/church/media', MANAGE_MEDIA_FIXTURES, signal);
+}
+
+export function listBulletins(signal?: AbortSignal): Promise<Bulletin[]> {
+  return listOf('/church/bulletins', MANAGE_BULLETIN_FIXTURES, signal);
+}
+
+export function archiveMedia(id: string): Ok<{ deleted: boolean }> {
+  return write(`/church/media/${id}`, 'DELETE');
+}
+
+/**
+ * 자료실·갤러리는 조회만 있다. 관리 화면에서 목록은 볼 수 있고 등록은 못 한다 —
+ * 라우트가 생기는 스텝에서 등록 함수를 여기에 함께 붙인다.
+ */
+export interface ResourceRow {
+  id: string;
+  title: string;
+  file_id: string | null;
+}
+
+export interface GalleryRow {
+  id: string;
+  title: string;
+  event_date: string;
+}
+
+export function listResourceFiles(signal?: AbortSignal): Promise<ResourceRow[]> {
+  return listOf(
+    '/church/resources',
+    RESOURCES.map(({ id, title, file_id }) => ({ id, title, file_id })),
+    signal,
+  );
+}
+
+export function listGalleryAlbums(signal?: AbortSignal): Promise<GalleryRow[]> {
+  return listOf(
+    '/church/galleries',
+    GALLERIES.map(({ id, title, event_date }) => ({ id, title, event_date })),
+    signal,
+  );
+}
+
 export function archiveCommunityPost(id: string): Ok<{ deleted: boolean }> {
   return write(`/church/community/${id}`, 'DELETE');
 }
 
+/**
+ * 자유게시판 글쓰기·수정.
+ *
+ * 이건 관리 화면이 아니라 **성도가 직접 쓰는 글**이다. 그래서 실패 문구도 관리 화면과
+ * 달라야 한다 — "저장됩니다"보다 "글이 등록되지 않았습니다"가 무슨 일이 있었는지 말한다.
+ */
+export function createCommunityPost(body: { title: string; content: string }): Ok<{ id: string }> {
+  return write('/church/community', 'POST', body);
+}
+
+export function updateCommunityPost(
+  id: string,
+  body: { title?: string; content?: string },
+): Ok<{ id: string }> {
+  return write(`/church/community/${id}`, 'PATCH', body);
+}
+
 export interface DepartmentInput {
   name: string;
-  category: string;
+  category: 'AGENCY' | 'CHURCH_SCHOOL' | 'MISSION' | 'OTHER';
   description?: string | null;
   sort_order: number;
 }
@@ -122,6 +278,88 @@ export function createDepartment(body: DepartmentInput): Ok<{ id: string }> {
 export function createOther(body: { name: string; description?: string | null }): Ok<{ id: string }> {
   return write('/church/others', 'POST', body);
 }
+
+/**
+ * 부서·기타 조직 목록.
+ *
+ * 둘은 다른 테이블이지만 관리 화면에서는 같은 표다. 화면이 두 응답을 각각 알 필요가
+ * 없도록 여기서 한 모양(`OrgRow`)으로 맞춘다 — `Other`에는 category가 없어 화면 표시용
+ * `OTHER_ORG`를 붙인다.
+ *
+ * `member_count`는 **어느 응답에도 없다.** 세려면 조직마다 구성원 목록을 따로 불러야
+ * 해서(N+1) 넣지 않았다. 표에서 구성원 수 열을 뺀 이유다.
+ */
+export type OrgRow = ManageOrgRow;
+type OrgCategory = OrgRow['category'];
+
+async function listOrgs(
+  path: '/church/departments' | '/church/others',
+  fallback: OrgRow[],
+  signal?: AbortSignal,
+): Promise<OrgRow[]> {
+  const config = getApiConfig();
+  if (!config.live) return fallback;
+  const response = await apiRequest<{
+    items: Array<{ id: string; name: string; category?: string; description: string | null }>;
+  }>({ path, signal, config });
+  return response.data.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    category: (item.category as OrgCategory | undefined) ?? 'OTHER_ORG',
+    description: item.description,
+  }));
+}
+
+export function listDepartments(signal?: AbortSignal): Promise<OrgRow[]> {
+  return listOrgs('/church/departments', MANAGE_DEPARTMENTS, signal);
+}
+
+export function listOthers(signal?: AbortSignal): Promise<OrgRow[]> {
+  return listOrgs('/church/others', MANAGE_OTHERS, signal);
+}
+
+export interface PermissionGrant {
+  id: string;
+  grantee_user_id: string;
+  permission_code: string;
+  scope_type: PermissionGrantInput['scope_type'];
+  scope_id: string | null;
+  can_delegate: boolean;
+  grant_source: string;
+  granted_by_user_id: string | null;
+  reason: string | null;
+}
+
+export async function listPermissionGrants(signal?: AbortSignal): Promise<PermissionGrant[]> {
+  const config = getApiConfig();
+  if (!config.live) return MANAGE_GRANTS;
+  const response = await apiRequest<{ items: PermissionGrant[] }>({
+    path: '/church/permission-grants',
+    signal,
+    config,
+  });
+  return response.data.items;
+}
+
+export interface ChurchMediaInput {
+  media_type: 'SERMON' | 'SPECIAL_EVENT';
+  title: string;
+  service_date: string;
+  source_type: 'YOUTUBE_LINK' | 'FILE';
+  external_url?: string | null;
+  file_id?: string | null;
+  description?: string | null;
+}
+
+export function createMedia(body: ChurchMediaInput): Ok<{ id: string }> {
+  return write('/church/media', 'POST', body);
+}
+
+/*
+ * 주보·자료실·갤러리 등록 라우트는 **백엔드에 아직 없다** (GET만 있다).
+ * 여기서 함수를 만들어 두면 있는 것처럼 보이므로 만들지 않는다 — 라우트가 생기는
+ * 스텝에서 함께 추가한다.
+ */
 
 /** 자료 파일. 권한 확인 API가 스트리밍하므로 외부 공개 URL을 만들지 않는다. */
 export function resourceDownloadUrl(fileId: string): string {

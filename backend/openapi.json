@@ -14154,8 +14154,10 @@
           },
           "source_file_id": {
             "type": "string",
+            "example": "41",
             "nullable": true,
-            "description": "바꿔 끼울 악보 파일"
+            "description": "바꿔 끼울 악보 파일",
+            "pattern": "^[0-9]+$"
           }
         },
         "required": [

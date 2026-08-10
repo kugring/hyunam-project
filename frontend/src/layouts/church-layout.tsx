@@ -197,9 +197,9 @@ export function ChurchLayout() {
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 overflow-hidden bg-background transition-[height] duration-200 ease-out',
+            'pointer-events-none absolute inset-x-0 top-0 overflow-hidden bg-background transition-[height] duration-300 ease-in-out',
             'border-b border-border shadow-sm',
-            menuOpen ? 'h-24 lg:h-[240px]' : navOn ? 'h-24' : 'h-0 border-transparent shadow-none',
+            menuOpen ? 'h-24 lg:h-[300px]' : navOn ? 'h-24' : 'h-0 border-transparent shadow-none',
           )}
         />
 

@@ -17,9 +17,15 @@ import {
 test('현재 init migration과 seed 정적 계약을 검증한다', async () => {
   const result = await verifyCurrentMigration();
 
+  /*
+   * 테이블·컬럼 수를 손으로 적어 둔다. 스키마가 의도치 않게 움직이면 여기서 걸린다 —
+   * 숫자를 올릴 때는 늘어난 만큼이 정확히 무엇인지 확인하고 함께 적는다.
+   *
+   * 63/613 → 64/620: P7-05에서 `PracticeComment`(컬럼 7개)를 추가했다.
+   */
   assert.deepEqual(result, {
-    tables: 63,
-    columns: 613,
+    tables: 64,
+    columns: 620,
     checks: REQUIRED_CHECKS.length,
     activeUniques: REQUIRED_ACTIVE_UNIQUES.length,
     plainUniques: REQUIRED_PLAIN_UNIQUES.length,

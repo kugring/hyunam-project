@@ -18,14 +18,20 @@ export type ManagePosition = {
   display_order: number;
 };
 
-export type ManagePermission = {
-  id: string;
-  user_name: string;
-  permission_code: string;
-  /** PermissionScopeType */
-  scope: 'GLOBAL' | 'TEAM' | 'PRAISE' | 'CHOIR' | 'DEPARTMENT' | 'OTHER' | 'RESOURCE';
-  granted_by: string;
-};
+/**
+ * PermissionScopeType. openapi `CreatePermissionGrantBodyDto.scope_type`과 같아야 한다.
+ *
+ * 여기 있던 `PRAISE`·`CHOIR`는 W-01에서 폐기한 용어다 — 찬양팀·성가대를 통합하면서
+ * scope는 `WORSHIP` 하나로 바뀌었다. fixture만 보는 화면은 이런 죽은 값을 몇 달씩
+ * 데리고 다닌다.
+ */
+export type ManagePermissionScope =
+  | 'GLOBAL'
+  | 'TEAM'
+  | 'WORSHIP'
+  | 'DEPARTMENT'
+  | 'OTHER'
+  | 'RESOURCE';
 
 export type ManageContentRow = {
   id: string;
@@ -37,9 +43,9 @@ export type ManageContentRow = {
 export type ManageOrgRow = {
   id: string;
   name: string;
-  /** Department.category 또는 Other 표시용 */
+  /** Department.category. Other에는 없어서 표시용 OTHER_ORG를 쓴다. */
   category: 'AGENCY' | 'CHURCH_SCHOOL' | 'MISSION' | 'OTHER' | 'OTHER_ORG';
-  member_count: number;
+  description: string | null;
 };
 
 export type ManageAuditRow = {
@@ -100,61 +106,97 @@ export const MANAGE_POSITIONS: ManagePosition[] = [
   { id: '5', code: 'KWONSA', name: '권사', authority_level: 60, display_order: 50 },
 ];
 
-export const MANAGE_PERMISSIONS: ManagePermission[] = [
+/**
+ * 위임 fixture. `PermissionGrantDto`와 같은 모양이라 실 서버로 바꿔도 화면이 그대로다.
+ *
+ * 이름이 아니라 `user_id`를 든다 — 서버가 그렇게 준다. 화면이 이름을 보여주려면
+ * 사용자 목록과 맞춰야 하고, fixture가 이름을 미리 들고 있으면 그 단계가 있는지
+ * 없는지 화면만 봐서는 알 수 없다.
+ */
+export const MANAGE_GRANTS = [
   {
     id: 'g1',
-    user_name: '이은혜',
+    grantee_user_id: '42',
     permission_code: 'MEDIA_MANAGE',
-    scope: 'GLOBAL',
-    granted_by: '김현암',
+    scope_type: 'GLOBAL' as const,
+    scope_id: null,
+    can_delegate: true,
+    grant_source: 'MANUAL',
+    granted_by_user_id: '41',
+    reason: '미디어팀 총괄',
   },
   {
     id: 'g2',
-    user_name: '정미디어',
+    grantee_user_id: '43',
     permission_code: 'MEDIA_MANAGE',
-    scope: 'RESOURCE',
-    granted_by: '이은혜',
+    scope_type: 'RESOURCE' as const,
+    scope_id: '301',
+    can_delegate: false,
+    grant_source: 'MANUAL',
+    granted_by_user_id: '42',
+    reason: null,
   },
 ];
 
-export const MANAGE_NOTICES: ManageContentRow[] = [
-  { id: '201', title: '주일 예배 안내', status_label: '게시', updated_at: '2026-08-03T09:00:00+09:00' },
-  { id: '202', title: '청년부 모임', status_label: '게시', updated_at: '2026-08-02T18:00:00+09:00' },
+/*
+ * 콘텐츠 fixture는 각 Dto와 같은 모양이다.
+ *
+ * 전에는 여섯이 `ManageContentRow{title, status_label, updated_at}` 하나를 공유했는데
+ * **셋 다 API에 없는 필드였다.** `NoticeDto`에는 갱신 시각이 없고 '게시' 같은 상태도
+ * 없다(있는 건 `is_pinned`다). fixture가 API보다 먼저 만들어져 표시용 필드를 지어낸
+ * 자리라, 실 서버에 붙는 순간 열 셋 중 둘이 빈다.
+ */
+export const MANAGE_NOTICE_FIXTURES = [
+  { id: '201', title: '주일 예배 안내', content: '오전 11시 본당', is_pinned: true },
+  { id: '202', title: '청년부 모임', content: '토요일 오후 7시', is_pinned: false },
 ];
 
-export const MANAGE_COMMUNITY: ManageContentRow[] = [
-  { id: '301', title: '새가족 환영 모임 후기', status_label: '게시', updated_at: '2026-08-04T21:00:00+09:00' },
-  { id: '302', title: '찬양팀 연습 일정 문의', status_label: '게시', updated_at: '2026-08-01T14:30:00+09:00' },
+export const MANAGE_COMMUNITY_FIXTURES = [
+  { id: '301', title: '새가족 환영 모임 후기', content: '반가웠습니다.', author_user_id: '42' },
+  { id: '302', title: '찬양팀 연습 일정 문의', content: '이번 주 연습 시간이 궁금합니다.', author_user_id: '43' },
 ];
 
-export const MANAGE_BULLETINS: ManageContentRow[] = [
-  { id: '401', title: '2026년 8월 3일 주보', status_label: '게시', updated_at: '2026-08-03T08:00:00+09:00' },
-  { id: '402', title: '2026년 7월 27일 주보', status_label: '게시', updated_at: '2026-07-27T08:00:00+09:00' },
+export const MANAGE_BULLETIN_FIXTURES = [
+  { id: '401', title: '2026년 8월 3일 주보', service_date: '2026-08-03', file_id: '9001' },
+  { id: '402', title: '2026년 7월 27일 주보', service_date: '2026-07-27', file_id: '9002' },
 ];
 
-export const MANAGE_MEDIA: ManageContentRow[] = [
-  { id: '501', title: '말씀을 듣는 삶', status_label: '설교', updated_at: '2026-08-03T12:00:00+09:00' },
-  { id: '601', title: '여름 특별집회 1일차', status_label: '특별집회', updated_at: '2026-07-15T21:00:00+09:00' },
+export const MANAGE_MEDIA_FIXTURES = [
+  {
+    id: '501',
+    media_type: 'SERMON' as const,
+    title: '말씀을 듣는 삶',
+    service_date: '2026-08-03',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: 'https://www.youtube.com/watch?v=example1',
+    file_id: null,
+    description: null,
+  },
+  {
+    id: '601',
+    media_type: 'SPECIAL_EVENT' as const,
+    title: '여름 특별집회 1일차',
+    service_date: '2026-07-15',
+    source_type: 'YOUTUBE_LINK' as const,
+    external_url: 'https://www.youtube.com/watch?v=example2',
+    file_id: null,
+    description: '강사 김은혜 목사',
+  },
 ];
 
-export const MANAGE_RESOURCES: ManageContentRow[] = [
-  { id: '701', title: '새가족 안내서', status_label: '게시', updated_at: '2026-06-01T09:00:00+09:00' },
-  { id: '702', title: '여름 성경학교 신청서', status_label: '게시', updated_at: '2026-07-20T09:00:00+09:00' },
-];
-
-export const MANAGE_GALLERIES: ManageContentRow[] = [
-  { id: '801', title: '부활절 예배', status_label: '게시', updated_at: '2026-04-05T18:00:00+09:00' },
-  { id: '802', title: '청년부 수련회', status_label: '게시', updated_at: '2026-05-17T18:00:00+09:00' },
-];
-
+/*
+ * `member_count`가 빠졌다. `DepartmentDto`·`OtherDto` 어디에도 없는 값이고, 세려면
+ * 조직마다 구성원 목록을 따로 불러야 한다(N+1). fixture에만 있는 숫자는 실 서버에
+ * 붙는 순간 사라지므로 표에서 구성원 수 열도 함께 뺐다.
+ */
 export const MANAGE_DEPARTMENTS: ManageOrgRow[] = [
-  { id: '901', name: '남선교회', category: 'AGENCY', member_count: 28 },
-  { id: '903', name: '초등부', category: 'CHURCH_SCHOOL', member_count: 14 },
+  { id: '901', name: '남선교회', category: 'AGENCY', description: '남성 성도 교제·봉사' },
+  { id: '903', name: '초등부', category: 'CHURCH_SCHOOL', description: '초등학생 예배·양육' },
 ];
 
 export const MANAGE_OTHERS: ManageOrgRow[] = [
-  { id: '911', name: '독서 모임', category: 'OTHER_ORG', member_count: 3 },
-  { id: '912', name: '등산 동호회', category: 'OTHER_ORG', member_count: 2 },
+  { id: '911', name: '독서 모임', category: 'OTHER_ORG', description: '매월 첫째 주 토요일' },
+  { id: '912', name: '등산 동호회', category: 'OTHER_ORG', description: null },
 ];
 
 export const MANAGE_AUDIT: ManageAuditRow[] = [

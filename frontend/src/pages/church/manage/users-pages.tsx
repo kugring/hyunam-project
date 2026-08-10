@@ -4,12 +4,14 @@ import { toast } from 'sonner';
 import { findManageUser, MANAGE_USERS, type ManageUser } from '@/features/church/manage-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { Input } from '@/components/ui/input';
 import { ListFilterField, ListFilters } from '@/components/ui/list-filters';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatKstDateTime } from '@/lib/format';
 import { ManagePageHeader } from '@/pages/church/manage/manage-page-header';
+import { archiveUser, isLive, restoreUser } from '@/lib/api/resources/church-admin';
 
 type Scope = 'ACTIVE' | 'DELETED' | 'ALL';
 
@@ -90,6 +92,10 @@ export function ManageUsersPage() {
 export function ManageUserDetailPage() {
   const { id } = useParams();
   const user = findManageUser(id);
+  // 조회는 fixture 그대로다. 보관·복원 결과만 로컬에 반영한다 —
+  // 낙관적 갱신이 아니라 서버가 받아들인 **뒤에** 바꾼다 (P7-10b 교훈).
+  const [deletedAt, setDeletedAt] = useState<string | null>(user?.deleted_at ?? null);
+  const [confirmingArchive, setConfirmingArchive] = useState(false);
 
   if (!user) {
     return (
@@ -108,33 +114,58 @@ export function ManageUserDetailPage() {
     );
   }
 
-  const archived = user.deleted_at !== null;
+  const archived = deletedAt !== null;
 
   return (
     <div className="flex flex-col gap-4">
       <ManagePageHeader
         title={user.name}
-        description={archived ? '보관됨' : '활성'}
+        description={`${archived ? '보관됨' : '활성'} · 보관·복원은 레벨 100 전용입니다.`}
         actions={
           <div className="flex gap-2">
             {archived ? (
               <Button
                 type="button"
-                onClick={() => toast.success('복원 요청을 기록했습니다(미리보기).')}
+                onClick={async () => {
+                  try {
+                    await restoreUser(user.id);
+                    // 복원 규칙: 개인 CafeAccount도 함께 복원된다 (아키텍처결정).
+                    setDeletedAt(null);
+                    toast.success(`'${user.name}'을(를) 복원했습니다.`);
+                  } catch (error) {
+                    toast.error(error instanceof Error ? error.message : '복원하지 못했습니다.');
+                  }
+                }}
               >
                 복원
               </Button>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => toast.message('삭제(보관)는 레벨 100·P7 API 연동 후 연결합니다.')}
-              >
-                삭제(보관)
+              <Button type="button" variant="outline" onClick={() => setConfirmingArchive(true)}>
+                보관
               </Button>
             )}
           </div>
         }
+      />
+
+      <ConfirmDialog
+        open={confirmingArchive}
+        onOpenChange={setConfirmingArchive}
+        title="사용자를 보관할까요?"
+        target={user.name}
+        description="개인 CafeAccount도 함께 보관됩니다. 보관·복원은 레벨 100 전용입니다."
+        intent="destructive"
+        softDelete
+        confirmLabel="보관"
+        onConfirm={async () => {
+          try {
+            await archiveUser(user.id);
+            setDeletedAt(new Date().toISOString());
+            toast.success(`'${user.name}'을(를) 보관했습니다.`);
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : '보관하지 못했습니다.');
+          }
+        }}
       />
       <dl className="grid max-w-xl gap-2 text-sm">
         <Row label="닉네임" value={user.nickname} />
@@ -145,14 +176,16 @@ export function ManageUserDetailPage() {
           value={`${user.position.name} (레벨 ${user.position.authority_level})`}
         />
         <Row label="소속" value={user.orgs.length ? user.orgs.join(', ') : '없음'} />
-        <Row
-          label="deleted_at"
-          value={user.deleted_at ? formatKstDateTime(user.deleted_at) : '—'}
-        />
+        <Row label="deleted_at" value={deletedAt ? formatKstDateTime(deletedAt) : '—'} />
       </dl>
       <Button asChild variant="outline" size="sm">
         <Link to="/church/manage/users">목록으로</Link>
       </Button>
+      {!isLive() && (
+        <p className="text-sm text-muted-foreground">
+          예시 데이터입니다. 보관·복원은 서버에 연결해야 처리됩니다.
+        </p>
+      )}
     </div>
   );
 }

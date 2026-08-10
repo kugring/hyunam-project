@@ -17,7 +17,7 @@ export function KeeperSettingsPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold">설정</h1>
-        <p className="mt-1 text-muted-foreground">CafeSetting fixture · TTS·PIN·충전·주간 무료</p>
+        <p className="mt-1 text-muted-foreground">TTS·PIN·충전·주간 무료</p>
       </div>
 
       <ul className="flex max-w-xl flex-col gap-5">

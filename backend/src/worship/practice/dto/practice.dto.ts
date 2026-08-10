@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PracticeAnnotationType, PracticeRenderType, PracticeRoomStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Length, MaxLength, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Length, MaxLength, Min, ValidateIf } from 'class-validator';
 
 import { ApiIdProperty, IsIdString } from '@/common/http';
 
@@ -145,8 +145,14 @@ export class CreateManualVersionBodyDto {
   @IsString()
   item_note?: string | null;
 
-  @ApiPropertyOptional({ nullable: true, type: String, description: '바꿔 끼울 악보 파일' })
+  /*
+   * BIGINT라 `@ApiPropertyOptional`이 아니라 `@ApiIdProperty`를 쓴다 — 전자는 pattern이
+   * 빠져서 생성된 클라이언트 타입이 이 필드를 자유 문자열로 본다. 검사는 IsIdString이
+   * 하고 있어 런타임은 멀쩡한데 계약만 어긋나는, 눈에 안 띄는 종류다.
+   */
+  @ApiIdProperty({ required: false, nullable: true, description: '바꿔 끼울 악보 파일' })
   @IsOptional()
+  @ValidateIf((_, value) => value !== null && value !== undefined)
   @IsIdString()
   source_file_id?: string | null;
 }

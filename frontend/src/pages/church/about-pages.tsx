@@ -205,7 +205,12 @@ export function ChurchAboutLocationPage() {
         className="relative flex min-h-64 flex-col justify-end overflow-hidden rounded-2xl bg-muted lg:min-h-80"
       >
         <img alt="" src="/church/location.png" className="absolute inset-0 size-full object-cover opacity-55" />
-        <div className="relative z-10 bg-gradient-to-t from-background via-background/80 to-transparent p-6">
+        {/*
+          텍스트는 그라디언트의 불투명 구간(via-65% 아래)에 둔다. 페이드는 위쪽
+          pt 여백에서만 일어난다 — 투명 구간에 글자가 걸리면 사진이 비쳐
+          muted-foreground가 3.11:1로 미달했다(C-02 실측).
+        */}
+        <div className="relative z-10 bg-gradient-to-t from-background via-background/95 via-65% to-transparent p-6 pt-12">
           <p className="max-w-sm text-sm text-muted-foreground">{ABOUT_LOCATION.map_note}</p>
           <p className="mt-2 text-xs text-muted-foreground">지도 임베드는 P7 연동</p>
         </div>

@@ -49,6 +49,8 @@ export type ResourceFile = {
   created_at: string;
   /** display-only */
   file_name: string;
+  /** File 테이블 id. 다운로드는 권한 확인 API `/files/{file_id}/download`가 스트리밍한다. */
+  file_id: string;
 };
 
 /** Gallery — Prisma Gallery. event_date·photo_count·cover_src는 display-only. */
@@ -237,6 +239,7 @@ export const RESOURCES: ResourceFile[] = [
     category: '안내',
     description: '교회 생활과 예배 안내를 담은 자료입니다.',
     file_name: 'newcomer-guide.pdf',
+    file_id: '801',
     created_at: '2026-06-01T09:00:00+09:00',
   },
   {
@@ -245,6 +248,7 @@ export const RESOURCES: ResourceFile[] = [
     category: '교육',
     description: '초등부 여름 성경학교 신청 양식입니다.',
     file_name: 'vbs-form.pdf',
+    file_id: '802',
     created_at: '2026-07-20T09:00:00+09:00',
   },
 ];

@@ -4077,7 +4077,10 @@ export interface components {
             expected_current_version_id: string;
             performance_key?: string | null;
             item_note?: string | null;
-            /** @description 바꿔 끼울 악보 파일 */
+            /**
+             * @description 바꿔 끼울 악보 파일
+             * @example 41
+             */
             source_file_id?: string | null;
         };
         CreateManualVersionResponseDto: {

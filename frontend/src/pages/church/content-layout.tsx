@@ -93,11 +93,15 @@ export function DetailMeta({ author, dateLabel }: DetailMetaProps) {
   );
 }
 
+/**
+ * `text-primary`(rose/11)는 두 모드에서 값이 같아 다크 배경 위 3.59:1로 미달한다.
+ * rose 계열 텍스트는 AA를 보장하는 `area-church-text`(rose/12)를 쓴다.
+ */
 export function BackLink({ to, label }: { to: string; label: string }) {
   return (
     <Link
       to={to}
-      className="inline-flex text-md font-medium text-primary underline-offset-4 transition-colors hover:underline"
+      className="inline-flex text-md font-medium text-area-church-text underline-offset-4 transition-colors hover:underline"
     >
       {label}
     </Link>

@@ -11,7 +11,14 @@ import {
   teaser,
 } from '@/features/church/content-fixtures';
 import { PageStatus } from '@/components/feedback/page-status';
+import {
+  archiveCommunityPost,
+  createCommunityPost,
+  isLive,
+  updateCommunityPost,
+} from '@/lib/api/resources/church-admin';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Form,
   FormControl,
@@ -92,6 +99,8 @@ export function ChurchCommunityListPage() {
 
 export function ChurchCommunityDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const [removing, setRemoving] = useState(false);
   const post = findCommunityPost(id);
 
   if (!post) {
@@ -119,17 +128,40 @@ export function ChurchCommunityDetailPage() {
           <Button asChild variant="outline" size="sm">
             <Link to={`/church/community/${post.id}/edit`}>수정</Link>
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => toast.message('삭제는 P7 권한·API 연동 후 연결합니다.')}
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => setRemoving(true)}>
             삭제
           </Button>
         </div>
+        {!isLive() && (
+          <p className="text-sm text-muted-foreground">
+            예시 데이터입니다. 삭제는 서버에 연결해야 처리됩니다.
+          </p>
+        )}
         <BackLink to="/church/community" label="목록으로" />
       </div>
+
+      {/* 공개 셸이라 관리 화면의 '보관' 대신 '삭제'를 쓴다.
+          실제로는 소프트 삭제이므로 복구 가능하다는 안내는 softDelete 문구가 맡는다. */}
+      <ConfirmDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title="글을 삭제할까요?"
+        target={post.title}
+        description="삭제하면 목록에서 보이지 않습니다."
+        intent="destructive"
+        softDelete
+        confirmLabel="삭제"
+        onConfirm={async () => {
+          try {
+            // 낙관적 갱신 금지 — 서버가 받아들인 뒤에만 화면을 떠난다.
+            await archiveCommunityPost(post.id);
+            toast.success('글을 삭제했습니다.');
+            navigate('/church/community');
+          } catch (error) {
+            toast.error(error instanceof Error ? error.message : '삭제하지 못했습니다.');
+          }
+        }}
+      />
     </ContentLayout>
   );
 }
@@ -152,15 +184,28 @@ function CommunityForm({
   return (
     <ContentLayout
       title={mode === 'write' ? '자유게시판 작성' : '자유게시판 수정'}
-      description="저장은 fixture 골격입니다. 실 API는 P7에서 연결합니다."
+      description={
+        isLive() ? undefined : '목록은 예시 데이터입니다. 글은 서버에 연결해야 등록됩니다.'
+      }
     >
       <Form {...form}>
         <form
           className="flex max-w-2xl flex-col gap-4"
-          onSubmit={form.handleSubmit((values) => {
-            toast.success(mode === 'write' ? '글을 등록했습니다(미리보기).' : '글을 수정했습니다(미리보기).');
-            navigate(postId ? `/church/community/${postId}` : '/church/community');
-            void values;
+          onSubmit={form.handleSubmit(async (values) => {
+            try {
+              if (mode === 'write') {
+                const created = await createCommunityPost(values);
+                toast.success('글을 등록했습니다.');
+                navigate(`/church/community/${created.data.id}`);
+              } else {
+                await updateCommunityPost(postId!, values);
+                toast.success('글을 수정했습니다.');
+                navigate(`/church/community/${postId}`);
+              }
+            } catch (error) {
+              // 실패했는데 이동하면 쓴 글이 사라진다. 폼에 그대로 남겨 둔다.
+              toast.error(error instanceof Error ? error.message : '저장하지 못했습니다.');
+            }
           })}
         >
           <FormField
@@ -190,7 +235,10 @@ function CommunityForm({
             )}
           />
           <div className="flex gap-2">
-            <Button type="submit">{mode === 'write' ? '등록' : '저장'}</Button>
+            {/* POST는 두 번 누르면 글이 두 개 생긴다. 응답이 올 때까지 잠근다. */}
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {mode === 'write' ? '등록' : '저장'}
+            </Button>
             <Button type="button" variant="outline" onClick={() => navigate(-1)}>
               취소
             </Button>

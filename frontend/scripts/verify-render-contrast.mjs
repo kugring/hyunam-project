@@ -34,6 +34,29 @@ const SCREENS = [
   { name: 'worship-song-detail', path: '/worship/songs/81', theme: 'church' },
   { name: 'worship-manage-teams', path: '/worship/manage/teams', theme: 'church' },
   { name: 'church-manage-positions', path: '/church/manage/positions', theme: 'church' },
+  { name: 'church-manage-departments', path: '/church/manage/departments', theme: 'church' },
+  { name: 'church-manage-permissions', path: '/church/manage/permissions', theme: 'church' },
+  { name: 'church-manage-notices', path: '/church/manage/notices', theme: 'church' },
+  { name: 'church-manage-media', path: '/church/manage/media', theme: 'church' },
+  // 열린 다이얼로그. 폼 안의 라벨·힌트·select가 여기서 처음 측정된다.
+  {
+    name: 'church-manage-departments-dialog',
+    path: '/church/manage/departments',
+    theme: 'church',
+    openButton: '조직 추가',
+  },
+  {
+    name: 'church-manage-permissions-dialog',
+    path: '/church/manage/permissions',
+    theme: 'church',
+    openButton: '위임 부여',
+  },
+  {
+    name: 'church-manage-media-dialog',
+    path: '/church/manage/media',
+    theme: 'church',
+    openButton: '등록',
+  },
   { name: 'church-home', path: '/church', theme: 'church' },
   { name: 'church-about', path: '/church/about', theme: 'church' },
   { name: 'church-about-pastor', path: '/church/about/pastor', theme: 'church' },
@@ -52,6 +75,14 @@ const SCREENS = [
  * 영구 투명해져 검사에서 조용히 빠져나간다.
  */
 const TRANSITION_OFF = '*,*::before,*::after{transition:none!important}';
+/**
+ * `elementsFromPoint`는 히트 테스트라 `pointer-events:none` 요소를 **건너뛴다.**
+ * 장식 배경·스크림은 거의 항상 `pointer-events-none`이라, 그대로 두면 그 뒤의
+ * 사진이 배경으로 잡혀 실제로는 불투명한 면 위에 있는 글자가 실패로 뜬다
+ * (교회 헤더 실측: 실제 `#fffcfc` 면인데 히어로 사진으로 측정됨).
+ * 페인트 순서는 바뀌지 않고 스택에 요소가 더해질 뿐이다.
+ */
+const HIT_TEST_ALL = '*{pointer-events:auto!important}';
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -210,9 +241,157 @@ async function measurePage(page) {
         }
       };
 
+      /** 톱레벨 콤마 분리 — 색상 함수 내부 콤마는 괄호 깊이로 보호 */
+      const splitTop = (s) => {
+        const out = [];
+        let depth = 0;
+        let cur = '';
+        for (const ch of s) {
+          if (ch === '(') depth++;
+          else if (ch === ')') depth--;
+          if (ch === ',' && depth === 0) {
+            out.push(cur);
+            cur = '';
+          } else cur += ch;
+        }
+        if (cur.trim()) out.push(cur);
+        return out;
+      };
+
+      /**
+       * linear-gradient 배경의 점 (x,y) 색을 결정적으로 계산한다.
+       *
+       * 텍스트 영역 국소 스크림은 그라디언트여야 사진에 상자 자국이 안 생기는데
+       * (C-00 §C-02 계약), 합성기가 없으면 정직한 그라디언트 수정이 검사에서
+       * 빠지거나(조상 skip) 무시된다(형제 오버레이). 선형은 축 투영 + 스톱
+       * 보간으로 점 색이 닫힌 형태로 나오므로 지원한다.
+       *
+       * 반환: null(그라디언트 없음·url 배경) | 'unsupported'(비선형·다중·코너·
+       * two-position stop — 이 점은 측정 불가로 처리) | {rgb,a}
+       *
+       * 주의: computed 직렬화에서 `to bottom`은 방향 토큰이 생략되고
+       * (`linear-gradient(rgba(...) 0%, ...)`), 스톱 색은 oklab()으로 나올 수
+       * 있다(parseCssColor 재사용). 실측으로 확인한 형태다.
+       */
+      const gradientAt = (node, cs, x, y) => {
+        const bi = cs.backgroundImage;
+        if (!bi || bi === 'none') return null;
+        /* 요소 background-image 사진은 기존 한계 그대로 무시한다 */
+        if (bi.includes('url(')) return null;
+        const images = splitTop(bi);
+        if (images.length > 1) return 'unsupported';
+        if (!bi.startsWith('linear-gradient(')) return 'unsupported';
+
+        const parts = splitTop(bi.slice('linear-gradient('.length, -1)).map((p) => p.trim());
+        if (parts.length < 2) return 'unsupported';
+
+        /*
+         * 방향 — 생략(to bottom) | to top/bottom/left/right | Ndeg. 코너·rad·turn은 미지원.
+         *
+         * Tailwind v4는 보간 색공간을 명시하므로 computed가
+         * `linear-gradient(to right in oklab, ...)`로 나온다. `in <space>`를
+         * 안 벗기면 방향 매치가 실패해 unsupported → 텍스트가 검사에서 빠진 채
+         * PASS가 되는 **가짜 초록**이 생긴다(C-02에서 실제 발생 — 히어로·갤러리
+         * 스크림이 전부 미측정으로 통과했다). 색공간 자체는 스톱을 sRGB
+         * premultiplied로 근사한다 — 현 사용처는 단색↔투명이라 공간 차이가 없다.
+         */
+        let dir = 'to bottom';
+        let deg = null;
+        let first = parts[0];
+        const spaceMatch = first.match(/^(.*?)\s*\bin\s+[a-z][\w-]*(\s+(shorter|longer|increasing|decreasing)\s+hue)?$/i);
+        if (spaceMatch) {
+          first = spaceMatch[1].trim();
+          if (first === '') {
+            /* `in oklab`만 있고 방향 생략 — 기본 to bottom */
+            parts.shift();
+            first = null;
+          }
+        }
+        if (first != null) {
+          const degMatch = first.match(/^(-?[\d.]+)deg$/);
+          if (degMatch) {
+            deg = Number(degMatch[1]);
+            parts.shift();
+          } else if (first.startsWith('to ')) {
+            if (!/^to (top|bottom|left|right)$/.test(first)) return 'unsupported';
+            dir = first;
+            parts.shift();
+          } else if (/^(to |[-\d.]+(grad|rad|turn))/.test(first) || spaceMatch) {
+            return 'unsupported';
+          }
+        }
+        if (parts.length < 2) return 'unsupported';
+
+        const r = node.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return 'unsupported';
+        let t;
+        if (deg != null) {
+          const th = (deg * Math.PI) / 180;
+          const dx = Math.sin(th);
+          const dy = -Math.cos(th); /* 화면 y는 아래로 증가 */
+          const len = Math.abs(r.width * dx) + Math.abs(r.height * dy);
+          if (len < 1) return 'unsupported';
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          t = ((x - cx) * dx + (y - cy) * dy + len / 2) / len;
+        } else if (dir === 'to bottom') t = (y - r.top) / r.height;
+        else if (dir === 'to top') t = (r.bottom - y) / r.height;
+        else if (dir === 'to right') t = (x - r.left) / r.width;
+        else t = (r.right - x) / r.width;
+        t = Math.min(1, Math.max(0, t));
+
+        const stops = [];
+        for (const p of parts) {
+          const m = p.match(/^(.*?)\s+(-?[\d.]+)%$/);
+          const colorStr = m ? m[1] : p;
+          const c = parseCssColor(colorStr);
+          /* two-position stop은 색에 %가 남아 파싱 실패 → unsupported로 자연 수렴 */
+          if (!c) return 'unsupported';
+          stops.push({ c, pos: m ? Number(m[2]) / 100 : null });
+        }
+        if (stops[0].pos == null) stops[0].pos = 0;
+        if (stops[stops.length - 1].pos == null) stops[stops.length - 1].pos = 1;
+        /* CSS 규칙: 위치는 단조 증가로 클램프, 미명시는 이웃 사이 균등 분배 */
+        let prev = stops[0].pos;
+        for (let i = 1; i < stops.length; i++) {
+          if (stops[i].pos != null) {
+            if (stops[i].pos < prev) stops[i].pos = prev;
+            prev = stops[i].pos;
+          }
+        }
+        for (let i = 1; i < stops.length; i++) {
+          if (stops[i].pos == null) {
+            let j = i;
+            while (stops[j].pos == null) j++;
+            const span = (stops[j].pos - stops[i - 1].pos) / (j - i + 1);
+            for (let k = i; k < j; k++) stops[k].pos = stops[i - 1].pos + span * (k - i + 1);
+            i = j;
+          }
+        }
+
+        if (t <= stops[0].pos) return { rgb: stops[0].c.rgb.slice(), a: stops[0].c.a };
+        const last = stops[stops.length - 1];
+        if (t >= last.pos) return { rgb: last.c.rgb.slice(), a: last.c.a };
+        for (let i = 1; i < stops.length; i++) {
+          if (t <= stops[i].pos) {
+            const a = stops[i - 1];
+            const b = stops[i];
+            const f = b.pos === a.pos ? 1 : (t - a.pos) / (b.pos - a.pos);
+            /* 반투명 스톱은 premultiplied 보간 — transparent(rgba(0,0,0,0))로
+               섞을 때 검게 물드는 naive lerp 오차를 피한다 */
+            const alpha = a.c.a * (1 - f) + b.c.a * f;
+            if (alpha <= 0) return { rgb: [0, 0, 0], a: 0 };
+            const ch = (k) => (a.c.rgb[k] * a.c.a * (1 - f) + b.c.rgb[k] * b.c.a * f) / alpha;
+            return { rgb: [ch(0), ch(1), ch(2)], a: alpha };
+          }
+        }
+        return 'unsupported';
+      };
+
       /**
        * elementsFromPoint 스택에서 텍스트 뒤에 깔린 면만 합성한다.
        * 조상 전체를 합성하면 html의 opaque background 가 히어로 img 를 덮어 쓴다.
+       * 반환 null은 "이 점은 측정 불가"(미지원 그라디언트) — 호출부가 점을 건너뛴다.
        */
       const opaqueBg = (el, x, y) => {
         const stack = document.elementsFromPoint(x, y);
@@ -220,38 +399,100 @@ async function measurePage(page) {
         if (elIdx < 0) elIdx = stack.findIndex((n) => n.contains(el));
         if (elIdx < 0) elIdx = 0;
 
+        /*
+         * 글자에서 가장 가까운 **불투명 가림막**을 찾는다. 사진이든 단색 면이든
+         * 먼저 만나는 쪽이 배경이다.
+         *
+         * 사진을 먼저 통째로 뒤지면 안 된다. 글자와 사진 사이에 불투명한 면이
+         * 있어도 사진이 배경으로 뽑혀, 실제로는 면 위에 있는 글자가 사진 대비로
+         * 측정된다(교회 헤더가 이 경로로 오탐이 났다).
+         */
         let base = null;
         let baseIdx = stack.length;
         for (let i = elIdx + 1; i < stack.length; i++) {
-          if (stack[i] instanceof HTMLImageElement) {
-            const sampled = sampleImgAt(stack[i], x, y);
-            if (sampled) {
-              base = sampled;
-              baseIdx = i;
-              break;
+          const node = stack[i];
+          const cs = getComputedStyle(node);
+          const op = Number(cs.opacity || '1');
+          if (node instanceof HTMLImageElement) {
+            /*
+             * 반투명 사진은 배경이 아니라 **레이어**다. 뒤의 면을 찾은 뒤 위에
+             * 합성한다. `opacity-25` 사진을 100%로 읽으면 어두운 카드가 밝은
+             * 사진색으로 뒤바뀐다(교회 홈 예배시간 카드가 이 경로로 오탐).
+             */
+            if (op >= 0.95) {
+              const sampled = sampleImgAt(node, x, y);
+              if (sampled) {
+                base = sampled;
+                baseIdx = i;
+                break;
+              }
             }
+            continue;
+          }
+          const g = gradientAt(node, cs, x, y);
+          if (g === 'unsupported') return null;
+          /* 그라디언트는 backgroundColor 위에 그려진다 — 불투명이면 그대로 base */
+          if (g && g.a * op >= 0.95) {
+            base = g.rgb.slice();
+            baseIdx = i;
+            break;
+          }
+          const bg = parseCssColor(cs.backgroundColor);
+          if (bg && bg.a * op >= 0.95) {
+            base = bg.rgb.slice();
+            /* base 노드 자신의 반투명 그라디언트는 상향 루프가 못 보므로 즉시 합성 */
+            if (g && g.a * op > 0.02) {
+              const a = g.a * op;
+              base = [
+                g.rgb[0] * a + base[0] * (1 - a),
+                g.rgb[1] * a + base[1] * (1 - a),
+                g.rgb[2] * a + base[2] * (1 - a),
+              ];
+            }
+            baseIdx = i;
+            break;
           }
         }
-        if (!base) {
-          base = [255, 255, 255];
-          for (let i = stack.length - 1; i > elIdx; i--) {
-            const bg = parseCssColor(getComputedStyle(stack[i]).backgroundColor);
-            if (bg && bg.a >= 0.95) {
-              base = bg.rgb.slice();
-              baseIdx = i;
-              break;
-            }
-          }
-        }
+        if (!base) base = [255, 255, 255];
 
         let rgb = base;
         /* el 자신의 불투명 배경(버튼 라벨 등)도 포함 — elIdx 미포함이면 CTA를 놓친다 */
         for (let i = baseIdx - 1; i >= elIdx; i--) {
-          const bg = parseCssColor(getComputedStyle(stack[i]).backgroundColor);
-          if (!bg || bg.a <= 0.02) continue;
-          const [r, g, b] = bg.rgb;
-          const a = bg.a;
-          rgb = [r * a + rgb[0] * (1 - a), g * a + rgb[1] * (1 - a), b * a + rgb[2] * (1 - a)];
+          const node = stack[i];
+          const cs = getComputedStyle(node);
+          const op = Number(cs.opacity || '1');
+          if (node instanceof HTMLImageElement) {
+            const sampled = sampleImgAt(node, x, y);
+            if (sampled && op > 0.02) {
+              rgb = [
+                sampled[0] * op + rgb[0] * (1 - op),
+                sampled[1] * op + rgb[1] * (1 - op),
+                sampled[2] * op + rgb[2] * (1 - op),
+              ];
+            }
+            continue;
+          }
+          /* 합성 순서: backgroundColor(아래) → linear-gradient(위) */
+          const bg = parseCssColor(cs.backgroundColor);
+          if (bg) {
+            const a = bg.a * op;
+            if (a > 0.02) {
+              const [r, g, b] = bg.rgb;
+              rgb = [r * a + rgb[0] * (1 - a), g * a + rgb[1] * (1 - a), b * a + rgb[2] * (1 - a)];
+            }
+          }
+          const g = gradientAt(node, cs, x, y);
+          if (g === 'unsupported') return null;
+          if (g) {
+            const a = g.a * op;
+            if (a > 0.02) {
+              rgb = [
+                g.rgb[0] * a + rgb[0] * (1 - a),
+                g.rgb[1] * a + rgb[1] * (1 - a),
+                g.rgb[2] * a + rgb[2] * (1 - a),
+              ];
+            }
+          }
         }
         return rgb.map(clampByte);
       };
@@ -278,19 +519,10 @@ async function measurePage(page) {
         if (el.matches(':disabled, [disabled], [data-placeholder]')) continue;
         if (el.closest('[data-contrast-skip]')) continue;
         /*
-         * CSS gradient 배경(이미지 URL 제외)은 픽셀 샘플 없이 정확히 합성하기
-         * 어렵다. 단색 토큰 회귀(워크스페이스 다크 등)는 solid 면에서 잡힌다.
+         * linear-gradient는 gradientAt이 점 합성하므로 사전 제외하지 않는다.
+         * 비선형·다중 배경만 opaqueBg가 점 단위 null로 걸러낸다 — 통째 skip보다
+         * 커버리지가 넓다(측정 가능한 점은 잰다).
          */
-        let cssGradient = false;
-        for (let cur = el; cur; cur = cur.parentElement) {
-          const img = getComputedStyle(cur).backgroundImage;
-          if (img && img !== 'none' && !img.includes('url(')) {
-            cssGradient = true;
-            break;
-          }
-        }
-        if (cssGradient) continue;
-
         const fg = parseCssColor(cs.color);
         if (!fg || fg.a < 0.55) continue;
         const y = rect.top + Math.min(rect.height / 2, 12);
@@ -309,6 +541,7 @@ async function measurePage(page) {
           const x = rect.left + (rect.width * (i + 0.5)) / SAMPLES;
           if (x < 1 || x > innerWidth - 1) continue;
           const b = opaqueBg(el, x, y);
+          if (!b) continue; /* 미지원 그라디언트가 걸린 점 — 나머지 점은 잰다 */
           /* 반투명 전경은 배경에 합성한 뒤 대비를 잰다 */
           const fc = [
             fg.rgb[0] * fg.a + b[0] * (1 - fg.a),
@@ -427,11 +660,22 @@ async function main() {
           },
           { theme: screen.theme, mode },
         );
-        await page.addStyleTag({ content: TRANSITION_OFF });
+        await page.addStyleTag({ content: `${TRANSITION_OFF}${HIT_TEST_ALL}` });
         await page.waitForFunction(() =>
           [...document.images].every((img) => img.complete || img.naturalWidth > 0),
         );
         await page.waitForTimeout(400);
+
+        /*
+         * 다이얼로그는 열어야 측정된다. 경로만 방문하던 동안 `FormDialog` 안의 라벨·
+         * 힌트·select는 **한 번도 대비를 재 본 적이 없다** — 화면 뒤에 숨은 색이라
+         * 눈으로도 안 잡힌다. 여는 버튼 이름을 적어 두면 그때부터 같이 검사한다.
+         */
+        if (screen.openButton !== undefined) {
+          await page.getByRole('button', { name: screen.openButton, exact: true }).first().click();
+          await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
+          await page.waitForTimeout(300);
+        }
         const fails = await measureWholePage(page);
         if (fails.length === 0) {
           console.log(`PASS  ${screen.name} ${mode}`);
