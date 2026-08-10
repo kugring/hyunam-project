@@ -1,5 +1,6 @@
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
 
 /*
@@ -47,6 +48,18 @@ export type DataTableProps<T> = {
   footer?: ReactNode;
   /** 숨길 열 key. alwaysVisible 열은 무시된다. ColumnVisibilityMenu와 짝을 이룬다. */
   hiddenColumnKeys?: readonly string[];
+  /**
+   * 좁은 화면(<768px)에서만 추가로 숨길 열 key (K6 · J-07d).
+   *
+   * 폰에서 4열 표는 가로로 넘친다. 컨테이너 안에서 스크롤되긴 하지만 매장에서
+   * 한 손으로 좌우로 미는 건 실패하는 상호작용이다. 요약 열만 남기고 나머지는
+   * `renderExpanded`로 접는다.
+   *
+   * **opt-in이다.** `density`가 3상태인 이유와 같다 — 기본값을 두면 13개 화면의
+   * 표가 한꺼번에 바뀐다. 접는 열이 있으면 `renderExpanded`도 같이 줘야
+   * 숨긴 데이터에 도달할 수 있다.
+   */
+  mobileHiddenColumnKeys?: readonly string[];
   density?: DataTableDensity;
   /**
    * thead를 표 스크롤 영역 상단에 고정한다.
@@ -75,6 +88,7 @@ export function DataTable<T>({
   toolbar,
   footer,
   hiddenColumnKeys,
+  mobileHiddenColumnKeys,
   density,
   stickyHeader = false,
   renderExpanded,
@@ -86,9 +100,13 @@ export function DataTable<T>({
   const baseId = useId();
   const [internalExpanded, setInternalExpanded] = useState<string[]>([]);
 
-  const visibleColumns = columns.filter(
-    (col) => col.alwaysVisible || !hiddenColumnKeys?.includes(col.key),
-  );
+  // 태블릿 세로(768)부터는 전체 열을 보여 준다. 그 아래만 접는다.
+  const isNarrow = useMediaQuery('(max-width: 767px)');
+  const visibleColumns = columns.filter((col) => {
+    if (col.alwaysVisible) return true;
+    if (hiddenColumnKeys?.includes(col.key)) return false;
+    return !(isNarrow && mobileHiddenColumnKeys?.includes(col.key));
+  });
   const expandable = Boolean(renderExpanded);
   const colSpan = visibleColumns.length + (expandable ? 1 : 0);
 
